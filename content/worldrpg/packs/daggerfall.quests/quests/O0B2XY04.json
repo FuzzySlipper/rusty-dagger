@@ -1,40 +1,469 @@
 {
+  "format": "worlds-quest.v1",
   "name": "O0B2XY04",
   "displayName": "Valuable Pages",
   "sourceFile": "O0B2XY04.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "book",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_book_",
+      "target": "book3",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mansion",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mansion_",
+      "target": "house1",
+      "placeScope": "remote",
+      "sites": [
+        "house1"
+      ]
+    },
+    {
+      "name": "f.00",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.00_",
+      "target": "battle_mage",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.01",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.01_",
+      "target": "iron_atronach",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.02",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.02_",
+      "target": "daedra_seducer",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.03",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.03_",
+      "target": "werewolf",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "traveltime",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Valuable Pages\u0027 (traveltime) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.01",
+        "questdone",
+        "s.07",
+        "s.08"
+      ],
+      "starts": [
+        "traveltime"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "mansion"
+        }
+      ],
+      "opens": [
+        "guard1",
+        "guard2",
+        "guard3",
+        "guard4"
+      ],
+      "actions": [
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "guard1",
+            "guard2",
+            "guard3",
+            "guard4"
+          ]
+        }
+      ],
+      "needs": "pc-at(mansion)"
+    },
+    {
+      "name": "questdone",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "book",
+            "qgiver"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "guard1",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.01",
+          "factValue": "guard1"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.00"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 240,
+            "maximumGroups": 1,
+            "chance": 10,
+            "send": false
+          }
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "guard2",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.01",
+          "factValue": "guard2"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.01"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 240,
+            "maximumGroups": 1,
+            "chance": 10,
+            "send": false
+          }
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "guard3",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.01",
+          "factValue": "guard3"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.02"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 240,
+            "maximumGroups": 1,
+            "chance": 10,
+            "send": false
+          }
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "guard4",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.01",
+          "factValue": "guard4"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.03"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 240,
+            "maximumGroups": 1,
+            "chance": 10,
+            "send": false
+          }
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "book"
+        }
+      ],
+      "needs": "clicked-item(book)"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "traveltime"
+            },
+            {
+              "op": "and",
+              "step": "s.07"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "book"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                     I have a job. Ordinary guild",
-        "<ce>                   work. Worth _gold_ gold. Just the",
-        "<ce>                    standard guild fee. Interested?"
+        "\u003Cce\u003E                     I have a job. Ordinary guild",
+        "\u003Cce\u003E                   work. Worth _gold_ gold. Just the",
+        "\u003Cce\u003E                    standard guild fee. Interested?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                        Too bad for you, %pcn."
+        "\u003Cce\u003E                        Too bad for you, %pcn."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                           Go to __mansion_.",
-        "<ce>                            Find _mansion_.",
-        "<ce>                    Inside is a rare book, entitled",
-        "<ce>                         _book_. Bring it back",
-        "<ce>                    to me within =traveltime_ days,",
-        "<ce>                        and I'll pay you. Simple",
-        "<ce>                              enough, eh?"
+        "\u003Cce\u003E                           Go to __mansion_.",
+        "\u003Cce\u003E                            Find _mansion_.",
+        "\u003Cce\u003E                    Inside is a rare book, entitled",
+        "\u003Cce\u003E                         _book_. Bring it back",
+        "\u003Cce\u003E                    to me within =traveltime_ days,",
+        "\u003Cce\u003E                        and I\u0027ll pay you. Simple",
+        "\u003Cce\u003E                              enough, eh?"
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                        Ah. %oth. Here is your",
-        "<ce>                      guild fee. Maybe some day we",
-        "<ce>                        can work together again."
+        "\u003Cce\u003E                        Ah. %oth. Here is your",
+        "\u003Cce\u003E                      guild fee. Maybe some day we",
+        "\u003Cce\u003E                        can work together again."
       ]
     },
     {
@@ -46,7 +475,7 @@
     {
       "id": 1006,
       "lines": [
-        "The security in _mansion_ wasn't great, so they moved the valuables out."
+        "The security in _mansion_ wasn\u0027t great, so they moved the valuables out."
       ]
     },
     {
@@ -58,17 +487,17 @@
     {
       "id": 1008,
       "lines": [
-        "Oh, hello, %pcf. Good work on getting that book, if I didn't mention it before."
+        "Oh, hello, %pcf. Good work on getting that book, if I didn\u0027t mention it before."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "<ce>                    Don't fumble for excuses, %pcf.",
-        "<ce>               I told you where to find the book and told",
-        "<ce>                 you to hurry, but you didn't. Now it's",
-        "<ce>                  too late, and I'm tired. Just, be a",
-        "<ce>                    good %ra and sod off, will you?"
+        "\u003Cce\u003E                    Don\u0027t fumble for excuses, %pcf.",
+        "\u003Cce\u003E               I told you where to find the book and told",
+        "\u003Cce\u003E                 you to hurry, but you didn\u0027t. Now it\u0027s",
+        "\u003Cce\u003E                  too late, and I\u0027m tired. Just, be a",
+        "\u003Cce\u003E                    good %ra and sod off, will you?"
       ]
     },
     {
@@ -82,162 +511,6 @@
         " __mansion_. I have",
         " =traveltime_ days to get it",
         " and return to _qgiver_."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 81,
-      "lines": [
-        "Item _book_ book3"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 82,
-      "lines": [
-        "Item _gold_ gold"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 84,
-      "lines": [
-        "Person _qgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 86,
-      "lines": [
-        "Place _mansion_ remote house1"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 88,
-      "lines": [
-        "Clock _traveltime_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 90,
-      "lines": [
-        "Foe _F.00_ is Battle_mage"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 91,
-      "lines": [
-        "Foe _F.01_ is Iron_atronach"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 92,
-      "lines": [
-        "Foe _F.02_ is Daedra_seducer"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 93,
-      "lines": [
-        "Foe _F.03_ is Werewolf"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 96,
-      "lines": [
-        "place item _book_ at _mansion_ "
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 97,
-      "lines": [
-        "start timer _traveltime_ ",
-        "log 1010 step 0 ",
-        "pc at _mansion_ set _S.01_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 101,
-      "lines": [
-        "_traveltime_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 104,
-      "lines": [
-        "_S.01_ task:",
-        "pick one of _guard1_ _guard2_ _guard3_ _guard4_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 107,
-      "lines": [
-        "_questdone_ task:",
-        "toting _book_ and _qgiver_ clicked ",
-        "give pc _gold_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 112,
-      "lines": [
-        "_guard1_ task:",
-        "create foe _F.00_ every 4 minutes 1 times with 10% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 115,
-      "lines": [
-        "_guard2_ task:",
-        "create foe _F.01_ every 4 minutes 1 times with 10% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 118,
-      "lines": [
-        "_guard3_ task:",
-        "create foe _F.02_ every 4 minutes 1 times with 10% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 121,
-      "lines": [
-        "_guard4_ task:",
-        "create foe _F.03_ every 4 minutes 1 times with 10% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 124,
-      "lines": [
-        "_S.07_ task:",
-        "clicked item _book_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 127,
-      "lines": [
-        "_S.08_ task:",
-        "when _traveltime_ and _S.07_ ",
-        "make _book_ permanent "
       ]
     }
   ]

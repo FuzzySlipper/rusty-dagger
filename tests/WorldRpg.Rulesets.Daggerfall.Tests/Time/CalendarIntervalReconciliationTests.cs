@@ -15,7 +15,7 @@ public sealed class CalendarIntervalReconciliationTests
     [Fact]
     public void Quest_training_inside_ordinary_play_charges_its_source_fatigue_once()
     {
-        using var f = new SanguineRoseSessionTests.Fixture(definitions: QuestDiseaseTests.Definitions("train pc LongBlade"));
+        using var f = new SanguineRoseSessionTests.Fixture(definitions: TrainingDefinitions.Value);
         DaggerfallSession s = f.Session;
         Track fatigue = Fatigue(s);
         double full = fatigue.Maximum.Value;
@@ -23,7 +23,7 @@ public sealed class CalendarIntervalReconciliationTests
         fatigue.SetCurrent(full);
         long minuteBefore = Minute(s);
         long roundsBefore = s.State.Effects.MagicRounds;
-        QuestDiseaseTests.Start(s);
+        s.State.Quests.Start(new("training", "training.txt", "training", DaggerfallQuestLifecycle.Active, null, [], []));
 
         f.Update();
 
@@ -37,7 +37,7 @@ public sealed class CalendarIntervalReconciliationTests
     [Fact]
     public void Quest_training_inside_an_elapsed_interval_advances_magic_rounds_once_per_minute()
     {
-        using var f = new SanguineRoseSessionTests.Fixture(definitions: QuestDiseaseTests.Definitions("train pc LongBlade"));
+        using var f = new SanguineRoseSessionTests.Fixture(definitions: TrainingDefinitions.Value);
         DaggerfallSession s = f.Session;
         Track fatigue = Fatigue(s);
         double full = fatigue.Maximum.Value;
@@ -45,7 +45,7 @@ public sealed class CalendarIntervalReconciliationTests
         fatigue.SetCurrent(full);
         long minuteBefore = Minute(s);
         long roundsBefore = s.State.Effects.MagicRounds;
-        QuestDiseaseTests.Start(s);
+        s.State.Quests.Start(new("training", "training.txt", "training", DaggerfallQuestLifecycle.Active, null, [], []));
 
         s.AdvanceElapsedTime(60);
 
@@ -66,8 +66,9 @@ public sealed class CalendarIntervalReconciliationTests
         f.Update();
 
         DaggerfallQuestInstanceSave quest = Assert.Single(s.State.Quests.All);
-        Assert.True(Assert.Single(quest.Clocks).Finished);
-        Assert.True(quest.Tasks.Single(task => task.Symbol == "hit").IsSet);
+        var wq = s.State.Quests.WorldsQuests.Of(quest.WorldsQuestName!)!;
+        Assert.True(wq.Has("deadline"));
+        Assert.True(wq.Has("hit"));
     }
 
     private static Track Fatigue(DaggerfallSession session) =>
@@ -80,15 +81,30 @@ public sealed class CalendarIntervalReconciliationTests
             .ToAbsoluteSeconds() / DaggerfallCalendar.SecondsPerMinute;
     }
 
+    private static readonly SharedFixture<DaggerfallDefinitions> TrainingDefinitions = new(() =>
+    {
+        JsonArray root = TestPayload.QuestRecords();
+        root.Add(JsonNode.Parse("""
+            {"format":"worlds-quest.v1","name":"training","displayName":"Training","sourceFile":"training.txt",
+            "ends":["completed"],"nothingEnd":"completed","parts":[],"limits":[],
+            "waits":[{"name":"begin","atFirst":true,"on":[],"repeats":false,"retriggers":false,"when":[],"actions":[{"kind":"train-pc","targets":["LongBlade"]}]}],
+            "reminders":[],"globals":[],"messages":[]}
+            """));
+        return TestPayload.WithQuests(root);
+    });
+
     private static readonly SharedFixture<DaggerfallDefinitions> ClockDefinitions = new(() =>
     {
         JsonArray root = TestPayload.QuestRecords();
         root.Add(JsonNode.Parse("""
-            {"name":"clocked-training","displayName":"Clocked training","sourceFile":"clocked-training.txt","messages":[],
-            "blocks":[{"kind":"clock","firstLine":1,"lines":["clock _deadline_ 30"],"global":null},
-            {"kind":"variable","firstLine":2,"lines":["variable _hit_"],"global":null},
-            {"kind":"task","firstLine":3,"lines":["_deadline_ task:","start task _hit_"],"global":null},
-            {"kind":"headless","firstLine":5,"lines":["start timer _deadline_","train pc LongBlade"],"global":null}]}
+            {"format":"worlds-quest.v1","name":"clocked-training","displayName":"Clocked training","sourceFile":"clocked-training.txt",
+            "ends":["completed"],"nothingEnd":"completed","parts":[],
+            "limits":[{"name":"deadline","counts":"hours","minimumSeconds":1800,"maximumSeconds":1800,"flag":0,"minRange":0,"maxRange":0,"usesTravelDuration":false,"isDestinationClock":false,"why":"Deadline.","opens":["hit"],"actions":[{"kind":"notify-step-came"}]}],
+            "waits":[
+              {"name":"begin","atFirst":true,"on":[],"repeats":false,"retriggers":false,"when":[],"starts":["deadline"],"actions":[{"kind":"train-pc","targets":["LongBlade"]}]},
+              {"name":"hit","atFirst":false,"on":["step-came"],"repeats":false,"retriggers":false,"when":[{"kind":"step-logic","terms":[{"op":"when","step":"deadline"}]}],"actions":[]}
+            ],
+            "reminders":[],"globals":[],"messages":[]}
             """));
         return TestPayload.WithQuests(root);
     });

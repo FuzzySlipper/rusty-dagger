@@ -1,31 +1,680 @@
 {
+  "format": "worlds-quest.v1",
   "name": "S0000500",
-  "displayName": "Lord K'avar Quest Part II",
+  "displayName": "Lord K\u0027avar Quest Part II",
   "sourceFile": "S0000500.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "letter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1030"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1030"
+      }
+    },
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "traitor",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_traitor_",
+      "target": "lord_k\u0027avar",
+      "parameters": [
+        "face",
+        "1",
+        "named"
+      ],
+      "person": {
+        "named": "Lord_K\u0027avar",
+        "face": 1,
+        "atHome": false
+      }
+    },
+    {
+      "name": "contact1",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_contact1_",
+      "target": "banker",
+      "parameters": [
+        "face",
+        "15",
+        "group",
+        "female",
+        "remote"
+      ],
+      "person": {
+        "group": "Banker",
+        "face": 15,
+        "gender": "female",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "queen",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_queen_",
+      "target": "queen_akorithi",
+      "parameters": [
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "Queen_Akorithi",
+        "atHome": true
+      }
+    },
+    {
+      "name": "contact2",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_contact2_",
+      "target": "local_3.0",
+      "parameters": [
+        "face",
+        "1",
+        "group",
+        "remote"
+      ],
+      "person": {
+        "group": "Local_3.0",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "tavern",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_tavern_",
+      "target": "tavern",
+      "placeScope": "remote",
+      "sites": [
+        "tavern"
+      ]
+    },
+    {
+      "name": "sentinel",
+      "kind": "place",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_sentinel_",
+      "target": "sentinelcastle4",
+      "placeScope": "permanent",
+      "sites": [
+        "sentinelcastle4"
+      ]
+    },
+    {
+      "name": "safehouse",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_safehouse_",
+      "target": "house4",
+      "placeScope": "remote",
+      "sites": [
+        "house4"
+      ]
+    },
+    {
+      "name": "guards",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_guards_",
+      "target": "spellsword",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.01",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.01_",
+      "target": "spellsword",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "s.00",
+      "counts": "hours",
+      "minimumSeconds": 2700000,
+      "maximumSeconds": 8100000,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027s.00\u0027 for \u0027Lord K\u0027avar Quest Part II\u0027 is due.",
+      "opens": [
+        "readletter"
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "letter"
+          ],
+          "messageId": 1070,
+          "step": 1
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "guards",
+            "sentinel"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "contact1",
+            "tavern"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "traitor",
+            "sentinel"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "firsttimer",
+      "counts": "hours",
+      "minimumSeconds": 604800,
+      "maximumSeconds": 1209600,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027firsttimer\u0027 for \u0027Lord K\u0027avar Quest Part II\u0027 is due.",
+      "actions": [
+        {
+          "kind": "notify-step-came"
+        }
+      ]
+    },
+    {
+      "name": "executiondelay",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027executiondelay\u0027 for \u0027Lord K\u0027avar Quest Part II\u0027 is due.",
+      "actions": [
+        {
+          "kind": "notify-step-came"
+        }
+      ]
+    },
+    {
+      "name": "escapetime",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Lord K\u0027avar Quest Part II\u0027 (escapetime) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1051
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "goclock",
+        "s.02",
+        "s.03",
+        "greklith",
+        "s.05",
+        "s.06",
+        "s.08",
+        "s.08a"
+      ],
+      "starts": [
+        "s.00"
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "goclock",
+      "atFirst": false,
+      "on": [
+        "inventory-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "have-item",
+          "symbol": "letter"
+        }
+      ],
+      "starts": [
+        "firsttimer"
+      ],
+      "needs": "have-item(letter)"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "contact1"
+        }
+      ],
+      "starts": [
+        "executiondelay"
+      ],
+      "stops": [
+        "firsttimer"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1021,
+          "step": 1
+        },
+        {
+          "kind": "say",
+          "messageId": 1040
+        }
+      ],
+      "needs": "clicked-npc(contact1)"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "traitor"
+        }
+      ],
+      "starts": [
+        "escapetime"
+      ],
+      "stops": [
+        "executiondelay"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1022,
+          "step": 2
+        },
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "traitor"
+          ]
+        },
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "contact1"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1041
+        },
+        {
+          "kind": "add-face",
+          "targets": [
+            "traitor",
+            "person"
+          ]
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "queen"
+          ],
+          "step": -20
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "contact2",
+            "safehouse"
+          ]
+        }
+      ],
+      "needs": "clicked-npc(traitor)"
+    },
+    {
+      "name": "greklith",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "guards"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.01"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 120,
+            "maximumGroups": 5,
+            "chance": 50,
+            "send": false
+          }
+        },
+        {
+          "kind": "say",
+          "messageId": 1050
+        }
+      ],
+      "needs": "injured-foe(guards)"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "contact2"
+        }
+      ],
+      "needs": "clicked-npc(contact2)"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.03"
+            },
+            {
+              "op": "and",
+              "step": "s.05"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "drop-face",
+          "targets": [
+            "traitor",
+            "person"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "executiondelay"
+            },
+            {
+              "op": "and-not",
+              "step": "s.03"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "rumor",
+          "messageId": 1060
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.08a",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "firsttimer"
+            },
+            {
+              "op": "and-not",
+              "step": "s.03"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "rumor",
+          "messageId": 1060
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "readletter",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "letter"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1020,
+          "step": 0
+        }
+      ],
+      "needs": "item-used(letter)"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1004,
       "lines": [
-        "<ce>                   %pcf, you saved my life when most",
-        "<ce>                 of my supposed friends abandoned me.",
-        "<ce>                  I am in your debt. My resources are",
-        "<ce>               not what they once were, but accept this",
-        "<ce>             _gold_ gold as a small token of my gratitude."
+        "\u003Cce\u003E                   %pcf, you saved my life when most",
+        "\u003Cce\u003E                 of my supposed friends abandoned me.",
+        "\u003Cce\u003E                  I am in your debt. My resources are",
+        "\u003Cce\u003E               not what they once were, but accept this",
+        "\u003Cce\u003E             _gold_ gold as a small token of my gratitude."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "<ce>   One of _queen_'s high lords was arrested for treason. His friends",
-        "<ce>    are pleading for mercy, but the Queen has already scheduled his",
-        "<ce>                            execution date."
+        "\u003Cce\u003E   One of _queen_\u0027s high lords was arrested for treason. His friends",
+        "\u003Cce\u003E    are pleading for mercy, but the Queen has already scheduled his",
+        "\u003Cce\u003E                            execution date."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "<ce> They say that _traitor_ escaped from the dungeon of Castle Sentinel,",
-        "<ce> right from under the noses of _queen_'s guards. She must be furious!"
+        "\u003Cce\u003E They say that _traitor_ escaped from the dungeon of Castle Sentinel,",
+        "\u003Cce\u003E right from under the noses of _queen_\u0027s guards. She must be furious!"
       ]
     },
     {
@@ -57,7 +706,7 @@
       "lines": [
         "%qdt:",
         " I have rescued _traitor_ from",
-        " Castle Sentinel's dungeon, and",
+        " Castle Sentinel\u0027s dungeon, and",
         " am taking him to _safehouse_",
         " in __safehouse_, ____safehouse_,",
         " where we will meet an ally",
@@ -75,328 +724,84 @@
         " possible. This is a matter of life or death!",
         " Find me within =firsttimer_ days!",
         " ",
-        "<ce>                              _contact1_"
+        "\u003Cce\u003E                              _contact1_"
       ]
     },
     {
       "id": 1040,
       "lines": [
-        "<ce>                     %pcn? You are my last hope!",
-        "<ce>                    _traitor_'s friends and allies",
-        "<ce>                    have all proven faithless after",
-        "<ce>                     he was arrested by the tyrant",
-        "<ce>                     _queen_ on trumped-up charges",
-        "<ce>                     of treason. He is now locked",
-        "<ce>                       in the dungeons of Castle",
-        "<ce>                     Sentinel, awaiting execution.",
-        "<ce>                    Please, if you have any regard",
-        "<ce>                 for the man, rescue him from certain",
-        "<ce>                  death. He often spoke of your skill",
-        "<ce>                 and bravery. I know you will help us.",
-        "<ce>                  He has only =executiondelay_ days to live! Hurry!"
+        "\u003Cce\u003E                     %pcn? You are my last hope!",
+        "\u003Cce\u003E                    _traitor_\u0027s friends and allies",
+        "\u003Cce\u003E                    have all proven faithless after",
+        "\u003Cce\u003E                     he was arrested by the tyrant",
+        "\u003Cce\u003E                     _queen_ on trumped-up charges",
+        "\u003Cce\u003E                     of treason. He is now locked",
+        "\u003Cce\u003E                       in the dungeons of Castle",
+        "\u003Cce\u003E                     Sentinel, awaiting execution.",
+        "\u003Cce\u003E                    Please, if you have any regard",
+        "\u003Cce\u003E                 for the man, rescue him from certain",
+        "\u003Cce\u003E                  death. He often spoke of your skill",
+        "\u003Cce\u003E                 and bravery. I know you will help us.",
+        "\u003Cce\u003E                  He has only =executiondelay_ days to live! Hurry!"
       ]
     },
     {
       "id": 1041,
       "lines": [
-        "<ce>                    %oth, am I glad to see you. We",
-        "<ce>                    must get out of here before the",
-        "<ce>                 alarm is raised. I was just plotting",
-        "<ce>                 my escape when you showed up, but no",
-        "<ce>                   need for that now, eh? My strong",
-        "<ce>                  right arm, that's what I've always",
-        "<ce>                   called you. I promise, when I am",
-        "<ce>                  King of Sentinel, you will be there",
-        "<ce>                  at my side, the richest lord of the",
-        "<ce>                    kingdom! Sounds good, eh? Once",
-        "<ce>                  we're clear of pursuit, take me to",
-        "<ce>                    __safehouse_ in ____safehouse_.",
-        "<ce>                       I have a friend there at",
-        "<ce>                     _safehouse_ who will help me",
-        "<ce>                organize the conquest of Sentinel anew.",
-        "<ce>                   Lead on, good %pcn, let us away!",
-        "<ce>                   We have just =escapetime_ days to make the connection."
+        "\u003Cce\u003E                    %oth, am I glad to see you. We",
+        "\u003Cce\u003E                    must get out of here before the",
+        "\u003Cce\u003E                 alarm is raised. I was just plotting",
+        "\u003Cce\u003E                 my escape when you showed up, but no",
+        "\u003Cce\u003E                   need for that now, eh? My strong",
+        "\u003Cce\u003E                  right arm, that\u0027s what I\u0027ve always",
+        "\u003Cce\u003E                   called you. I promise, when I am",
+        "\u003Cce\u003E                  King of Sentinel, you will be there",
+        "\u003Cce\u003E                  at my side, the richest lord of the",
+        "\u003Cce\u003E                    kingdom! Sounds good, eh? Once",
+        "\u003Cce\u003E                  we\u0027re clear of pursuit, take me to",
+        "\u003Cce\u003E                    __safehouse_ in ____safehouse_.",
+        "\u003Cce\u003E                       I have a friend there at",
+        "\u003Cce\u003E                     _safehouse_ who will help me",
+        "\u003Cce\u003E                organize the conquest of Sentinel anew.",
+        "\u003Cce\u003E                   Lead on, good %pcn, let us away!",
+        "\u003Cce\u003E                   We have just =escapetime_ days to make the connection."
       ]
     },
     {
       "id": 1050,
       "lines": [
-        "<ce>                      Raise the alarm! _traitor_",
-        "<ce>                  is escaping! =guards_, come quick!"
+        "\u003Cce\u003E                      Raise the alarm! _traitor_",
+        "\u003Cce\u003E                  is escaping! =guards_, come quick!"
       ]
     },
     {
       "id": 1051,
       "lines": [
-        "<ce>                      _traitor_ clasps your hand,",
-        "<ce>                          and says earnestly:",
-        "<ce>                                    ",
-        "<ce>                   \"I thank you for rescuing me from",
-        "<ce>                    that black pit of despair, but",
-        "<ce>               I will have to part ways with you here.\""
+        "\u003Cce\u003E                      _traitor_ clasps your hand,",
+        "\u003Cce\u003E                          and says earnestly:",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                   \u0022I thank you for rescuing me from",
+        "\u003Cce\u003E                    that black pit of despair, but",
+        "\u003Cce\u003E               I will have to part ways with you here.\u0022"
       ]
     },
     {
       "id": 1060,
       "lines": [
-        "<ce>   Did you hear that _traitor_ of Sentinel was executed for treason?",
-        "<ce>Apparently it was quite a spectacle -- they hanged him in the public square",
-        "<ce>                     in front of _queen_'s Castle.",
-        "                                     <--->",
-        "<ce>   _traitor_ of Sentinel was hanged for treason. They say he pleaded",
-        "<ce>             for his life quite shamefully before he died."
+        "\u003Cce\u003E   Did you hear that _traitor_ of Sentinel was executed for treason?",
+        "\u003Cce\u003EApparently it was quite a spectacle -- they hanged him in the public square",
+        "\u003Cce\u003E                     in front of _queen_\u0027s Castle.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E   _traitor_ of Sentinel was hanged for treason. They say he pleaded",
+        "\u003Cce\u003E             for his life quite shamefully before he died."
       ]
     },
     {
       "id": 1070,
       "lines": [
-        "<ce>                   A courier shouts at you to wait.",
-        "<ce>                       \"%pcn, right? This letter",
-        "<ce>                        is for you. Gotta go.\""
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 145,
-      "lines": [
-        "Item _letter_ letter used 1030"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 146,
-      "lines": [
-        "Item _gold_ gold"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 148,
-      "lines": [
-        "Person _traitor_ face 1 named Lord_K'avar"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 149,
-      "lines": [
-        "Person _contact1_ face 15 group Banker female remote"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 150,
-      "lines": [
-        "Person _queen_ named Queen_Akorithi atHome"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 151,
-      "lines": [
-        "Person _contact2_ face 1 group Local_3.0 remote"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 153,
-      "lines": [
-        "Place _tavern_ remote tavern"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 154,
-      "lines": [
-        "Place _sentinel_ permanent SentinelCastle4"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 155,
-      "lines": [
-        "Place _safehouse_ remote house4"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 157,
-      "lines": [
-        "Clock _S.00_ 31.06:00 93.18:00"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 158,
-      "lines": [
-        "Clock _firsttimer_ 7.00:00 14.00:00"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 160,
-      "lines": [
-        "Clock _executiondelay_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 161,
-      "lines": [
-        "Clock _escapetime_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 163,
-      "lines": [
-        "Foe _guards_ is Spellsword"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 164,
-      "lines": [
-        "Foe _F.01_ is Spellsword"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 167,
-      "lines": [
-        "start timer _S.00_ ",
-        "have _letter_ set _goclock_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 170,
-      "lines": [
-        "_goclock_ task:",
-        "start timer _firsttimer_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 173,
-      "lines": [
-        "_S.00_ task:",
-        "_letter_ used do _readletter_ ",
-        "give pc _letter_ notify 1070 ",
-        "place foe _guards_ at _sentinel_ ",
-        "place npc _contact1_ at _tavern_ ",
-        "place npc _traitor_ at _sentinel_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 180,
-      "lines": [
-        "variable _executiondelay_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 181,
-      "lines": [
-        "variable _firsttimer_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 182,
-      "lines": [
-        "_S.02_ task:",
-        "clicked npc _contact1_ ",
-        "log 1021 step 1 ",
-        "say 1040 ",
-        "start timer _executiondelay_ ",
-        "stop timer _firsttimer_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 189,
-      "lines": [
-        "_S.03_ task:",
-        "clicked npc _traitor_ ",
-        "start timer _escapetime_ ",
-        "log 1022 step 2 ",
-        "hide npc _traitor_ ",
-        "hide npc _contact1_ ",
-        "say 1041 ",
-        "add _traitor_ face ",
-        "change repute with _queen_ by -20",
-        "place npc _contact2_ at _safehouse_ ",
-        "stop timer _executiondelay_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 201,
-      "lines": [
-        "_greklith_ task:",
-        "injured _guards_ ",
-        "create foe _F.01_ every 2 minutes 5 times with 50% success ",
-        "say 1050 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 206,
-      "lines": [
-        "_S.05_ task:",
-        "clicked npc _contact2_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 209,
-      "lines": [
-        "_S.06_ task:",
-        "when _S.03_ and _S.05_ ",
-        "give pc _gold_ ",
-        "drop _traitor_ face ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 216,
-      "lines": [
-        "_S.08_ task:",
-        "when _executiondelay_ and not _S.03_ ",
-        "rumor mill 1060 ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 221,
-      "lines": [
-        "_S.08a_ task:",
-        "when _firsttimer_ and not _S.03_ ",
-        "rumor mill 1060 ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 226,
-      "lines": [
-        "_escapetime_ task:",
-        "say 1051 ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 230,
-      "lines": [
-        "_readletter_ task:",
-        "log 1020 step 0 "
+        "\u003Cce\u003E                   A courier shouts at you to wait.",
+        "\u003Cce\u003E                       \u0022%pcn, right? This letter",
+        "\u003Cce\u003E                        is for you. Gotta go.\u0022"
       ]
     }
   ]

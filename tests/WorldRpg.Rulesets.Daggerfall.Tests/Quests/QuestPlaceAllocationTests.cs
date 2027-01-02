@@ -175,7 +175,9 @@ public sealed class QuestPlaceAllocationTests
     {
         JsonArray root = TestPayload.QuestRecords();
         root.Add(JsonNode.Parse("""
-            {"name":"allocation","displayName":"","sourceFile":"allocation.txt","messages":[],"blocks":[{"kind":"place","firstLine":1,"lines":["Place _house_ local house"]}]}
+            {"format":"worlds-quest.v1","name":"allocation","displayName":"","sourceFile":"allocation.txt","ends":["completed"],"nothingEnd":"completed",
+             "parts":[{"name":"house","kind":"place","atFirst":true,"shared":false,"mayLack":false,"canBeLost":false,"on":[],"sourceSpelling":"_house_","target":"house","placeScope":"local","sites":["house"]}],
+             "limits":[],"waits":[{"name":"begin","atFirst":true,"on":[],"repeats":false,"retriggers":false,"when":[],"actions":[]}],"reminders":[],"globals":[],"messages":[]}
             """));
         return TestPayload.WithQuests(root);
     }

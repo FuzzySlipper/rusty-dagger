@@ -1,69 +1,325 @@
 {
+  "format": "worlds-quest.v1",
   "name": "R0C20Y07",
   "displayName": "The Lost Sapphire",
   "sourceFile": "R0C20Y07.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_reward_",
+      "target": "magic_item",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "item",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_item_",
+      "target": "sapphire",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "face",
+        "112",
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "face": 112,
+        "atHome": false
+      }
+    },
+    {
+      "name": "qgfriend",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgfriend_",
+      "target": "local_3.0",
+      "parameters": [
+        "group",
+        "remote"
+      ],
+      "person": {
+        "group": "Local_3.0",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "itemdung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_itemdung_",
+      "target": "dungeon13",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon13"
+      ]
+    },
+    {
+      "name": "giant",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_giant_",
+      "target": "giant",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 2,
+      "maxRange": 5,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Lost Sapphire\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "item"
+          ]
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "qgfriend"
+          ],
+          "step": -10
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "pcgetsgold",
+        "pchasitem"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "itemdung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "give-item",
+          "targets": [
+            "item",
+            "giant"
+          ]
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "giant",
+            "itemdung"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "item",
+            "qgfriend"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "pchasitem",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "item"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1011
+        },
+        {
+          "kind": "create-npc",
+          "targets": [
+            "qgfriend"
+          ]
+        }
+      ],
+      "needs": "clicked-item(item)"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>             I have a friend, a potential ally, who is in",
-        "<ce>             need of discreet assistance. It's a relatively",
-        "<ce>               simple salvage operation, one for which my",
-        "<ce>              friend would happily pay very handsomely and",
-        "<ce>              I would greatly appreciate. It will need to",
-        "<ce>             be accomplished very soon, within =1stparton_",
-        "<ce>            days. I'll go into detail, if you're interested."
+        "\u003Cce\u003E             I have a friend, a potential ally, who is in",
+        "\u003Cce\u003E             need of discreet assistance. It\u0027s a relatively",
+        "\u003Cce\u003E               simple salvage operation, one for which my",
+        "\u003Cce\u003E              friend would happily pay very handsomely and",
+        "\u003Cce\u003E              I would greatly appreciate. It will need to",
+        "\u003Cce\u003E             be accomplished very soon, within =1stparton_",
+        "\u003Cce\u003E            days. I\u0027ll go into detail, if you\u0027re interested."
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>           Well, saying no from the beginning is definitely",
-        "<ce>          preferable to saying yes and failing. I am a little",
-        "<ce>                    disappointed, but that'll pass."
+        "\u003Cce\u003E           Well, saying no from the beginning is definitely",
+        "\u003Cce\u003E          preferable to saying yes and failing. I am a little",
+        "\u003Cce\u003E                    disappointed, but that\u0027ll pass."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>           Excellent, I knew you'd help. Now then, my friend",
-        "<ce>                     is _qgfriend_ of ___qgfriend_.",
-        "<ce>        %G has lost a gem, a sapphire, and my spies have tracked",
-        "<ce>                it down to ___itemdung_, of all places.",
-        "<ce>                      _qgfriend_ needs this stone,",
-        "<ce>               because %g borrowed it from a third party.",
-        "<ce>             If it's not in %g3 hands in =1stparton_ days,",
-        "<ce>         well, there will be considerable trouble. Furthermore,",
-        "<ce>         the persons who now possess the stone will, according",
-        "<ce>            to my spy, be vacating ___itemdung_ any day now.",
-        "<ce>           Obviously, you'd best leave immediately to get to",
-        "<ce>          ___qgfriend_ in =1stparton_ days with the sapphire.",
-        "<ce>                    Good luck, %pcf.  Make me proud."
+        "\u003Cce\u003E           Excellent, I knew you\u0027d help. Now then, my friend",
+        "\u003Cce\u003E                     is _qgfriend_ of ___qgfriend_.",
+        "\u003Cce\u003E        %G has lost a gem, a sapphire, and my spies have tracked",
+        "\u003Cce\u003E                it down to ___itemdung_, of all places.",
+        "\u003Cce\u003E                      _qgfriend_ needs this stone,",
+        "\u003Cce\u003E               because %g borrowed it from a third party.",
+        "\u003Cce\u003E             If it\u0027s not in %g3 hands in =1stparton_ days,",
+        "\u003Cce\u003E         well, there will be considerable trouble. Furthermore,",
+        "\u003Cce\u003E         the persons who now possess the stone will, according",
+        "\u003Cce\u003E            to my spy, be vacating ___itemdung_ any day now.",
+        "\u003Cce\u003E           Obviously, you\u0027d best leave immediately to get to",
+        "\u003Cce\u003E          ___qgfriend_ in =1stparton_ days with the sapphire.",
+        "\u003Cce\u003E                    Good luck, %pcf.  Make me proud."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>                     The sapphire, %pcf? Have you",
-        "<ce>                       forgotten something? %oth!"
+        "\u003Cce\u003E                     The sapphire, %pcf? Have you",
+        "\u003Cce\u003E                       forgotten something? %oth!"
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                     Oh, %pcf, you don't know how",
-        "<ce>              relieved I am that you found that sapphire.",
-        "<ce>             I wouldn't even want to think about it if you",
-        "<ce>              hadn't. Here's the finest reward I can give",
-        "<ce>                   you, a _reward_. Please accept it,",
-        "<ce>                        with my sincere thanks."
+        "\u003Cce\u003E                     Oh, %pcf, you don\u0027t know how",
+        "\u003Cce\u003E              relieved I am that you found that sapphire.",
+        "\u003Cce\u003E             I wouldn\u0027t even want to think about it if you",
+        "\u003Cce\u003E              hadn\u0027t. Here\u0027s the finest reward I can give",
+        "\u003Cce\u003E                   you, a _reward_. Please accept it,",
+        "\u003Cce\u003E                        with my sincere thanks."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "Those thieves in ___itemdung_ have some pretty powerful guards.",
-        "<--->",
+        "\u003C---\u003E",
         "_qgfriend_ has been awfully nervous lately."
       ]
     },
@@ -71,15 +327,15 @@
       "id": 1006,
       "lines": [
         "Apparently some powerful wizard has it in for _qgfriend_.",
-        "<--->",
+        "\u003C---\u003E",
         "_questgiver_ has been complaining about the dearth of decent %ra mercenaries."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "Turns out _qgfriend_ didn't steal that gem after all. They found it.",
-        "<--->",
+        "Turns out _qgfriend_ didn\u0027t steal that gem after all. They found it.",
+        "\u003C---\u003E",
         "_qgfriend_ was called a thief, but they found the gem %g supposedly stole."
       ]
     },
@@ -87,17 +343,17 @@
       "id": 1008,
       "lines": [
         "My friend tells me that you got the sapphire. Now, what can I do for you?",
-        "<--->",
-        "I'm glad to see you again. My friend appreciated the little blue gift."
+        "\u003C---\u003E",
+        "I\u0027m glad to see you again. My friend appreciated the little blue gift."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "<ce>                     I'm impressed by your nerve,",
-        "<ce>                          %pcn. You failed the",
-        "<ce>                      quest to retrieve the sapphire,",
-        "<ce>                          and yet you return."
+        "\u003Cce\u003E                     I\u0027m impressed by your nerve,",
+        "\u003Cce\u003E                          %pcn. You failed the",
+        "\u003Cce\u003E                      quest to retrieve the sapphire,",
+        "\u003Cce\u003E                          and yet you return."
       ]
     },
     {
@@ -118,119 +374,6 @@
       "id": 1011,
       "lines": [
         "You have found the sapphire."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 113,
-      "lines": [
-        "Item _reward_ magic_item"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 114,
-      "lines": [
-        "Item _item_ sapphire"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 116,
-      "lines": [
-        "Person _questgiver_ face 112 group Questor"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 117,
-      "lines": [
-        "Person _qgfriend_ group Local_3.0 remote"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 119,
-      "lines": [
-        "Place _itemdung_ remote dungeon13"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 121,
-      "lines": [
-        "Clock _1stparton_ 00:00 0 flag 1 range 2 5"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 123,
-      "lines": [
-        "Clock _2ndparton_ 00:00 0 flag 3 range 1 2"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 125,
-      "lines": [
-        "Foe _giant_ is Giant"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 128,
-      "lines": [
-        "start timer _1stparton_ ",
-        "reveal _itemdung_ ",
-        "log 1010 step 0 ",
-        "give item _item_ to _giant_ ",
-        "place foe _giant_ at _itemdung_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 134,
-      "lines": [
-        "_pcgetsgold_ task:",
-        "toting _item_ and _qgfriend_ clicked ",
-        "give pc _reward_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 140,
-      "lines": [
-        "variable _queston_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 141,
-      "lines": [
-        "_pchasitem_ task:",
-        "clicked item _item_ ",
-        "say 1011 ",
-        "create npc _qgfriend_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 146,
-      "lines": [
-        "_1stparton_ task:",
-        "make _item_ permanent ",
-        "change repute with _qgfriend_ by -10 ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 151,
-      "lines": [
-        "variable _2ndparton_"
       ]
     }
   ]

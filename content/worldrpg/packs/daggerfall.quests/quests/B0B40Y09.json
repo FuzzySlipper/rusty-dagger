@@ -1,47 +1,283 @@
 {
+  "format": "worlds-quest.v1",
   "name": "B0B40Y09",
   "displayName": "Killing a Giant",
   "sourceFile": "B0B40Y09.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "local",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_local_",
+      "target": "resident2",
+      "parameters": [
+        "face",
+        "207",
+        "group",
+        "female",
+        "local"
+      ],
+      "person": {
+        "group": "Resident2",
+        "face": 207,
+        "gender": "female",
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "dungeon",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_dungeon_",
+      "target": "dungeon13",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon13"
+      ]
+    },
+    {
+      "name": "monster",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster_",
+      "target": "giant",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "2dung",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": true,
+      "why": "The deadline for \u0027Killing a Giant\u0027 (2dung) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.01",
+        "success"
+      ],
+      "starts": [
+        "2dung"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "dungeon"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "monster",
+            "dungeon"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "monster",
+          "messageId": 1011,
+          "count": 1
+        }
+      ],
+      "needs": "killed-foe(monster)"
+    },
+    {
+      "name": "success",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.01"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "nothing"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "local"
+          ],
+          "step": 4
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.01"
+        }
+      ]
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                      I've just gotten word of a",
-        "<ce>                      _monster_ raiding farms and",
-        "<ce>                       devouring cattle. My name?",
-        "<ce>                       A thousand apologies %pcf.",
-        "<ce>                        I am _qgiver_. Will you",
-        "<ce>                         go slay the _monster_?"
+        "\u003Cce\u003E                      I\u0027ve just gotten word of a",
+        "\u003Cce\u003E                      _monster_ raiding farms and",
+        "\u003Cce\u003E                       devouring cattle. My name?",
+        "\u003Cce\u003E                       A thousand apologies %pcf.",
+        "\u003Cce\u003E                        I am _qgiver_. Will you",
+        "\u003Cce\u003E                         go slay the _monster_?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                     Where are the noble knights?",
-        "<ce>                      Have they all vanished from",
-        "<ce>                           %reg? Begone %pcn."
+        "\u003Cce\u003E                     Where are the noble knights?",
+        "\u003Cce\u003E                      Have they all vanished from",
+        "\u003Cce\u003E                           %reg? Begone %pcn."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                     The _monster_ has made a den",
-        "<ce>                         out of ___dungeon_. Go",
-        "<ce>                        there and kill him. You",
-        "<ce>                      might find other _monster_s",
-        "<ce>                     there. Kill them if you must,",
-        "<ce>                       but be sure to get the one",
-        "<ce>                       with the bear claw branded",
-        "<ce>                      on his arm. I can only give",
-        "<ce>                           you =2dung_ days."
+        "\u003Cce\u003E                     The _monster_ has made a den",
+        "\u003Cce\u003E                         out of ___dungeon_. Go",
+        "\u003Cce\u003E                        there and kill him. You",
+        "\u003Cce\u003E                      might find other _monster_s",
+        "\u003Cce\u003E                     there. Kill them if you must,",
+        "\u003Cce\u003E                       but be sure to get the one",
+        "\u003Cce\u003E                       with the bear claw branded",
+        "\u003Cce\u003E                      on his arm. I can only give",
+        "\u003Cce\u003E                           you =2dung_ days."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                     Now you are a true _monster_",
-        "<ce>                       killer, %pcf! And to think",
-        "<ce>                       I got to shake your hand."
+        "\u003Cce\u003E                     Now you are a true _monster_",
+        "\u003Cce\u003E                       killer, %pcf! And to think",
+        "\u003Cce\u003E                       I got to shake your hand."
       ]
     },
     {
@@ -88,108 +324,10 @@
     {
       "id": 1011,
       "lines": [
-        "<ce>                     A bear claw brand is clearly",
-        "<ce>                      visible on the upper arm of",
-        "<ce>                      the _monster_. This must be",
-        "<ce>                       the one _qgiver_ spoke of."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 88,
-      "lines": [
-        "Item _gold_ gold"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 90,
-      "lines": [
-        "Person _qgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 91,
-      "lines": [
-        "Person _local_ face 207 group Resident2 female local"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 93,
-      "lines": [
-        "Place _dungeon_ remote dungeon13"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 95,
-      "lines": [
-        "Clock _2dung_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 97,
-      "lines": [
-        "Foe _monster_ is Giant"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 100,
-      "lines": [
-        "start timer _2dung_ ",
-        "reveal _dungeon_ ",
-        "log 1010 step 0 ",
-        "place foe _monster_ at _dungeon_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 105,
-      "lines": [
-        "_2dung_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 108,
-      "lines": [
-        "_S.01_ task:",
-        "killed 1 _monster_ saying 1011 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 111,
-      "lines": [
-        "_S.02_ task:",
-        "clicked npc _qgiver_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 114,
-      "lines": [
-        "_success_ task:",
-        "when _S.02_ and _S.01_ ",
-        "give pc nothing",
-        "change repute with _local_ by +4 ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 120,
-      "lines": [
-        "_clearclick_ task:",
-        "when _S.02_ and not _S.01_ ",
-        "clear _S.02_ _clearclick_ "
+        "\u003Cce\u003E                     A bear claw brand is clearly",
+        "\u003Cce\u003E                      visible on the upper arm of",
+        "\u003Cce\u003E                      the _monster_. This must be",
+        "\u003Cce\u003E                       the one _qgiver_ spoke of."
       ]
     }
   ]

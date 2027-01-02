@@ -77,10 +77,12 @@ internal sealed class DaggerfallBookNotebook
     private sealed class BookJournalRules(DaggerfallBookNotebook owner) : IJournalRules
     {
         public int MostLetters => 2048;
-        public IReadOnlyList<string> Headings { get; } = ["Books"];
+        public IReadOnlyList<string> Headings { get; } = ["Active Quests", "Finished Quests", "Relations", "Books"];
 
         public Text? Find(string id)
         {
+            if (owner._extraTexts.TryGetValue(id, out Text? extra))
+                return extra;
             if (id.StartsWith("book:", StringComparison.Ordinal)
                 && int.TryParse(id.AsSpan("book:".Length), out int bookId)
                 && owner._books.TryGetValue(bookId, out DaggerfallReadableBook? book))
@@ -96,6 +98,8 @@ internal sealed class DaggerfallBookNotebook
     private readonly DaggerfallDefinitions definitions;
     private readonly DaggerfallTextResolver text;
     private readonly Dictionary<int, DaggerfallReadableBook> _books = [];
+    private readonly Dictionary<string, Text> _extraTexts = new(StringComparer.Ordinal);
+    private readonly List<string> _extraTextOrder = [];
     private readonly List<DaggerfallUserNote> _notes = [];
     private readonly BookJournalRules _journalRules;
     private Journal _worldsJournal;
@@ -122,10 +126,41 @@ internal sealed class DaggerfallBookNotebook
 
     internal IReadOnlyList<DaggerfallUserNote> Notes => _notes;
 
+    /// <summary>Synchronizes read-only quest and social texts into the shared Rusty Worlds <see cref="Journal"/>.</summary>
+    internal void SyncEntries(IReadOnlyList<Text> entries)
+    {
+        ArgumentNullException.ThrowIfNull(entries);
+        bool shapeChanged = entries.Count != _extraTextOrder.Count;
+        if (!shapeChanged)
+        {
+            for (int i = 0; i < entries.Count; i++)
+            {
+                if (!string.Equals(_extraTextOrder[i], entries[i].Id, StringComparison.Ordinal))
+                {
+                    shapeChanged = true;
+                    break;
+                }
+            }
+        }
+        _extraTexts.Clear();
+        _extraTextOrder.Clear();
+        foreach (Text entry in entries)
+        {
+            _extraTexts[entry.Id] = entry;
+            _extraTextOrder.Add(entry.Id);
+        }
+        if (shapeChanged)
+            RebuildWorldsJournal();
+    }
+
     private void RebuildWorldsJournal()
     {
         bool wasOpen = _worldsJournalView.IsOpen;
-        List<WasRead> read = [.. _books.Keys.Order().Select(id => new WasRead($"book:{id}", 0))];
+        List<WasRead> read =
+        [
+            .. _extraTextOrder.Select(id => new WasRead(id, 0)),
+            .. _books.Keys.Order().Select(id => new WasRead($"book:{id}", 0)),
+        ];
         List<Note> notes = [];
         int last = 0;
         for (int i = 0; i < _notes.Count; i++)

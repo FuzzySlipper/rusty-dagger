@@ -1,25 +1,8 @@
-using System.Text.RegularExpressions;
-
 namespace WorldRpg.Rulesets.Daggerfall;
-
-internal static partial class DaggerfallQuestTaskCompiler
-{
-    private static readonly Regex DialogueLink = Header(@"^(?<verb>add\s+dialog|dialog\s+link)\s+for(?:\s+location\s+(?<location>[a-zA-Z0-9_.-]+))?(?:\s+person\s+(?<person>[a-zA-Z0-9_.-]+))?(?:\s+item\s+(?<item>[a-zA-Z0-9_.-]+))?$");
-    private static DaggerfallQuestTaskOperation? CompileDialogueLink(string line, int sourceLine)
-    {
-        var match = DialogueLink.Match(line);
-        if (!match.Success) return null;
-        var targets = new List<string>();
-        foreach (string kind in new[] { "location", "person", "item" })
-            if (match.Groups[kind].Success) { targets.Add(kind); targets.Add(Canonical(match.Groups[kind].Value)); }
-        return targets.Count == 0 ? null : new(match.Groups["verb"].Value.StartsWith("add", StringComparison.OrdinalIgnoreCase)
-            ? DaggerfallQuestTaskOperationKind.AddDialog : DaggerfallQuestTaskOperationKind.DialogLink, sourceLine, line, targets.ToArray(), [], null);
-    }
-}
 
 internal sealed partial class DaggerfallQuestInstances
 {
-    void IDaggerfallQuestTaskLifecycle.DialogueLink(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation)
+    private void DialogueLink(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation)
     {
         var selected = new List<DaggerfallQuestResourceState>();
         for (int index = 0; index < operation.Targets.Length; index += 2)

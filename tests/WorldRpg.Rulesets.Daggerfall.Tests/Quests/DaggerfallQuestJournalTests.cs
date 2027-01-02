@@ -114,26 +114,29 @@ public sealed class DaggerfallQuestJournalTests
     {
         JsonArray quests = TestPayload.QuestRecords();
         quests.Add(JsonNode.Parse("""
-            {"name":"timed","displayName":"Timed errand","sourceFile":"timed.txt","messages":[{"id":10,"lines":["Bring the ring within =limit_ days."]},{"id":11,"lines":["The ring is in the crypt."]}],
-             "blocks":[{"kind":"clock","firstLine":1,"lines":["clock _limit_ 2.00:00"],"global":null},
-                       {"kind":"clock","firstLine":2,"lines":["clock _hidden_ 1.00:00"],"global":null},
-                       {"kind":"task","firstLine":3,"lines":["_limit_ task:","end quest"],"global":null},
-                       {"kind":"task","firstLine":5,"lines":["_hidden_ task:","end quest"],"global":null},
-                       {"kind":"headless","firstLine":7,"lines":["log 10 step 0","log 11 step 1","start timer _limit_","start timer _hidden_"],"global":null}]}
+            {"format":"worlds-quest.v1","name":"timed","displayName":"Timed errand","sourceFile":"timed.txt","ends":["expired"],"nothingEnd":"expired","parts":[],
+             "limits":[
+               {"name":"limit","counts":"hours","minimumSeconds":172800,"maximumSeconds":172800,"flag":0,"minRange":0,"maxRange":0,"usesTravelDuration":false,"isDestinationClock":false,"why":"Limit.","ends":"expired","actions":[]},
+               {"name":"hidden","counts":"hours","minimumSeconds":86400,"maximumSeconds":86400,"flag":0,"minRange":0,"maxRange":0,"usesTravelDuration":false,"isDestinationClock":false,"why":"Hidden.","ends":"expired","actions":[]}
+             ],
+             "waits":[{"name":"begin","atFirst":true,"on":[],"repeats":false,"retriggers":false,"when":[],"starts":["limit","hidden"],"actions":[{"kind":"journal","messageId":10,"step":0},{"kind":"journal","messageId":11,"step":1}]}],
+             "reminders":[],"globals":[],"messages":[{"id":10,"lines":["Bring the ring within =limit_ days."]},{"id":11,"lines":["The ring is in the crypt."]}]}
             """));
         quests.Add(JsonNode.Parse("""
-            {"name":"plain","displayName":"","sourceFile":"plain.txt","messages":[{"id":10,"lines":["Speak to the smith."]}],
-             "blocks":[{"kind":"clock","firstLine":1,"lines":["clock _limit_ 1.00:00"],"global":null},
-                       {"kind":"task","firstLine":2,"lines":["_limit_ task:","end quest"],"global":null},
-                       {"kind":"headless","firstLine":4,"lines":["log 10 step 0","start timer _limit_"],"global":null}]}
+            {"format":"worlds-quest.v1","name":"plain","displayName":"","sourceFile":"plain.txt","ends":["expired"],"nothingEnd":"expired","parts":[],
+             "limits":[{"name":"limit","counts":"hours","minimumSeconds":86400,"maximumSeconds":86400,"flag":0,"minRange":0,"maxRange":0,"usesTravelDuration":false,"isDestinationClock":false,"why":"Limit.","ends":"expired","actions":[]}],
+             "waits":[{"name":"begin","atFirst":true,"on":[],"repeats":false,"retriggers":false,"when":[],"starts":["limit"],"actions":[{"kind":"journal","messageId":10,"step":0}]}],
+             "reminders":[],"globals":[],"messages":[{"id":10,"lines":["Speak to the smith."]}]}
             """));
         quests.Add(JsonNode.Parse("""
-            {"name":"short","displayName":"Short errand","sourceFile":"short.txt","messages":[{"id":10,"lines":["The errand is done."]}],
-             "blocks":[{"kind":"headless","firstLine":1,"lines":["log 10 step 0","end quest"],"global":null}]}
+            {"format":"worlds-quest.v1","name":"short","displayName":"Short errand","sourceFile":"short.txt","ends":["completed"],"nothingEnd":"completed","parts":[],"limits":[],
+             "waits":[{"name":"begin","atFirst":true,"on":[],"repeats":false,"retriggers":false,"when":[],"ends":"completed","actions":[{"kind":"journal","messageId":10,"step":0}]}],
+             "reminders":[],"globals":[],"messages":[{"id":10,"lines":["The errand is done."]}]}
             """));
         quests.Add(JsonNode.Parse("""
-            {"name":"silent","displayName":"Silent errand","sourceFile":"silent.txt","messages":[],
-             "blocks":[{"kind":"headless","firstLine":1,"lines":["end quest"],"global":null}]}
+            {"format":"worlds-quest.v1","name":"silent","displayName":"Silent errand","sourceFile":"silent.txt","ends":["completed"],"nothingEnd":"completed","parts":[],"limits":[],
+             "waits":[{"name":"begin","atFirst":true,"on":[],"repeats":false,"retriggers":false,"when":[],"ends":"completed","actions":[]}],
+             "reminders":[],"globals":[],"messages":[]}
             """));
         return TestPayload.WithQuests(quests);
     }

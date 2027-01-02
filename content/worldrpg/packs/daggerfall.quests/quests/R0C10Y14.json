@@ -1,71 +1,252 @@
 {
+  "format": "worlds-quest.v1",
   "name": "R0C10Y14",
   "displayName": "Forgotten Equipment",
   "sourceFile": "R0C10Y14.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_reward_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "item",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_item_",
+      "target": "magic_item",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "contact",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_contact_",
+      "target": "local_3.0",
+      "parameters": [
+        "group",
+        "remote"
+      ],
+      "person": {
+        "group": "Local_3.0",
+        "scope": "remote",
+        "atHome": false
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "queston",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 1,
+      "maxRange": 4,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Forgotten Equipment\u0027 (queston) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "item"
+          ]
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "questgiver"
+          ],
+          "step": -20
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "pcgetsgold"
+      ],
+      "starts": [
+        "queston"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "item"
+          ]
+        },
+        {
+          "kind": "create-npc",
+          "targets": [
+            "contact"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "item",
+            "contact"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                  Are you by any chance available for",
-        "<ce>                  a little assignment that should not",
-        "<ce>                   take you any time at all and will",
-        "<ce>                 make you _reward_ gold pieces richer?"
+        "\u003Cce\u003E                  Are you by any chance available for",
+        "\u003Cce\u003E                  a little assignment that should not",
+        "\u003Cce\u003E                   take you any time at all and will",
+        "\u003Cce\u003E                 make you _reward_ gold pieces richer?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                               No? Pity."
+        "\u003Cce\u003E                               No? Pity."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                      %oth, that's grand. I have",
-        "<ce>                    a rather dimwitted associate of",
-        "<ce>                     mine who left on an assignment",
-        "<ce>                          without %g3 _item_.",
-        "<ce>                    I need it rushed to ___contact_",
-        "<ce>                    straight away. There's a little",
-        "<ce>                     place there called __contact_",
-        "<ce>                     where you can find a =contact_",
-        "<ce>                            named _contact_.",
-        "<ce>                          Give %g2 the _item_",
-        "<ce>                   and %g will give you the _reward_",
-        "<ce>                      gold pieces. One final note,",
-        "<ce>                     %g will be leaving __contact_",
-        "<ce>                       in =queston_ days with or",
-        "<ce>                          without the _item_,",
-        "<ce>                     so you'd best be on your way."
+        "\u003Cce\u003E                      %oth, that\u0027s grand. I have",
+        "\u003Cce\u003E                    a rather dimwitted associate of",
+        "\u003Cce\u003E                     mine who left on an assignment",
+        "\u003Cce\u003E                          without %g3 _item_.",
+        "\u003Cce\u003E                    I need it rushed to ___contact_",
+        "\u003Cce\u003E                    straight away. There\u0027s a little",
+        "\u003Cce\u003E                     place there called __contact_",
+        "\u003Cce\u003E                     where you can find a =contact_",
+        "\u003Cce\u003E                            named _contact_.",
+        "\u003Cce\u003E                          Give %g2 the _item_",
+        "\u003Cce\u003E                   and %g will give you the _reward_",
+        "\u003Cce\u003E                      gold pieces. One final note,",
+        "\u003Cce\u003E                     %g will be leaving __contact_",
+        "\u003Cce\u003E                       in =queston_ days with or",
+        "\u003Cce\u003E                          without the _item_,",
+        "\u003Cce\u003E                     so you\u0027d best be on your way."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>                I've given you the _item_ and told you",
-        "<ce>               where it is to be delivered.  What more is",
-        "<ce>                           there to discuss?"
+        "\u003Cce\u003E                I\u0027ve given you the _item_ and told you",
+        "\u003Cce\u003E               where it is to be delivered.  What more is",
+        "\u003Cce\u003E                           there to discuss?"
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                   Are you from _questgiver_?  %oth,",
-        "<ce>                   my _item_!  About time!  I thought",
-        "<ce>                  I was going to have to leave without",
-        "<ce>                  it.  What took you so long, anyway?",
-        "<ce>                   What, I have to pay you for my own",
-        "<ce>                   _item_?  Very well, if that's what",
-        "<ce>                   _questgiver_ told you.  Now, I've",
-        "<ce>                   wasted enough time.  I must be on",
-        "<ce>                                my way."
+        "\u003Cce\u003E                   Are you from _questgiver_?  %oth,",
+        "\u003Cce\u003E                   my _item_!  About time!  I thought",
+        "\u003Cce\u003E                  I was going to have to leave without",
+        "\u003Cce\u003E                  it.  What took you so long, anyway?",
+        "\u003Cce\u003E                   What, I have to pay you for my own",
+        "\u003Cce\u003E                   _item_?  Very well, if that\u0027s what",
+        "\u003Cce\u003E                   _questgiver_ told you.  Now, I\u0027ve",
+        "\u003Cce\u003E                   wasted enough time.  I must be on",
+        "\u003Cce\u003E                                my way."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "If I had a _item_, I'd sell to that =contact_ in __contact_. Seems desperate.",
-        "<--->",
+        "If I had a _item_, I\u0027d sell to that =contact_ in __contact_. Seems desperate.",
+        "\u003C---\u003E",
         "That =contact_ has been moping around __contact_ for days now."
       ]
     },
@@ -73,7 +254,7 @@
       "id": 1006,
       "lines": [
         "Poor _contact_ -- %g3 delivery never came and %g had to leave without it.",
-        "<--->",
+        "\u003C---\u003E",
         "I wonder what _contact_ was waiting for, anyhow. Some kind of miracle?"
       ]
     },
@@ -81,7 +262,7 @@
       "id": 1007,
       "lines": [
         "_contact_ left __contact_ happy as a harpy. Guess %g got what %g needed.",
-        "<--->",
+        "\u003C---\u003E",
         "_questgiver_ was singing the praises of some %ra mercenary %g hired."
       ]
     },
@@ -89,16 +270,16 @@
       "id": 1008,
       "lines": [
         "Ah, my dear friend. How good of you to return. How are things?",
-        "<--->",
+        "\u003C---\u003E",
         "I was informed that your mission was a success. I do graciously thank you."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "<ce>                   You failed to get to my contact,",
-        "<ce>                  but yet you return to me. Quite odd",
-        "<ce>                               behavior."
+        "\u003Cce\u003E                   You failed to get to my contact,",
+        "\u003Cce\u003E                  but yet you return to me. Quite odd",
+        "\u003Cce\u003E                               behavior."
       ]
     },
     {
@@ -115,87 +296,6 @@
         " ___contact_ in =queston_ days",
         " with or without the _item_,",
         " so I will need to hurry."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 111,
-      "lines": [
-        "Item _reward_ gold"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 112,
-      "lines": [
-        "Item _item_ magic_item"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 114,
-      "lines": [
-        "Person _questgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 115,
-      "lines": [
-        "Person _contact_ group Local_3.0 remote"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 119,
-      "lines": [
-        "Clock _queston_ 00:00 0 flag 1 range 1 4"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 123,
-      "lines": [
-        "start timer _queston_ ",
-        "log 1010 step 0 ",
-        "get item _item_ ",
-        "create npc _contact_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 128,
-      "lines": [
-        "_pcgetsgold_ task:",
-        "toting _item_ and _contact_ clicked ",
-        "give pc _reward_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 133,
-      "lines": [
-        "variable _pchasitem_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 134,
-      "lines": [
-        "_queston_ task:",
-        "make _item_ permanent ",
-        "change repute with _questgiver_ by -20 ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 139,
-      "lines": [
-        "variable _npcclicked_"
       ]
     }
   ]

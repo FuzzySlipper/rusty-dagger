@@ -61,8 +61,7 @@ internal sealed class DaggerfallHudFrames(DaggerfallHudProjection hud, ActorsSta
     DaggerfallSocialJournalProjection? socialJournal = null,
     DaggerfallSpeechBubbles? speechBubbles = null,
     FirstPersonCameraTuning? cameraTuning = null,
-    DaggerfallWorldsUiShells? worldsUi = null,
-    DaggerfallWorldsQuests? worldsQuests = null)
+    DaggerfallWorldsUiShells? worldsUi = null)
 {
     private readonly IReadOnlyDictionary<string, string> _diseaseNames = DaggerfallQuestDiseases.Names(definitions);
 
@@ -86,7 +85,7 @@ internal sealed class DaggerfallHudFrames(DaggerfallHudProjection hud, ActorsSta
             Activation: activation.View,
             Breath: swimming.ReadBreath(actors.Player.Stats.GetStat(StatId.Parse(DaggerfallMechanicsIds.Endurance.Value)).ValueInt,
                 effects.GrantsWaterBreathing(DaggerfallActorIdentity.PlayerEntityId)),
-            Quests: MergeWorldsQuests(DrawnEscorts(quests.ReadPresentation(questTexts.For, time.Calendar)), time.Calendar),
+            Quests: DrawnEscorts(quests.ReadPresentation(questTexts.For, time.Calendar)),
             Notebook: notebook.Read(),
             Transport: DaggerfallTransportProjection.Read(transport, pack.Read(), transportAccess(),
                 ownsShip: property.OwnsShip, wagon: wagon, itemLabel: (key, definition, quantity) => inventoryUi.DescribeItem(key, definition, quantity,
@@ -141,10 +140,6 @@ internal sealed class DaggerfallHudFrames(DaggerfallHudProjection hud, ActorsSta
         return new(aimed.Prompt.Action, string.IsNullOrWhiteSpace(target.Label) ? DaggerfallHudText.TargetName(target.Kind) : target.Label,
             aimed.Prompt.Detail);
     }
-
-    /// <summary>Merges active and finished Rusty Worlds curated quests into the HUD quest journal.</summary>
-    private DaggerfallQuestPresentation MergeWorldsQuests(DaggerfallQuestPresentation presentation, DaggerfallCalendar now) =>
-        worldsQuests is null ? presentation : presentation with { Journal = worldsQuests.AppendJournal(presentation.Journal, now) };
 
     /// <summary>An escort's portrait in the art set drawn: merges ledger <c>WithParty</c> portraits (drivers/companions) alongside quest escorts.</summary>
     private DaggerfallQuestPresentation DrawnEscorts(DaggerfallQuestPresentation escorts)

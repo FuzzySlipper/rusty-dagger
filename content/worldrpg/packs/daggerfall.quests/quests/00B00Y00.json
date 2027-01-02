@@ -1,36 +1,239 @@
 {
+  "format": "worlds-quest.v1",
   "name": "00B00Y00",
   "displayName": "The Price of Knowledge",
   "sourceFile": "00B00Y00.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_reward_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon9",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon9"
+      ]
+    },
+    {
+      "name": "monster",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster_",
+      "target": "nightblade",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Price of Knowledge\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "pcgetsgold",
+        "mondead"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1030,
+          "step": 0
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "monster",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "questgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "mondead"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(questgiver) and step-logic"
+    },
+    {
+      "name": "mondead",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "monster",
+          "messageId": 1031,
+          "count": 1
+        }
+      ],
+      "needs": "killed-foe(monster)"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "questgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "mondead"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>      We have but one rule at the School of Julianos -- knowledge",
-        "<ce>        is to be shared. Unfortunately, we have a former member",
-        "<ce>        of our order who has forsaken this rule and needs to be",
-        "<ce>        punished. If we offered you _reward_ gold pieces, would",
-        "<ce>        you pursue and slay this erstwhile member of our School?"
+        "\u003Cce\u003E      We have but one rule at the School of Julianos -- knowledge",
+        "\u003Cce\u003E        is to be shared. Unfortunately, we have a former member",
+        "\u003Cce\u003E        of our order who has forsaken this rule and needs to be",
+        "\u003Cce\u003E        punished. If we offered you _reward_ gold pieces, would",
+        "\u003Cce\u003E        you pursue and slay this erstwhile member of our School?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>       Disappointing. Well, we'll find someone else doubtlessly."
+        "\u003Cce\u003E       Disappointing. Well, we\u0027ll find someone else doubtlessly."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                      Good. The prodigal one is a",
-        "<ce>                      nightblade called =monster_",
-        "<ce>                who has taken refuge in %g3 laboratory,",
-        "<ce>                      ___mondung_. If you have not",
-        "<ce>             returned in =1stparton_ days with _monster_'s",
-        "<ce>      blood on your hands, we will assume you have failed or have",
-        "<ce>                       joined =monster_ and your",
-        "<ce>        reward will be forfeited to someone who will not fail. I",
-        "<ce>          trust I've made myself clear. Good luck and goodbye."
+        "\u003Cce\u003E                      Good. The prodigal one is a",
+        "\u003Cce\u003E                      nightblade called =monster_",
+        "\u003Cce\u003E                who has taken refuge in %g3 laboratory,",
+        "\u003Cce\u003E                      ___mondung_. If you have not",
+        "\u003Cce\u003E             returned in =1stparton_ days with _monster_\u0027s",
+        "\u003Cce\u003E      blood on your hands, we will assume you have failed or have",
+        "\u003Cce\u003E                       joined =monster_ and your",
+        "\u003Cce\u003E        reward will be forfeited to someone who will not fail. I",
+        "\u003Cce\u003E          trust I\u0027ve made myself clear. Good luck and goodbye."
       ]
     },
     {
@@ -42,16 +245,16 @@
     {
       "id": 1004,
       "lines": [
-        "<ce>                           Very nice, %pcf.",
-        "<ce>              Very nice indeed. Here is your _reward_ gold",
-        "<ce>                  pieces. We are very grateful to you."
+        "\u003Cce\u003E                           Very nice, %pcf.",
+        "\u003Cce\u003E              Very nice indeed. Here is your _reward_ gold",
+        "\u003Cce\u003E                  pieces. We are very grateful to you."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "I hear there's a nightblade in ___mondung_, selling spells for money.",
-        "<--->",
+        "I hear there\u0027s a nightblade in ___mondung_, selling spells for money.",
+        "\u003C---\u003E",
         "Renegade spellcasters are very dangerous. I hope they get that _monster_."
       ]
     },
@@ -59,30 +262,30 @@
       "id": 1006,
       "lines": [
         "=monster_ has supposedly moved on, still selling spells for money.",
-        "<--->",
+        "\u003C---\u003E",
         "I hear the School of Julianos has unleashed the Knights Mentor after someone."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "They finally got that _monster_. You can't have undisciplined mages loose.",
-        "<--->",
+        "They finally got that _monster_. You can\u0027t have undisciplined mages loose.",
+        "\u003C---\u003E",
         "Pity about them catching that _monster_. I hear he had a lot of juicy dirt."
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "<ce>              You're %pcn. Good job with that =monster_,",
-        "<ce>                you remember, the renegade spellcaster?"
+        "\u003Cce\u003E              You\u0027re %pcn. Good job with that =monster_,",
+        "\u003Cce\u003E                you remember, the renegade spellcaster?"
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "<ce>                Hmmph. You really blew that job to slay",
-        "<ce>            the renegade spellcaster =monster_, didn't you?"
+        "\u003Cce\u003E                Hmmph. You really blew that job to slay",
+        "\u003Cce\u003E            the renegade spellcaster =monster_, didn\u0027t you?"
       ]
     },
     {
@@ -100,99 +303,8 @@
     {
       "id": 1031,
       "lines": [
-        "<ce>                       You have slain =monster_.",
-        "<ce>                       The School will be proud."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 94,
-      "lines": [
-        "Item _reward_ gold"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 96,
-      "lines": [
-        "Person _questgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 98,
-      "lines": [
-        "Place _mondung_ remote dungeon9"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 100,
-      "lines": [
-        "Clock _1stparton_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 102,
-      "lines": [
-        "Foe _monster_ is Nightblade"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 105,
-      "lines": [
-        "start timer _1stparton_ ",
-        "reveal _mondung_ ",
-        "log 1030 step 0 ",
-        "place foe _monster_ at _mondung_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 110,
-      "lines": [
-        "_pcgetsgold_ task:",
-        "when _qgclicked_ and _mondead_ ",
-        "give pc _reward_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 115,
-      "lines": [
-        "_mondead_ task:",
-        "killed 1 _monster_ saying 1031 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 118,
-      "lines": [
-        "_qgclicked_ task:",
-        "clicked npc _questgiver_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 121,
-      "lines": [
-        "_1stparton_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 124,
-      "lines": [
-        "_clearclick_ task:",
-        "when _qgclicked_ and not _mondead_",
-        "say 1003 ",
-        "clear _qgclicked_ _clearclick_ "
+        "\u003Cce\u003E                       You have slain =monster_.",
+        "\u003Cce\u003E                       The School will be proud."
       ]
     }
   ]

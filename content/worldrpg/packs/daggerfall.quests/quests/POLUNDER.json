@@ -1,56 +1,251 @@
 {
+  "format": "worlds-quest.v1",
   "name": "POLUNDER",
-  "displayName": "The Rival's Papers",
+  "displayName": "The Rival\u0027s Papers",
   "sourceFile": "POLUNDER.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "papers",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_papers_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1011"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1011"
+      }
+    },
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "hideout",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_hideout_",
+      "target": "house2",
+      "placeScope": "remote",
+      "sites": [
+        "house2"
+      ]
+    }
+  ],
+  "limits": [
+    {
+      "name": "traveltime",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Rival\u0027s Papers\u0027 (traveltime) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "found",
+        "paid"
+      ],
+      "starts": [
+        "traveltime"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "place-item",
+          "targets": [
+            "papers",
+            "hideout"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "found",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "papers"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1005
+        }
+      ],
+      "needs": "clicked-item(papers)"
+    },
+    {
+      "name": "paid",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "papers",
+            "qgiver"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "found"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>      %pcf, _rival_ keeps an agent in _region_, and the",
-        "<ce>      agent keeps papers: names, debts, promises. They",
-        "<ce>      are at __hideout_ in ___hideout_. Bring them to",
-        "<ce>      me within =traveltime_ days and _rival_ will find",
-        "<ce>      its friends in _region_ fewer, and _seat_'s more.",
-        "<ce>      The _gold_ gold is yours for the trouble.",
-        "<ce>",
-        "<ce>      Know this before you answer: this is a political",
-        "<ce>      errand, and those set against _seat_ will think",
-        "<ce>      the less of you for it: _against_.",
-        "<ce>                     Will you do it?"
+        "\u003Cce\u003E      %pcf, _rival_ keeps an agent in _region_, and the",
+        "\u003Cce\u003E      agent keeps papers: names, debts, promises. They",
+        "\u003Cce\u003E      are at __hideout_ in ___hideout_. Bring them to",
+        "\u003Cce\u003E      me within =traveltime_ days and _rival_ will find",
+        "\u003Cce\u003E      its friends in _region_ fewer, and _seat_\u0027s more.",
+        "\u003Cce\u003E      The _gold_ gold is yours for the trouble.",
+        "\u003Cce\u003E",
+        "\u003Cce\u003E      Know this before you answer: this is a political",
+        "\u003Cce\u003E      errand, and those set against _seat_ will think",
+        "\u003Cce\u003E      the less of you for it: _against_.",
+        "\u003Cce\u003E                     Will you do it?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>      Then you were never here, and neither was I."
+        "\u003Cce\u003E      Then you were never here, and neither was I."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>      The papers are at __hideout_ in ___hideout_.",
-        "<ce>      Quietly, if you can. You have =traveltime_ days."
+        "\u003Cce\u003E      The papers are at __hideout_ in ___hideout_.",
+        "\u003Cce\u003E      Quietly, if you can. You have =traveltime_ days."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>      No papers yet, %pcf? _rival_ will not sit still",
-        "<ce>                   for ever."
+        "\u003Cce\u003E      No papers yet, %pcf? _rival_ will not sit still",
+        "\u003Cce\u003E                   for ever."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>      These will do nicely. By the turn of the month",
-        "<ce>      half of _region_ will know what _rival_ promised",
-        "<ce>      whom. Here is your _gold_ gold."
+        "\u003Cce\u003E      These will do nicely. By the turn of the month",
+        "\u003Cce\u003E      half of _region_ will know what _rival_ promised",
+        "\u003Cce\u003E      whom. Here is your _gold_ gold."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "<ce>      A bundle of papers, tied with _rival_'s cord."
+        "\u003Cce\u003E      A bundle of papers, tied with _rival_\u0027s cord."
       ]
     },
     {
@@ -58,7 +253,7 @@
       "lines": [
         "%qdt:",
         " _qgiver_ of ___qgiver_, for _seat_, wants the papers",
-        " _rival_'s agent keeps at __hideout_ in ___hideout_.",
+        " _rival_\u0027s agent keeps at __hideout_ in ___hideout_.",
         " I have =traveltime_ days to bring them back. Those",
         " set against _seat_ will think the less of me for",
         " it: _against_."
@@ -67,100 +262,9 @@
     {
       "id": 1011,
       "lines": [
-        "A ledger of _rival_'s friends in _region_: what",
+        "A ledger of _rival_\u0027s friends in _region_: what",
         " each was promised, what each was paid, and what",
         " each would rather no one knew."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 10,
-      "lines": [
-        "Item _papers_ letter used 1011"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 12,
-      "lines": [
-        "Item _gold_ gold"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 14,
-      "lines": [
-        "Person _qgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 16,
-      "lines": [
-        "Place _hideout_ remote house2"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 18,
-      "lines": [
-        "Clock _traveltime_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 20,
-      "lines": [
-        "start timer _traveltime_",
-        "log 1010 step 0",
-        "place item _papers_ at _hideout_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 24,
-      "lines": [
-        "_found_ task:",
-        "clicked item _papers_",
-        "say 1005"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 28,
-      "lines": [
-        "_qgclicked_ task:",
-        "clicked npc _qgiver_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 31,
-      "lines": [
-        "_paid_ task:",
-        "toting _papers_ and _qgiver_ clicked",
-        "give pc _gold_",
-        "end quest"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 36,
-      "lines": [
-        "_clearclick_ task:",
-        "when _qgclicked_ and not _found_",
-        "say 1003",
-        "clear _qgclicked_ _clearclick_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 41,
-      "lines": [
-        "_traveltime_ task:",
-        "end quest"
       ]
     }
   ]

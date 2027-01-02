@@ -1,85 +1,475 @@
 {
+  "format": "worlds-quest.v1",
   "name": "O0B10Y03",
   "displayName": "A Temple Visit",
   "sourceFile": "O0B10Y03.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "religiousitem",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_religiousitem_",
+      "target": "religious",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "temple",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_temple_",
+      "target": "temple",
+      "placeScope": "remote",
+      "sites": [
+        "temple"
+      ]
+    },
+    {
+      "name": "f.00",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.00_",
+      "target": "knight",
+      "parameters": [
+        "is",
+        "2"
+      ],
+      "foe": {
+        "count": 2
+      }
+    },
+    {
+      "name": "f.01",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.01_",
+      "target": "giant_scorpion",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.02",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.02_",
+      "target": "monk",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.03",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.03_",
+      "target": "zombie",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "traveltime",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027A Temple Visit\u0027 (traveltime) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "religiousitem"
+          ]
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "qgiver"
+          ],
+          "step": -5
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.01",
+        "questdone"
+      ],
+      "starts": [
+        "traveltime"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "temple"
+        }
+      ],
+      "opens": [
+        "guard1",
+        "guard2",
+        "guard3",
+        "guard4"
+      ],
+      "actions": [
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "guard1",
+            "guard2",
+            "guard3",
+            "guard4"
+          ]
+        }
+      ],
+      "needs": "pc-at(temple)"
+    },
+    {
+      "name": "questdone",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "religiousitem",
+            "qgiver"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "guard1",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.01",
+          "factValue": "guard1"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.00"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 240,
+            "maximumGroups": 1,
+            "chance": 10,
+            "send": false
+          }
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "guard2",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.01",
+          "factValue": "guard2"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.01"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 240,
+            "maximumGroups": 1,
+            "chance": 10,
+            "send": false
+          }
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "guard3",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.01",
+          "factValue": "guard3"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.02"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 240,
+            "maximumGroups": 1,
+            "chance": 10,
+            "send": false
+          }
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "guard4",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.01",
+          "factValue": "guard4"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.03"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 240,
+            "maximumGroups": 1,
+            "chance": 10,
+            "send": false
+          }
+        }
+      ],
+      "needs": "fact-equals"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                      Got a guild job for ya, if",
-        "<ce>                        yer innerested. Name is",
-        "<ce>                        _qgiver_. Some guy wants",
-        "<ce>                       the _religiousitem_ lifted",
-        "<ce>                             from _temple_.",
-        "<ce>                             Wanna take it?"
+        "\u003Cce\u003E                      Got a guild job for ya, if",
+        "\u003Cce\u003E                        yer innerested. Name is",
+        "\u003Cce\u003E                        _qgiver_. Some guy wants",
+        "\u003Cce\u003E                       the _religiousitem_ lifted",
+        "\u003Cce\u003E                             from _temple_.",
+        "\u003Cce\u003E                             Wanna take it?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                       I'll keep ya in mind %pcn",
-        "<ce>                       if a more interestin' job",
-        "<ce>                               comes up."
+        "\u003Cce\u003E                       I\u0027ll keep ya in mind %pcn",
+        "\u003Cce\u003E                       if a more interestin\u0027 job",
+        "\u003Cce\u003E                               comes up."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                        OK. Here's the skinny.",
-        "<ce>                         You go to _temple_ in",
-        "<ce>                          __temple_. Take the",
-        "<ce>                       _religiousitem_ and bring",
-        "<ce>                         it back to me. You get",
-        "<ce>                         the usual guild fee of",
-        "<ce>                         _gold_ gold pieces. Ya",
-        "<ce>                      got =traveltime_ days ta put",
-        "<ce>                            it in my hands."
+        "\u003Cce\u003E                        OK. Here\u0027s the skinny.",
+        "\u003Cce\u003E                         You go to _temple_ in",
+        "\u003Cce\u003E                          __temple_. Take the",
+        "\u003Cce\u003E                       _religiousitem_ and bring",
+        "\u003Cce\u003E                         it back to me. You get",
+        "\u003Cce\u003E                         the usual guild fee of",
+        "\u003Cce\u003E                         _gold_ gold pieces. Ya",
+        "\u003Cce\u003E                      got =traveltime_ days ta put",
+        "\u003Cce\u003E                            it in my hands."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                      Boy, some guys are hard ta",
-        "<ce>                      figure out. Can you believe",
-        "<ce>                      he paid to have this lifted?",
-        "<ce>                      Wasn't as if there was some",
-        "<ce>                      \"hideous guardian\" stoppin'",
-        "<ce>                      from doin' it himself. Huh?",
-        "<ce>                      There was?! Maybe he wasn't",
-        "<ce>                       so screwy. Here's yer fee",
-        "<ce>                           %pcf. Good workin'",
-        "<ce>                                with ya."
+        "\u003Cce\u003E                      Boy, some guys are hard ta",
+        "\u003Cce\u003E                      figure out. Can you believe",
+        "\u003Cce\u003E                      he paid to have this lifted?",
+        "\u003Cce\u003E                      Wasn\u0027t as if there was some",
+        "\u003Cce\u003E                      \u0022hideous guardian\u0022 stoppin\u0027",
+        "\u003Cce\u003E                      from doin\u0027 it himself. Huh?",
+        "\u003Cce\u003E                      There was?! Maybe he wasn\u0027t",
+        "\u003Cce\u003E                       so screwy. Here\u0027s yer fee",
+        "\u003Cce\u003E                           %pcf. Good workin\u0027",
+        "\u003Cce\u003E                                with ya."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "I got a boil the other day ... but it healed.",
-        "<--->",
+        "\u003C---\u003E",
         "I just had a three hour conversation about the weather.",
-        "<--->",
+        "\u003C---\u003E",
         "The weather is pretty usual for this time of year.",
-        "<--->",
+        "\u003C---\u003E",
         "It seems a trifle coolish in %cn for this time of year.",
-        "<--->",
+        "\u003C---\u003E",
         "It sure is a lot warmer today than this time last year.",
-        "<--->",
+        "\u003C---\u003E",
         "My great aunt is going to a specialist across the Bay.",
-        "<--->",
-        "It's always funny what time it gets dark around here.",
-        "<--->",
+        "\u003C---\u003E",
+        "It\u0027s always funny what time it gets dark around here.",
+        "\u003C---\u003E",
         "We should erect a war statue around here.",
-        "<--->",
-        "The kids these days with their magic. %oth, I don't know.",
-        "<--->",
+        "\u003C---\u003E",
+        "The kids these days with their magic. %oth, I don\u0027t know.",
+        "\u003C---\u003E",
         "I had the weirdest dream last night.",
-        "<--->",
+        "\u003C---\u003E",
         "I heard a great joke. %jok",
-        "<--->",
-        "%jok Actually, that's a joke.",
-        "<--->",
+        "\u003C---\u003E",
+        "%jok Actually, that\u0027s a joke.",
+        "\u003C---\u003E",
         "%jok Can you explain that to me?",
-        "<--->",
+        "\u003C---\u003E",
         "The legal system in %reg has its good points and bad ones."
       ]
     },
@@ -98,18 +488,18 @@
     {
       "id": 1008,
       "lines": [
-        "How are you, %pcf? I'm still waiting to hear from the guy who hired us."
+        "How are you, %pcf? I\u0027m still waiting to hear from the guy who hired us."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "<ce>                       I don't care whether that",
-        "<ce>                     temple was guarded by the Lord",
-        "<ce>                         of All Oblivion, %pcf.",
-        "<ce>                     There is no excuse for failing",
-        "<ce>                         an assignment for the",
-        "<ce>                             Thieves Guild."
+        "\u003Cce\u003E                       I don\u0027t care whether that",
+        "\u003Cce\u003E                     temple was guarded by the Lord",
+        "\u003Cce\u003E                         of All Oblivion, %pcf.",
+        "\u003Cce\u003E                     There is no excuse for failing",
+        "\u003Cce\u003E                         an assignment for the",
+        "\u003Cce\u003E                             Thieves Guild."
       ]
     },
     {
@@ -123,147 +513,6 @@
         " __temple_. I have",
         " =traveltime_ days to get it back",
         " to %g2 for my fee."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 125,
-      "lines": [
-        "Item _religiousitem_ religious"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 126,
-      "lines": [
-        "Item _gold_ gold"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 128,
-      "lines": [
-        "Person _qgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 130,
-      "lines": [
-        "Place _temple_ remote temple"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 132,
-      "lines": [
-        "Clock _traveltime_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 134,
-      "lines": [
-        "Foe _F.00_ is 2 Knight"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 135,
-      "lines": [
-        "Foe _F.01_ is Giant_scorpion"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 136,
-      "lines": [
-        "Foe _F.02_ is Monk"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 137,
-      "lines": [
-        "Foe _F.03_ is Zombie"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 140,
-      "lines": [
-        "place item _religiousitem_ at _temple_ "
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 141,
-      "lines": [
-        "start timer _traveltime_ ",
-        "log 1010 step 0 ",
-        "pc at _temple_ set _S.01_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 145,
-      "lines": [
-        "_traveltime_ task:",
-        "make _religiousitem_ permanent ",
-        "change repute with _qgiver_ by -5 ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 150,
-      "lines": [
-        "_S.01_ task:",
-        "pick one of _guard1_ _guard2_ _guard3_ _guard4_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 153,
-      "lines": [
-        "_questdone_ task:",
-        "toting _religiousitem_ and _qgiver_ clicked ",
-        "give pc _gold_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 158,
-      "lines": [
-        "_guard1_ task:",
-        "create foe _F.00_ every 4 minutes 1 times with 10% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 161,
-      "lines": [
-        "_guard2_ task:",
-        "create foe _F.01_ every 4 minutes 1 times with 10% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 164,
-      "lines": [
-        "_guard3_ task:",
-        "create foe _F.02_ every 4 minutes 1 times with 10% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 167,
-      "lines": [
-        "_guard4_ task:",
-        "create foe _F.03_ every 4 minutes 1 times with 10% success "
       ]
     }
   ]

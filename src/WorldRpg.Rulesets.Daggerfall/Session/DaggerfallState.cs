@@ -59,8 +59,7 @@ internal sealed class DaggerfallState(
     DaggerfallSwimmingPolicy swimming,
     Dictionary<DaggerfallWorldProfileKey, DaggerfallDungeonDiscovery> dungeonDiscoveries,
     Dictionary<DaggerfallWorldProfileKey, DaggerfallDungeonActionGraph> dungeonActions,
-    DaggerfallDialogueWorldState? dialogueWorld = null,
-    DaggerfallWorldsQuests? worldsQuests = null)
+    DaggerfallDialogueWorldState? dialogueWorld = null)
 {
     internal GameplayServices<IProductFact> Kit { get; } = kit;
     /// <summary>Daggerfall harm and contribution resolution backed by Rusty Worlds <c>HitSteps</c>.</summary>
@@ -120,9 +119,6 @@ internal sealed class DaggerfallState(
     internal DaggerfallRacialOverrides RacialOverrides { get; } = racialOverrides;
     /// <summary>Current Daggerfall quest instances over admitted definitions and durable product bindings.</summary>
     internal DaggerfallQuestInstances Quests { get; } = quests;
-    /// <summary>Daggerfall's curated main story and iconic quests running on Rusty Worlds <c>Questing</c> (DEC-14).</summary>
-    internal DaggerfallWorldsQuests WorldsQuests { get; } = worldsQuests ?? new DaggerfallWorldsQuests(
-        new DaggerfallWorldsQuestHooks((key, val) => variables.WriteGlobal(key, val), key => variables.ReadGlobal(key)));
     internal DaggerfallQuestItems QuestItems { get; set; } = null!;
     /// <summary>Live carried-weight policy over the player's canonical Engine inventory.</summary>
     internal DaggerfallEncumbrancePolicy Encumbrance { get; } = encumbrance;

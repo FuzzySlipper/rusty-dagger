@@ -1,89 +1,603 @@
 {
+  "format": "worlds-quest.v1",
   "name": "S0000010",
   "displayName": "Stronghold of the Blades",
   "sourceFile": "S0000010.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "declined",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_reward_",
+      "target": "magic_item",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "letter14",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "letter14",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1021"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1021"
+      }
+    },
+    {
+      "name": "agentuk",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_agentuk_",
+      "target": "agents_of_the_underking",
+      "parameters": [
+        "face",
+        "1",
+        "faction",
+        "remote"
+      ],
+      "person": {
+        "faction": "Agents_of_The_Underking",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "necromancer",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_necromancer_",
+      "target": "the_necromancers",
+      "parameters": [
+        "face",
+        "1",
+        "faction",
+        "remote"
+      ],
+      "person": {
+        "faction": "The_Necromancers",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "llugwych",
+      "kind": "place",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_llugwych_",
+      "target": "llugwychcastle",
+      "placeScope": "permanent",
+      "sites": [
+        "llugwychcastle"
+      ]
+    },
+    {
+      "name": "agentplace",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_agentplace_",
+      "target": "house2",
+      "placeScope": "remote",
+      "sites": [
+        "house2"
+      ]
+    },
+    {
+      "name": "lysandustomb",
+      "kind": "place",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_lysandustomb_",
+      "target": "lysandustomb2",
+      "placeScope": "permanent",
+      "sites": [
+        "lysandustomb2"
+      ]
+    },
+    {
+      "name": "f.00",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.00_",
+      "target": "wraith",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "s.04",
+      "counts": "hours",
+      "minimumSeconds": 602400,
+      "maximumSeconds": 602400,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 1,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027s.04\u0027 for \u0027Stronghold of the Blades\u0027 is due.",
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "location",
+            "agentplace",
+            "person",
+            "agentuk"
+          ]
+        },
+        {
+          "kind": "give-pc",
+          "targets": [
+            "letter14"
+          ],
+          "messageId": 1022,
+          "step": 1
+        },
+        {
+          "kind": "reserve-place",
+          "targets": [
+            "agentplace"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "agentuk",
+            "agentplace"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "itemindung",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Stronghold of the Blades\u0027 (itemindung) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.07",
+        "pcgetsgold",
+        "s.01",
+        "s.05",
+        "s.08",
+        "s.09"
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "reward",
+            "agentuk"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "lysandustomb",
+            "33",
+            "210794"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "necromancer"
+          ],
+          "step": -20
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "agentuk"
+          ],
+          "step": 15
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "f.00",
+          "messageId": 1010
+        }
+      ],
+      "needs": "injured-foe(f.00)"
+    },
+    {
+      "name": "yes",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.05",
+          "factValue": "yes"
+        }
+      ],
+      "opens": [
+        "s.06"
+      ],
+      "starts": [
+        "itemindung"
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "reward",
+            "llugwych"
+          ],
+          "markerIndex": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1008,
+          "step": 0
+        },
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "llugwych",
+            "40",
+            "26340"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "say",
+          "messageAlias": "AcceptQuest"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "no",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.05",
+          "factValue": "no"
+        }
+      ],
+      "ends": "declined",
+      "actions": [
+        {
+          "kind": "say",
+          "messageAlias": "RefuseQuest"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "agentuk"
+        }
+      ],
+      "opens": [
+        "yes",
+        "no"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "yes",
+            "no"
+          ],
+          "messageAlias": "QuestorOffer"
+        }
+      ],
+      "needs": "clicked-npc(agentuk)"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "inventory-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "have-item",
+          "symbol": "reward"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.00"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 3000,
+            "maximumGroups": 10,
+            "chance": 5,
+            "send": true
+          }
+        }
+      ],
+      "needs": "have-item(reward)"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "agentuk",
+            "s.07"
+          ],
+          "count": 0
+        }
+      ],
+      "needs": "repute-exceeds"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "level-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "level-completed",
+          "count": 8
+        }
+      ],
+      "needs": "level-completed"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.07"
+            },
+            {
+              "op": "and",
+              "step": "s.08"
+            }
+          ]
+        }
+      ],
+      "starts": [
+        "s.04"
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                      Good day, %pcf. My name is",
-        "<ce>                     _agentuk_. I must admit that",
-        "<ce>              I am surprised to see you. Are you perhaps",
-        "<ce>               able to help the Underking in an endeavor",
-        "<ce>               against the Necromancers? We will reward",
-        "<ce>              you liberally for this service, and provide",
-        "<ce>               information you will probably not be able",
-        "<ce>                          to find elsewhere."
+        "\u003Cce\u003E                      Good day, %pcf. My name is",
+        "\u003Cce\u003E                     _agentuk_. I must admit that",
+        "\u003Cce\u003E              I am surprised to see you. Are you perhaps",
+        "\u003Cce\u003E               able to help the Underking in an endeavor",
+        "\u003Cce\u003E               against the Necromancers? We will reward",
+        "\u003Cce\u003E              you liberally for this service, and provide",
+        "\u003Cce\u003E               information you will probably not be able",
+        "\u003Cce\u003E                          to find elsewhere."
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                         No. I see. Very well."
+        "\u003Cce\u003E                         No. I see. Very well."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>              You will. Hmm. Remarkable. The Necromancers",
-        "<ce>                have taken an item of ours, a _reward_",
-        "<ce>               of some value. The value is of secondary",
-        "<ce>             concern. The true problem is that they cursed",
-        "<ce>              this item and gave it to the Blades. If you",
-        "<ce>              are unaware, the Blades were once the honor",
-        "<ce>             guard for Tiber Septim. Today they are loyal",
-        "<ce>                to the empire and Tiber's code, but not",
-        "<ce>             always to the current emperor. The Underking",
-        "<ce>             has reason to not wish harm upon the Blades.",
-        "<ce>               We want you to infiltrate Castle Llugwych",
-        "<ce>                  in Ykalon and remove the _reward_.",
-        "<ce>             Please have this done in =itemindung_ days if",
-        "<ce>                 you want your information and reward."
+        "\u003Cce\u003E              You will. Hmm. Remarkable. The Necromancers",
+        "\u003Cce\u003E                have taken an item of ours, a _reward_",
+        "\u003Cce\u003E               of some value. The value is of secondary",
+        "\u003Cce\u003E             concern. The true problem is that they cursed",
+        "\u003Cce\u003E              this item and gave it to the Blades. If you",
+        "\u003Cce\u003E              are unaware, the Blades were once the honor",
+        "\u003Cce\u003E             guard for Tiber Septim. Today they are loyal",
+        "\u003Cce\u003E                to the empire and Tiber\u0027s code, but not",
+        "\u003Cce\u003E             always to the current emperor. The Underking",
+        "\u003Cce\u003E             has reason to not wish harm upon the Blades.",
+        "\u003Cce\u003E               We want you to infiltrate Castle Llugwych",
+        "\u003Cce\u003E                  in Ykalon and remove the _reward_.",
+        "\u003Cce\u003E             Please have this done in =itemindung_ days if",
+        "\u003Cce\u003E                 you want your information and reward."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>                       No _reward_, as they say,",
-        "<ce>                         no information, %pcf."
+        "\u003Cce\u003E                       No _reward_, as they say,",
+        "\u003Cce\u003E                         no information, %pcf."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                     Well done, %pcf. Let me cast",
-        "<ce>                     this spell upon the _reward_",
-        "<ce>                    ... there. The _reward_ is now",
-        "<ce>                        safe and yours to keep.",
-        "<ce>                                    ",
-        "<ce>               Not even death can hide a true descendant",
-        "<ce>               of Tiber Septim from the Underking. King",
-        "<ce>                 Lysandus did not die in the battle of",
-        "<ce>              Cryngaine. He was slain by treachery before",
-        "<ce>              it. The monument to him in High Rock is an",
-        "<ce>                 empty tomb. His remains were secretly",
-        "<ce>              taken to an ancient tomb in Menevia, which",
-        "<ce>                I will now reveal to you. I do not know",
-        "<ce>               who betrayed Lysandus, nor why his spirit",
-        "<ce>               haunts the city of Daggerfall and not the",
-        "<ce>               battlefield of Cryngaine. I have kept my",
-        "<ce>               part of the bargain, and you have earned",
-        "<ce>                    the gratitude of the Underking."
+        "\u003Cce\u003E                     Well done, %pcf. Let me cast",
+        "\u003Cce\u003E                     this spell upon the _reward_",
+        "\u003Cce\u003E                    ... there. The _reward_ is now",
+        "\u003Cce\u003E                        safe and yours to keep.",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E               Not even death can hide a true descendant",
+        "\u003Cce\u003E               of Tiber Septim from the Underking. King",
+        "\u003Cce\u003E                 Lysandus did not die in the battle of",
+        "\u003Cce\u003E              Cryngaine. He was slain by treachery before",
+        "\u003Cce\u003E              it. The monument to him in High Rock is an",
+        "\u003Cce\u003E                 empty tomb. His remains were secretly",
+        "\u003Cce\u003E              taken to an ancient tomb in Menevia, which",
+        "\u003Cce\u003E                I will now reveal to you. I do not know",
+        "\u003Cce\u003E               who betrayed Lysandus, nor why his spirit",
+        "\u003Cce\u003E               haunts the city of Daggerfall and not the",
+        "\u003Cce\u003E               battlefield of Cryngaine. I have kept my",
+        "\u003Cce\u003E               part of the bargain, and you have earned",
+        "\u003Cce\u003E                    the gratitude of the Underking."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "The King of Worms and the Underking are supposed to be one and the same.",
-        "<--->",
+        "\u003C---\u003E",
         "The Underking is supposedly dead, but his agents still carry out his goals."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "Stealing from the Underking is a lunatic's profession. Ask that %ra mercenary.",
-        "<--->",
+        "Stealing from the Underking is a lunatic\u0027s profession. Ask that %ra mercenary.",
+        "\u003C---\u003E",
         "Did you hear about the %ra who tried to steal from the Underking? Poor idiot."
       ]
     },
@@ -91,7 +605,7 @@
       "id": 1007,
       "lines": [
         "Strange portents were in the stars last night. Angry passions of a demi-god.",
-        "<--->",
+        "\u003C---\u003E",
         "Necromancers are supposedly scouring the countryside looking for a _reward_."
       ]
     },
@@ -109,21 +623,21 @@
     {
       "id": 1010,
       "lines": [
-        "<ce>               You interfere with the plans of The King",
-        "<ce>                 of Worms. Fear for your mortal life!",
-        "                                     <--->",
-        "<ce>                The King of Worms demands vengeance. You",
-        "<ce>                stole what was rightfully his. Now you",
-        "<ce>                  must join the kingdom of the dead.",
-        "                                     <--->",
-        "<ce>                 Foolish flesh and blood. Do not defy",
-        "<ce>                the Lord of the Dead. The King of Worms",
-        "<ce>                        will have his vengeance.",
-        "                                     <--->",
-        "<ce>                  You should never have touched that",
-        "<ce>                     _reward_. It is a gateway to",
-        "<ce>                the land of the dead. Now you must join",
-        "<ce>                       us there. Prepare to die!"
+        "\u003Cce\u003E               You interfere with the plans of The King",
+        "\u003Cce\u003E                 of Worms. Fear for your mortal life!",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                The King of Worms demands vengeance. You",
+        "\u003Cce\u003E                stole what was rightfully his. Now you",
+        "\u003Cce\u003E                  must join the kingdom of the dead.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                 Foolish flesh and blood. Do not defy",
+        "\u003Cce\u003E                the Lord of the Dead. The King of Worms",
+        "\u003Cce\u003E                        will have his vengeance.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                  You should never have touched that",
+        "\u003Cce\u003E                     _reward_. It is a gateway to",
+        "\u003Cce\u003E                the land of the dead. Now you must join",
+        "\u003Cce\u003E                       us there. Prepare to die!"
       ]
     },
     {
@@ -133,7 +647,7 @@
         " ",
         "    Queen Akorithi of Sentinel spoke highly of you as a",
         " brave, able, and unprejudiced %ra. Her actual",
-        " words were 'a hero.' For some time, we have been",
+        " words were \u0027a hero.\u0027 For some time, we have been",
         " looking for someone like that.",
         "    I will not lie to you about our loyalties. We",
         " serve the Underking. If you are a believer in fairy",
@@ -143,197 +657,15 @@
         " of __agentplace_ in Sentinel. I will wait one month.",
         " ",
         " ",
-        "<ce>                             -- _agentuk_"
+        "\u003Cce\u003E                             -- _agentuk_"
       ]
     },
     {
       "id": 1022,
       "lines": [
-        "<ce>                   A young courier drily hands you a",
-        "<ce>                  letter and then stalks off without",
-        "<ce>                            saying a word."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 138,
-      "lines": [
-        "Item _reward_ magic_item"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 139,
-      "lines": [
-        "Item letter14 letter used 1021"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 141,
-      "lines": [
-        "Person _agentuk_ face 1 faction Agents_of_The_Underking remote"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 142,
-      "lines": [
-        "Person _necromancer_ face 1 faction The_Necromancers remote"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 144,
-      "lines": [
-        "Place _llugwych_ permanent LlugwychCastle"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 145,
-      "lines": [
-        "Place _agentplace_ remote house2"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 146,
-      "lines": [
-        "Place _lysandustomb_ permanent LysandusTomb2"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 148,
-      "lines": [
-        "Clock _S.04_ 6.23:20 0 flag 1 range 0 1"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 149,
-      "lines": [
-        "Clock _itemindung_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 151,
-      "lines": [
-        "Foe _F.00_ is Wraith"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 154,
-      "lines": [
-        "repute with _agentuk_ exceeds 0 do _S.07_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 156,
-      "lines": [
-        "_pcgetsgold_ task:",
-        "toting _reward_ and _agentuk_ clicked ",
-        "give pc _reward_ ",
-        "reveal _lysandustomb_ in province 33 at 210794 ",
-        "change repute with _necromancer_ by -20 ",
-        "change repute with _agentuk_ by +15 ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 164,
-      "lines": [
-        "_S.01_ task:",
-        "injured _F.00_ saying 1010 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 167,
-      "lines": [
-        "yes task:",
-        "place item _reward_ at _llugwych_ marker 0",
-        "start timer _itemindung_ ",
-        "log 1008 step 0 ",
-        "reveal _llugwych_ in province 40 at 26340 ",
-        "say AcceptQuest ",
-        "have _reward_ set _S.06_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 175,
-      "lines": [
-        "_no_ task:",
-        "say RefuseQuest ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 179,
-      "lines": [
-        "_S.04_ task:",
-        "add dialog for location _agentplace_ person _agentuk_ ",
-        "give pc letter14 notify 1022 ",
-        "create npc at _agentplace_ ",
-        "place npc _agentuk_ at _agentplace_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 185,
-      "lines": [
-        "_S.05_ task:",
-        "clicked npc _agentuk_ ",
-        "prompt QuestorOffer yes yes no _no_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 189,
-      "lines": [
-        "_S.06_ task:",
-        "send _F.00_ every 50 minutes 10 times with 5% success "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 192,
-      "lines": [
-        "variable _S.07_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 193,
-      "lines": [
-        "_S.08_ task:",
-        "level 8 completed "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 196,
-      "lines": [
-        "_S.09_ task:",
-        "when _S.07_ and _S.08_ ",
-        "start timer _S.04_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 200,
-      "lines": [
-        "_itemindung_ task:",
-        "end quest "
+        "\u003Cce\u003E                   A young courier drily hands you a",
+        "\u003Cce\u003E                  letter and then stalks off without",
+        "\u003Cce\u003E                            saying a word."
       ]
     }
   ]

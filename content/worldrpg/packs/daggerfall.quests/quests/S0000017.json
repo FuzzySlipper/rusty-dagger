@@ -1,45 +1,469 @@
 {
+  "format": "worlds-quest.v1",
   "name": "S0000017",
   "displayName": "Wayrest Painting",
   "sourceFile": "S0000017.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "declined"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "letter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1011"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1011"
+      }
+    },
+    {
+      "name": "item",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_item_",
+      "target": "lysandus_death",
+      "parameters": [
+        "used",
+        "1013"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1013"
+      }
+    },
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "akorithi",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_Akorithi_",
+      "target": "queen_akorithi",
+      "parameters": [
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "Queen_Akorithi",
+        "atHome": true
+      }
+    },
+    {
+      "name": "wayrest",
+      "kind": "place",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_wayrest_",
+      "target": "wayrestcastle",
+      "placeScope": "permanent",
+      "sites": [
+        "wayrestcastle"
+      ]
+    }
+  ],
+  "limits": [
+    {
+      "name": "2letter",
+      "counts": "hours",
+      "minimumSeconds": 604800,
+      "maximumSeconds": 1209600,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": true,
+      "why": "Timed milestone \u00272letter\u0027 for \u0027Wayrest Painting\u0027 is due.",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "letter"
+          ],
+          "messageId": 1012,
+          "step": 1
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.04",
+        "s.06"
+      ],
+      "starts": [
+        "2letter"
+      ],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "item",
+            "item"
+          ]
+        },
+        {
+          "kind": "add-questor",
+          "targets": [
+            "akorithi"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "yes",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.04",
+          "factValue": "yes"
+        }
+      ],
+      "opens": [
+        "s.05"
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "item",
+            "wayrest"
+          ],
+          "markerIndex": 0
+        },
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "item",
+            "item"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "say",
+          "messageAlias": "AcceptQuest"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "no",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.04",
+          "factValue": "no"
+        }
+      ],
+      "ends": "declined",
+      "actions": [
+        {
+          "kind": "say",
+          "messageAlias": "RefuseQuest"
+        },
+        {
+          "kind": "drop-questor",
+          "targets": [
+            "akorithi"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "akorithi"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "2letter"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "yes",
+        "no"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "yes",
+            "no"
+          ],
+          "messageAlias": "QuestorOffer"
+        }
+      ],
+      "needs": "clicked-npc(akorithi) and step-logic"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "item"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1015
+        }
+      ],
+      "needs": "item-used(item)"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "item",
+            "akorithi"
+          ]
+        }
+      ],
+      "opens": [
+        "s.07",
+        "s.08"
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "start-quest",
+          "targets": [
+            "S0000010"
+          ]
+        },
+        {
+          "kind": "prompt",
+          "targets": [
+            "s.07",
+            "s.08"
+          ],
+          "messageId": 1020
+        },
+        {
+          "kind": "drop-questor",
+          "targets": [
+            "akorithi"
+          ]
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.06",
+          "factValue": "s.07"
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1022
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "akorithi"
+          ],
+          "step": 10
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.06",
+          "factValue": "s.08"
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1021
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "akorithi"
+          ],
+          "step": 15
+        }
+      ],
+      "needs": "fact-equals"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "akorithi",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "2letter"
+        }
+      ]
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                      %pcn! Welcome to Sentinel.",
-        "<ce>                  I trust you have had a comfortable",
-        "<ce>                 stay so far. Let me get right to the",
-        "<ce>                  point. My son, Prince Lhotun, says",
-        "<ce>                 you are a well-respected and trusted",
-        "<ce>                    %ra. I have need of your sort.",
-        "<ce>                  I am willing to pay you _gold_ gold",
-        "<ce>                   to infiltrate Castle Wayrest and",
-        "<ce>                    recover an heirloom of the late",
-        "<ce>                 King Lysandus for me. Will you do it?"
+        "\u003Cce\u003E                      %pcn! Welcome to Sentinel.",
+        "\u003Cce\u003E                  I trust you have had a comfortable",
+        "\u003Cce\u003E                 stay so far. Let me get right to the",
+        "\u003Cce\u003E                  point. My son, Prince Lhotun, says",
+        "\u003Cce\u003E                 you are a well-respected and trusted",
+        "\u003Cce\u003E                    %ra. I have need of your sort.",
+        "\u003Cce\u003E                  I am willing to pay you _gold_ gold",
+        "\u003Cce\u003E                   to infiltrate Castle Wayrest and",
+        "\u003Cce\u003E                    recover an heirloom of the late",
+        "\u003Cce\u003E                 King Lysandus for me. Will you do it?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                  Hmmm. I shall have to rethink your",
-        "<ce>                        standing in this court."
+        "\u003Cce\u003E                  Hmmm. I shall have to rethink your",
+        "\u003Cce\u003E                        standing in this court."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                   What bounty! There is an item, a",
-        "<ce>                  painting, that is hidden somewhere",
-        "<ce>                    within Castle Wayrest. I desire",
-        "<ce>                  this item for reasons you need not",
-        "<ce>                   worry about. Bring it to me and I",
-        "<ce>                      will pay you _gold_ gold."
+        "\u003Cce\u003E                   What bounty! There is an item, a",
+        "\u003Cce\u003E                  painting, that is hidden somewhere",
+        "\u003Cce\u003E                    within Castle Wayrest. I desire",
+        "\u003Cce\u003E                  this item for reasons you need not",
+        "\u003Cce\u003E                   worry about. Bring it to me and I",
+        "\u003Cce\u003E                      will pay you _gold_ gold."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                    Here is your _gold_ gold, %pcf."
+        "\u003Cce\u003E                    Here is your _gold_ gold, %pcf."
       ]
     },
     {
@@ -63,214 +487,66 @@
         " Prince Lhotun has recommended you with",
         " high praise. I await your arrival.",
         " ",
-        "<ce>                               Akorithi",
-        "<ce>                           Queen of Sentinel"
+        "\u003Cce\u003E                               Akorithi",
+        "\u003Cce\u003E                           Queen of Sentinel"
       ]
     },
     {
       "id": 1012,
       "lines": [
-        "<ce>               A page girl bearing the crest of Sentinel",
-        "<ce>                stiffly presents you a crisply-pressed",
-        "<ce>              envelope. Ignoring your queries, she turns",
-        "<ce>                            and walks away."
+        "\u003Cce\u003E               A page girl bearing the crest of Sentinel",
+        "\u003Cce\u003E                stiffly presents you a crisply-pressed",
+        "\u003Cce\u003E              envelope. Ignoring your queries, she turns",
+        "\u003Cce\u003E                            and walks away."
       ]
     },
     {
       "id": 1013,
       "lines": [
-        "<ce>               The longer you stare, the more the image",
-        "<ce>                  in the painting seems to be moving.",
-        "<ce>                You tear your eyes away before anything",
-        "<ce>                        worse begins to happen."
+        "\u003Cce\u003E               The longer you stare, the more the image",
+        "\u003Cce\u003E                  in the painting seems to be moving.",
+        "\u003Cce\u003E                You tear your eyes away before anything",
+        "\u003Cce\u003E                        worse begins to happen."
       ]
     },
     {
       "id": 1015,
       "lines": [
-        "<ce>                 The scene in the painting shifts and",
-        "<ce>                twists. You can clearly see the inside",
-        "<ce>                of a tent. Several men in the livery of",
-        "<ce>                 Wayrest are intensely debating with a",
-        "<ce>              man bearing the coat of arms of Daggerfall.",
-        "<ce>                One of the Wayrest men slips behind the",
-        "<ce>                  Daggerfall man, draws a dagger and",
-        "<ce>                 casually slides it between his ribs.",
-        "<ce>                 The image fades as the life ebbs from",
-        "<ce>                               his body."
+        "\u003Cce\u003E                 The scene in the painting shifts and",
+        "\u003Cce\u003E                twists. You can clearly see the inside",
+        "\u003Cce\u003E                of a tent. Several men in the livery of",
+        "\u003Cce\u003E                 Wayrest are intensely debating with a",
+        "\u003Cce\u003E              man bearing the coat of arms of Daggerfall.",
+        "\u003Cce\u003E                One of the Wayrest men slips behind the",
+        "\u003Cce\u003E                  Daggerfall man, draws a dagger and",
+        "\u003Cce\u003E                 casually slides it between his ribs.",
+        "\u003Cce\u003E                 The image fades as the life ebbs from",
+        "\u003Cce\u003E                               his body."
       ]
     },
     {
       "id": 1020,
       "lines": [
-        "<ce>                 Did you attempt to use the painting?"
+        "\u003Cce\u003E                 Did you attempt to use the painting?"
       ]
     },
     {
       "id": 1021,
       "lines": [
-        "<ce>                     Excellent. Its properties are",
-        "<ce>                 inappropriate for those not of royal",
-        "<ce>                 blood. You have shown yourself to be",
-        "<ce>                  not only loyal, but also obedient."
+        "\u003Cce\u003E                     Excellent. Its properties are",
+        "\u003Cce\u003E                 inappropriate for those not of royal",
+        "\u003Cce\u003E                 blood. You have shown yourself to be",
+        "\u003Cce\u003E                  not only loyal, but also obedient."
       ]
     },
     {
       "id": 1022,
       "lines": [
-        "<ce>                        You presume much, %pcn.",
-        "<ce>                  What you saw is not for the prying",
-        "<ce>                    eyes of the masses. It concerns",
-        "<ce>                 matters of royalty and will be dealt",
-        "<ce>                           with by royalty."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 106,
-      "lines": [
-        "Item _letter_ letter used 1011"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 107,
-      "lines": [
-        "Item _item_ Lysandus_death used 1013"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 108,
-      "lines": [
-        "Item _gold_ gold"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 110,
-      "lines": [
-        "Person _Akorithi_ named Queen_Akorithi atHome"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 112,
-      "lines": [
-        "Place _wayrest_ permanent WayrestCastle"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 114,
-      "lines": [
-        "Clock _2letter_ 7.00:00 14.00:00"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 118,
-      "lines": [
-        "dialog link for item _item_ ",
-        "start timer _2letter_ ",
-        "add _Akorithi_ as questor "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 122,
-      "lines": [
-        "_2letter_ task:",
-        "give pc _letter_ notify 1012 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 125,
-      "lines": [
-        "yes task:",
-        "_item_ used do _S.05_ ",
-        "place item _item_ at _wayrest_ marker 0",
-        "add dialog for item _item_ ",
-        "log 1010 step 0 ",
-        "say AcceptQuest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 132,
-      "lines": [
-        "_no_ task:",
-        "say RefuseQuest ",
-        "drop _Akorithi_ as questor ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 137,
-      "lines": [
-        "_S.03_ task:",
-        "clicked npc _Akorithi_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 140,
-      "lines": [
-        "_S.04_ task:",
-        "when _S.03_ and _2letter_ ",
-        "prompt QuestorOffer yes yes no _no_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 144,
-      "lines": [
-        "_clearclick_ task:",
-        "when _S.03_ and not _2letter_ ",
-        "clear _S.03_ _clearclick_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 148,
-      "lines": [
-        "_S.05_ task:",
-        "say 1015 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 151,
-      "lines": [
-        "_S.06_ task:",
-        "toting _item_ and _Akorithi_ clicked ",
-        "give pc _gold_ ",
-        "start quest 10 10 ",
-        "prompt 1020 yes _S.07_ no _S.08_ ",
-        "drop _Akorithi_ as questor ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 159,
-      "lines": [
-        "_S.07_ task:",
-        "say 1022 ",
-        "change repute with _Akorithi_ by +10 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 163,
-      "lines": [
-        "_S.08_ task:",
-        "say 1021 ",
-        "change repute with _Akorithi_ by +15 "
+        "\u003Cce\u003E                        You presume much, %pcn.",
+        "\u003Cce\u003E                  What you saw is not for the prying",
+        "\u003Cce\u003E                    eyes of the masses. It concerns",
+        "\u003Cce\u003E                 matters of royalty and will be dealt",
+        "\u003Cce\u003E                           with by royalty."
       ]
     }
   ]

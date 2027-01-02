@@ -323,7 +323,7 @@ export function mountProductUi(root: HTMLElement, context: RustyApplicationUiCon
       if (!dead && !entry.isTitle() && !menu.dialog.open) radial.open();
     }
     useGlints(isGlints(value.inventory?.glints) ? value.inventory.glints : null);
-    dialogue.update(value, dead, spellbook);
+    dialogue.update(value, dead || worldsTalk.open(), spellbook);
     expedition.update(!dead && isExpeditionProjection(value.expedition) ? value.expedition : null);
     worldMap.update(!dead && isWorldMapProjection(value.worldMap) ? value.worldMap : null);
     questAnswerRequired = Boolean(value.quests?.offer || value.quests?.pending

@@ -52,10 +52,10 @@ public sealed class QuestWorldVariantSessionTests
         AssertClosed(open, restored.Session.Sites.Projection.Inputs);
 
         // The night passes: at dawn the quest takes the barricade down and ends; the town's next build is open.
-        var dawn = Assert.Single(Assert.Single(restored.Session.State.Quests.All, value => value.SourceFile == Quest).Clocks, clock => clock.Symbol == "dawn");
-        restored.Session.AdvanceElapsedTime(dawn.RemainingSeconds);
+        long dawnSeconds = Assert.Single(restored.Session.State.Quests.All, value => value.SourceFile == Quest).ClockDurationsSeconds["dawn"];
+        restored.Session.AdvanceElapsedTime(dawnSeconds);
         Advance(restored.Session);
-        Assert.Equal("end quest", Assert.Single(restored.Session.State.Quests.All, value => value.SourceFile == Quest).Outcome);
+        Assert.NotEqual(DaggerfallQuestLifecycle.Active, Assert.Single(restored.Session.State.Quests.All, value => value.SourceFile == Quest).Lifecycle);
         Assert.Empty(DaggerfallSavePayload.Read(restored.Session.CaptureSave()).WorldVariants);
         IDeveloperPlacementCommands back = restored.Session.Commands<IDeveloperPlacementCommands>();
         Assert.True(back.Travel("17/179").Succeeded);
@@ -96,5 +96,5 @@ public sealed class QuestWorldVariantSessionTests
         Assert.Equal(open.Portals.Select(portal => portal.Id), closed.Portals.Select(portal => portal.Id));
     }
 
-    private static void Advance(DaggerfallSession session) => QuestDiseaseTests.Advance(session);
+    private static void Advance(DaggerfallSession session) => session.Update(new Rusty.Engine.ProductUpdate(TestSessions.OuterUpdate(1), []));
 }

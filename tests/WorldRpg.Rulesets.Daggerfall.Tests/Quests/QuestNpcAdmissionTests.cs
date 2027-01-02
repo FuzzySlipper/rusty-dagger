@@ -240,21 +240,37 @@ public sealed class QuestNpcAdmissionTests
         Assert.Equal(0F, inactive.State.Actors.Get(id).Position.Y, 3);
     }
 
-    internal static DaggerfallDefinitions Definitions(bool explicitGiver = false, string[][]? taskBlocks = null)
+    internal static DaggerfallDefinitions Definitions(bool explicitGiver = false)
     {
         JsonArray root = TestPayload.QuestRecords();
         string symbol = explicitGiver ? "questgiver" : "ruler";
-        string person = explicitGiver ? "Person _questgiver_ group Questor female" : "Person _ruler_ named Br'itsa atHome female";
-        root.Add(JsonNode.Parse("""
-            {"name":"npc","displayName":"","sourceFile":"npc.txt","messages":[],"blocks":[]}
-            """));
-        root.Last()!["blocks"]!.AsArray().Add(new JsonObject { ["kind"] = "person", ["firstLine"] = 1, ["lines"] = new JsonArray(person) });
-        if (taskBlocks is not null)
+        JsonObject personObj = explicitGiver
+            ? new JsonObject { ["group"] = "Questor", ["gender"] = "Female", ["atHome"] = false }
+            : new JsonObject { ["named"] = "Br'itsa", ["gender"] = "Female", ["atHome"] = true };
+        root.Add(new JsonObject
         {
-            var blocks = root.Last()!["blocks"]!.AsArray();
-            for (int i = 0; i < taskBlocks.Length; i++) blocks.Add(new JsonObject { ["kind"] = "task", ["firstLine"] = 10 + i * 10,
-                ["lines"] = System.Text.Json.JsonSerializer.SerializeToNode(taskBlocks[i].Select(line => line.Replace("_person_", symbol))), ["global"] = null });
-        }
+            ["format"] = DaggerfallWorldsQuestDocument.CurrentFormat,
+            ["name"] = "npc",
+            ["displayName"] = "",
+            ["sourceFile"] = "npc.txt",
+            ["ends"] = new JsonArray("completed"),
+            ["nothingEnd"] = "completed",
+            ["parts"] = new JsonArray(new JsonObject
+            {
+                ["name"] = symbol, ["kind"] = "person", ["atFirst"] = true, ["shared"] = false,
+                ["mayLack"] = false, ["canBeLost"] = false, ["on"] = new JsonArray(),
+                ["sourceSpelling"] = $"_{symbol}_", ["person"] = personObj,
+            }),
+            ["limits"] = new JsonArray(),
+            ["waits"] = new JsonArray(new JsonObject
+            {
+                ["name"] = "begin", ["atFirst"] = true, ["on"] = new JsonArray(), ["repeats"] = false,
+                ["retriggers"] = false, ["when"] = new JsonArray(), ["actions"] = new JsonArray(),
+            }),
+            ["reminders"] = new JsonArray(),
+            ["globals"] = new JsonArray(),
+            ["messages"] = new JsonArray(),
+        });
         return TestPayload.WithQuests(root);
     }
 }

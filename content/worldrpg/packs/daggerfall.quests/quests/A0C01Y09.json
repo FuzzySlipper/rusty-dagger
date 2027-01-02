@@ -1,7 +1,656 @@
 {
+  "format": "worlds-quest.v1",
   "name": "A0C01Y09",
   "displayName": "The Birthday Present",
   "sourceFile": "A0C01Y09.txt",
+  "ends": [
+    "came-to-nothing",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "item",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_item_",
+      "target": "large_plant",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questg",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questg_",
+      "target": "questor",
+      "parameters": [
+        "face",
+        "4",
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "face": 4,
+        "atHome": false
+      }
+    },
+    {
+      "name": "sister",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_sister_",
+      "target": "resident2",
+      "parameters": [
+        "face",
+        "2",
+        "group",
+        "female",
+        "local"
+      ],
+      "person": {
+        "group": "Resident2",
+        "face": 2,
+        "gender": "female",
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "merchant",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_merchant_",
+      "target": "the_merchants",
+      "parameters": [
+        "face",
+        "1",
+        "faction",
+        "local"
+      ],
+      "person": {
+        "faction": "The_Merchants",
+        "face": 1,
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "item0",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_item0_",
+      "target": "house2",
+      "placeScope": "local",
+      "sites": [
+        "house2"
+      ]
+    },
+    {
+      "name": "store",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_store_",
+      "target": "generalstore",
+      "placeScope": "local",
+      "sites": [
+        "generalstore"
+      ]
+    }
+  ],
+  "limits": [
+    {
+      "name": "questtime",
+      "counts": "hours",
+      "minimumSeconds": 2678400,
+      "maximumSeconds": 2678400,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 1,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "The deadline for 'The Birthday Present' (questtime) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    },
+    {
+      "name": "shortdelay",
+      "counts": "hours",
+      "minimumSeconds": 3600,
+      "maximumSeconds": 3600,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 1,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "The deadline for 'The Birthday Present' (shortdelay) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.01",
+        "s.02",
+        "s.04",
+        "s.06",
+        "s.07",
+        "s.08",
+        "s.09",
+        "s.10",
+        "s.14",
+        "s.15",
+        "s.17"
+      ],
+      "starts": [
+        "questtime"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1025,
+          "step": 0
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "s.01",
+            "s.02",
+            "s.01",
+            "s.02"
+          ]
+        },
+        {
+          "kind": "create-npc",
+          "targets": [
+            "sister"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "merchant",
+            "store"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.01"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.02"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "merchant",
+          "targets": [
+            "merchant",
+            "s.05"
+          ],
+          "count": 20
+        }
+      ],
+      "opens": [
+        "s.05"
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "item"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1040
+        }
+      ],
+      "needs": "clicked-npc(merchant)"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "otherwise:s.04",
+          "factValue": "s.05"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1041
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "item",
+            "questg"
+          ]
+        }
+      ],
+      "opens": [
+        "s.13",
+        "s.11"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "s.13",
+            "s.11"
+          ],
+          "messageId": 1013
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "sister"
+        }
+      ],
+      "needs": "clicked-npc(sister)"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.07"
+            },
+            {
+              "op": "and",
+              "step": "s.01"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1050
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.07"
+            },
+            {
+              "op": "and",
+              "step": "s.02"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1051
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "item",
+            "sister"
+          ]
+        }
+      ],
+      "opens": [
+        "s.12",
+        "s.11"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "s.12",
+            "s.11"
+          ],
+          "messageId": 1011
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.11",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.06",
+          "factValue": "s.11"
+        },
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.10",
+          "factValue": "s.11"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "item"
+          ]
+        }
+      ],
+      "needs": "fact-equals and fact-equals"
+    },
+    {
+      "name": "s.12",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.10",
+          "factValue": "s.12"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.13",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.06",
+          "factValue": "s.13"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.14",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.01"
+            },
+            {
+              "op": "and",
+              "step": "s.12"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1060
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.15",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.02"
+            },
+            {
+              "op": "and",
+              "step": "s.12"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1061
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.17",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.06"
+            },
+            {
+              "op": "or",
+              "step": "s.10"
+            }
+          ]
+        }
+      ],
+      "starts": [
+        "shortdelay"
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
@@ -171,231 +820,6 @@
         "<ce>                     Thank you. My brother cannot",
         "<ce>                    use it now. You have done well.",
         "<ce>                               Thank you."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 148,
-      "lines": [
-        "Item _item_ large_plant"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 149,
-      "lines": [
-        "Item _gold_ gold"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 151,
-      "lines": [
-        "Person _questg_ face 4 group Questor"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 152,
-      "lines": [
-        "Person _sister_ face 2 group Resident2 female local"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 153,
-      "lines": [
-        "Person _merchant_ face 1 faction The_Merchants local"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 155,
-      "lines": [
-        "Place _item0_ local house2"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 157,
-      "lines": [
-        "Place _store_ local generalstore"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 159,
-      "lines": [
-        "Clock _questtime_ 31.00:00 0 flag 1 range 0 1"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 160,
-      "lines": [
-        "Clock _shortdelay_ 01:00 0 flag 1 range 0 1"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 164,
-      "lines": [
-        "start timer _questtime_ ",
-        "log 1025 step 0 ",
-        "pick one of _S.01_ _S.02_ _S.01_ _S.02_ ",
-        "create npc _sister_ ",
-        "place npc _merchant_ at _store_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 170,
-      "lines": [
-        "_questtime_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 173,
-      "lines": [
-        "variable _S.01_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 174,
-      "lines": [
-        "variable _S.02_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 175,
-      "lines": [
-        "variable _S.03_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 176,
-      "lines": [
-        "_S.04_ task:",
-        "clicked _merchant_ and at least 20 gold otherwise do _S.05_ ",
-        "get item _item_ ",
-        "say 1040 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 181,
-      "lines": [
-        "_S.05_ task:",
-        "say 1041 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 184,
-      "lines": [
-        "_S.06_ task:",
-        "toting _item_ and _questg_ clicked ",
-        "prompt 1013 yes _S.13_ no _S.11_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 188,
-      "lines": [
-        "_S.07_ task:",
-        "clicked npc _sister_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 191,
-      "lines": [
-        "_S.08_ task:",
-        "when _S.07_ and _S.01_ ",
-        "say 1050 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 195,
-      "lines": [
-        "_S.09_ task:",
-        "when _S.07_ and _S.02_ ",
-        "say 1051 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 199,
-      "lines": [
-        "_S.10_ task:",
-        "toting _item_ and _sister_ clicked ",
-        "prompt 1011 yes _S.12_ no _S.11_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 203,
-      "lines": [
-        "_S.11_ task:",
-        "get item _item_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 206,
-      "lines": [
-        "variable _S.12_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 207,
-      "lines": [
-        "_S.13_ task:",
-        "give pc _gold_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 210,
-      "lines": [
-        "_S.14_ task:",
-        "when _S.01_ and _S.12_ ",
-        "say 1060 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 214,
-      "lines": [
-        "_S.15_ task:",
-        "when _S.02_ and _S.12_ ",
-        "say 1061 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 218,
-      "lines": [
-        "_shortdelay_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 221,
-      "lines": [
-        "_S.17_ task:",
-        "when _S.06_ or _S.10_ ",
-        "start timer _shortdelay_ "
       ]
     }
   ]

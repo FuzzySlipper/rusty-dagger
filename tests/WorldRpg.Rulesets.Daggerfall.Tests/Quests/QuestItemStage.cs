@@ -68,7 +68,7 @@ internal sealed class QuestItemStage : IDisposable
         DaggerfallQuestInstanceSave started = Quests.Start(new("items", "world-test.txt", "world-test", DaggerfallQuestLifecycle.Active, null,
             [new("location", DaggerfallQuestResourceBinding.Place(new(Site.Id.Region, Site.Id.Index))),
              new("gift", DaggerfallQuestResourceBinding.Pending()) { SelectedItem = gift }], []));
-        return new(started, DaggerfallQuestTaskCompiler.Compile(Definitions.QuestSources.Resolve(started.SourceFile)));
+        return new(started);
     }
 
     public void Dispose() => Actors.Dispose();

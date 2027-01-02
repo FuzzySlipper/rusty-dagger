@@ -1,7 +1,1905 @@
 {
+  "format": "worlds-quest.v1",
   "name": "K0C30Y03",
   "displayName": "A Noble's Debts",
   "sourceFile": "K0C30Y03.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "deed",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_deed_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1050"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1050"
+      }
+    },
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_reward_",
+      "target": "diamond",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "letter27",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter27_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1036"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1036"
+      }
+    },
+    {
+      "name": "bribe4",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_bribe4_",
+      "target": "gold",
+      "parameters": [
+        "range",
+        "10",
+        "to",
+        "10"
+      ],
+      "item": {
+        "artifact": false,
+        "rangeLow": 10,
+        "rangeHigh": 10
+      }
+    },
+    {
+      "name": "letter28",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter28_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1013"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1013"
+      }
+    },
+    {
+      "name": "bribe2",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_bribe2_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1014"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1014"
+      }
+    },
+    {
+      "name": "deed3",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_deed3_",
+      "target": "gold_bar",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "letter29",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter29_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1021"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1021"
+      }
+    },
+    {
+      "name": "letter30",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter30_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1025"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1025"
+      }
+    },
+    {
+      "name": "rock",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_rock_",
+      "target": "element",
+      "parameters": [
+        "anyInfo",
+        "1027"
+      ],
+      "item": {
+        "artifact": false,
+        "anyInfoMessage": "1027"
+      }
+    },
+    {
+      "name": "letter32",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter32_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1031"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1031"
+      }
+    },
+    {
+      "name": "letter15",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter15_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1033"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1033"
+      }
+    },
+    {
+      "name": "bothdorjii",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_bothdorjii_",
+      "target": "gold",
+      "parameters": [
+        "range",
+        "15",
+        "to",
+        "50"
+      ],
+      "item": {
+        "artifact": false,
+        "rangeLow": 15,
+        "rangeHigh": 50
+      }
+    },
+    {
+      "name": "letter33",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter33_",
+      "target": "gold",
+      "parameters": [
+        "range",
+        "20",
+        "to",
+        "40"
+      ],
+      "item": {
+        "artifact": false,
+        "rangeLow": 20,
+        "rangeHigh": 40
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "patsy",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_patsy_",
+      "target": "province",
+      "parameters": [
+        "face",
+        "1",
+        "factiontype"
+      ],
+      "person": {
+        "factionType": "Province",
+        "face": 1,
+        "atHome": false
+      }
+    },
+    {
+      "name": "hooker",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_hooker_",
+      "target": "the_prostitutes",
+      "parameters": [
+        "face",
+        "187",
+        "faction",
+        "female"
+      ],
+      "person": {
+        "faction": "The_Prostitutes",
+        "face": 187,
+        "gender": "female",
+        "atHome": false
+      }
+    },
+    {
+      "name": "gaffer",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_gaffer_",
+      "target": "chulmore_quill",
+      "parameters": [
+        "face",
+        "73",
+        "named"
+      ],
+      "person": {
+        "named": "Chulmore_Quill",
+        "face": 73,
+        "atHome": false
+      }
+    },
+    {
+      "name": "banker",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_banker_",
+      "target": "banker",
+      "parameters": [
+        "face",
+        "1",
+        "group",
+        "local",
+        "anyInfo",
+        "1015"
+      ],
+      "person": {
+        "group": "Banker",
+        "face": 1,
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "guard",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_guard_",
+      "target": "knightly_guard",
+      "parameters": [
+        "face",
+        "80",
+        "factiontype"
+      ],
+      "person": {
+        "factionType": "Knightly_Guard",
+        "face": 80,
+        "atHome": false
+      }
+    },
+    {
+      "name": "darkb",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_darkb_",
+      "target": "the_dark_brotherhood",
+      "parameters": [
+        "face",
+        "81",
+        "faction"
+      ],
+      "person": {
+        "faction": "The_Dark_Brotherhood",
+        "face": 81,
+        "atHome": false
+      }
+    },
+    {
+      "name": "tguild",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_tguild_",
+      "target": "the_thieves_guild",
+      "parameters": [
+        "face",
+        "81",
+        "faction",
+        "local"
+      ],
+      "person": {
+        "faction": "The_Thieves_Guild",
+        "face": 81,
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "bank",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_bank_",
+      "target": "bank",
+      "placeScope": "remote",
+      "sites": [
+        "bank"
+      ]
+    },
+    {
+      "name": "house1",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_house1_",
+      "target": "house2",
+      "placeScope": "remote",
+      "sites": [
+        "house2"
+      ]
+    },
+    {
+      "name": "house2",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_house2_",
+      "target": "house1",
+      "placeScope": "remote",
+      "sites": [
+        "house1"
+      ]
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "mondung2",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung2_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "tavern",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_tavern_",
+      "target": "tavern",
+      "placeScope": "remote",
+      "sites": [
+        "tavern"
+      ]
+    },
+    {
+      "name": "house3",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_house3_",
+      "target": "house2",
+      "placeScope": "local",
+      "sites": [
+        "house2"
+      ]
+    },
+    {
+      "name": "warrior",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_warrior_",
+      "target": "warrior",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.01",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.01_",
+      "target": "knight",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.02",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.02_",
+      "target": "barbarian",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.03",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.03_",
+      "target": "spellsword",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.04",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.04_",
+      "target": "rogue",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "queston",
+      "counts": "hours",
+      "minimumSeconds": 2592000,
+      "maximumSeconds": 2592000,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 1,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "The deadline for 'A Noble's Debts' (queston) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    },
+    {
+      "name": "s.03",
+      "counts": "hours",
+      "minimumSeconds": 120000,
+      "maximumSeconds": 186000,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone 's.03' for 'A Noble's Debts' is due.",
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "person",
+            "hooker"
+          ]
+        },
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "location",
+            "house1"
+          ]
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "letter27"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1037
+        }
+      ]
+    },
+    {
+      "name": "s.13",
+      "counts": "hours",
+      "minimumSeconds": 90000,
+      "maximumSeconds": 222000,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone 's.13' for 'A Noble's Debts' is due.",
+      "actions": [
+        {
+          "kind": "rumor",
+          "messageId": 1020
+        },
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "guard"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "s.26",
+      "counts": "hours",
+      "minimumSeconds": 120000,
+      "maximumSeconds": 180000,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone 's.26' for 'A Noble's Debts' is due.",
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 1
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "letter32"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1032
+        }
+      ]
+    },
+    {
+      "name": "s.27",
+      "counts": "hours",
+      "minimumSeconds": 60000,
+      "maximumSeconds": 180000,
+      "flag": 9,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone 's.27' for 'A Noble's Debts' is due.",
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 1
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "letter15"
+          ]
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "bothdorjii"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1032
+        },
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "bothdorjii"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2letter",
+      "counts": "hours",
+      "minimumSeconds": 1500,
+      "maximumSeconds": 3000,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": true,
+      "why": "Timed milestone '2letter' for 'A Noble's Debts' is due.",
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "letter28"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1032
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.02",
+        "s.25",
+        "s.28",
+        "s.16",
+        "s.35",
+        "s.19",
+        "pcgetsgold1",
+        "pcgetsgold2",
+        "pcgetsgold3",
+        "s.04",
+        "s.07",
+        "s.09",
+        "s.10",
+        "s.12",
+        "s.14",
+        "s.15",
+        "s.17",
+        "s.18",
+        "s.23",
+        "s.24",
+        "s.29",
+        "s.31",
+        "s.33"
+      ],
+      "starts": [
+        "queston",
+        "2letter"
+      ],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "location",
+            "house3",
+            "person",
+            "gaffer",
+            "item",
+            "rock"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "guard"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "location",
+            "house1",
+            "person",
+            "hooker"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "hooker",
+            "house1"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "gaffer",
+            "tavern"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "banker",
+            "bank"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold1",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "deed3",
+            "qgiver"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "pcgetsgold2",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "deed",
+            "qgiver"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "pcgetsgold3",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.18"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "hooker",
+            "s.02"
+          ],
+          "count": 10
+        }
+      ],
+      "starts": [
+        "s.03"
+      ],
+      "needs": "repute-exceeds"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "hooker",
+          "targets": [
+            "hooker",
+            "s.34"
+          ],
+          "count": 10
+        }
+      ],
+      "opens": [
+        "s.34",
+        "thankyou",
+        "gimme"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "thankyou",
+            "gimme"
+          ],
+          "messageId": 1011
+        }
+      ],
+      "needs": "clicked-npc(hooker)"
+    },
+    {
+      "name": "thankyou",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.04",
+          "factValue": "thankyou"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "person",
+            "gaffer"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1041,
+          "step": 4
+        },
+        {
+          "kind": "give-item",
+          "targets": [
+            "bribe2",
+            "f.01"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1012
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "hooker"
+          ],
+          "step": 5
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.01"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 4800,
+            "maximumGroups": 30,
+            "chance": 15,
+            "send": true
+          }
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "gimme",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.04",
+          "factValue": "gimme"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "bribe4"
+          ]
+        },
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "bribe4"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "banker"
+        }
+      ],
+      "opens": [
+        "s.08"
+      ],
+      "starts": [
+        "s.13"
+      ],
+      "needs": "clicked-npc(banker)"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "banker",
+            "s.08"
+          ],
+          "count": 10
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1038,
+          "step": 1
+        },
+        {
+          "kind": "say",
+          "messageId": 1017
+        }
+      ],
+      "needs": "repute-exceeds"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.07"
+            },
+            {
+              "op": "and-not",
+              "step": "s.08"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1016
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "guard"
+        }
+      ],
+      "opens": [
+        "s.11"
+      ],
+      "needs": "clicked-npc(guard)"
+    },
+    {
+      "name": "s.11",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "guard",
+            "s.11"
+          ],
+          "count": 10
+        }
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung2"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1039,
+          "step": 2
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "letter29"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1019
+        }
+      ],
+      "needs": "repute-exceeds"
+    },
+    {
+      "name": "s.12",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when-not",
+              "step": "s.11"
+            },
+            {
+              "op": "and",
+              "step": "s.10"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "location",
+            "house1"
+          ]
+        },
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "person",
+            "hooker"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1040,
+          "step": 3
+        },
+        {
+          "kind": "say",
+          "messageId": 1018
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.14",
+      "atFirst": false,
+      "on": [
+        "dropped-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "dropped-at",
+          "targets": [
+            "letter29",
+            "mondung2"
+          ]
+        }
+      ],
+      "needs": "dropped-at"
+    },
+    {
+      "name": "s.15",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.16"
+            },
+            {
+              "op": "and-not",
+              "step": "s.14"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.02"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 13260,
+            "maximumGroups": 200,
+            "chance": 10,
+            "send": false
+          }
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.16",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "mondung2"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "deed3",
+            "mondung2"
+          ]
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.04"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 6660,
+            "maximumGroups": 200,
+            "chance": 5,
+            "send": false
+          }
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.03"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 6000,
+            "maximumGroups": 200,
+            "chance": 5,
+            "send": false
+          }
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "warrior",
+            "mondung2"
+          ]
+        }
+      ],
+      "needs": "pc-at(mondung2)"
+    },
+    {
+      "name": "s.17",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "warrior"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1023
+        }
+      ],
+      "needs": "injured-foe(warrior)"
+    },
+    {
+      "name": "s.18",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "warrior",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1024
+        }
+      ],
+      "needs": "killed-foe(warrior)"
+    },
+    {
+      "name": "s.19",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "rock"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1026
+        }
+      ],
+      "needs": "item-used(rock)"
+    },
+    {
+      "name": "s.23",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "deed"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1029
+        }
+      ],
+      "needs": "clicked-item(deed)"
+    },
+    {
+      "name": "s.24",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "deed3"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1030
+        }
+      ],
+      "needs": "clicked-item(deed3)"
+    },
+    {
+      "name": "s.25",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "darkb",
+            "s.25"
+          ],
+          "count": 15
+        }
+      ],
+      "starts": [
+        "s.26"
+      ],
+      "needs": "repute-exceeds"
+    },
+    {
+      "name": "s.28",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "victin",
+            "s.28"
+          ],
+          "count": 15
+        }
+      ],
+      "starts": [
+        "s.27"
+      ],
+      "needs": "repute-exceeds"
+    },
+    {
+      "name": "s.29",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "gaffer"
+        }
+      ],
+      "opens": [
+        "s.30"
+      ],
+      "needs": "clicked-npc(gaffer)"
+    },
+    {
+      "name": "s.30",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "gaffer",
+            "s.30"
+          ],
+          "count": 10
+        }
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 1
+        },
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung2"
+          ],
+          "step": 1
+        },
+        {
+          "kind": "journal",
+          "messageId": 1042,
+          "step": 4
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "letter33"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1034
+        },
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "letter33"
+          ]
+        }
+      ],
+      "needs": "repute-exceeds"
+    },
+    {
+      "name": "s.31",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.29"
+            },
+            {
+              "op": "and-not",
+              "step": "s.30"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "say",
+          "messageId": 1035
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.33",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "rock"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1026
+        },
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "item",
+            "rock"
+          ]
+        },
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-item(rock)"
+    },
+    {
+      "name": "s.34",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "otherwise:s.04",
+          "factValue": "s.34"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1055
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.35",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "letter30"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung2"
+          ],
+          "step": 1
+        }
+      ],
+      "needs": "item-used(letter30)"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.18"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
@@ -503,698 +2401,6 @@
         " Let all who read this know that _patsy_",
         " is the sole and rightful owner of the",
         " aforementioned property."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 433,
-      "lines": [
-        "Item _deed_ letter used 1050"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 434,
-      "lines": [
-        "Item _reward_ diamond"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 435,
-      "lines": [
-        "Item _letter27_ letter used 1036"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 436,
-      "lines": [
-        "Item _bribe4_ gold range 10 to 10"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 437,
-      "lines": [
-        "Item _letter28_ letter used 1013"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 438,
-      "lines": [
-        "Item _bribe2_ letter used 1014"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 439,
-      "lines": [
-        "Item _deed3_ gold_bar"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 440,
-      "lines": [
-        "Item _letter29_ letter used 1021"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 441,
-      "lines": [
-        "Item _letter30_ letter used 1025"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 442,
-      "lines": [
-        "Item _rock_ element anyInfo 1027"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 443,
-      "lines": [
-        "Item _letter32_ letter used 1031"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 444,
-      "lines": [
-        "Item _letter15_ letter used 1033"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 445,
-      "lines": [
-        "Item _bothdorjii_ gold range 15 to 50"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 446,
-      "lines": [
-        "Item _letter33_ gold range 20 to 40"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 448,
-      "lines": [
-        "Person _qgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 449,
-      "lines": [
-        "Person _patsy_ face 1 factiontype Province"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 450,
-      "lines": [
-        "Person _hooker_ face 187 faction The_Prostitutes female"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 451,
-      "lines": [
-        "Person _gaffer_ face 73 named Chulmore_Quill"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 452,
-      "lines": [
-        "Person _banker_ face 1 group Banker local anyInfo 1015"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 453,
-      "lines": [
-        "Person _guard_ face 80 factiontype Knightly_Guard"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 454,
-      "lines": [
-        "Person _darkb_ face 81 faction The_Dark_Brotherhood"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 455,
-      "lines": [
-        "Person _tguild_ face 81 faction The_Thieves_Guild local"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 457,
-      "lines": [
-        "Place _bank_ remote bank"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 458,
-      "lines": [
-        "Place _house1_ remote house2"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 459,
-      "lines": [
-        "Place _house2_ remote house1"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 460,
-      "lines": [
-        "Place _mondung_ remote dungeon"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 462,
-      "lines": [
-        "Place _mondung2_ remote dungeon"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 463,
-      "lines": [
-        "Place _tavern_ remote tavern"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 464,
-      "lines": [
-        "Place _house3_ local house2"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 466,
-      "lines": [
-        "Clock _queston_ 30.00:00 0 flag 1 range 0 1"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 467,
-      "lines": [
-        "Clock _S.03_ 1.09:20 2.03:40"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 468,
-      "lines": [
-        "Clock _S.13_ 1.01:00 2.13:40"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 469,
-      "lines": [
-        "Clock _S.26_ 1.09:20 2.02:00"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 470,
-      "lines": [
-        "Clock _S.27_ 16:40 2.02:00 flag 9 range 0 0"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 471,
-      "lines": [
-        "Clock _2letter_ 00:25 00:50"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 473,
-      "lines": [
-        "Foe _warrior_ is Warrior"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 474,
-      "lines": [
-        "Foe _F.01_ is Knight"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 475,
-      "lines": [
-        "Foe _F.02_ is Barbarian"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 476,
-      "lines": [
-        "Foe _F.03_ is Spellsword"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 477,
-      "lines": [
-        "Foe _F.04_ is Rogue"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 480,
-      "lines": [
-        "place item _deed_ at _mondung_ "
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 481,
-      "lines": [
-        "place item _rock_ at _house2_ "
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 482,
-      "lines": [
-        "place item _letter30_ at _mondung_ "
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 483,
-      "lines": [
-        "dialog link for location _house3_ person _gaffer_ item _rock_ ",
-        "dialog link for person _guard_ ",
-        "dialog link for location _house1_ person _hooker_ ",
-        "start timer _queston_ ",
-        "start timer _2letter_ ",
-        "log 1010 step 0 ",
-        "repute with _hooker_ exceeds 10 do _S.02_ ",
-        "repute with _darkb_ exceeds 15 do _S.25_ ",
-        "repute with _victin_ exceeds 15 do _S.28_ ",
-        "pc at _mondung2_ set _S.16_ ",
-        "_letter30_ used do _S.35_ ",
-        "_rock_ used do _S.19_ ",
-        "place npc _hooker_ at _house1_ ",
-        "place npc _gaffer_ at _tavern_ ",
-        "place npc _banker_ at _bank_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 499,
-      "lines": [
-        "_pcgetsgold1_ task:",
-        "toting _deed3_ and _qgiver_ clicked ",
-        "give pc _reward_",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 504,
-      "lines": [
-        "_pcgetsgold2_ task:",
-        "toting _deed_ and _qgiver_ clicked ",
-        "give pc _reward_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 509,
-      "lines": [
-        "_pcgetsgold3_ task:",
-        "when _qgclicked_ and _S.18_ ",
-        "give pc _reward_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 514,
-      "lines": [
-        "_queston_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 517,
-      "lines": [
-        "_S.02_ task:",
-        "start timer _S.03_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 520,
-      "lines": [
-        "_S.03_ task:",
-        "add dialog for person _hooker_ ",
-        "add dialog for location _house1_ ",
-        "get item _letter27_ ",
-        "say 1037 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 526,
-      "lines": [
-        "_S.04_ task:",
-        "clicked _hooker_ and at least 10 gold otherwise do _S.34_ ",
-        "prompt 1011 yes _thankyou_ no _gimme_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 530,
-      "lines": [
-        "_thankyou_ task:",
-        "add dialog for person _gaffer_ ",
-        "log 1041 step 4 ",
-        "give item _bribe2_ to _F.01_ ",
-        "say 1012 ",
-        "change repute with _hooker_ by +5 ",
-        "send _F.01_ every 80 minutes 30 times with 15% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 539,
-      "lines": [
-        "_gimme_ task:",
-        "get item _bribe4_ ",
-        "make _bribe4_ permanent "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 543,
-      "lines": [
-        "_S.07_ task:",
-        "clicked npc _banker_ ",
-        "start timer _S.13_ ",
-        "repute with _banker_ exceeds 10 do _S.08_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 548,
-      "lines": [
-        "_S.08_ task:",
-        "log 1038 step 1 ",
-        "say 1017 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 552,
-      "lines": [
-        "_S.09_ task:",
-        "when _S.07_ and not _S.08_ ",
-        "say 1016 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 556,
-      "lines": [
-        "_S.10_ task:",
-        "clicked npc _guard_ ",
-        "repute with _guard_ exceeds 10 do _S.11_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 560,
-      "lines": [
-        "_S.11_ task:",
-        "reveal _mondung_ ",
-        "reveal _mondung2_ ",
-        "log 1039 step 2 ",
-        "get item _letter29_ ",
-        "say 1019 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 567,
-      "lines": [
-        "_S.12_ task:",
-        "when not _S.11_ and _S.10_ ",
-        "add dialog for location _house1_ ",
-        "add dialog for person _hooker_ ",
-        "log 1040 step 3 ",
-        "say 1018 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 574,
-      "lines": [
-        "_S.13_ task:",
-        "rumor mill 1020 ",
-        "hide npc _guard_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 578,
-      "lines": [
-        "_S.14_ task:",
-        "dropped _letter29_ at _mondung2_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 581,
-      "lines": [
-        "_S.15_ task:",
-        "when _S.16_ and not _S.14_ ",
-        "create foe _F.02_ every 221 minutes 200 times with 10% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 585,
-      "lines": [
-        "_S.16_ task:",
-        "place item _deed3_ at _mondung2_ ",
-        "create foe _F.04_ every 111 minutes 200 times with 5% success ",
-        "create foe _F.03_ every 100 minutes 200 times with 5% success ",
-        "place foe _warrior_ at _mondung2_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 591,
-      "lines": [
-        "_S.17_ task:",
-        "injured _warrior_ ",
-        "say 1023 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 595,
-      "lines": [
-        "_S.18_ task:",
-        "killed 1 _warrior_ ",
-        "say 1024 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 599,
-      "lines": [
-        "_S.19_ task:",
-        "say 1026 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 602,
-      "lines": [
-        "_qgclicked_ task:",
-        "clicked npc _qgiver_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 605,
-      "lines": [
-        "variable _S.21_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 606,
-      "lines": [
-        "variable _S.22_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 607,
-      "lines": [
-        "_S.23_ task:",
-        "clicked item _deed_ ",
-        "say 1029 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 611,
-      "lines": [
-        "_S.24_ task:",
-        "clicked item _deed3_ ",
-        "say 1030 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 615,
-      "lines": [
-        "_S.25_ task:",
-        "start timer _S.26_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 618,
-      "lines": [
-        "_S.26_ task:",
-        "reveal _mondung_ readmap",
-        "get item _letter32_ ",
-        "say 1032 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 623,
-      "lines": [
-        "_S.27_ task:",
-        "reveal _mondung_ readmap",
-        "get item _letter15_ ",
-        "get item _bothdorjii_ ",
-        "say 1032 ",
-        "make _bothdorjii_ permanent "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 630,
-      "lines": [
-        "_S.28_ task:",
-        "start timer _S.27_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 633,
-      "lines": [
-        "_S.29_ task:",
-        "clicked npc _gaffer_ ",
-        "repute with _gaffer_ exceeds 10 do _S.30_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 637,
-      "lines": [
-        "_S.30_ task:",
-        "reveal _mondung_ readmap",
-        "reveal _mondung2_ readmap",
-        "log 1042 step 4 ",
-        "get item _letter33_ ",
-        "say 1034 ",
-        "make _letter33_ permanent "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 645,
-      "lines": [
-        "_S.31_ task:",
-        "when _S.29_ and not _S.30_ ",
-        "reveal _mondung_ ",
-        "say 1035 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 650,
-      "lines": [
-        "_clearclick_ task:",
-        "when _qgclicked_ and not _S.18_",
-        "say 1003 ",
-        "clear _qgclicked_ _clearclick_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 655,
-      "lines": [
-        "_S.33_ task:",
-        "clicked item _rock_",
-        "say 1026 ",
-        "add dialog for item _rock_ ",
-        "reveal _mondung_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 661,
-      "lines": [
-        "_S.34_ task:",
-        "say 1055 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 664,
-      "lines": [
-        "_S.35_ task:",
-        "reveal _mondung2_ readmap"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 667,
-      "lines": [
-        "_2letter_ task:",
-        "get item _letter28_ ",
-        "say 1032 "
       ]
     }
   ]

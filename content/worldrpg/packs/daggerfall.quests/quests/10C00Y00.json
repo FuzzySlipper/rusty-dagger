@@ -1,62 +1,421 @@
 {
+  "format": "worlds-quest.v1",
   "name": "10C00Y00",
-  "displayName": "Meridia's Quest",
+  "displayName": "Meridia\u0027s Quest",
   "sourceFile": "10C00Y00.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "artifact",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_artifact_",
+      "target": "ring_of_khajiit",
+      "parameters": [
+        "artifact",
+        "anyInfo",
+        "1014"
+      ],
+      "item": {
+        "artifact": true,
+        "anyInfoMessage": "1014"
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "meridia",
+      "parameters": [
+        "face",
+        "112",
+        "named",
+        "anyInfo",
+        "1013"
+      ],
+      "person": {
+        "named": "Meridia",
+        "face": 112,
+        "atHome": false
+      }
+    },
+    {
+      "name": "qgfriend",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgfriend_",
+      "target": "librarian",
+      "parameters": [
+        "group",
+        "anyInfo",
+        "1011",
+        "rumors",
+        "1012"
+      ],
+      "person": {
+        "group": "Librarian",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "monster",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster_",
+      "target": "sorceror",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "daedra1",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_daedra1_",
+      "target": "fire_daedra",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "daedra2",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_daedra2_",
+      "target": "daedroth",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 2,
+      "maxRange": 5,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Meridia\u0027s Quest\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "pcgetsgold",
+        "mondead",
+        "s.07",
+        "s.08"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1020,
+          "step": 0
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "monster",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgfriend"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "mondead"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "artifact"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(qgfriend) and step-logic"
+    },
+    {
+      "name": "mondead",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "monster",
+          "count": 1
+        }
+      ],
+      "closes": [
+        "s.08"
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1030
+        }
+      ],
+      "needs": "killed-foe(monster)"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "monster"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1040
+        }
+      ],
+      "needs": "injured-foe(monster)"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.07"
+            },
+            {
+              "op": "and-not",
+              "step": "mondead"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "daedra2"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 180,
+            "maximumGroups": 3,
+            "chance": 100,
+            "send": false
+          }
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "daedra1"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 120,
+            "maximumGroups": 2,
+            "chance": 100,
+            "send": false
+          }
+        }
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgfriend",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "mondead"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>           Oh, yes my dear, I think I can help you with your",
-        "<ce>           ambition. If I give you something quite valuable,",
-        "<ce>                  will you do something for me first?"
+        "\u003Cce\u003E           Oh, yes my dear, I think I can help you with your",
+        "\u003Cce\u003E           ambition. If I give you something quite valuable,",
+        "\u003Cce\u003E                  will you do something for me first?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>            Oh, that's a shame. As a friendly warning, bad",
-        "<ce>            things happen to greedy %ra adventurers willing",
-        "<ce>                   to take, but not willing to give."
+        "\u003Cce\u003E            Oh, that\u0027s a shame. As a friendly warning, bad",
+        "\u003Cce\u003E            things happen to greedy %ra adventurers willing",
+        "\u003Cce\u003E                   to take, but not willing to give."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>          You will? Oh, that's very sweet. Much sweeter than",
-        "<ce>              a certain _monster_ I know named =monster_,",
-        "<ce>          who made a certain arrangement with me, but decided",
-        "<ce>           later to renege. If you would be so kind as to pay",
-        "<ce>              =monster_ a visit in ___mondung_ and",
-        "<ce>            let %g2 know that such ungallant behavior is fatal. Then go to",
-        "<ce>         my dear friend, _qgfriend_, who will wait for =1stparton_ days",
-        "<ce>                for you at __qgfriend_ in ___qgfriend_,",
-        "<ce>         and give you my _artifact_ when you arrive. It's just",
-        "<ce>        the thing you need. Now, you'd best be off. Be careful."
+        "\u003Cce\u003E          You will? Oh, that\u0027s very sweet. Much sweeter than",
+        "\u003Cce\u003E              a certain _monster_ I know named =monster_,",
+        "\u003Cce\u003E          who made a certain arrangement with me, but decided",
+        "\u003Cce\u003E           later to renege. If you would be so kind as to pay",
+        "\u003Cce\u003E              =monster_ a visit in ___mondung_ and",
+        "\u003Cce\u003E            let %g2 know that such ungallant behavior is fatal. Then go to",
+        "\u003Cce\u003E         my dear friend, _qgfriend_, who will wait for =1stparton_ days",
+        "\u003Cce\u003E                for you at __qgfriend_ in ___qgfriend_,",
+        "\u003Cce\u003E         and give you my _artifact_ when you arrive. It\u0027s just",
+        "\u003Cce\u003E        the thing you need. Now, you\u0027d best be off. Be careful."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>          You aren't planning on repaying Meridia's kindness",
-        "<ce>               by telling me that you've slain =monster_",
-        "<ce>               when both of us know you haven't, are you?",
-        "<ce>                         I certainly hope not."
+        "\u003Cce\u003E          You aren\u0027t planning on repaying Meridia\u0027s kindness",
+        "\u003Cce\u003E               by telling me that you\u0027ve slain =monster_",
+        "\u003Cce\u003E               when both of us know you haven\u0027t, are you?",
+        "\u003Cce\u003E                         I certainly hope not."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                %pcn? I'm _qgfriend_. I believe you're",
-        "<ce>              looking for me. I have here the _artifact_,",
-        "<ce>           as Meridia promised. Meridia is impressed with you",
-        "<ce>         for fulfilling your end of the contract, I might add."
+        "\u003Cce\u003E                %pcn? I\u0027m _qgfriend_. I believe you\u0027re",
+        "\u003Cce\u003E              looking for me. I have here the _artifact_,",
+        "\u003Cce\u003E           as Meridia promised. Meridia is impressed with you",
+        "\u003Cce\u003E         for fulfilling your end of the contract, I might add."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "The sorcerer in ___mondung_ is a notorious collector of strange artifacts.",
-        "<--->",
+        "\u003C---\u003E",
         "I hear that =monster_ contracts with spirits for additions to %g3 collections."
       ]
     },
@@ -64,15 +423,15 @@
       "id": 1006,
       "lines": [
         "That packrat sorcerer finally left ___mondung_. I guess to acquire more stuff.",
-        "<--->",
+        "\u003C---\u003E",
         "That =qgfriend_ _qgfriend_ left __qgfriend_ muttering about a dishonest %ra."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "They say that some creature from =monster_'s collection rose up and killed %g2.",
-        "<--->",
+        "They say that some creature from =monster_\u0027s collection rose up and killed %g2.",
+        "\u003C---\u003E",
         "=monster_ was apparently killed by someone interested in %g3 vast collection."
       ]
     },
@@ -80,15 +439,15 @@
       "id": 1011,
       "lines": [
         "_qgfriend_ is the name of that =qgfriend_ at __qgfriend_, just %di of here.",
-        "<--->",
-        "_qgfriend_ is a quiet =qgfriend_ I met at __qgfriend_. That's to the %di."
+        "\u003C---\u003E",
+        "_qgfriend_ is a quiet =qgfriend_ I met at __qgfriend_. That\u0027s to the %di."
       ]
     },
     {
       "id": 1012,
       "lines": [
-        "_qgfriend_ is one of Meridia's collectors in %reg. Charming, as %g has to be.",
-        "<--->",
+        "_qgfriend_ is one of Meridia\u0027s collectors in %reg. Charming, as %g has to be.",
+        "\u003C---\u003E",
         "_qgfriend_ is a servitor of the Daedra Lady of Greed, Meridia."
       ]
     },
@@ -96,15 +455,15 @@
       "id": 1013,
       "lines": [
         "Meridia is a Daedra Regent and a collector of human specimens.",
-        "<--->",
+        "\u003C---\u003E",
         "Meridia is a kind of acting Daedra Prince, and ruthless in her acquisitiveness."
       ]
     },
     {
       "id": 1014,
       "lines": [
-        "<ce>   The ring is an ancient item of power. Reputedly, it can make its",
-        "<ce>          wearer as invisible, silent, and swift as the wind."
+        "\u003Cce\u003E   The ring is an ancient item of power. Reputedly, it can make its",
+        "\u003Cce\u003E          wearer as invisible, silent, and swift as the wind."
       ]
     },
     {
@@ -114,9 +473,9 @@
         " I have =1stparton_ days to find and slay a",
         " _monster_ named =monster_, be in",
         " ___qgfriend_ to meet a =qgfriend_",
-        " named _qgfriend_, and receive Meridia's",
+        " named _qgfriend_, and receive Meridia\u0027s",
         " promised artifact, the _artifact_.",
-        " I know =monster_'s location is",
+        " I know =monster_\u0027s location is",
         " ___mondung_, and _qgfriend_ is",
         " in ___qgfriend_."
       ]
@@ -124,157 +483,17 @@
     {
       "id": 1030,
       "lines": [
-        "<ce>                   =monster_ lies dead at your feet.",
-        "<ce>                   Lady Meridia is now in your debt."
+        "\u003Cce\u003E                   =monster_ lies dead at your feet.",
+        "\u003Cce\u003E                   Lady Meridia is now in your debt."
       ]
     },
     {
       "id": 1040,
       "lines": [
-        "<ce>               So, Meridia sends her lackeys against me.",
-        "<ce>                 But I am not without allies of my own.",
-        "<ce>                Come to me, children of Oblivion!  Serve",
-        "<ce>               your master =monster_ in %g3 hour of need!"
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 124,
-      "lines": [
-        "Item _artifact_ artifact Ring_of_Khajiit anyInfo 1014"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 126,
-      "lines": [
-        "Person _questgiver_ face 112 named Meridia anyInfo 1013"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 127,
-      "lines": [
-        "Person _qgfriend_ group Librarian anyInfo 1011 rumors 1012"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 129,
-      "lines": [
-        "Place _mondung_ remote dungeon"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 131,
-      "lines": [
-        "Clock _1stparton_ 00:00 0 flag 1 range 2 5"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 133,
-      "lines": [
-        "Foe _monster_ is Sorceror"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 134,
-      "lines": [
-        "Foe _daedra1_ is Fire_daedra"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 135,
-      "lines": [
-        "Foe _daedra2_ is Daedroth"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 139,
-      "lines": [
-        "start timer _1stparton_ ",
-        "reveal _mondung_ ",
-        "log 1020 step 0 ",
-        "place foe _monster_ at _mondung_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 144,
-      "lines": [
-        "_1stparton_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 147,
-      "lines": [
-        "variable _2ndparton_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 149,
-      "lines": [
-        "_pcgetsgold_ task:",
-        "when _npcclicked_ and _mondead_ ",
-        "give pc _artifact_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 155,
-      "lines": [
-        "_mondead_ task:",
-        "killed 1 _monster_ ",
-        "say 1030 ",
-        "clear _S.08_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 160,
-      "lines": [
-        "_npcclicked_ task:",
-        "clicked npc _qgfriend_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 163,
-      "lines": [
-        "_clearclick_ task:",
-        "when _npcclicked_ and not _mondead_ ",
-        "say 1003",
-        "clear _npcclicked_ _clearclick_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 168,
-      "lines": [
-        "_S.07_ task:",
-        "injured _monster_ ",
-        "say 1040 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 172,
-      "lines": [
-        "_S.08_ task:",
-        "when _S.07_ and not _mondead_ ",
-        "create foe _daedra2_ every 3 minutes 3 times with 100% success ",
-        "create foe _daedra1_ every 2 minutes 2 times with 100% success "
+        "\u003Cce\u003E               So, Meridia sends her lackeys against me.",
+        "\u003Cce\u003E                 But I am not without allies of my own.",
+        "\u003Cce\u003E                Come to me, children of Oblivion!  Serve",
+        "\u003Cce\u003E               your master =monster_ in %g3 hour of need!"
       ]
     }
   ]

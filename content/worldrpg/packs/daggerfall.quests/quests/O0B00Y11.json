@@ -1,50 +1,920 @@
 {
+  "format": "worlds-quest.v1",
   "name": "O0B00Y11",
   "displayName": "Antique Ivory",
   "sourceFile": "O0B00Y11.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "heist",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_heist_",
+      "target": "ivory",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_reward_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "face",
+        "44",
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "face": 44,
+        "atHome": false
+      }
+    },
+    {
+      "name": "contact",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_contact_",
+      "target": "local_3.0",
+      "parameters": [
+        "face",
+        "1",
+        "group",
+        "remote"
+      ],
+      "person": {
+        "group": "Local_3.0",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "dummy",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_dummy_",
+      "target": "resident1",
+      "parameters": [
+        "face",
+        "209",
+        "group",
+        "local"
+      ],
+      "person": {
+        "group": "Resident1",
+        "face": 209,
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "target",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_target_",
+      "target": "house1",
+      "placeScope": "local",
+      "parameters": [
+        "anyInfo",
+        "1011",
+        "rumors",
+        "1011"
+      ],
+      "sites": [
+        "house1"
+      ]
+    },
+    {
+      "name": "safehouse",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_safehouse_",
+      "target": "house3",
+      "placeScope": "remote",
+      "sites": [
+        "house3"
+      ]
+    },
+    {
+      "name": "guard",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_guard_",
+      "target": "rogue",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "posse",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_posse_",
+      "target": "archer",
+      "parameters": [
+        "is",
+        "3"
+      ],
+      "foe": {
+        "count": 3
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "time",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Antique Ivory\u0027 (time) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    },
+    {
+      "name": "s.01",
+      "counts": "hours",
+      "minimumSeconds": 172800,
+      "maximumSeconds": 172800,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 1,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027s.01\u0027 for \u0027Antique Ivory\u0027 is due.",
+      "actions": [
+        {
+          "kind": "notify-step-came"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.02",
+        "persist.189",
+        "greklith",
+        "s.04",
+        "s.05",
+        "s.06",
+        "s.07",
+        "s.08",
+        "s.09",
+        "s.10",
+        "s.10a",
+        "s.12",
+        "s.13",
+        "s.16",
+        "s.17",
+        "s.19"
+      ],
+      "starts": [
+        "s.01",
+        "time"
+      ],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "location",
+            "safehouse",
+            "person",
+            "contact"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1020,
+          "step": 0
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "contact",
+            "safehouse"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "target"
+        }
+      ],
+      "closes": [
+        "persist.189"
+      ],
+      "needs": "pc-at(target)"
+    },
+    {
+      "name": "persist.189",
+      "atFirst": false,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "closes": [
+        "s.06",
+        "s.05"
+      ],
+      "needs": "Step \u0027persist.189\u0027"
+    },
+    {
+      "name": "greklith",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "guard"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1060
+        }
+      ],
+      "needs": "injured-foe(guard)"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "hour-changed"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "daily-from",
+          "minMinute": 330,
+          "maxMinute": 1140
+        }
+      ],
+      "needs": "daily-from"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.04"
+            },
+            {
+              "op": "and",
+              "step": "s.02"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "guard"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 120,
+            "maximumGroups": 6,
+            "chance": 50,
+            "send": false
+          }
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when-not",
+              "step": "s.04"
+            },
+            {
+              "op": "and",
+              "step": "s.02"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "guard"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 600,
+            "maximumGroups": 3,
+            "chance": 50,
+            "send": false
+          }
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "heist",
+            "questgiver"
+          ]
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "guard",
+          "count": 1
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "posse",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1061
+        }
+      ],
+      "needs": "killed-foe(guard) and killed-foe(posse)"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when-not",
+              "step": "greklith"
+            },
+            {
+              "op": "and",
+              "step": "s.07"
+            },
+            {
+              "op": "and-not",
+              "step": "s.01"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "greklith"
+            },
+            {
+              "op": "and",
+              "step": "s.07"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "posse"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 3600,
+            "maximumGroups": 20,
+            "chance": 50,
+            "send": false
+          }
+        },
+        {
+          "kind": "journal",
+          "messageId": 1021,
+          "step": 1
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "heist"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1050
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.10a",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.07"
+            },
+            {
+              "op": "and",
+              "step": "s.01"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "posse"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 3600,
+            "maximumGroups": 20,
+            "chance": 50,
+            "send": false
+          }
+        },
+        {
+          "kind": "journal",
+          "messageId": 1021,
+          "step": 1
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "heist"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1050
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.12",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "heist",
+            "contact"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1051
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "questgiver"
+          ],
+          "step": 2
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.13",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "posse"
+        }
+      ],
+      "opens": [
+        "s.18"
+      ],
+      "needs": "injured-foe(posse)"
+    },
+    {
+      "name": "yes",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.17",
+          "factValue": "yes"
+        }
+      ],
+      "closes": [
+        "s.10",
+        "s.07"
+      ],
+      "actions": [
+        {
+          "kind": "give-item",
+          "targets": [
+            "heist",
+            "posse"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1052
+        },
+        {
+          "kind": "foe-restraint",
+          "targets": [
+            "posse"
+          ],
+          "step": 1
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "no",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.17",
+          "factValue": "no"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1053
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.16",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.13"
+            },
+            {
+              "op": "and",
+              "step": "s.08"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1063
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.17",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.13"
+            },
+            {
+              "op": "and-not",
+              "step": "s.08"
+            },
+            {
+              "op": "and",
+              "step": "s.18"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "yes",
+        "no"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "yes",
+            "no"
+          ],
+          "messageId": 1062
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.18",
+      "atFirst": false,
+      "on": [
+        "inventory-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "have-item",
+          "symbol": "heist"
+        }
+      ],
+      "needs": "have-item(heist)"
+    },
+    {
+      "name": "s.19",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "heist",
+          "messageId": 1040
+        }
+      ],
+      "needs": "clicked-item(heist)"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "questgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.07"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                     %pcf, a simple game.  An item",
-        "<ce>                     in a house that needs lifting.",
-        "<ce>                           Are you up for it?"
+        "\u003Cce\u003E                     %pcf, a simple game.  An item",
+        "\u003Cce\u003E                     in a house that needs lifting.",
+        "\u003Cce\u003E                           Are you up for it?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                  You'll go far in the Thieves Guild",
-        "<ce>                  with that attitude.  Sure you will."
+        "\u003Cce\u003E                  You\u0027ll go far in the Thieves Guild",
+        "\u003Cce\u003E                  with that attitude.  Sure you will."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                    That's the spirit.  As I said,",
-        "<ce>                     nothing complicated about this",
-        "<ce>                     job.  A client wants to get a",
-        "<ce>                    hold of a certain antique ivory",
-        "<ce>                     piece which currently resides",
-        "<ce>                     in _target_ here in __target_.",
-        "<ce>                     You have two days to bring it",
-        "<ce>                      to me, for a finder's fee of",
-        "<ce>                             _reward_ gold."
+        "\u003Cce\u003E                    That\u0027s the spirit.  As I said,",
+        "\u003Cce\u003E                     nothing complicated about this",
+        "\u003Cce\u003E                     job.  A client wants to get a",
+        "\u003Cce\u003E                    hold of a certain antique ivory",
+        "\u003Cce\u003E                     piece which currently resides",
+        "\u003Cce\u003E                     in _target_ here in __target_.",
+        "\u003Cce\u003E                     You have two days to bring it",
+        "\u003Cce\u003E                      to me, for a finder\u0027s fee of",
+        "\u003Cce\u003E                             _reward_ gold."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>                      The _heist_?  Where is it?"
+        "\u003Cce\u003E                      The _heist_?  Where is it?"
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                  Excellent work, %pcf.  Just the way",
-        "<ce>                  I like these jobs to go, no fuss, no",
-        "<ce>                  muss.  Here's the _reward_ gold, and",
-        "<ce>                  congratulations on a job well done."
+        "\u003Cce\u003E                  Excellent work, %pcf.  Just the way",
+        "\u003Cce\u003E                  I like these jobs to go, no fuss, no",
+        "\u003Cce\u003E                  muss.  Here\u0027s the _reward_ gold, and",
+        "\u003Cce\u003E                  congratulations on a job well done."
       ]
     },
     {
@@ -62,8 +932,8 @@
     {
       "id": 1007,
       "lines": [
-        "<ce>Someone broke in to _target_ and got away with _dummy_'s precious antique",
-        "<ce>           ivory, right under the noses of all those guards!"
+        "\u003Cce\u003ESomeone broke in to _target_ and got away with _dummy_\u0027s precious antique",
+        "\u003Cce\u003E           ivory, right under the noses of all those guards!"
       ]
     },
     {
@@ -75,13 +945,13 @@
     {
       "id": 1009,
       "lines": [
-        "I can't seem to forget the botch you made of that simple heist."
+        "I can\u0027t seem to forget the botch you made of that simple heist."
       ]
     },
     {
       "id": 1011,
       "lines": [
-        "<ce> _target_ is swarming with hired guards these days.  I don't know why."
+        "\u003Cce\u003E _target_ is swarming with hired guards these days.  I don\u0027t know why."
       ]
     },
     {
@@ -110,389 +980,84 @@
     {
       "id": 1040,
       "lines": [
-        "<ce>                  This looks like the piece of ivory",
-        "<ce>                    _questgiver_ sent you to steal."
+        "\u003Cce\u003E                  This looks like the piece of ivory",
+        "\u003Cce\u003E                    _questgiver_ sent you to steal."
       ]
     },
     {
       "id": 1050,
       "lines": [
-        "<ce>                    %pcf, what are you doing here?",
-        "<ce>                    I don't know how you could botch",
-        "<ce>                     such a simple job, but if you",
-        "<ce>                  don't get yourself and that blasted",
-        "<ce>                   ivory out of town, we're all going",
-        "<ce>                  to end up in the slammer, or worse.",
-        "<ce>                  I don't give a damn about your skin,",
-        "<ce>                 but the Thieves Guild has a reputation",
-        "<ce>                 to uphold, and we promised our client",
-        "<ce>                 that item.  Get over to __safehouse_.",
-        "<ce>                 _contact_ will meet you in _safehouse_",
-        "<ce>                     there.  Don't screw up again."
+        "\u003Cce\u003E                    %pcf, what are you doing here?",
+        "\u003Cce\u003E                    I don\u0027t know how you could botch",
+        "\u003Cce\u003E                     such a simple job, but if you",
+        "\u003Cce\u003E                  don\u0027t get yourself and that blasted",
+        "\u003Cce\u003E                   ivory out of town, we\u0027re all going",
+        "\u003Cce\u003E                  to end up in the slammer, or worse.",
+        "\u003Cce\u003E                  I don\u0027t give a damn about your skin,",
+        "\u003Cce\u003E                 but the Thieves Guild has a reputation",
+        "\u003Cce\u003E                 to uphold, and we promised our client",
+        "\u003Cce\u003E                 that item.  Get over to __safehouse_.",
+        "\u003Cce\u003E                 _contact_ will meet you in _safehouse_",
+        "\u003Cce\u003E                     there.  Don\u0027t screw up again."
       ]
     },
     {
       "id": 1051,
       "lines": [
-        "<ce>                   Well, if it isn't %pcn, the Inept",
-        "<ce>                   Catburglar?  At least you managed",
-        "<ce>                  to get through with the item.  Says",
-        "<ce>                   something about your brawn, if not",
-        "<ce>                   your brains.  You didn't actually",
-        "<ce>                   expect to still get paid, did you?"
+        "\u003Cce\u003E                   Well, if it isn\u0027t %pcn, the Inept",
+        "\u003Cce\u003E                   Catburglar?  At least you managed",
+        "\u003Cce\u003E                  to get through with the item.  Says",
+        "\u003Cce\u003E                   something about your brawn, if not",
+        "\u003Cce\u003E                   your brains.  You didn\u0027t actually",
+        "\u003Cce\u003E                   expect to still get paid, did you?"
       ]
     },
     {
       "id": 1052,
       "lines": [
-        "<ce>                  You're smarter than you look.  Now",
-        "<ce>                   run along before we decide to turn",
-        "<ce>                    you over to the __target_ guard."
+        "\u003Cce\u003E                  You\u0027re smarter than you look.  Now",
+        "\u003Cce\u003E                   run along before we decide to turn",
+        "\u003Cce\u003E                    you over to the __target_ guard."
       ]
     },
     {
       "id": 1053,
       "lines": [
-        "<ce>                 Then we're just going to have to take",
-        "<ce>                         it off your dead body."
+        "\u003Cce\u003E                 Then we\u0027re just going to have to take",
+        "\u003Cce\u003E                         it off your dead body."
       ]
     },
     {
       "id": 1060,
       "lines": [
-        "<ce>                  %oth, you're a feisty one, aintcha?",
-        "<ce>                  Better get outta here before I have",
-        "<ce>                           to really hurt ya."
+        "\u003Cce\u003E                  %oth, you\u0027re a feisty one, aintcha?",
+        "\u003Cce\u003E                  Better get outta here before I have",
+        "\u003Cce\u003E                           to really hurt ya."
       ]
     },
     {
       "id": 1061,
       "lines": [
-        "<ce>                     This %ra scum killed =guard_!"
+        "\u003Cce\u003E                     This %ra scum killed =guard_!"
       ]
     },
     {
       "id": 1062,
       "lines": [
-        "<ce>                   Don't move, or I'll cut you down",
-        "<ce>                  where you stand!  Give us the ivory",
-        "<ce>                        you stole from _target_",
-        "<ce>                          and I'll let you go."
+        "\u003Cce\u003E                   Don\u0027t move, or I\u0027ll cut you down",
+        "\u003Cce\u003E                  where you stand!  Give us the ivory",
+        "\u003Cce\u003E                        you stole from _target_",
+        "\u003Cce\u003E                          and I\u0027ll let you go."
       ]
     },
     {
       "id": 1063,
       "lines": [
-        "<ce>                  We know how to deal with murdering",
-        "<ce>                     scum like you.  =posse_, just",
-        "<ce>                    be careful not to get any blood",
-        "<ce>                    on _dummy_'s ivory when you cut",
-        "<ce>                           this %ra's throat."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 158,
-      "lines": [
-        "Item _heist_ ivory"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 159,
-      "lines": [
-        "Item _reward_ gold"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 161,
-      "lines": [
-        "Person _questgiver_ face 44 group Questor"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 162,
-      "lines": [
-        "Person _contact_ face 1 group Local_3.0 remote"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 163,
-      "lines": [
-        "Person _dummy_ face 209 group Resident1 local"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 165,
-      "lines": [
-        "Place _target_ local house1 anyInfo 1011 rumors 1011"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 166,
-      "lines": [
-        "Place _safehouse_ remote house3"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 168,
-      "lines": [
-        "Clock _time_ 00:00 0 flag 1 range 0 2"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 169,
-      "lines": [
-        "Clock _S.01_ 2.00:00 0 flag 1 range 0 1"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 172,
-      "lines": [
-        "Foe _guard_ is Rogue"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 173,
-      "lines": [
-        "Foe _posse_ is 3 Archer"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 176,
-      "lines": [
-        "place item _heist_ at _target_ "
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 177,
-      "lines": [
-        "dialog link for location _safehouse_ person _contact_ ",
-        "start timer _S.01_ ",
-        "start timer _time_ ",
-        "log 1020 step 0 ",
-        "pc at _target_ set _S.02_ ",
-        "place npc _contact_ at _safehouse_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 184,
-      "lines": [
-        "_time_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 187,
-      "lines": [
-        "variable _S.01_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 188,
-      "lines": [
-        "variable _S.02_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 189,
-      "lines": [
-        "until _S.02_ performed:",
-        "clear _S.06_ _S.05_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 192,
-      "lines": [
-        "_greklith_ task:",
-        "injured _guard_ ",
-        "say 1060 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 196,
-      "lines": [
-        "_S.04_ task:",
-        "daily from 05:30 to 19:00 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 199,
-      "lines": [
-        "_S.05_ task:",
-        "when _S.04_ and _S.02_ ",
-        "create foe _guard_ every 2 minutes 6 times with 50% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 203,
-      "lines": [
-        "_S.06_ task:",
-        "when not _S.04_ and _S.02_ ",
-        "create foe _guard_ every 10 minutes 3 times with 50% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 207,
-      "lines": [
-        "_S.07_ task:",
-        "toting _heist_ and _questgiver_ clicked "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 210,
-      "lines": [
-        "_S.08_ task:",
-        "killed 1 _guard_ ",
-        "killed 1 _posse_ ",
-        "say 1061 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 215,
-      "lines": [
-        "_S.09_ task:",
-        "when not _greklith_ and _S.07_ and not _S.01_ ",
-        "give pc _reward_ ",
-        "end quest"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 221,
-      "lines": [
-        "_qgtalk_ task:",
-        "clicked npc _questgiver_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 224,
-      "lines": [
-        "_clearclick_ task:",
-        "when _qgtalk_ and not _S.07_",
-        "say 1003",
-        "clear _clearclick_ _qgtalk_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 230,
-      "lines": [
-        "_S.10_ task:",
-        "when _greklith_ and _S.07_ ",
-        "create foe _posse_ every 60 minutes 20 times with 50% success ",
-        "log 1021 step 1 ",
-        "get item _heist_ ",
-        "say 1050 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 237,
-      "lines": [
-        "_S.10a_ task:",
-        "when _S.07_ and _S.01_ ",
-        "create foe _posse_ every 60 minutes 20 times with 50% success ",
-        "log 1021 step 1 ",
-        "get item _heist_ ",
-        "say 1050 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 245,
-      "lines": [
-        "_S.12_ task:",
-        "toting _heist_ and _contact_ clicked ",
-        "say 1051 ",
-        "change repute with _questgiver_ by +2 ",
-        "end quest"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 251,
-      "lines": [
-        "_S.13_ task:",
-        "injured _posse_ ",
-        "have _heist_ set _S.18_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 255,
-      "lines": [
-        "_yes_ task:",
-        "give item _heist_ to _posse_ ",
-        "say 1052 ",
-        "restrain foe _posse_ ",
-        "clear _S.10_ _S.07_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 261,
-      "lines": [
-        "_no_ task:",
-        "say 1053 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 264,
-      "lines": [
-        "_S.16_ task:",
-        "when _S.13_ and _S.08_ ",
-        "say 1063 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 268,
-      "lines": [
-        "_S.17_ task:",
-        "when _S.13_ and not _S.08_ and _S.18_ ",
-        "prompt 1062 yes _yes_ no _no_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 272,
-      "lines": [
-        "variable _S.18_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 273,
-      "lines": [
-        "_S.19_ task:",
-        "clicked item _heist_ say 1040 "
+        "\u003Cce\u003E                  We know how to deal with murdering",
+        "\u003Cce\u003E                     scum like you.  =posse_, just",
+        "\u003Cce\u003E                    be careful not to get any blood",
+        "\u003Cce\u003E                    on _dummy_\u0027s ivory when you cut",
+        "\u003Cce\u003E                           this %ra\u0027s throat."
       ]
     }
   ]

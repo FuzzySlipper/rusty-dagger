@@ -1,23 +1,8 @@
+using WorldRpg.Rulesets.Daggerfall.Content;
+
 namespace WorldRpg.Rulesets.Daggerfall;
 
 internal sealed record DaggerfallQuestClickResult(bool Triggered, string? Otherwise = null, int? MessageId = null);
-
-internal static partial class DaggerfallQuestTaskCompiler
-{
-    private static readonly System.Text.RegularExpressions.Regex ClickedActor = Header(@"^clicked\s+(?<kind>npc|foe)\s+(?<symbol>[a-zA-Z0-9_.-]+)(?:\s+(?:say|saying)\s+(?<message>[a-zA-Z0-9_.]+)|\s+and\s+at\s+least\s+(?<gold>\d+)\s+gold\s+otherwise\s+do\s+(?<task>[a-zA-Z0-9_.]+))?$");
-    private static readonly System.Text.RegularExpressions.Regex ClickedPaidNpc = Header(@"^clicked\s+(?<symbol>[a-zA-Z0-9_.-]+)\s+and\s+at\s+least\s+(?<gold>\d+)\s+gold\s+otherwise\s+do\s+(?<task>[a-zA-Z0-9_.]+)$");
-    private static DaggerfallQuestTaskOperation? CompileActorClick(string line, int sourceLine)
-    {
-        var match = ClickedActor.Match(line);
-        if (!match.Success) match = ClickedPaidNpc.Match(line);
-        if (!match.Success) return null;
-        string text = match.Groups["message"].Value;
-        int? message = int.TryParse(text, out int parsed) ? parsed : null;
-        return new(match.Groups["kind"].Value.Equals("foe", StringComparison.OrdinalIgnoreCase) ? DaggerfallQuestTaskOperationKind.ClickedFoe : DaggerfallQuestTaskOperationKind.ClickedNpc,
-            sourceLine, line, match.Groups["task"].Success ? [Canonical(match.Groups["symbol"].Value), Canonical(match.Groups["task"].Value)] : [Canonical(match.Groups["symbol"].Value)], [], message,
-            Step: match.Groups["gold"].Success ? Step(match.Groups["gold"].Value, sourceLine) : null, MessageAlias: message is null && text.Length > 0 ? text : null);
-    }
-}
 
 internal sealed partial class DaggerfallQuestInstances
 {
@@ -32,25 +17,38 @@ internal sealed partial class DaggerfallQuestInstances
     internal bool ActorClicked(long actor)
     {
         bool handled = ObserveAvailableNpcClick(actor);
+        bool anyClick = false;
         foreach (var instance in _instances.Values.Where(value => value.Lifecycle == DaggerfallQuestLifecycle.Active))
         {
-            var program = Program(instance.SourceFile);
+            DaggerfallWorldsQuestDocument doc = Document(instance.SourceFile);
+            var wq = WorldsQuest(instance);
             foreach (var resource in instance.Resources.Where(value => !value.IsHidden && !value.IsNpcDestroyed && value.Binding.ActorIds.Contains(actor)
                 && (value.SelectedPerson is not null || value.SelectedFoe is not null)).ToArray())
             {
                 SetResource(instance.InstanceId, resource with { HasPlayerClicked = true });
-                handled |= program.Tasks.Where((_, index) => !instance.Tasks[index].IsDropped)
-                    .SelectMany(value => value.Operations).Any(operation =>
-                        (operation.Kind == DaggerfallQuestTaskOperationKind.ClickedNpc && resource.SelectedPerson is not null
-                            || operation.Kind == DaggerfallQuestTaskOperationKind.ClickedFoe && resource.SelectedFoe is not null)
-                        && operation.Targets[0] == DaggerfallQuestInstanceSave.Canonical(resource.Symbol, "clicked resource")
-                        || operation.Kind == DaggerfallQuestTaskOperationKind.TotingItem && operation.Targets[1] == resource.Symbol);
+                anyClick = true;
+                string canonical = DaggerfallQuestInstanceSave.Canonical(resource.Symbol, "clicked resource");
+                if (wq is { IsOpen: true })
+                {
+                    bool matchedWait = doc.Waits.Any(wait => wq.Waits.Contains(wait.Name) && wait.When.Any(c =>
+                        (c.Kind == "clicked-npc" && resource.SelectedPerson is not null && (c.Symbol == canonical || (c.Targets is { Count: > 0 } && c.Targets[0] == canonical)))
+                        || (c.Kind == "clicked-foe" && resource.SelectedFoe is not null && (c.Symbol == canonical || (c.Targets is { Count: > 0 } && c.Targets[0] == canonical)))
+                        || (c.Kind == "toting-item-clicked-npc" && c.Targets is { Count: >= 2 } && c.Targets[1] == resource.Symbol)));
+                    handled |= matchedWait;
+                    if (!matchedWait && resource.SelectedPerson is not null
+                        && DaggerfallWorldsQuestBinder.FindReminder(doc, wq, canonical, this) is { MessageId: int reminderMsg })
+                    {
+                        Messages.Popup(instance, reminderMsg);
+                        handled = true;
+                    }
+                }
             }
         }
+        if (anyClick) _pendingEvents.Add(DaggerfallWorldsQuestEvents.ClickedNpc);
         return handled;
     }
 
-    DaggerfallQuestClickResult IDaggerfallQuestTaskLifecycle.ActorClick(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation)
+    private DaggerfallQuestClickResult CheckActorClick(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation)
     {
         var resource = instance.Resources.SingleOrDefault(value => DaggerfallQuestInstanceSave.Canonical(value.Symbol, "clicked resource") == operation.Targets[0]);
         bool correctKind = operation.Kind == DaggerfallQuestTaskOperationKind.ClickedNpc ? resource?.SelectedPerson is not null : resource?.SelectedFoe is not null;
@@ -63,12 +61,12 @@ internal sealed partial class DaggerfallQuestInstances
             message = resolved;
         }
         if (operation.Step is > 0 and var gold && !(_spendClickGold ?? throw new InvalidOperationException("Quest click currency owner has not been composed."))(checked((ulong)gold)))
-            return new(false, operation.Targets[1]);
+            return new(false, operation.Targets.Length > 1 ? operation.Targets[1] : null);
         _pendingClickRearms.Add((instance.InstanceId, resource.Symbol));
         return new(true, MessageId: message);
     }
 
-    void IDaggerfallQuestTaskLifecycle.FinishTaskInteractions(DaggerfallQuestRuntimeInstance instance)
+    private void FinishTaskInteractions(DaggerfallQuestRuntimeInstance instance)
     {
         foreach (var pending in _pendingClickRearms.Where(value => value.Instance == instance.InstanceId).ToArray())
         {

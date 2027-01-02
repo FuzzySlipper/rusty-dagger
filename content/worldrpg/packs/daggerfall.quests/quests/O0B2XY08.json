@@ -1,64 +1,493 @@
 {
+  "format": "worlds-quest.v1",
   "name": "O0B2XY08",
   "displayName": "A Prized Herb",
   "sourceFile": "O0B2XY08.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "drugs",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_drugs_",
+      "target": "drug",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mansion",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mansion_",
+      "target": "house1",
+      "placeScope": "remote",
+      "sites": [
+        "house1"
+      ]
+    },
+    {
+      "name": "f.00",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.00_",
+      "target": "battle_mage",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.01",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.01_",
+      "target": "iron_atronach",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.02",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.02_",
+      "target": "daedra_seducer",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.03",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.03_",
+      "target": "werewolf",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "traveltime",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027A Prized Herb\u0027 (traveltime) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.01",
+        "questdone",
+        "s.07",
+        "s.08"
+      ],
+      "starts": [
+        "traveltime"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "mansion"
+        }
+      ],
+      "opens": [
+        "guard1",
+        "guard2",
+        "guard3",
+        "guard4"
+      ],
+      "actions": [
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "guard1",
+            "guard2",
+            "guard3",
+            "guard4"
+          ]
+        }
+      ],
+      "needs": "pc-at(mansion)"
+    },
+    {
+      "name": "questdone",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "drugs",
+            "qgiver"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "guard1",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.01",
+          "factValue": "guard1"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.00"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 240,
+            "maximumGroups": 1,
+            "chance": 10,
+            "send": false
+          }
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "guard2",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.01",
+          "factValue": "guard2"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.01"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 240,
+            "maximumGroups": 1,
+            "chance": 10,
+            "send": false
+          }
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "guard3",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.01",
+          "factValue": "guard3"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.02"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 240,
+            "maximumGroups": 1,
+            "chance": 10,
+            "send": false
+          }
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "guard4",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.01",
+          "factValue": "guard4"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.03"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 240,
+            "maximumGroups": 1,
+            "chance": 10,
+            "send": false
+          }
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "drugs"
+        }
+      ],
+      "needs": "clicked-item(drugs)"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.07"
+            },
+            {
+              "op": "and",
+              "step": "traveltime"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "drugs"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                         _qgiver_ is my name.",
-        "<ce>                      This one is a little touchy,",
-        "<ce>                        %pcf. I have _gold_ gold",
-        "<ce>                       for you if you will steal",
-        "<ce>                         some _drugs_ for me. I",
-        "<ce>                      assume you know what _drugs_",
-        "<ce>                      is? It's a highly addictive",
-        "<ce>                       herb. Do you want the job?"
+        "\u003Cce\u003E                         _qgiver_ is my name.",
+        "\u003Cce\u003E                      This one is a little touchy,",
+        "\u003Cce\u003E                        %pcf. I have _gold_ gold",
+        "\u003Cce\u003E                       for you if you will steal",
+        "\u003Cce\u003E                         some _drugs_ for me. I",
+        "\u003Cce\u003E                      assume you know what _drugs_",
+        "\u003Cce\u003E                      is? It\u0027s a highly addictive",
+        "\u003Cce\u003E                       herb. Do you want the job?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                       If word leaks out of this",
-        "<ce>                      job, you know who I'll come",
-        "<ce>                           looking for %pcn."
+        "\u003Cce\u003E                       If word leaks out of this",
+        "\u003Cce\u003E                      job, you know who I\u0027ll come",
+        "\u003Cce\u003E                           looking for %pcn."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                           Go to __mansion_.",
-        "<ce>                            Find _mansion_.",
-        "<ce>                           Steal the _drugs_.",
-        "<ce>                Bring it back within =traveltime_ days,",
-        "<ce>                          and you'll get paid."
+        "\u003Cce\u003E                           Go to __mansion_.",
+        "\u003Cce\u003E                            Find _mansion_.",
+        "\u003Cce\u003E                           Steal the _drugs_.",
+        "\u003Cce\u003E                Bring it back within =traveltime_ days,",
+        "\u003Cce\u003E                          and you\u0027ll get paid."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                    Just slip them into my pocket.",
-        "<ce>                     Good. I don't think anyone saw",
-        "<ce>                     you do it. Here's your _gold_",
-        "<ce>                              gold, %pcn."
+        "\u003Cce\u003E                    Just slip them into my pocket.",
+        "\u003Cce\u003E                     Good. I don\u0027t think anyone saw",
+        "\u003Cce\u003E                     you do it. Here\u0027s your _gold_",
+        "\u003Cce\u003E                              gold, %pcn."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "Everyone's wondering where the _drugs_ trade in __mansion_ is coming from."
+        "Everyone\u0027s wondering where the _drugs_ trade in __mansion_ is coming from."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "There was a _drugs_ dealer living in _mansion_ in __mansion_ but he's moved."
+        "There was a _drugs_ dealer living in _mansion_ in __mansion_ but he\u0027s moved."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "_mansion_ in __mansion_ was robbed, but the owner isn't going to the magistrate."
+        "_mansion_ in __mansion_ was robbed, but the owner isn\u0027t going to the magistrate."
       ]
     },
     {
@@ -70,12 +499,12 @@
     {
       "id": 1009,
       "lines": [
-        "<ce>                         %oth, %pcf. I thought",
-        "<ce>                    I could trust you to get me that",
-        "<ce>                    _drugs_. Apparently, if you want",
-        "<ce>                     a job done right, kill the %ra",
-        "<ce>                         involved first. Go to",
-        "<ce>                             Oblivion, kid."
+        "\u003Cce\u003E                         %oth, %pcf. I thought",
+        "\u003Cce\u003E                    I could trust you to get me that",
+        "\u003Cce\u003E                    _drugs_. Apparently, if you want",
+        "\u003Cce\u003E                     a job done right, kill the %ra",
+        "\u003Cce\u003E                         involved first. Go to",
+        "\u003Cce\u003E                             Oblivion, kid."
       ]
     },
     {
@@ -89,162 +518,6 @@
         " in __mansion_.",
         " I have to get back to him in",
         " =traveltime_ days for my money."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 88,
-      "lines": [
-        "Item _drugs_ drug"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 89,
-      "lines": [
-        "Item _gold_ gold"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 91,
-      "lines": [
-        "Person _qgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 93,
-      "lines": [
-        "Place _mansion_ remote house1"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 95,
-      "lines": [
-        "Clock _traveltime_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 97,
-      "lines": [
-        "Foe _F.00_ is Battle_mage"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 98,
-      "lines": [
-        "Foe _F.01_ is Iron_atronach"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 99,
-      "lines": [
-        "Foe _F.02_ is Daedra_seducer"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 100,
-      "lines": [
-        "Foe _F.03_ is Werewolf"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 103,
-      "lines": [
-        "place item _drugs_ at _mansion_ "
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 104,
-      "lines": [
-        "start timer _traveltime_ ",
-        "log 1010 step 0 ",
-        "pc at _mansion_ set _S.01_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 108,
-      "lines": [
-        "_traveltime_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 111,
-      "lines": [
-        "_S.01_ task:",
-        "pick one of _guard1_ _guard2_ _guard3_ _guard4_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 114,
-      "lines": [
-        "_questdone_ task:",
-        "toting _drugs_ and _qgiver_ clicked ",
-        "give pc _gold_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 119,
-      "lines": [
-        "_guard1_ task:",
-        "create foe _F.00_ every 4 minutes 1 times with 10% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 122,
-      "lines": [
-        "_guard2_ task:",
-        "create foe _F.01_ every 4 minutes 1 times with 10% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 125,
-      "lines": [
-        "_guard3_ task:",
-        "create foe _F.02_ every 4 minutes 1 times with 10% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 128,
-      "lines": [
-        "_guard4_ task:",
-        "create foe _F.03_ every 4 minutes 1 times with 10% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 131,
-      "lines": [
-        "_S.07_ task:",
-        "clicked item _drugs_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 134,
-      "lines": [
-        "_S.08_ task:",
-        "when _S.07_ and _traveltime_ ",
-        "make _drugs_ permanent "
       ]
     }
   ]

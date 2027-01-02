@@ -1,92 +1,557 @@
 {
+  "format": "worlds-quest.v1",
   "name": "80C0XY00",
-  "displayName": "Malacath's Quest",
+  "displayName": "Malacath\u0027s Quest",
   "sourceFile": "80C0XY00.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "artifact",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_artifact_",
+      "target": "volendrung",
+      "parameters": [
+        "artifact",
+        "anyInfo",
+        "1013"
+      ],
+      "item": {
+        "artifact": true,
+        "anyInfoMessage": "1013"
+      }
+    },
+    {
+      "name": "note",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_note_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1030"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1030"
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "malacath",
+      "parameters": [
+        "face",
+        "112",
+        "named",
+        "anyInfo",
+        "1012"
+      ],
+      "person": {
+        "named": "Malacath",
+        "face": 112,
+        "atHome": false
+      }
+    },
+    {
+      "name": "qgfriend",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgfriend_",
+      "target": "noble",
+      "parameters": [
+        "group",
+        "male",
+        "remote",
+        "anyInfo",
+        "1011"
+      ],
+      "person": {
+        "group": "Noble",
+        "gender": "male",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "murder",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_murder_",
+      "target": "province",
+      "parameters": [
+        "face",
+        "1",
+        "factiontype",
+        "remote",
+        "anyInfo",
+        "1050",
+        "rumors",
+        "1051"
+      ],
+      "person": {
+        "factionType": "Province",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "ruler",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_ruler_",
+      "target": "noble",
+      "parameters": [
+        "group",
+        "remote",
+        "anyInfo",
+        "1052",
+        "rumors",
+        "1053"
+      ],
+      "person": {
+        "group": "Noble",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "monster",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster_",
+      "target": "daedra_seducer",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 18,
+      "minRange": 2,
+      "maxRange": 5,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Malacath\u0027s Quest\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "readnote",
+        "pcgetsgold",
+        "mondead",
+        "rulerclicked"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "ruler"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "murder"
+          ]
+        },
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1020,
+          "step": 0
+        },
+        {
+          "kind": "give-item",
+          "targets": [
+            "note",
+            "monster"
+          ]
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "monster",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgfriend"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "mondead"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "artifact"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(qgfriend) and step-logic"
+    },
+    {
+      "name": "mondead",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "monster",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1015
+        },
+        {
+          "kind": "create-npc",
+          "targets": [
+            "qgfriend"
+          ]
+        }
+      ],
+      "needs": "killed-foe(monster)"
+    },
+    {
+      "name": "readnote",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "note"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "person",
+            "murder"
+          ]
+        }
+      ],
+      "needs": "item-used(note)"
+    },
+    {
+      "name": "rulerclicked",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "note",
+            "ruler"
+          ]
+        }
+      ],
+      "opens": [
+        "s.09",
+        "school"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "s.09",
+            "school"
+          ],
+          "messageId": 1041
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:rulerclicked",
+          "factValue": "s.09"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1040
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "murder"
+          ],
+          "step": 15
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "school",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:rulerclicked",
+          "factValue": "school"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "note"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgfriend",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "mondead"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>              Yes, I know someone else who was interested",
-        "<ce>              in power. A little panikosa in Oblivion who",
-        "<ce>              dreamed of power, who asked me to supply it",
-        "<ce>                with the beauty and grace it had always",
-        "<ce>               desired. And when I made it beautiful, it",
-        "<ce>               fought against me, resisting my will as if",
-        "<ce>                 I had not made it. Perhaps you are the",
-        "<ce>               same. If I made you strong and beautiful,",
-        "<ce>                you would respect the gift I gave, would",
-        "<ce>                                you not?"
+        "\u003Cce\u003E              Yes, I know someone else who was interested",
+        "\u003Cce\u003E              in power. A little panikosa in Oblivion who",
+        "\u003Cce\u003E              dreamed of power, who asked me to supply it",
+        "\u003Cce\u003E                with the beauty and grace it had always",
+        "\u003Cce\u003E               desired. And when I made it beautiful, it",
+        "\u003Cce\u003E               fought against me, resisting my will as if",
+        "\u003Cce\u003E                 I had not made it. Perhaps you are the",
+        "\u003Cce\u003E               same. If I made you strong and beautiful,",
+        "\u003Cce\u003E                you would respect the gift I gave, would",
+        "\u003Cce\u003E                                you not?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                      Witless %ra, don't you even",
-        "<ce>                  know enough to lie? Do not waste my",
-        "<ce>                   time with your pathetic yearnings."
+        "\u003Cce\u003E                      Witless %ra, don\u0027t you even",
+        "\u003Cce\u003E                  know enough to lie? Do not waste my",
+        "\u003Cce\u003E                   time with your pathetic yearnings."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                        I believe you, %pcn. In",
-        "<ce>               exchange for the death of the treacherous",
-        "<ce>              seducer I once trusted, I will give you the",
-        "<ce>                 _artifact_, my most prized possession",
-        "<ce>             in your world. It will make you most powerful",
-        "<ce>               indeed. You will find the loathed creature",
-        "<ce>                  in ___mondung_. Slay her and meet my",
-        "<ce>                  dear and trusted subject, _qgfriend_",
-        "<ce>                  in ___qgfriend_. I will tell %g2 to",
-        "<ce>             meet you at the palace there for convenience.",
-        "<ce>               I don't think the whole affair should take",
-        "<ce>                 more than =1stparton_ days if done as",
-        "<ce>               efficiently as it should be. Go then into the",
-        "<ce>                     world and do my bidding, %pcn."
+        "\u003Cce\u003E                        I believe you, %pcn. In",
+        "\u003Cce\u003E               exchange for the death of the treacherous",
+        "\u003Cce\u003E              seducer I once trusted, I will give you the",
+        "\u003Cce\u003E                 _artifact_, my most prized possession",
+        "\u003Cce\u003E             in your world. It will make you most powerful",
+        "\u003Cce\u003E               indeed. You will find the loathed creature",
+        "\u003Cce\u003E                  in ___mondung_. Slay her and meet my",
+        "\u003Cce\u003E                  dear and trusted subject, _qgfriend_",
+        "\u003Cce\u003E                  in ___qgfriend_. I will tell %g2 to",
+        "\u003Cce\u003E             meet you at the palace there for convenience.",
+        "\u003Cce\u003E               I don\u0027t think the whole affair should take",
+        "\u003Cce\u003E                 more than =1stparton_ days if done as",
+        "\u003Cce\u003E               efficiently as it should be. Go then into the",
+        "\u003Cce\u003E                     world and do my bidding, %pcn."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>                     Get lost you slobbering %ra.",
-        "<ce>                 I'm looking for an actual human being."
+        "\u003Cce\u003E                     Get lost you slobbering %ra.",
+        "\u003Cce\u003E                 I\u0027m looking for an actual human being."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                       So you're %pcn. Malacath",
-        "<ce>                described you perfectly. Good work with",
-        "<ce>                     old =monster_. She just didn't",
-        "<ce>               know how to keep her mouth shut, you know?",
-        "<ce>                  Anyhow, here's the _artifact_. Not a",
-        "<ce>             half-bad smasher. And who knows? You might have",
-        "<ce>                 to use it on Malacath himself one day.",
-        "<ce>                             I'm joking ...",
-        "<ce>                               of course."
+        "\u003Cce\u003E                       So you\u0027re %pcn. Malacath",
+        "\u003Cce\u003E                described you perfectly. Good work with",
+        "\u003Cce\u003E                     old =monster_. She just didn\u0027t",
+        "\u003Cce\u003E               know how to keep her mouth shut, you know?",
+        "\u003Cce\u003E                  Anyhow, here\u0027s the _artifact_. Not a",
+        "\u003Cce\u003E             half-bad smasher. And who knows? You might have",
+        "\u003Cce\u003E                 to use it on Malacath himself one day.",
+        "\u003Cce\u003E                             I\u0027m joking ...",
+        "\u003Cce\u003E                               of course."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "_murder_ was found dead, right in %g3 palace in ___ruler_.",
-        "<--->",
+        "\u003C---\u003E",
         "Most daedra seducers have a mission. The one in ___mondung_ is just waiting."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "I'm still thinking about that woman's laughter I heard coming from the sky.",
-        "<--->",
-        "Don't know where, but a lot of people saw her flying around some nights ago."
+        "I\u0027m still thinking about that woman\u0027s laughter I heard coming from the sky.",
+        "\u003C---\u003E",
+        "Don\u0027t know where, but a lot of people saw her flying around some nights ago."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "I hear that seducer was murdered by her master's agents for falling in love.",
-        "<--->",
+        "I hear that seducer was murdered by her master\u0027s agents for falling in love.",
+        "\u003C---\u003E",
         "Made me nervous -- that seducer just sitting in that hole, waiting for something."
       ]
     },
@@ -94,7 +559,7 @@
       "id": 1011,
       "lines": [
         "_qgfriend_ is a noble, rumored to have had a secret romance with a dark lady.",
-        "<--->",
+        "\u003C---\u003E",
         "_qgfriend_ is a noble with a lot of secret allegiances."
       ]
     },
@@ -102,15 +567,15 @@
       "id": 1012,
       "lines": [
         "Malacath is the Daedra Prince of Lies, Deception, and Hypocrisy.",
-        "<--->",
+        "\u003C---\u003E",
         "Malacath breeds lies like a dead dog breeds maggots."
       ]
     },
     {
       "id": 1013,
       "lines": [
-        "<ce>      The _artifact_ is a war hammer of great power, able to sap",
-        "<ce>                      the strength of its victims."
+        "\u003Cce\u003E      The _artifact_ is a war hammer of great power, able to sap",
+        "\u003Cce\u003E                      the strength of its victims."
       ]
     },
     {
@@ -150,231 +615,65 @@
         " your reward and your next assignment from",
         " Malacath.",
         " ",
-        "<ce>                               _qgfriend_"
+        "\u003Cce\u003E                               _qgfriend_"
       ]
     },
     {
       "id": 1040,
       "lines": [
-        "<ce>                     %oth!  _qgfriend_ was behind",
-        "<ce>                    _murder_'s death?  And involved",
-        "<ce>                   in a daedric plot as well?  We may",
-        "<ce>                 never have solved this murder without",
-        "<ce>                   your help, %pcn.  Your loyalty to",
-        "<ce>                     the %rt will not be forgotten."
+        "\u003Cce\u003E                     %oth!  _qgfriend_ was behind",
+        "\u003Cce\u003E                    _murder_\u0027s death?  And involved",
+        "\u003Cce\u003E                   in a daedric plot as well?  We may",
+        "\u003Cce\u003E                 never have solved this murder without",
+        "\u003Cce\u003E                   your help, %pcn.  Your loyalty to",
+        "\u003Cce\u003E                     the %rt will not be forgotten."
       ]
     },
     {
       "id": 1041,
       "lines": [
-        "<ce>                       Do you give _qgfriend_'s",
-        "<ce>                            note to _ruler_?"
+        "\u003Cce\u003E                       Do you give _qgfriend_\u0027s",
+        "\u003Cce\u003E                            note to _ruler_?"
       ]
     },
     {
       "id": 1050,
       "lines": [
-        "<ce>_murder_'s death is still a mystery.  _ruler_ is leading the investigation,",
-        "<ce>                        but so far has no leads.",
-        "                                     <--->",
-        "<ce>I'm sure _murder_ was killed because of %g3 investigation of corruption",
-        "<ce>                                in %reg."
+        "\u003Cce\u003E_murder_\u0027s death is still a mystery.  _ruler_ is leading the investigation,",
+        "\u003Cce\u003E                        but so far has no leads.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003EI\u0027m sure _murder_ was killed because of %g3 investigation of corruption",
+        "\u003Cce\u003E                                in %reg."
       ]
     },
     {
       "id": 1051,
       "lines": [
-        "<ce>  _murder_ was investigating a plot to overthrow %rt %rn when %g was",
-        "<ce> \"mysteriously\" killed.  _ruler_ is trying to find out who was responsible,",
-        "<ce>                but %g'll never get to the bottom of it.",
-        "                                     <--->",
-        "<ce>_murder_ was found dead in the Palace of ___ruler_, and all %g3 notes on %g3",
-        "<ce>    investigation into high-level treason were stolen.  _ruler_ was",
-        "<ce>      sent to track down the killer, but %g has nothing to go on."
+        "\u003Cce\u003E  _murder_ was investigating a plot to overthrow %rt %rn when %g was",
+        "\u003Cce\u003E \u0022mysteriously\u0022 killed.  _ruler_ is trying to find out who was responsible,",
+        "\u003Cce\u003E                but %g\u0027ll never get to the bottom of it.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E_murder_ was found dead in the Palace of ___ruler_, and all %g3 notes on %g3",
+        "\u003Cce\u003E    investigation into high-level treason were stolen.  _ruler_ was",
+        "\u003Cce\u003E      sent to track down the killer, but %g has nothing to go on."
       ]
     },
     {
       "id": 1052,
       "lines": [
-        "<ce>      _ruler_ is leading the investigation into _murder_'s death,",
-        "<ce>                        but so far has no leads.",
-        "                                     <--->",
-        "<ce> _ruler_ is investigating _murder_'s death at the Palace of ___ruler_."
+        "\u003Cce\u003E      _ruler_ is leading the investigation into _murder_\u0027s death,",
+        "\u003Cce\u003E                        but so far has no leads.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E _ruler_ is investigating _murder_\u0027s death at the Palace of ___ruler_."
       ]
     },
     {
       "id": 1053,
       "lines": [
-        "<ce>_ruler_ is trying to find out who was responsible for _murder_'s death,",
-        "<ce>                but %g'll never get to the bottom of it.",
-        "                                     <--->",
-        "<ce>_ruler_ was sent to track down _murder_'s killer, but has nothing to go on."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 188,
-      "lines": [
-        "Item _artifact_ artifact Volendrung anyInfo 1013"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 189,
-      "lines": [
-        "Item _note_ letter used 1030"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 191,
-      "lines": [
-        "Person _questgiver_ face 112 named Malacath anyInfo 1012"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 192,
-      "lines": [
-        "Person _qgfriend_ group Noble male remote anyInfo 1011"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 193,
-      "lines": [
-        "Person _murder_ face 1 factiontype Province remote anyInfo 1050 rumors 1051"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 194,
-      "lines": [
-        "Person _ruler_ group Noble remote anyInfo 1052 rumors 1053"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 196,
-      "lines": [
-        "Place _mondung_ remote dungeon"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 198,
-      "lines": [
-        "Clock _1stparton_ 00:00 0 flag 18 range 2 5"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 200,
-      "lines": [
-        "Foe _monster_ is Daedra_seducer"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 203,
-      "lines": [
-        "dialog link for person _ruler_ ",
-        "dialog link for person _murder_ ",
-        "start timer _1stparton_ ",
-        "reveal _mondung_ ",
-        "log 1020 step 0 ",
-        "give item _note_ to _monster_ ",
-        "_note_ used do _readnote_ ",
-        "place foe _monster_ at _mondung_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 212,
-      "lines": [
-        "_1stparton_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 215,
-      "lines": [
-        "variable _2ndparton_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 216,
-      "lines": [
-        "_pcgetsgold_ task:",
-        "when _npcclicked_ and _mondead_ ",
-        "give pc _artifact_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 222,
-      "lines": [
-        "_mondead_ task:",
-        "killed 1 _monster_ ",
-        "say 1015 ",
-        "create npc _qgfriend_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 227,
-      "lines": [
-        "_npcclicked_ task:",
-        "clicked npc _qgfriend_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 231,
-      "lines": [
-        "_clearclick_ task:",
-        "when _npcclicked_ and not _mondead_",
-        "say 1003",
-        "clear _npcclicked_ _clearclick_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 236,
-      "lines": [
-        "_readnote_ task:",
-        "add dialog for person _murder_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 239,
-      "lines": [
-        "_rulerclicked_ task:",
-        "toting _note_ and _ruler_ clicked ",
-        "prompt 1041 yes _S.09_ no _school_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 243,
-      "lines": [
-        "_S.09_ task:",
-        "say 1040 ",
-        "change repute with _murder_ by +15 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 247,
-      "lines": [
-        "_school_ task:",
-        "get item _note_ "
+        "\u003Cce\u003E_ruler_ is trying to find out who was responsible for _murder_\u0027s death,",
+        "\u003Cce\u003E                but %g\u0027ll never get to the bottom of it.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E_ruler_ was sent to track down _murder_\u0027s killer, but has nothing to go on."
       ]
     }
   ]

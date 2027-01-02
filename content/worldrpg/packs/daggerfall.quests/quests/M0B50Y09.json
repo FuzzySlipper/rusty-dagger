@@ -1,83 +1,403 @@
 {
+  "format": "worlds-quest.v1",
   "name": "M0B50Y09",
   "displayName": "Hunt for a Gargoyle",
   "sourceFile": "M0B50Y09.txt",
+  "ends": [
+    "came-to-nothing",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "dungeon",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_dungeon_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "newdung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_newdung_",
+      "target": "dungeon8",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon8"
+      ]
+    },
+    {
+      "name": "monster",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster_",
+      "target": "gargoyle",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "2dung",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": true,
+      "why": "The deadline for \u0027Hunt for a Gargoyle\u0027 (2dung) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    },
+    {
+      "name": "end",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Hunt for a Gargoyle\u0027 (end) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "map",
+        "nomap",
+        "s.01",
+        "victory",
+        "s.06"
+      ],
+      "starts": [
+        "2dung"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "dungeon"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "map",
+            "nomap"
+          ]
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "monster",
+            "dungeon"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "monster",
+          "messageId": 1011,
+          "count": 1
+        }
+      ],
+      "needs": "killed-foe(monster)"
+    },
+    {
+      "name": "victory",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.01"
+            }
+          ]
+        }
+      ],
+      "starts": [
+        "end"
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic"
+    },
+    {
+      "name": "map",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "map"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "nomap",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "nomap"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "map"
+            },
+            {
+              "op": "and",
+              "step": "victory"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "newdung"
+          ],
+          "step": 1
+        },
+        {
+          "kind": "say",
+          "messageId": 1080
+        }
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.01"
+        }
+      ]
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>              A certain merchant needs to have a monster,",
-        "<ce>               a gargoyle to be precise, dispatched. The",
-        "<ce>               pay is a modest _gold_ gold pieces. Can I",
-        "<ce>                     have your help in this matter?"
+        "\u003Cce\u003E              A certain merchant needs to have a monster,",
+        "\u003Cce\u003E               a gargoyle to be precise, dispatched. The",
+        "\u003Cce\u003E               pay is a modest _gold_ gold pieces. Can I",
+        "\u003Cce\u003E                     have your help in this matter?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                      Hmmm. Not the brave, heroic",
-        "<ce>                             sort I guess."
+        "\u003Cce\u003E                      Hmmm. Not the brave, heroic",
+        "\u003Cce\u003E                             sort I guess."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>               It seems this merchant hired a wizard to",
-        "<ce>                build him a grand mansion. Then the poor",
-        "<ce>               fool tried to cheat the mage of his wages.",
-        "<ce>               The wizard grew angry and animated one of",
-        "<ce>                the stone gargoyles on the new mansion.",
-        "<ce>                   It has been attacking the merchant",
-        "<ce>                   ceaselessly. Go out to ___dungeon_",
-        "<ce>                     and kill the thing. You've got",
-        "<ce>                   =2dung_ days to complete the task."
+        "\u003Cce\u003E               It seems this merchant hired a wizard to",
+        "\u003Cce\u003E                build him a grand mansion. Then the poor",
+        "\u003Cce\u003E               fool tried to cheat the mage of his wages.",
+        "\u003Cce\u003E               The wizard grew angry and animated one of",
+        "\u003Cce\u003E                the stone gargoyles on the new mansion.",
+        "\u003Cce\u003E                   It has been attacking the merchant",
+        "\u003Cce\u003E                   ceaselessly. Go out to ___dungeon_",
+        "\u003Cce\u003E                     and kill the thing. You\u0027ve got",
+        "\u003Cce\u003E                   =2dung_ days to complete the task."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                        Hail to the hero, %pcn!",
-        "<ce>                     Well done! This paltry fee of",
-        "<ce>                    _gold_ is hardly a worthy reward",
-        "<ce>                            for such a deed."
+        "\u003Cce\u003E                        Hail to the hero, %pcn!",
+        "\u003Cce\u003E                     Well done! This paltry fee of",
+        "\u003Cce\u003E                    _gold_ is hardly a worthy reward",
+        "\u003Cce\u003E                            for such a deed."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "<ce>                  The Mages Guild has refused to kill",
-        "<ce>                that rampaging gargoyle. They claim it's",
-        "<ce>                    not their fault. Lazy bastards."
+        "\u003Cce\u003E                  The Mages Guild has refused to kill",
+        "\u003Cce\u003E                that rampaging gargoyle. They claim it\u0027s",
+        "\u003Cce\u003E                    not their fault. Lazy bastards."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "<ce>                 Some merchant was killed recently. I",
-        "<ce>                 hear that a gargoyle was seen hovering",
-        "<ce>                             over his body."
+        "\u003Cce\u003E                 Some merchant was killed recently. I",
+        "\u003Cce\u003E                 hear that a gargoyle was seen hovering",
+        "\u003Cce\u003E                             over his body."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "<ce>                The Fighters Guild took out a gargoyle.",
-        "<ce>                  Those guys are good to have around."
+        "\u003Cce\u003E                The Fighters Guild took out a gargoyle.",
+        "\u003Cce\u003E                  Those guys are good to have around."
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "<ce>                   Well done with the gargoyle %pcn."
+        "\u003Cce\u003E                   Well done with the gargoyle %pcn."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "<ce>                  That gargoyle killed the merchant.",
-        "<ce>                  You should never have taken the job.",
-        "<ce>                    Now you've made yourself and the",
-        "<ce>                            guild look bad."
+        "\u003Cce\u003E                  That gargoyle killed the merchant.",
+        "\u003Cce\u003E                  You should never have taken the job.",
+        "\u003Cce\u003E                    Now you\u0027ve made yourself and the",
+        "\u003Cce\u003E                            guild look bad."
       ]
     },
     {
@@ -93,154 +413,17 @@
     {
       "id": 1011,
       "lines": [
-        "<ce>                        The _monster_ is dead.",
-        "<ce>                         Hopefully that foolish",
-        "<ce>                       merchant has learned never",
-        "<ce>                            to cheat a mage."
+        "\u003Cce\u003E                        The _monster_ is dead.",
+        "\u003Cce\u003E                         Hopefully that foolish",
+        "\u003Cce\u003E                       merchant has learned never",
+        "\u003Cce\u003E                            to cheat a mage."
       ]
     },
     {
       "id": 1080,
       "lines": [
-        "<ce>                     Maybe this map to ___newdung_",
-        "<ce>                    will sweeten the deal a little."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 94,
-      "lines": [
-        "Item _gold_ gold"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 96,
-      "lines": [
-        "Person _qgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 98,
-      "lines": [
-        "Place _dungeon_ remote dungeon"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 99,
-      "lines": [
-        "Place _newdung_ remote dungeon8"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 101,
-      "lines": [
-        "Clock _2dung_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 102,
-      "lines": [
-        "Clock _end_ 00:00"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 104,
-      "lines": [
-        "Foe _monster_ is Gargoyle"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 107,
-      "lines": [
-        "start timer _2dung_ ",
-        "reveal _dungeon_ ",
-        "log 1010 step 0 ",
-        "pick one of _map_ _nomap_ ",
-        "place foe _monster_ at _dungeon_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 113,
-      "lines": [
-        "_2dung_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 116,
-      "lines": [
-        "_S.01_ task:",
-        "killed 1 _monster_ saying 1011 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 119,
-      "lines": [
-        "_victory_ task:",
-        "                when _S.01_ and _qgclicked_",
-        "give pc _gold_ ",
-        "                start timer _end_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 124,
-      "lines": [
-        "_end_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 127,
-      "lines": [
-        "_qgclicked_ task:",
-        "               clicked npc _qgiver_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 130,
-      "lines": [
-        "_clearclick_ task:",
-        "when _qgclicked_ and not _S.01_ ",
-        "clear _qgclicked_ _clearclick_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 134,
-      "lines": [
-        "variable _map_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 135,
-      "lines": [
-        "variable _nomap_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 136,
-      "lines": [
-        "_S.06_ task:",
-        "when _map_ and _victory_ ",
-        "reveal _newdung_ readmap",
-        "    say 1080"
+        "\u003Cce\u003E                     Maybe this map to ___newdung_",
+        "\u003Cce\u003E                    will sweeten the deal a little."
       ]
     }
   ]

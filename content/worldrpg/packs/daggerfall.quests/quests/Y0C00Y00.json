@@ -1,101 +1,373 @@
 {
+  "format": "worlds-quest.v1",
   "name": "Y0C00Y00",
-  "displayName": "Mehrunes Dagon's Quest",
+  "displayName": "Mehrunes Dagon\u0027s Quest",
   "sourceFile": "Y0C00Y00.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "artifact",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_artifact_",
+      "target": "mehrunes_razor",
+      "parameters": [
+        "artifact",
+        "anyInfo",
+        "1013"
+      ],
+      "item": {
+        "artifact": true,
+        "anyInfoMessage": "1013"
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "mehrunes_dagon",
+      "parameters": [
+        "face",
+        "112",
+        "named",
+        "anyInfo",
+        "1011"
+      ],
+      "person": {
+        "named": "Mehrunes_Dagon",
+        "face": 112,
+        "atHome": false
+      }
+    },
+    {
+      "name": "contact",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_contact_",
+      "target": "the_cabal",
+      "parameters": [
+        "face",
+        "239",
+        "faction",
+        "female",
+        "remote",
+        "anyInfo",
+        "1012"
+      ],
+      "person": {
+        "faction": "The_Cabal",
+        "face": 239,
+        "gender": "female",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "tavern",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_tavern_",
+      "target": "tavern",
+      "placeScope": "remote",
+      "sites": [
+        "tavern"
+      ]
+    },
+    {
+      "name": "monster",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster_",
+      "target": "frost_daedra",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 5,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Mehrunes Dagon\u0027s Quest\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "pcgetsgold",
+        "mondead"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1020,
+          "step": 0
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "monster",
+            "mondung"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "contact",
+            "tavern"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "contact"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "mondead"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "artifact"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(contact) and step-logic"
+    },
+    {
+      "name": "mondead",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "monster",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1030
+        }
+      ],
+      "needs": "killed-foe(monster)"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "contact",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "mondead"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                  So you want power? Yes, many covet",
-        "<ce>                    power, yes, but so few know why.",
-        "<ce>                      Want you _artifact_? Is very",
-        "<ce>                       special, _artifact_. Very",
-        "<ce>                   nice, yes yes. Just, do one thing,",
-        "<ce>                   and you have it, mmmm. Child have",
-        "<ce>                   I that needs to be punished, yes.",
-        "<ce>                      You will do this for lovely,",
-        "<ce>                        lovely _artifact_, yes?"
+        "\u003Cce\u003E                  So you want power? Yes, many covet",
+        "\u003Cce\u003E                    power, yes, but so few know why.",
+        "\u003Cce\u003E                      Want you _artifact_? Is very",
+        "\u003Cce\u003E                       special, _artifact_. Very",
+        "\u003Cce\u003E                   nice, yes yes. Just, do one thing,",
+        "\u003Cce\u003E                   and you have it, mmmm. Child have",
+        "\u003Cce\u003E                   I that needs to be punished, yes.",
+        "\u003Cce\u003E                      You will do this for lovely,",
+        "\u003Cce\u003E                        lovely _artifact_, yes?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>               Scruh! Mortalcreature say no to Mehrunes",
-        "<ce>               Dagon! Mortalcreature know you time means",
-        "<ce>              nothing to Dagon, he remembers insult, yes.",
-        "<ce>                Hamita too black for Mortalcreature, no,",
-        "<ce>                        I ... will ... remember",
-        "<ce>                                 %pcn."
+        "\u003Cce\u003E               Scruh! Mortalcreature say no to Mehrunes",
+        "\u003Cce\u003E               Dagon! Mortalcreature know you time means",
+        "\u003Cce\u003E              nothing to Dagon, he remembers insult, yes.",
+        "\u003Cce\u003E                Hamita too black for Mortalcreature, no,",
+        "\u003Cce\u003E                        I ... will ... remember",
+        "\u003Cce\u003E                                 %pcn."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>              Mmm, Mortalcreature brave, good good. Now,",
-        "<ce>                  go to ___mondung_, kill frost daedra",
-        "<ce>                there. It thinks safe, ha, we slaughter",
-        "<ce>               frostflesh tight and everywhere. You kill",
-        "<ce>                        it and go =contact_, %g2",
-        "<ce>                        _contact_ in __tavern_.",
-        "<ce>                   Got good good _artifact_ for you.",
-        "<ce>                  Kill frost daedra and see _contact_",
-        "<ce>                   before =1stparton_ Mundal nights.",
-        "<ce>                       Go now, %pcn. Dagon waits."
+        "\u003Cce\u003E              Mmm, Mortalcreature brave, good good. Now,",
+        "\u003Cce\u003E                  go to ___mondung_, kill frost daedra",
+        "\u003Cce\u003E                there. It thinks safe, ha, we slaughter",
+        "\u003Cce\u003E               frostflesh tight and everywhere. You kill",
+        "\u003Cce\u003E                        it and go =contact_, %g2",
+        "\u003Cce\u003E                        _contact_ in __tavern_.",
+        "\u003Cce\u003E                   Got good good _artifact_ for you.",
+        "\u003Cce\u003E                  Kill frost daedra and see _contact_",
+        "\u003Cce\u003E                   before =1stparton_ Mundal nights.",
+        "\u003Cce\u003E                       Go now, %pcn. Dagon waits."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>                         Hello. %pcn, I trust?",
-        "<ce>                      I'm _contact_. If you would",
-        "<ce>              permit me, a word of advice: Mehrunes Dagon",
-        "<ce>              may seem like a witless toad, but he isn't.",
-        "<ce>               He knows that the frost daedra is not yet",
-        "<ce>              dead, and you would do well to fulfill your",
-        "<ce>                           contract with him."
+        "\u003Cce\u003E                         Hello. %pcn, I trust?",
+        "\u003Cce\u003E                      I\u0027m _contact_. If you would",
+        "\u003Cce\u003E              permit me, a word of advice: Mehrunes Dagon",
+        "\u003Cce\u003E              may seem like a witless toad, but he isn\u0027t.",
+        "\u003Cce\u003E               He knows that the frost daedra is not yet",
+        "\u003Cce\u003E              dead, and you would do well to fulfill your",
+        "\u003Cce\u003E                           contract with him."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                         Ah, you're %pcn, yes?",
-        "<ce>                      _contact_ here. I understand",
-        "<ce>               you successfully corrected one of Mehrunes",
-        "<ce>                 Dagon's straying children. Excellent.",
-        "<ce>                        Well, here is _artifact_",
-        "<ce>               you were promised. Enjoy it. I don't think",
-        "<ce>                    that we'll meet again. Goodbye."
+        "\u003Cce\u003E                         Ah, you\u0027re %pcn, yes?",
+        "\u003Cce\u003E                      _contact_ here. I understand",
+        "\u003Cce\u003E               you successfully corrected one of Mehrunes",
+        "\u003Cce\u003E                 Dagon\u0027s straying children. Excellent.",
+        "\u003Cce\u003E                        Well, here is _artifact_",
+        "\u003Cce\u003E               you were promised. Enjoy it. I don\u0027t think",
+        "\u003Cce\u003E                    that we\u0027ll meet again. Goodbye."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "There are cold winds blowing in from the direction of ___mondung_.",
-        "<--->",
-        "It's rather more cold lately."
+        "\u003C---\u003E",
+        "It\u0027s rather more cold lately."
       ]
     },
     {
       "id": 1006,
       "lines": [
         "Crazy =contact_ came through here, screaming about a %ra adventurer.",
-        "<--->",
+        "\u003C---\u003E",
         "The stars of Mehrunes Dagon are blazing tonight."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "It's considerably warmer than it has been lately.",
-        "<--->",
-        "The weather isn't as biting as it used to be."
+        "It\u0027s considerably warmer than it has been lately.",
+        "\u003C---\u003E",
+        "The weather isn\u0027t as biting as it used to be."
       ]
     },
     {
       "id": 1011,
       "lines": [
         "Mehrunes Dagon is the Lord of Destruction, the most violent of the Daedra.",
-        "<--->",
+        "\u003C---\u003E",
         "Dagon seems like an ignorant brute, but he is really rather cunning."
       ]
     },
@@ -103,14 +375,14 @@
       "id": 1012,
       "lines": [
         "Really creepy =contact_ called _contact_ -- I saw %g2 in _tavern_.",
-        "<--->",
-        "Over %di of here there's a place called _tavern_. Look there."
+        "\u003C---\u003E",
+        "Over %di of here there\u0027s a place called _tavern_. Look there."
       ]
     },
     {
       "id": 1013,
       "lines": [
-        "<ce>                 I have no idea what _artifact_ does."
+        "\u003Cce\u003E                 I have no idea what _artifact_ does."
       ]
     },
     {
@@ -131,128 +403,7 @@
     {
       "id": 1030,
       "lines": [
-        "Dagon's prey returns to Oblivion."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 123,
-      "lines": [
-        "Item _artifact_ artifact Mehrunes_Razor anyInfo 1013"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 125,
-      "lines": [
-        "Person _questgiver_ face 112 named Mehrunes_Dagon anyInfo 1011"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 126,
-      "lines": [
-        "Person _contact_ face 239 faction The_Cabal female remote anyInfo 1012"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 128,
-      "lines": [
-        "Place _mondung_ remote dungeon"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 129,
-      "lines": [
-        "Place _tavern_ remote tavern"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 131,
-      "lines": [
-        "Clock _1stparton_ 00:00 0 flag 1 range 0 5"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 133,
-      "lines": [
-        "Foe _monster_ is Frost_daedra"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 136,
-      "lines": [
-        "start timer _1stparton_ ",
-        "reveal _mondung_ ",
-        "log 1020 step 0 ",
-        "place foe _monster_ at _mondung_ ",
-        "place npc _contact_ at _tavern_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 142,
-      "lines": [
-        "_pcgetsgold_ task:",
-        "when _qgclicked_ and _mondead_ ",
-        "give pc _artifact_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 148,
-      "lines": [
-        "variable _queston_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 149,
-      "lines": [
-        "_mondead_ task:",
-        "killed 1 _monster_ ",
-        "say 1030 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 153,
-      "lines": [
-        "_qgclicked_ task:",
-        "clicked npc _contact_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 156,
-      "lines": [
-        "_1stparton_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 159,
-      "lines": [
-        "variable _2ndparton_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 160,
-      "lines": [
-        "_clearclick_ task:",
-        "when _qgclicked_ and not _mondead_ ",
-        "say 1003",
-        "clear _qgclicked_ _clearclick_ "
+        "Dagon\u0027s prey returns to Oblivion."
       ]
     }
   ]

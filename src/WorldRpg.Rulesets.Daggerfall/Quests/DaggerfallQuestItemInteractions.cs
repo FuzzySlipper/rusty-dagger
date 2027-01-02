@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using WorldRpg.Kit.Inventory;
 using WorldRpg.Rulesets.Daggerfall.Content;
 
@@ -7,37 +6,6 @@ namespace WorldRpg.Rulesets.Daggerfall;
 internal sealed record DaggerfallQuestItemTransfer(string Item, string Recipient, DaggerfallCreatedItem? Prototype, long[] Recipients)
 {
     internal DaggerfallQuestItemTransfer Copy() => this with { Recipients = [.. Recipients] };
-}
-
-internal static partial class DaggerfallQuestTaskCompiler
-{
-    private static readonly Regex ClickedItem = Header(@"^clicked\s+item\s+(?<item>[a-zA-Z0-9_.-]+)(?:\s+say\s+(?<message>[a-zA-Z0-9_.-]+))?$");
-    private static readonly Regex TotingItem = Header(@"^toting\s+(?<item>[a-zA-Z0-9_.-]+)\s+and\s+(?<npc>[a-zA-Z0-9_.-]+)\s+clicked(?:\s+saying\s+(?<message>[a-zA-Z0-9_.-]+))?$");
-    private static readonly Regex ItemUsed = Header(@"^(?<item>[a-zA-Z0-9_.-]+)\s+used(?:\s+saying\s+(?<message>\d+))?\s+do\s+(?<task>[a-zA-Z0-9_.-]+)$");
-    private static readonly Regex GiveItem = Header(@"^give\s+item\s+(?<item>[a-zA-Z0-9_.-]+)\s+to\s+(?<target>[a-zA-Z0-9_.-]+)$");
-    private static readonly Regex PayMoney = Header(@"^pay\s+(?<amount>\d+)\s+(?<kind>money|gold)\s+do\s+(?<paid>[a-zA-Z0-9_.-]+)\s+otherwise\s+do\s+(?<unpaid>[a-zA-Z0-9_.-]+)$");
-    private static DaggerfallQuestTaskOperation? CompileItemInteraction(string line, int sourceLine)
-    {
-        var match = ClickedItem.Match(line);
-        var kind = DaggerfallQuestTaskOperationKind.ClickedItem;
-        if (!match.Success) { match = TotingItem.Match(line); kind = DaggerfallQuestTaskOperationKind.TotingItem; }
-        if (!match.Success) { match = ItemUsed.Match(line); kind = DaggerfallQuestTaskOperationKind.ItemUsed; }
-        if (match.Success)
-        {
-            string text = match.Groups["message"].Value;
-            int? message = int.TryParse(text, out int number) ? number : null;
-            string[] targets = [Canonical(match.Groups["item"].Value)];
-            if (match.Groups["npc"].Success) targets = [targets[0], Canonical(match.Groups["npc"].Value)];
-            if (match.Groups["task"].Success) targets = [targets[0], Canonical(match.Groups["task"].Value)];
-            return new(kind, sourceLine, line, targets, [], message, MessageAlias: message is null && text.Length > 0 ? text : null);
-        }
-        if (GiveItem.Match(line) is { Success: true } give)
-            return new(DaggerfallQuestTaskOperationKind.GiveItem, sourceLine, line, [Canonical(give.Groups["item"].Value), Canonical(give.Groups["target"].Value)], [], null);
-        if (PayMoney.Match(line) is { Success: true } pay)
-            return new(DaggerfallQuestTaskOperationKind.PayMoney, sourceLine, line, [Canonical(pay.Groups["paid"].Value), Canonical(pay.Groups["unpaid"].Value), pay.Groups["kind"].Value], [], null,
-                Step: Step(pay.Groups["amount"].Value, sourceLine));
-        return null;
-    }
 }
 
 internal sealed partial class DaggerfallQuestInstances
@@ -54,6 +22,7 @@ internal sealed partial class DaggerfallQuestInstances
         var item = instance.Resources.SingleOrDefault(resource => resource.Symbol == symbol && resource.SelectedItem is not null);
         if (item is null) return false;
         SetResource(quest, item with { HasPlayerClicked = true });
+        _pendingEvents.Add(DaggerfallWorldsQuestEvents.ClickedItem);
         return true;
     }
 
@@ -63,13 +32,15 @@ internal sealed partial class DaggerfallQuestInstances
             || !_instances.TryGetValue(quest, out var instance) || instance.Lifecycle != DaggerfallQuestLifecycle.Active) return null;
         var item = instance.Resources.SingleOrDefault(resource => resource.Symbol == symbol && resource.SelectedItem is not null);
         if (item is null) return null;
-        var program = Program(instance.SourceFile);
-        bool watched = program.Tasks.Where((_, index) => instance.Tasks[index].IsSet && !instance.Tasks[index].IsDropped)
-            .Any(task => task.Operations.Select((operation, index) => (operation, index)).Any(value => value.operation.Kind == DaggerfallQuestTaskOperationKind.ItemUsed
-                && value.operation.Targets[0] == symbol && !instance.Tasks[program.TaskIndexes[task.Symbol]].OperationCompleted[value.index]));
+        DaggerfallWorldsQuestDocument doc = Document(instance.SourceFile);
+        var wq = WorldsQuest(instance);
+        bool watched = wq is { IsOpen: true } && doc.Waits.Any(wait =>
+            wq.Waits.Contains(wait.Name) && wait.When.Any(c => c.Kind == "item-used"
+                && (c.Symbol == symbol || (c.Targets is { Count: > 0 } && c.Targets[0] == symbol))));
         if (watched)
         {
             SetResource(quest, item with { UseClicked = true });
+            _pendingEvents.Add(DaggerfallWorldsQuestEvents.UsedItem);
         }
         if (ItemUsedMessage(instance, symbol) is not { } message) return watched ? new(true, "Quest item used.") : null;
         if (!Messages.Deliveries.Any(delivery => delivery.InstanceId == quest && delivery.MessageId == message && delivery.Delivery == DaggerfallQuestMessageDelivery.Letter))
@@ -77,35 +48,47 @@ internal sealed partial class DaggerfallQuestInstances
         return new(true, "Quest letter read.");
     }
 
-    DaggerfallQuestClickResult IDaggerfallQuestTaskLifecycle.ItemClick(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation)
+    private bool CheckItemClick(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation)
     {
         var item = instance.Resources.SingleOrDefault(resource => resource.Symbol == operation.Targets[0] && resource.SelectedItem is not null);
-        if (item is null) return new(false);
-        DaggerfallQuestResourceState? npc = null;
+        if (item is null) return false;
         if (operation.Kind == DaggerfallQuestTaskOperationKind.TotingItem)
         {
-            npc = instance.Resources.SingleOrDefault(resource => resource.Symbol == operation.Targets[1] && resource.SelectedPerson is not null);
-            if (npc is null || !npc.HasPlayerClicked || npc.IsHidden || npc.IsNpcDestroyed || !Items.Have(instance, item.Symbol)) return new(false);
+            var npc = instance.Resources.SingleOrDefault(resource => resource.Symbol == operation.Targets[1] && resource.SelectedPerson is not null);
+            return npc is not null && npc.HasPlayerClicked && !npc.IsHidden && !npc.IsNpcDestroyed && Items.Have(instance, item.Symbol);
         }
-        else if (!item.HasPlayerClicked) return new(false);
-        int? message = ResolveInteractionMessage(instance, operation);
-        if (npc is not null)
-        {
-            if (Items.Take(instance, item.Symbol) == DaggerfallQuestItemResult.Unavailable) return new(false);
-            _pendingClickRearms.Add((instance.InstanceId, npc.Symbol));
-        }
-        return new(true, MessageId: message);
+        return item.HasPlayerClicked;
     }
 
-    bool IDaggerfallQuestTaskLifecycle.ItemUsed(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation)
+    private void CommitItemClick(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation)
     {
         var item = instance.Resources.SingleOrDefault(resource => resource.Symbol == operation.Targets[0] && resource.SelectedItem is not null);
-        if (item?.UseClicked != true) return false;
-        if (ResolveInteractionMessage(instance, operation) is { } message) Messages.Popup(instance, message);
-        return true;
+        if (item is null) return;
+        int? message = ResolveInteractionMessage(instance, operation);
+        if (operation.Kind == DaggerfallQuestTaskOperationKind.TotingItem)
+        {
+            var npc = instance.Resources.SingleOrDefault(resource => resource.Symbol == operation.Targets[1] && resource.SelectedPerson is not null);
+            if (npc is not null)
+            {
+                _ = Items.Take(instance, item.Symbol);
+                _pendingClickRearms.Add((instance.InstanceId, npc.Symbol));
+            }
+        }
+        if (message is { } id) Messages.Popup(instance, id);
     }
 
-    string? IDaggerfallQuestTaskLifecycle.PayMoney(DaggerfallQuestTaskOperation operation)
+    private bool CheckItemUsed(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation)
+    {
+        var item = instance.Resources.SingleOrDefault(resource => resource.Symbol == operation.Targets[0] && resource.SelectedItem is not null);
+        return item?.UseClicked == true;
+    }
+
+    private void CommitItemUsed(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation)
+    {
+        if (ResolveInteractionMessage(instance, operation) is { } message) Messages.Popup(instance, message);
+    }
+
+    private string? PayMoney(DaggerfallQuestTaskOperation operation)
     {
         ulong amount = checked((ulong)operation.Step!.Value);
         if (amount == 0) return null;
@@ -113,26 +96,28 @@ internal sealed partial class DaggerfallQuestInstances
         return operation.Targets[paid ? 0 : 1];
     }
 
-    bool IDaggerfallQuestTaskLifecycle.GiveItem(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation, DaggerfallQuestTaskRuntimeState state, int index)
+    private bool GiveItem(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation, DaggerfallQuestReceiptHolder holder, int ordinal)
     {
-        string key = state.Symbol + "/" + index;
+        string key = holder.Symbol + "/" + ordinal;
         var transfer = (_giveQuestItem ?? throw new InvalidOperationException("No quest item transfer owner is composed."))
-            (instance, operation.Targets[0], operation.Targets[1], key, state.OperationState[index].ItemTransfer);
+            (instance, operation.Targets[0], operation.Targets[1], key, holder.OperationState[0].ItemTransfer);
         if (transfer is null) return false;
-        state.OperationState[index] = state.OperationState[index] with { ItemTransfer = transfer };
+        holder.OperationState[0] = holder.OperationState[0] with { ItemTransfer = transfer };
         return true;
     }
 
     private void AdmitQueuedFoeItems(DaggerfallQuestRuntimeInstance instance)
     {
-        foreach (var state in instance.Tasks)
-            for (int index = 0; index < state.OperationState.Length; index++)
-                if (state.OperationState[index].ItemTransfer is { Prototype: not null } queued)
-                {
-                    var updated = (_giveQuestItem ?? throw new InvalidOperationException("No quest item transfer owner is composed."))
-                        (instance, queued.Item, queued.Recipient, state.Symbol + "/" + index, queued);
-                    if (updated is not null) state.OperationState[index] = state.OperationState[index] with { ItemTransfer = updated };
-                }
+        foreach (string key in instance.Receipts.Keys.ToArray())
+        {
+            var receipt = instance.Receipts[key];
+            if (receipt.ItemTransfer is { Prototype: not null } queued)
+            {
+                var updated = (_giveQuestItem ?? throw new InvalidOperationException("No quest item transfer owner is composed."))
+                    (instance, queued.Item, queued.Recipient, key, queued);
+                if (updated is not null) instance.SetReceipt(key, receipt with { ItemTransfer = updated });
+            }
+        }
     }
 
     private int? ResolveInteractionMessage(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation)

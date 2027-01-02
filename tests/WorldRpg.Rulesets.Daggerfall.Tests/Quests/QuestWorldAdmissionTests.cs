@@ -575,40 +575,130 @@ public sealed class QuestWorldAdmissionTests
             if (personRumor is not null) npc += $" rumors {personRumor}";
             declarations.Add(npc);
         }
-        if (secondItem) declarations.Add(item.Replace("_gift_", "_other-item_", StringComparison.Ordinal));
-        if (secondPlace) declarations.Add("Place _destination_ remote dungeon8");
-        JsonArray records = TestPayload.QuestRecords();
-        records.Add(JsonNode.Parse("""
-            {"name":"world-test","displayName":"","sourceFile":"world-test.txt","messages":[],"blocks":[]}
-            """));
-        JsonNode quest = records.Last()!;
-        if (messages is not null)
-            quest["messages"] = new JsonArray(messages.Select((text, index) => (JsonNode)new JsonObject
-                { ["id"] = firstMessageId + index, ["lines"] = new JsonArray(text) }).ToArray());
-        if (endSource)
-            quest["blocks"] = JsonNode.Parse("""
-                [{"kind":"headless","firstLine":1,"lines":["end quest"]}]
-                """);
-        if (actions is not null)
-            quest["blocks"] = actions.Length == 0 ? new JsonArray() : new JsonArray(new JsonObject
-                { ["kind"] = "headless", ["firstLine"] = 1, ["lines"] = JsonSerializer.SerializeToNode(actions) });
+        JsonObject ItemPart(string name, string spelling)
+        {
+            JsonObject itemObj = new()
+            {
+                ["artifact"] = false,
+                ["usedMessage"] = itemUsedMessage,
+                ["anyInfoMessage"] = itemInfo,
+            };
+            string target;
+            if (potion)
+            {
+                var group = TestPayload.Definitions.ItemTemplateCatalog.Groups.Values.Single(g => g.TemplateIndices && g.Values.Contains(83));
+                target = "item";
+                itemObj["class"] = group.Id;
+                itemObj["template"] = 83;
+                itemObj["key"] = 221871;
+            }
+            else if (gold)
+            {
+                target = "gold";
+            }
+            else
+            {
+                target = "item";
+                itemObj["class"] = stackable ? 15 : 4;
+                itemObj["subclass"] = stackable ? 13 : 3;
+            }
+            return new JsonObject
+            {
+                ["name"] = name, ["kind"] = "item", ["atFirst"] = true, ["shared"] = false, ["mayLack"] = false, ["canBeLost"] = false,
+                ["on"] = new JsonArray(), ["sourceSpelling"] = spelling, ["target"] = target, ["item"] = itemObj,
+            };
+        }
+
+        JsonArray parts =
+        [
+            new JsonObject
+            {
+                ["name"] = "enemy", ["kind"] = "foe", ["atFirst"] = true, ["shared"] = false, ["mayLack"] = false, ["canBeLost"] = false,
+                ["on"] = new JsonArray(), ["sourceSpelling"] = "_enemy_", ["target"] = "giant_rat",
+                ["foe"] = new JsonObject { ["count"] = foeCount ?? 1 },
+            },
+            ItemPart("gift", "_gift_"),
+            new JsonObject
+            {
+                ["name"] = "location", ["kind"] = "place", ["atFirst"] = true, ["shared"] = false, ["mayLack"] = false, ["canBeLost"] = false,
+                ["on"] = new JsonArray(), ["sourceSpelling"] = "_location_", ["target"] = "dungeon8", ["placeScope"] = "remote",
+                ["sites"] = new JsonArray("dungeon8"),
+            },
+        ];
+        if (person)
+        {
+            JsonArray pParams = [];
+            if (personInfo is not null) { pParams.Add("anyInfo"); pParams.Add(personInfo); }
+            if (personRumor is not null) { pParams.Add("rumors"); pParams.Add(personRumor); }
+            JsonObject personObj = personQuestor
+                ? new JsonObject { ["group"] = "Questor", ["gender"] = "Female", ["atHome"] = atHome }
+                : new JsonObject { ["named"] = "Queen_Akorithi", ["gender"] = "Female", ["atHome"] = atHome };
+            parts.Add(new JsonObject
+            {
+                ["name"] = "person", ["kind"] = "person", ["atFirst"] = true, ["shared"] = false, ["mayLack"] = false, ["canBeLost"] = false,
+                ["on"] = new JsonArray(), ["sourceSpelling"] = "_person_", ["parameters"] = pParams, ["person"] = personObj,
+            });
+        }
+        if (secondItem) parts.Add(ItemPart("other-item", "_other-item_"));
+        if (secondPlace)
+            parts.Add(new JsonObject
+            {
+                ["name"] = "destination", ["kind"] = "place", ["atFirst"] = true, ["shared"] = false, ["mayLack"] = false, ["canBeLost"] = false,
+                ["on"] = new JsonArray(), ["sourceSpelling"] = "_destination_", ["target"] = "dungeon8", ["placeScope"] = "remote",
+                ["sites"] = new JsonArray("dungeon8"),
+            });
+
+        JsonArray beginActions = [];
+        foreach (string raw in actions ?? [])
+        {
+            if (raw.StartsWith("change foe _enemy_ team ", StringComparison.Ordinal))
+                beginActions.Add(new JsonObject { ["kind"] = "foe-team", ["targets"] = new JsonArray("enemy"), ["step"] = DaggerfallFoeTeams.Parse(raw["change foe _enemy_ team ".Length..].Trim()) });
+            else if (raw == "remove foe _enemy_")
+                beginActions.Add(new JsonObject { ["kind"] = "remove-foe", ["targets"] = new JsonArray("enemy") });
+            else if (raw.StartsWith("create foe _enemy_", StringComparison.Ordinal))
+                beginActions.Add(new JsonObject { ["kind"] = "create-foe", ["targets"] = new JsonArray("enemy"), ["messageId"] = firstMessageId, ["foeSpawn"] = new JsonObject { ["intervalSeconds"] = 60, ["maximumGroups"] = 1, ["chance"] = 100, ["send"] = false } });
+        }
+
+        JsonArray waits =
+        [
+            new JsonObject
+            {
+                ["name"] = "begin", ["atFirst"] = true, ["on"] = new JsonArray(), ["repeats"] = false, ["retriggers"] = false,
+                ["when"] = new JsonArray(), ["ends"] = endSource ? "completed" : null, ["actions"] = beginActions,
+            },
+        ];
         if (taskBlocks is not null)
         {
-            var blocks = quest["blocks"]!.AsArray();
-            for (int i = 0; i < taskBlocks.Length; i++) blocks.Add(new JsonObject
-                { ["kind"] = "task", ["firstLine"] = 100 + i * 10, ["lines"] = JsonSerializer.SerializeToNode(taskBlocks[i]) });
+            foreach (string[] block in taskBlocks)
+            {
+                if (block.Any(line => line.Contains("killed _enemy_", StringComparison.Ordinal)))
+                    waits.Add(new JsonObject
+                    {
+                        ["name"] = "dead", ["atFirst"] = true, ["on"] = new JsonArray("killed-foe"), ["repeats"] = false, ["retriggers"] = false,
+                        ["when"] = new JsonArray(new JsonObject { ["kind"] = "killed-foe", ["symbol"] = "enemy", ["count"] = 1 }), ["actions"] = new JsonArray(),
+                    });
+            }
         }
-        if (rearmPlacement)
+
+        JsonArray records = TestPayload.QuestRecords();
+        JsonObject quest = new()
         {
-            var blocks = quest["blocks"]!.AsArray();
-            blocks.Insert(0, JsonNode.Parse("""
-                {"kind":"task","firstLine":100,"lines":["until _stop_ performed:","start task headless.1"]}
-                """));
-            blocks.Insert(0, JsonNode.Parse("""
-                {"kind":"variable","firstLine":99,"lines":["variable _stop_"]}
-                """));
-        }
-        quest["blocks"]!.AsArray().Add(new JsonObject { ["kind"] = "resources", ["firstLine"] = 500, ["lines"] = JsonSerializer.SerializeToNode(declarations) });
+            ["format"] = DaggerfallWorldsQuestDocument.CurrentFormat,
+            ["name"] = "world-test",
+            ["displayName"] = "",
+            ["sourceFile"] = "world-test.txt",
+            ["ends"] = new JsonArray("completed"),
+            ["nothingEnd"] = "completed",
+            ["parts"] = parts,
+            ["limits"] = new JsonArray(),
+            ["waits"] = waits,
+            ["reminders"] = new JsonArray(),
+            ["globals"] = new JsonArray(),
+            ["messages"] = messages is not null
+                ? new JsonArray(messages.Select((text, index) => (JsonNode)new JsonObject { ["id"] = firstMessageId + index, ["lines"] = new JsonArray(text) }).ToArray())
+                : new JsonArray(),
+        };
+        records.Add(quest);
         DaggerfallDefinitions withQuests = TestPayload.WithQuests(records);
         if (!noAmbientRumors) return withQuests;
         // Rumors are read against the text section, so a rumor edit reads the whole spliced payload.

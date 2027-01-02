@@ -1,58 +1,614 @@
 {
+  "format": "worlds-quest.v1",
   "name": "C0B00Y14",
   "displayName": "Hunt for Undead",
   "sourceFile": "C0B00Y14.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "i.00",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_I.00_",
+      "target": "item",
+      "parameters": [
+        "class",
+        "10",
+        "subclass",
+        "4"
+      ],
+      "item": {
+        "artifact": false,
+        "class": 10,
+        "subclass": 4
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "priest",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_priest_",
+      "target": "cleric",
+      "parameters": [
+        "group",
+        "remote"
+      ],
+      "person": {
+        "group": "Cleric",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon4",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon4"
+      ]
+    },
+    {
+      "name": "monster1",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster1_",
+      "target": "zombie",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "monster2",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster2_",
+      "target": "mummy",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "monster3",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster3_",
+      "target": "ghost",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "qtime",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 1,
+      "maxRange": 5,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Hunt for Undead\u0027 (qtime) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.05",
+        "s.04",
+        "s.00",
+        "s.01",
+        "s.02",
+        "mondead",
+        "s.07",
+        "s.08",
+        "s.10",
+        "success"
+      ],
+      "starts": [
+        "qtime"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "i.00"
+          ]
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "s.05",
+            "s.05",
+            "s.04"
+          ]
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "s.00",
+            "s.01",
+            "s.02"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.00",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.00"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "monster1",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.01"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "monster2",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.02"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "monster3",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.04"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1021,
+          "step": 0
+        },
+        {
+          "kind": "say",
+          "messageId": 1050
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.05"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1020,
+          "step": 0
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "mondead",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "monster1",
+          "count": 1
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "monster2",
+          "count": 1
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "monster3",
+          "count": 1
+        }
+      ],
+      "opens": [
+        "s.09"
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1060
+        }
+      ],
+      "needs": "killed-foe(monster1) and killed-foe(monster2) and killed-foe(monster3)"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "mondead"
+            },
+            {
+              "op": "and",
+              "step": "s.09"
+            },
+            {
+              "op": "and-not",
+              "step": "s.10"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "take-item",
+          "targets": [
+            "i.00"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1061
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "i.00",
+            "priest"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "i.00"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1051
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "inventory-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "have-item",
+          "symbol": "i.00"
+        }
+      ],
+      "needs": "have-item(i.00)"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.09"
+            },
+            {
+              "op": "and-not",
+              "step": "s.08"
+            },
+            {
+              "op": "and",
+              "step": "s.04"
+            }
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "success",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "questgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.07"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "nothing"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(questgiver) and step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "questgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.07"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>               %pct, I have a dangerous mission for you.",
-        "<ce>              I will tell you up front it involves slaying",
-        "<ce>                   a rather powerful undead creature.",
-        "<ce>                   Are you still willing to undertake",
-        "<ce>                      this task for __questgiver_?"
+        "\u003Cce\u003E               %pct, I have a dangerous mission for you.",
+        "\u003Cce\u003E              I will tell you up front it involves slaying",
+        "\u003Cce\u003E                   a rather powerful undead creature.",
+        "\u003Cce\u003E                   Are you still willing to undertake",
+        "\u003Cce\u003E                      this task for __questgiver_?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                  Well, I certainly cannot blame you.",
-        "<ce>                      I myself would not dare it."
+        "\u003Cce\u003E                  Well, I certainly cannot blame you.",
+        "\u003Cce\u003E                      I myself would not dare it."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                 Your courage honors our order, %pcf.",
-        "<ce>                   We wish to begin cleansing a place",
-        "<ce>                    called ___mondung_.  Long ago it",
-        "<ce>                    was one of our temples, but its",
-        "<ce>                  desecrated corridors are now haunted",
-        "<ce>                  by some undead apparition.  You must",
-        "<ce>                 slay this unquiet spirit and sprinkle",
-        "<ce>                 its body with this specially prepared",
-        "<ce>                 holy water.  If you have not returned",
-        "<ce>                in =qtime_ days I will burn incense for",
-        "<ce>                your departed soul and send someone else",
-        "<ce>                 to avenge you.  May %god go with you."
+        "\u003Cce\u003E                 Your courage honors our order, %pcf.",
+        "\u003Cce\u003E                   We wish to begin cleansing a place",
+        "\u003Cce\u003E                    called ___mondung_.  Long ago it",
+        "\u003Cce\u003E                    was one of our temples, but its",
+        "\u003Cce\u003E                  desecrated corridors are now haunted",
+        "\u003Cce\u003E                  by some undead apparition.  You must",
+        "\u003Cce\u003E                 slay this unquiet spirit and sprinkle",
+        "\u003Cce\u003E                 its body with this specially prepared",
+        "\u003Cce\u003E                 holy water.  If you have not returned",
+        "\u003Cce\u003E                in =qtime_ days I will burn incense for",
+        "\u003Cce\u003E                your departed soul and send someone else",
+        "\u003Cce\u003E                 to avenge you.  May %god go with you."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>                   %pct, if you did not wish to help",
-        "<ce>                    cleanse ___mondung_, you should",
-        "<ce>                        have told me so before."
+        "\u003Cce\u003E                   %pct, if you did not wish to help",
+        "\u003Cce\u003E                    cleanse ___mondung_, you should",
+        "\u003Cce\u003E                        have told me so before."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                Praise %god, you have returned safely!",
-        "<ce>                    Our seers already reported that",
-        "<ce>                    the evil within ___mondung_ had",
-        "<ce>                   been cleansed.  You have done well",
-        "<ce>                    in the service of __questgiver_."
+        "\u003Cce\u003E                Praise %god, you have returned safely!",
+        "\u003Cce\u003E                    Our seers already reported that",
+        "\u003Cce\u003E                    the evil within ___mondung_ had",
+        "\u003Cce\u003E                   been cleansed.  You have done well",
+        "\u003Cce\u003E                    in the service of __questgiver_."
       ]
     },
     {
@@ -64,28 +620,28 @@
     {
       "id": 1006,
       "lines": [
-        "<ce>It looks like the evil within ___mondung_ is too strong for __questgiver_",
-        "<ce>                             to drive out."
+        "\u003Cce\u003EIt looks like the evil within ___mondung_ is too strong for __questgiver_",
+        "\u003Cce\u003E                             to drive out."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "<ce> __questgiver_ sent one of their order to begin cleansing ___mondung_."
+        "\u003Cce\u003E __questgiver_ sent one of their order to begin cleansing ___mondung_."
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "<ce>       Greetings, %pcf.  Your foray into ___mondung_ was a great",
-        "<ce>                              help to us."
+        "\u003Cce\u003E       Greetings, %pcf.  Your foray into ___mondung_ was a great",
+        "\u003Cce\u003E                              help to us."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "<ce>        What can I do for you?  You failed me when I asked you",
-        "<ce>             for help with the evil spirit of ___mondung_."
+        "\u003Cce\u003E        What can I do for you?  You failed me when I asked you",
+        "\u003Cce\u003E             for help with the evil spirit of ___mondung_."
       ]
     },
     {
@@ -97,7 +653,7 @@
         " to slay an undead creature haunting",
         " ___mondung_.  %G gave me a vial",
         " of specially prepared holy water",
-        " which I must sprinkle on the monster's",
+        " which I must sprinkle on the monster\u0027s",
         " body in order to prevent its spirit",
         " from returning.  I have =qtime_ days",
         " to return to _questgiver_ or %g",
@@ -116,7 +672,7 @@
         " of ___priest_, who will place the",
         " final blessing on a vial of specially",
         " prepared holy water.  I need to sprinkle",
-        " it on the monster's body in order to",
+        " it on the monster\u0027s body in order to",
         " prevent its spirit from returning to",
         " ___mondung_.  I have =qtime_ days",
         " to return to _questgiver_ or %g",
@@ -126,232 +682,39 @@
     {
       "id": 1050,
       "lines": [
-        "<ce>                Ah, wait, I am so forgetful these days!",
-        "<ce>                 You first need to take the holy water",
-        "<ce>                      to _priest_, of __priest_ in",
-        "<ce>                  ___priest_.  %G will place the final",
-        "<ce>                            blessing on it."
+        "\u003Cce\u003E                Ah, wait, I am so forgetful these days!",
+        "\u003Cce\u003E                 You first need to take the holy water",
+        "\u003Cce\u003E                      to _priest_, of __priest_ in",
+        "\u003Cce\u003E                  ___priest_.  %G will place the final",
+        "\u003Cce\u003E                            blessing on it."
       ]
     },
     {
       "id": 1051,
       "lines": [
-        "<ce>                   _priest_ takes the vial from you",
-        "<ce>                  without a word.  %G gravely blesses",
-        "<ce>                    it, then you.  %G hands it back",
-        "<ce>                    and returns to %g3 meditations."
+        "\u003Cce\u003E                   _priest_ takes the vial from you",
+        "\u003Cce\u003E                  without a word.  %G gravely blesses",
+        "\u003Cce\u003E                    it, then you.  %G hands it back",
+        "\u003Cce\u003E                    and returns to %g3 meditations."
       ]
     },
     {
       "id": 1060,
       "lines": [
-        "<ce>                      \"I am =monster1_!  You may",
-        "<ce>                       slay my material form, but",
-        "<ce>                       I will always return to my",
-        "<ce>                       home here in ___mondung_!\""
+        "\u003Cce\u003E                      \u0022I am =monster1_!  You may",
+        "\u003Cce\u003E                       slay my material form, but",
+        "\u003Cce\u003E                       I will always return to my",
+        "\u003Cce\u003E                       home here in ___mondung_!\u0022"
       ]
     },
     {
       "id": 1061,
       "lines": [
-        "<ce>                    As you sprinkle the holy water",
-        "<ce>                      over =monster1_'s remains, a",
-        "<ce>                     despairing wail echoes through",
-        "<ce>                     the dark halls of ___mondung_,",
-        "<ce>                    slowly fading into the distance."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 144,
-      "lines": [
-        "Item _I.00_ item class 10 subclass 4"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 146,
-      "lines": [
-        "Person _questgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 147,
-      "lines": [
-        "Person _priest_ group Cleric remote"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 149,
-      "lines": [
-        "Place _mondung_ remote dungeon4"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 151,
-      "lines": [
-        "Clock _qtime_ 00:00 0 flag 17 range 1 5"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 153,
-      "lines": [
-        "Foe _monster1_ is Zombie"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 154,
-      "lines": [
-        "Foe _monster2_ is Mummy"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 155,
-      "lines": [
-        "Foe _monster3_ is Ghost"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 158,
-      "lines": [
-        "start timer _qtime_ ",
-        "reveal _mondung_ ",
-        "get item _I.00_ ",
-        "pick one of _S.05_ _S.05_ _S.04_ ",
-        "pick one of _S.00_ _S.01_ _S.02_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 164,
-      "lines": [
-        "_S.00_ task:",
-        "place foe _monster1_ at _mondung_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 167,
-      "lines": [
-        "_S.01_ task:",
-        "place foe _monster2_ at _mondung_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 170,
-      "lines": [
-        "_S.02_ task:",
-        "place foe _monster3_ at _mondung_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 173,
-      "lines": [
-        "_qtime_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 176,
-      "lines": [
-        "_S.04_ task:",
-        "log 1021 step 0 ",
-        "say 1050 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 180,
-      "lines": [
-        "_S.05_ task:",
-        "log 1020 step 0 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 183,
-      "lines": [
-        "_mondead_ task:",
-        "killed 1 _monster1_ ",
-        "killed 1 _monster2_ ",
-        "killed 1 _monster3_ ",
-        "say 1060 ",
-        "have _I.00_ set _S.09_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 190,
-      "lines": [
-        "_S.07_ task:",
-        "when _mondead_ and _S.09_ and not _S.10_ ",
-        "take _I.00_ from pc ",
-        "say 1061 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 195,
-      "lines": [
-        "_S.08_ task:",
-        "toting _I.00_ and _priest_ clicked ",
-        "get item _I.00_ ",
-        "say 1051 "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 200,
-      "lines": [
-        "variable _S.09_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 201,
-      "lines": [
-        "_S.10_ task:",
-        "when _S.09_ and not _S.08_ and _S.04_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 204,
-      "lines": [
-        "_clickqgiver_ task:",
-        "clicked npc _questgiver_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 207,
-      "lines": [
-        "_success_ task:",
-        "when _clickqgiver_ and _S.07_ ",
-        "give pc nothing ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 212,
-      "lines": [
-        "_clearclick_ task:",
-        "when not _S.07_ and _clickqgiver_ ",
-        "say 1003",
-        "clear _clickqgiver_ _clearclick_ "
+        "\u003Cce\u003E                    As you sprinkle the holy water",
+        "\u003Cce\u003E                      over =monster1_\u0027s remains, a",
+        "\u003Cce\u003E                     despairing wail echoes through",
+        "\u003Cce\u003E                     the dark halls of ___mondung_,",
+        "\u003Cce\u003E                    slowly fading into the distance."
       ]
     }
   ]

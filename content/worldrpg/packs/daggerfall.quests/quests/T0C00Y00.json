@@ -1,117 +1,362 @@
 {
+  "format": "worlds-quest.v1",
   "name": "T0C00Y00",
-  "displayName": "Lady Azura's Quest",
+  "displayName": "Lady Azura\u0027s Quest",
   "sourceFile": "T0C00Y00.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "artifact",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_artifact_",
+      "target": "azuras_star",
+      "parameters": [
+        "artifact",
+        "anyInfo",
+        "1014"
+      ],
+      "item": {
+        "artifact": true,
+        "anyInfoMessage": "1014"
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "azura",
+      "parameters": [
+        "face",
+        "112",
+        "named",
+        "anyInfo",
+        "1013"
+      ],
+      "person": {
+        "named": "Azura",
+        "face": 112,
+        "atHome": false
+      }
+    },
+    {
+      "name": "qgfriend",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgfriend_",
+      "target": "librarian",
+      "parameters": [
+        "group",
+        "anyInfo",
+        "1011",
+        "rumors",
+        "1012"
+      ],
+      "person": {
+        "group": "Librarian",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon4",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon4"
+      ]
+    },
+    {
+      "name": "monster",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster_",
+      "target": "healer",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 2,
+      "maxRange": 5,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Lady Azura\u0027s Quest\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "pcgetsgold",
+        "mondead"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1020,
+          "step": 0
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "monster",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgfriend"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "mondead"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "artifact"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(qgfriend) and step-logic"
+    },
+    {
+      "name": "mondead",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "monster",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1030
+        }
+      ],
+      "needs": "killed-foe(monster)"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgfriend",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "mondead"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>              You dare summon forth Azura of the Crimson",
-        "<ce>               Gate, pleading for power? I don't know if",
-        "<ce>                you are worthy of such favor. In fact, I",
-        "<ce>                doubt it very much. I suppose that if I",
-        "<ce>               demanded that you murder a priest who has",
-        "<ce>                been saying very, very rude things about",
-        "<ce>                 me, you would refuse even that small,",
-        "<ce>               simple request. Would you do that for me?"
+        "\u003Cce\u003E              You dare summon forth Azura of the Crimson",
+        "\u003Cce\u003E               Gate, pleading for power? I don\u0027t know if",
+        "\u003Cce\u003E                you are worthy of such favor. In fact, I",
+        "\u003Cce\u003E                doubt it very much. I suppose that if I",
+        "\u003Cce\u003E               demanded that you murder a priest who has",
+        "\u003Cce\u003E                been saying very, very rude things about",
+        "\u003Cce\u003E                 me, you would refuse even that small,",
+        "\u003Cce\u003E               simple request. Would you do that for me?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                No! You're supposed to say yes! You're",
-        "<ce>                 supposed to say: Yes, beautiful Azura,",
-        "<ce>                  I would gladly murder at the snap of",
-        "<ce>                          your ivory fingers.",
-        "<ce>                                 Boor!",
-        "<ce>                                 Bigot!",
-        "<ce>                               Barbarian!",
-        "<ce>                        Now, I must go before I",
-        "<ce>                    forget that I am a lady and say",
-        "<ce>                     something that I'll regret ..."
+        "\u003Cce\u003E                No! You\u0027re supposed to say yes! You\u0027re",
+        "\u003Cce\u003E                 supposed to say: Yes, beautiful Azura,",
+        "\u003Cce\u003E                  I would gladly murder at the snap of",
+        "\u003Cce\u003E                          your ivory fingers.",
+        "\u003Cce\u003E                                 Boor!",
+        "\u003Cce\u003E                                 Bigot!",
+        "\u003Cce\u003E                               Barbarian!",
+        "\u003Cce\u003E                        Now, I must go before I",
+        "\u003Cce\u003E                    forget that I am a lady and say",
+        "\u003Cce\u003E                     something that I\u0027ll regret ..."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                 You would! Oh jolly good. Well, this",
-        "<ce>                perfectly awful priest is also a Healer,",
-        "<ce>                if that means anything. Isn't that just",
-        "<ce>              typical?  As usual with these self-righteous",
-        "<ce>                      types, =monster_ is secluded",
-        "<ce>                       in ___mondung_, cleansing",
-        "<ce>                or some such ridiculous thing.  Anyway,",
-        "<ce>               why don't you hop on over there and stick",
-        "<ce>                 a sword in %g2 or something. And then",
-        "<ce>                      scurry over to ___qgfriend_",
-        "<ce>                   and see my dear darling _qgfriend_",
-        "<ce>                who will give you my Star. That's enough",
-        "<ce>               power for anyone. I think =1stparton_ days",
-        "<ce>                is time enough for this, don't you? Oh,",
-        "<ce>                   good. Hurry along then, %pcf. And",
-        "<ce>                     don't be a stranger. Say hi to",
-        "<ce>                     _qgfriend_ for me. Okay, 'bye."
+        "\u003Cce\u003E                 You would! Oh jolly good. Well, this",
+        "\u003Cce\u003E                perfectly awful priest is also a Healer,",
+        "\u003Cce\u003E                if that means anything. Isn\u0027t that just",
+        "\u003Cce\u003E              typical?  As usual with these self-righteous",
+        "\u003Cce\u003E                      types, =monster_ is secluded",
+        "\u003Cce\u003E                       in ___mondung_, cleansing",
+        "\u003Cce\u003E                or some such ridiculous thing.  Anyway,",
+        "\u003Cce\u003E               why don\u0027t you hop on over there and stick",
+        "\u003Cce\u003E                 a sword in %g2 or something. And then",
+        "\u003Cce\u003E                      scurry over to ___qgfriend_",
+        "\u003Cce\u003E                   and see my dear darling _qgfriend_",
+        "\u003Cce\u003E                who will give you my Star. That\u0027s enough",
+        "\u003Cce\u003E               power for anyone. I think =1stparton_ days",
+        "\u003Cce\u003E                is time enough for this, don\u0027t you? Oh,",
+        "\u003Cce\u003E                   good. Hurry along then, %pcf. And",
+        "\u003Cce\u003E                     don\u0027t be a stranger. Say hi to",
+        "\u003Cce\u003E                     _qgfriend_ for me. Okay, \u0027bye."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>                              Hmm? What?",
-        "<ce>                             Do I know you?"
+        "\u003Cce\u003E                              Hmm? What?",
+        "\u003Cce\u003E                             Do I know you?"
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                          Oh. Oh, %pcn! Have",
-        "<ce>                  you been here long? I'm sorry, I was",
-        "<ce>                  just day-dreaming about my mistress,",
-        "<ce>                  the Lady Azura. That candle reminded",
-        "<ce>                  me of the scintillation of her eyes,",
-        "<ce>                 you see. How silly of me. Well, here's",
-        "<ce>                  _artifact_. She doesn't give this to",
-        "<ce>                  just anyone, but don't let it go to",
-        "<ce>                     your bean. She was mine first."
+        "\u003Cce\u003E                          Oh. Oh, %pcn! Have",
+        "\u003Cce\u003E                  you been here long? I\u0027m sorry, I was",
+        "\u003Cce\u003E                  just day-dreaming about my mistress,",
+        "\u003Cce\u003E                  the Lady Azura. That candle reminded",
+        "\u003Cce\u003E                  me of the scintillation of her eyes,",
+        "\u003Cce\u003E                 you see. How silly of me. Well, here\u0027s",
+        "\u003Cce\u003E                  _artifact_. She doesn\u0027t give this to",
+        "\u003Cce\u003E                  just anyone, but don\u0027t let it go to",
+        "\u003Cce\u003E                     your bean. She was mine first."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "Did you hear =monster_'s speech about the sin of vanity when %g came to town?",
-        "<--->",
-        "If you talk to =monster_, you'll recognize how egotism is the worst of sins."
+        "Did you hear =monster_\u0027s speech about the sin of vanity when %g came to town?",
+        "\u003C---\u003E",
+        "If you talk to =monster_, you\u0027ll recognize how egotism is the worst of sins."
       ]
     },
     {
       "id": 1006,
       "lines": [
         "=monster_ has moved on, but %g3 message about the virtues of humility remain.",
-        "<--->",
+        "\u003C---\u003E",
         "=monster_ has left %reg, still spreading %g3 messages about vanity, I hear."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "It's not a real tragedy about =monster_ -- I mean, %g was a real goody-goody.",
-        "<--->",
-        "<ce>I'm not glad =monster_'s dead, but %g3 message was ... well, rather extreme,",
-        " don't you think?"
+        "It\u0027s not a real tragedy about =monster_ -- I mean, %g was a real goody-goody.",
+        "\u003C---\u003E",
+        "\u003Cce\u003EI\u0027m not glad =monster_\u0027s dead, but %g3 message was ... well, rather extreme,",
+        " don\u0027t you think?"
       ]
     },
     {
       "id": 1011,
       "lines": [
         "_qgfriend_ is that =qgfriend_ I saw daydreaming at __qgfriend_ to the %di.",
-        "<--->",
+        "\u003C---\u003E",
         "_qgfriend_ is that sleepy-eyed =qgfriend_ in __qgfriend_, %di of here."
       ]
     },
     {
       "id": 1012,
       "lines": [
-        "_qgfriend_ is one of the Lady Azura's lovers and an agent of hers in %reg.",
-        "<--->",
+        "_qgfriend_ is one of the Lady Azura\u0027s lovers and an agent of hers in %reg.",
+        "\u003C---\u003E",
         "_qgfriend_ is a =qgfriend_ who Lady Azura has bewitched into a virtual slave."
       ]
     },
@@ -119,7 +364,7 @@
       "id": 1013,
       "lines": [
         "Azura is one of the Daedric Regents of Oblivion. Her sphere is vanity.",
-        "<--->",
+        "\u003C---\u003E",
         "Lady Azura is the Daedra Prince of Vanity and Egotism."
       ]
     },
@@ -145,114 +390,8 @@
     {
       "id": 1030,
       "lines": [
-        "<ce>                     You have killed the _monster_",
-        "<ce>                   =monster_, as you promised Azura."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 138,
-      "lines": [
-        "Item _artifact_ artifact Azuras_Star anyInfo 1014"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 140,
-      "lines": [
-        "Person _questgiver_ face 112 named Azura anyInfo 1013"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 141,
-      "lines": [
-        "Person _qgfriend_ group Librarian anyInfo 1011 rumors 1012"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 143,
-      "lines": [
-        "Place _mondung_ remote dungeon4"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 145,
-      "lines": [
-        "Clock _1stparton_ 00:00 0 flag 1 range 2 5"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 147,
-      "lines": [
-        "Foe _monster_ is Healer"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 150,
-      "lines": [
-        "start timer _1stparton_ ",
-        "reveal _mondung_ ",
-        "log 1020 step 0 ",
-        "place foe _monster_ at _mondung_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 155,
-      "lines": [
-        "_1stparton_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 158,
-      "lines": [
-        "variable _2ndparton_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 159,
-      "lines": [
-        "_pcgetsgold_ task:",
-        "when _npcclicked_ and _mondead_ ",
-        "give pc _artifact_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 165,
-      "lines": [
-        "_mondead_ task:",
-        "killed 1 _monster_ ",
-        "say 1030 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 169,
-      "lines": [
-        "_npcclicked_ task:",
-        "clicked npc _qgfriend_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 172,
-      "lines": [
-        "_clearclick_ task:",
-        "when _npcclicked_ and not _mondead_ ",
-        "say 1003",
-        "clear _npcclicked_ _clearclick_ "
+        "\u003Cce\u003E                     You have killed the _monster_",
+        "\u003Cce\u003E                   =monster_, as you promised Azura."
       ]
     }
   ]

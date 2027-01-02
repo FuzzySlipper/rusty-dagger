@@ -1,53 +1,519 @@
 {
+  "format": "worlds-quest.v1",
   "name": "C0B3XY09",
   "displayName": "The Great Evil",
   "sourceFile": "C0B3XY09.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired",
+    "failed"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "evilfocus",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_evilfocus_",
+      "target": "religious",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "magicitem",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_magicitem_",
+      "target": "magic_item",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "dungeon",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_dungeon_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "guardian",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_guardian_",
+      "target": "daedra_seducer",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "spiders",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_spiders_",
+      "target": "spider",
+      "parameters": [
+        "is",
+        "6"
+      ],
+      "foe": {
+        "count": 6
+      }
+    },
+    {
+      "name": "f.02",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.02_",
+      "target": "gargoyle",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.03",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.03_",
+      "target": "harpy",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "lesserdaedra",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_lesserdaedra_",
+      "target": "daedroth",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "traveltime",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Great Evil\u0027 (traveltime) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.01",
+        "s.04",
+        "success"
+      ],
+      "starts": [
+        "traveltime"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "dungeon"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "evilfocus"
+        }
+      ],
+      "opens": [
+        "yes",
+        "no"
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "guardian",
+            "dungeon"
+          ]
+        },
+        {
+          "kind": "prompt",
+          "targets": [
+            "yes",
+            "no"
+          ],
+          "messageId": 1011
+        },
+        {
+          "kind": "take-item",
+          "targets": [
+            "evilfocus"
+          ]
+        }
+      ],
+      "needs": "clicked-item(evilfocus)"
+    },
+    {
+      "name": "yes",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.01",
+          "factValue": "yes"
+        }
+      ],
+      "ends": "failed",
+      "actions": [
+        {
+          "kind": "remove-foe",
+          "targets": [
+            "guardian"
+          ]
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "magicitem"
+          ]
+        },
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "magicitem"
+          ]
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "qgiver"
+          ],
+          "step": -10
+        },
+        {
+          "kind": "say",
+          "messageId": 1014
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "no",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.01",
+          "factValue": "no"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.02"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 300,
+            "maximumGroups": 1,
+            "chance": 100,
+            "send": false
+          }
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "spiders"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 540,
+            "maximumGroups": 1,
+            "chance": 100,
+            "send": false
+          }
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "lesserdaedra"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 420,
+            "maximumGroups": 1,
+            "chance": 100,
+            "send": false
+          }
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.03"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 180,
+            "maximumGroups": 1,
+            "chance": 100,
+            "send": false
+          }
+        },
+        {
+          "kind": "say",
+          "messageId": 1012
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "guardian",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1013
+        }
+      ],
+      "needs": "killed-foe(guardian)"
+    },
+    {
+      "name": "success",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.04"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.04"
+        }
+      ]
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                           %pcn, my name is",
-        "<ce>                          _qgiver_. %god has",
-        "<ce>                        prophesied a great evil",
-        "<ce>                        growing in the heart of",
-        "<ce>                         a nearby dungeon. We",
-        "<ce>                        need you to go destroy",
-        "<ce>                         this thing. Will you",
-        "<ce>                                do it?"
+        "\u003Cce\u003E                           %pcn, my name is",
+        "\u003Cce\u003E                          _qgiver_. %god has",
+        "\u003Cce\u003E                        prophesied a great evil",
+        "\u003Cce\u003E                        growing in the heart of",
+        "\u003Cce\u003E                         a nearby dungeon. We",
+        "\u003Cce\u003E                        need you to go destroy",
+        "\u003Cce\u003E                         this thing. Will you",
+        "\u003Cce\u003E                                do it?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                       I have no time to spare.",
-        "<ce>                        I must find someone to",
-        "<ce>                          take up this quest."
+        "\u003Cce\u003E                       I have no time to spare.",
+        "\u003Cce\u003E                        I must find someone to",
+        "\u003Cce\u003E                          take up this quest."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                      There is no time to waste.",
-        "<ce>                      Travel to the ___dungeon_.",
-        "<ce>                        There you will find the",
-        "<ce>                        _evilfocus_. Destroy it",
-        "<ce>                   within =traveltime_ days and all",
-        "<ce>                         will be well again. A",
-        "<ce>                        sign will appear in the",
-        "<ce>                       temple when this is done.",
-        "<ce>                        Return to me and I will",
-        "<ce>                             pay you well."
+        "\u003Cce\u003E                      There is no time to waste.",
+        "\u003Cce\u003E                      Travel to the ___dungeon_.",
+        "\u003Cce\u003E                        There you will find the",
+        "\u003Cce\u003E                        _evilfocus_. Destroy it",
+        "\u003Cce\u003E                   within =traveltime_ days and all",
+        "\u003Cce\u003E                         will be well again. A",
+        "\u003Cce\u003E                        sign will appear in the",
+        "\u003Cce\u003E                       temple when this is done.",
+        "\u003Cce\u003E                        Return to me and I will",
+        "\u003Cce\u003E                             pay you well."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                          %pcn, you have the",
-        "<ce>                       thanks of all our clergy.",
-        "<ce>                             The evil has",
-        "<ce>                         been destroyed. As I",
-        "<ce>                     promised, here is _gold_ gold",
-        "<ce>                        pieces for your reward."
+        "\u003Cce\u003E                          %pcn, you have the",
+        "\u003Cce\u003E                       thanks of all our clergy.",
+        "\u003Cce\u003E                             The evil has",
+        "\u003Cce\u003E                         been destroyed. As I",
+        "\u003Cce\u003E                     promised, here is _gold_ gold",
+        "\u003Cce\u003E                        pieces for your reward."
       ]
     },
     {
@@ -59,7 +525,7 @@
     {
       "id": 1006,
       "lines": [
-        "The Evil is still within ___dungeon_, but it's changed its form."
+        "The Evil is still within ___dungeon_, but it\u0027s changed its form."
       ]
     },
     {
@@ -71,7 +537,7 @@
     {
       "id": 1008,
       "lines": [
-        "You're the destroyer of The _evilfocus_, of course, I remember you."
+        "You\u0027re the destroyer of The _evilfocus_, of course, I remember you."
       ]
     },
     {
@@ -99,215 +565,40 @@
     {
       "id": 1011,
       "lines": [
-        "<ce>                   As you reach for the _evilfocus_",
-        "<ce>                 it transforms into a beautiful woman.",
-        "<ce>                                    ",
-        "<ce>                      \"What a tasty young mortal!",
-        "<ce>                       I see you came to destroy",
-        "<ce>                        the _evilfocus_. I have",
-        "<ce>                       a better idea. If I give",
-        "<ce>                      you this magic _magicitem_,",
-        "<ce>                       you go back to the temple",
-        "<ce>                        and tell them that you",
-        "<ce>                    couldn't find the _evilfocus_.",
-        "<ce>                      They can hardly blame you,",
-        "<ce>                        and you get to keep the",
-        "<ce>                             _magicitem_.\""
+        "\u003Cce\u003E                   As you reach for the _evilfocus_",
+        "\u003Cce\u003E                 it transforms into a beautiful woman.",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                      \u0022What a tasty young mortal!",
+        "\u003Cce\u003E                       I see you came to destroy",
+        "\u003Cce\u003E                        the _evilfocus_. I have",
+        "\u003Cce\u003E                       a better idea. If I give",
+        "\u003Cce\u003E                      you this magic _magicitem_,",
+        "\u003Cce\u003E                       you go back to the temple",
+        "\u003Cce\u003E                        and tell them that you",
+        "\u003Cce\u003E                    couldn\u0027t find the _evilfocus_.",
+        "\u003Cce\u003E                      They can hardly blame you,",
+        "\u003Cce\u003E                        and you get to keep the",
+        "\u003Cce\u003E                             _magicitem_.\u0022"
       ]
     },
     {
       "id": 1012,
       "lines": [
-        "<ce>                        \"Then die like the pious",
-        "<ce>                            mortal you are!\""
+        "\u003Cce\u003E                        \u0022Then die like the pious",
+        "\u003Cce\u003E                            mortal you are!\u0022"
       ]
     },
     {
       "id": 1013,
       "lines": [
-        "<ce>  The curse is lifted. You should report to _qgiver_."
+        "\u003Cce\u003E  The curse is lifted. You should report to _qgiver_."
       ]
     },
     {
       "id": 1014,
       "lines": [
-        "<ce>  __qgiver_'s wrath will not",
-        "<ce> be easily placated for this betrayal."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 118,
-      "lines": [
-        "Item _evilfocus_ religious"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 119,
-      "lines": [
-        "Item _gold_ gold"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 120,
-      "lines": [
-        "Item _magicitem_ magic_item"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 122,
-      "lines": [
-        "Person _qgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 124,
-      "lines": [
-        "Place _dungeon_ remote dungeon"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 126,
-      "lines": [
-        "Clock _traveltime_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 128,
-      "lines": [
-        "Foe _guardian_ is Daedra_seducer"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 129,
-      "lines": [
-        "Foe _spiders_ is 6 Spider"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 130,
-      "lines": [
-        "Foe _F.02_ is Gargoyle"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 131,
-      "lines": [
-        "Foe _F.03_ is Harpy"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 132,
-      "lines": [
-        "Foe _lesserdaedra_ is Daedroth"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 135,
-      "lines": [
-        "place item _evilfocus_ at _dungeon_ "
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 136,
-      "lines": [
-        "start timer _traveltime_ ",
-        "reveal _dungeon_ ",
-        "log 1010 step 0 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 140,
-      "lines": [
-        "_traveltime_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 143,
-      "lines": [
-        "_S.01_ task:",
-        "clicked item _evilfocus_ ",
-        "place foe _guardian_ at _dungeon_ ",
-        "prompt 1011 yes _yes_ no _no_ ",
-        "take _evilfocus_ from pc"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 149,
-      "lines": [
-        "_yes_ task:",
-        "remove foe _guardian_",
-        "get item _magicitem_ ",
-        "make _magicitem_ permanent ",
-        "change repute with _qgiver_ by -10 ",
-        "say 1014",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 158,
-      "lines": [
-        "_no_ task:",
-        "create foe _F.02_ every 5 minutes 1 times with 100% success ",
-        "create foe _spiders_ every 9 minutes 1 times with 100% success ",
-        "create foe _lesserdaedra_ every 7 minutes 1 times with 100% success ",
-        "create foe _F.03_ every 3 minutes 1 times with 100% success ",
-        "say 1012 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 165,
-      "lines": [
-        "_S.04_ task:",
-        "killed 1 _guardian_ ",
-        "say 1013"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 170,
-      "lines": [
-        "_questdone_ task:",
-        "clicked npc _qgiver_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 173,
-      "lines": [
-        "_success_ task:",
-        "when _questdone_ and _S.04_",
-        "give pc _gold_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 178,
-      "lines": [
-        "_clearclick_ task:",
-        "when _questdone_ and not _S.04_ ",
-        "clear _questdone_ _clearclick_"
+        "\u003Cce\u003E  __qgiver_\u0027s wrath will not",
+        "\u003Cce\u003E be easily placated for this betrayal."
       ]
     }
   ]

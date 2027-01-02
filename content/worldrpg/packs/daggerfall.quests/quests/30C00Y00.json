@@ -1,75 +1,318 @@
 {
+  "format": "worlds-quest.v1",
   "name": "30C00Y00",
-  "displayName": "Namira's Quest",
+  "displayName": "Namira\u0027s Quest",
   "sourceFile": "30C00Y00.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "artifact",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_artifact_",
+      "target": "ring_of_namira",
+      "parameters": [
+        "artifact",
+        "anyInfo",
+        "1013"
+      ],
+      "item": {
+        "artifact": true,
+        "anyInfoMessage": "1013"
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "namira",
+      "parameters": [
+        "face",
+        "112",
+        "named"
+      ],
+      "person": {
+        "named": "Namira",
+        "face": 112,
+        "atHome": false
+      }
+    },
+    {
+      "name": "qgfriend",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgfriend_",
+      "target": "librarian",
+      "parameters": [
+        "group",
+        "anyInfo",
+        "1011",
+        "rumors",
+        "1012"
+      ],
+      "person": {
+        "group": "Librarian",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "monster",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster_",
+      "target": "ancient_vampire",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 2,
+      "maxRange": 5,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Namira\u0027s Quest\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "pcgetsgold",
+        "mondead"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1020,
+          "step": 0
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "monster",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgfriend"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "mondead"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "artifact"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(qgfriend) and step-logic"
+    },
+    {
+      "name": "mondead",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "monster",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1030
+        }
+      ],
+      "needs": "killed-foe(monster)"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgfriend",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "mondead"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>          The desire for power gnaws at the gut, does it not,",
-        "<ce>            %pcf? I can see it does. Excuse my informality,",
-        "<ce>          but I feel like I know you, I recognize your craving",
-        "<ce>           as if it were my own. You want to control, and the",
-        "<ce>          thought makes you slaver like a starving wolf. I can",
-        "<ce>          fill your belly, but first, I need to know. Will you",
-        "<ce>                    kill in order to fill this void?"
+        "\u003Cce\u003E          The desire for power gnaws at the gut, does it not,",
+        "\u003Cce\u003E            %pcf? I can see it does. Excuse my informality,",
+        "\u003Cce\u003E          but I feel like I know you, I recognize your craving",
+        "\u003Cce\u003E           as if it were my own. You want to control, and the",
+        "\u003Cce\u003E          thought makes you slaver like a starving wolf. I can",
+        "\u003Cce\u003E          fill your belly, but first, I need to know. Will you",
+        "\u003Cce\u003E                    kill in order to fill this void?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>             No?! Now you taunt me, %pcf. You tempt me out",
-        "<ce>            of my dark palace and then shun my company. If I",
-        "<ce>          thought you were merely being cruel, I could respect",
-        "<ce>            it. But I suspect that you are actually stupid,",
-        "<ce>           which I cannot abide. Therefore, I bid you a most",
-        "<ce>                           disgusted goodbye."
+        "\u003Cce\u003E             No?! Now you taunt me, %pcf. You tempt me out",
+        "\u003Cce\u003E            of my dark palace and then shun my company. If I",
+        "\u003Cce\u003E          thought you were merely being cruel, I could respect",
+        "\u003Cce\u003E            it. But I suspect that you are actually stupid,",
+        "\u003Cce\u003E           which I cannot abide. Therefore, I bid you a most",
+        "\u003Cce\u003E                           disgusted goodbye."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>           Wonderful. You should see the look in your eyes,",
-        "<ce>            %pcf. You will be mighty, I can see it in them.",
-        "<ce>            Now, your stepping stone to power is a vampiric",
-        "<ce>               ancient who has displeased me, =monster_.",
-        "<ce>              Know that %g is a mighty adversary, and %g3",
-        "<ce>                      asylum, ___mondung_, is well",
-        "<ce>             protected. But you can and will kill %g2. Once",
-        "<ce>                   you have, go to my darling friend,",
-        "<ce>                     _qgfriend_ over at __qgfriend_",
-        "<ce>                      in ___qgfriend_. _qgfriend_",
-        "<ce>            is a busy person, so don't keep %g2 waiting more",
-        "<ce>              than =1stparton_ days. _qgfriend_ will have",
-        "<ce>              a present for you that I think will make you",
-        "<ce>                very happy. Farewell, %pcf. We will meet",
-        "<ce>                             again, I know."
+        "\u003Cce\u003E           Wonderful. You should see the look in your eyes,",
+        "\u003Cce\u003E            %pcf. You will be mighty, I can see it in them.",
+        "\u003Cce\u003E            Now, your stepping stone to power is a vampiric",
+        "\u003Cce\u003E               ancient who has displeased me, =monster_.",
+        "\u003Cce\u003E              Know that %g is a mighty adversary, and %g3",
+        "\u003Cce\u003E                      asylum, ___mondung_, is well",
+        "\u003Cce\u003E             protected. But you can and will kill %g2. Once",
+        "\u003Cce\u003E                   you have, go to my darling friend,",
+        "\u003Cce\u003E                     _qgfriend_ over at __qgfriend_",
+        "\u003Cce\u003E                      in ___qgfriend_. _qgfriend_",
+        "\u003Cce\u003E            is a busy person, so don\u0027t keep %g2 waiting more",
+        "\u003Cce\u003E              than =1stparton_ days. _qgfriend_ will have",
+        "\u003Cce\u003E              a present for you that I think will make you",
+        "\u003Cce\u003E                very happy. Farewell, %pcf. We will meet",
+        "\u003Cce\u003E                             again, I know."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>            While that vampire ancient still lives, we have",
-        "<ce>                      nothing to talk about, %pcf."
+        "\u003Cce\u003E            While that vampire ancient still lives, we have",
+        "\u003Cce\u003E                      nothing to talk about, %pcf."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                     Hello, %pcn. I am _qgfriend_.",
-        "<ce>            You look ... sated. That murder agreed with you,",
-        "<ce>            I think. Well, I hope this will likewise please.",
-        "<ce>             Namira told me to give you her ring. Try it on",
-        "<ce>              and you will learn the meaning of hunger and",
-        "<ce>               fulfillment. Once you know that, you know",
-        "<ce>                         power. Good day, %pcf."
+        "\u003Cce\u003E                     Hello, %pcn. I am _qgfriend_.",
+        "\u003Cce\u003E            You look ... sated. That murder agreed with you,",
+        "\u003Cce\u003E            I think. Well, I hope this will likewise please.",
+        "\u003Cce\u003E             Namira told me to give you her ring. Try it on",
+        "\u003Cce\u003E              and you will learn the meaning of hunger and",
+        "\u003Cce\u003E               fulfillment. Once you know that, you know",
+        "\u003Cce\u003E                         power. Good day, %pcf."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "There's a vampire in ___mondung_ that is so old, it doesn't drink blood anymore.",
-        "<--->",
+        "There\u0027s a vampire in ___mondung_ that is so old, it doesn\u0027t drink blood anymore.",
+        "\u003C---\u003E",
         "They say the vampire in ___mondung_ has learned to control its bloodlust."
       ]
     },
@@ -77,15 +320,15 @@
       "id": 1006,
       "lines": [
         "The vampire in ___mondung_ apparently decided that it was time to move on.",
-        "<--->",
+        "\u003C---\u003E",
         "I guess that vampire did still need blood after all. It left for some reason."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "I don't care if that vampire did conquer its bloodlust; I'm glad it's dead.",
-        "<--->",
+        "I don\u0027t care if that vampire did conquer its bloodlust; I\u0027m glad it\u0027s dead.",
+        "\u003C---\u003E",
         "The stars of Namira burned bright last night. Always hungry, never satisfied."
       ]
     },
@@ -93,7 +336,7 @@
       "id": 1011,
       "lines": [
         "_qgfriend_ is that =qgfriend_ over in __qgfriend_, I think. Yes, %di of here.",
-        "<--->",
+        "\u003C---\u003E",
         "_qgfriend_ is the name of the =qgfriend_ in __qgfriend_. Look to the %di."
       ]
     },
@@ -101,14 +344,14 @@
       "id": 1012,
       "lines": [
         "_qgfriend_ is a Gourmand in the service of Namira, Daedra Prince of Hunger.",
-        "<--->",
+        "\u003C---\u003E",
         "_qgfriend_ is the name of one of the Gourmands in the service of Namira."
       ]
     },
     {
       "id": 1013,
       "lines": [
-        "Pain inflicted on the Ring's wearer is reflected back on the attacker."
+        "Pain inflicted on the Ring\u0027s wearer is reflected back on the attacker."
       ]
     },
     {
@@ -118,7 +361,7 @@
         " The Daedra Prince Namira has promised me",
         " _artifact_, if I will kill the vampire",
         " =monster_ for her within =1stparton_ days.",
-        " Her contact _qgfriend_ won't wait any",
+        " Her contact _qgfriend_ won\u0027t wait any",
         " longer than that for me in __qgfriend_",
         " of ___qgfriend_, so I cannot be late. The",
         " vampire supposedly lives in ___mondung_."
@@ -127,108 +370,9 @@
     {
       "id": 1030,
       "lines": [
-        "<ce>                  =monster_ is dead.  Namira's hunger",
-        "<ce>                  is sated -- now to satisfy your own",
-        "<ce>                  desires by reporting to _qgfriend_."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 123,
-      "lines": [
-        "Item _artifact_ artifact Ring_of_Namira anyInfo 1013"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 125,
-      "lines": [
-        "Person _questgiver_ face 112 named Namira"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 126,
-      "lines": [
-        "Person _qgfriend_ group Librarian anyInfo 1011 rumors 1012"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 128,
-      "lines": [
-        "Place _mondung_ remote dungeon"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 130,
-      "lines": [
-        "Clock _1stparton_ 00:00 0 flag 1 range 2 5"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 132,
-      "lines": [
-        "Foe _monster_ is Ancient_vampire"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 135,
-      "lines": [
-        "start timer _1stparton_ ",
-        "reveal _mondung_ ",
-        "log 1020 step 0 ",
-        "place foe _monster_ at _mondung_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 140,
-      "lines": [
-        "_1stparton_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 144,
-      "lines": [
-        "_pcgetsgold_ task:",
-        "when _npcclicked_ and _mondead_ ",
-        "give pc _artifact_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 150,
-      "lines": [
-        "_mondead_ task:",
-        "killed 1 _monster_ ",
-        "say 1030 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 154,
-      "lines": [
-        "_npcclicked_ task:",
-        "clicked npc _qgfriend_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 158,
-      "lines": [
-        "_clearclick_ task:",
-        "when _npcclicked_ and not _mondead_",
-        "say 1003",
-        "clear _npcclicked_ _clearclick_"
+        "\u003Cce\u003E                  =monster_ is dead.  Namira\u0027s hunger",
+        "\u003Cce\u003E                  is sated -- now to satisfy your own",
+        "\u003Cce\u003E                  desires by reporting to _qgfriend_."
       ]
     }
   ]

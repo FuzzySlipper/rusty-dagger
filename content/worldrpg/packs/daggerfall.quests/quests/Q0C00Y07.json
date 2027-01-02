@@ -1,83 +1,417 @@
 {
+  "format": "worlds-quest.v1",
   "name": "Q0C00Y07",
   "displayName": "The Imprisoned Witch",
   "sourceFile": "Q0C00Y07.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "clothes",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_clothes_",
+      "target": "womens_robe",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "witch",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_witch_",
+      "target": "the_prostitutes",
+      "parameters": [
+        "face",
+        "1",
+        "faction",
+        "female",
+        "remote"
+      ],
+      "person": {
+        "faction": "The_Prostitutes",
+        "face": 1,
+        "gender": "female",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "daedra",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_daedra_",
+      "target": "daedra",
+      "parameters": [
+        "face",
+        "105",
+        "factiontype"
+      ],
+      "person": {
+        "factionType": "Daedra",
+        "face": 105,
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon3",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon3"
+      ]
+    },
+    {
+      "name": "guard",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_guard_",
+      "target": "warrior",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "queston",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Imprisoned Witch\u0027 (queston) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.01",
+        "reward",
+        "s.05"
+      ],
+      "starts": [
+        "queston"
+      ],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "daedra"
+          ]
+        },
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "clothes"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "witch",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "clothes",
+            "witch"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "guard"
+          ],
+          "messageId": 1012,
+          "foeSpawn": {
+            "intervalSeconds": 120,
+            "maximumGroups": 30,
+            "chance": 50,
+            "send": false
+          }
+        },
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "witch"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1011
+        },
+        {
+          "kind": "add-face",
+          "targets": [
+            "witch",
+            "person"
+          ]
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "reward",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.01"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "nothing"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "queston"
+            },
+            {
+              "op": "and",
+              "step": "s.01"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1013
+        }
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.01"
+        }
+      ]
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                          Our sister _witch_",
-        "<ce>                    has been imprisoned. We need",
-        "<ce>                   someone like thee to rescue her.",
-        "<ce>                           Art thou willing?"
+        "\u003Cce\u003E                          Our sister _witch_",
+        "\u003Cce\u003E                    has been imprisoned. We need",
+        "\u003Cce\u003E                   someone like thee to rescue her.",
+        "\u003Cce\u003E                           Art thou willing?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                       Thou hast a heart of ice,",
-        "<ce>                           %pcf. For shame."
+        "\u003Cce\u003E                       Thou hast a heart of ice,",
+        "\u003Cce\u003E                           %pcf. For shame."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                   If thou does this for us, we will",
-        "<ce>                   be very grateful indeed. Give her",
-        "<ce>                  these clothes to disguise her when",
-        "<ce>                     you find her in ___mondung_.",
-        "<ce>                 We will expect both of you back here",
-        "<ce>                   in =queston_ days if not sooner."
+        "\u003Cce\u003E                   If thou does this for us, we will",
+        "\u003Cce\u003E                   be very grateful indeed. Give her",
+        "\u003Cce\u003E                  these clothes to disguise her when",
+        "\u003Cce\u003E                     you find her in ___mondung_.",
+        "\u003Cce\u003E                 We will expect both of you back here",
+        "\u003Cce\u003E                   in =queston_ days if not sooner."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                          _witch_, it does my",
-        "<ce>                 heart good to see thee here and well.",
-        "<ce>                         %pcf, you have today",
-        "<ce>                         earned the respect of",
-        "<ce>                              ==qgiver_."
+        "\u003Cce\u003E                          _witch_, it does my",
+        "\u003Cce\u003E                 heart good to see thee here and well.",
+        "\u003Cce\u003E                         %pcf, you have today",
+        "\u003Cce\u003E                         earned the respect of",
+        "\u003Cce\u003E                              ==qgiver_."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "After they've finished interrogating _witch_, she's fire food.",
-        "<--->",
-        "There's going to be a hanging or a burning for _witch_ real soon."
+        "After they\u0027ve finished interrogating _witch_, she\u0027s fire food.",
+        "\u003C---\u003E",
+        "There\u0027s going to be a hanging or a burning for _witch_ real soon."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "_witch_'s execution was quite a sight. Fun for the whole family.",
-        "<--->",
-        "_witch_ is just ash now. All her spells couldn't help her."
+        "_witch_\u0027s execution was quite a sight. Fun for the whole family.",
+        "\u003C---\u003E",
+        "_witch_ is just ash now. All her spells couldn\u0027t help her."
       ]
     },
     {
       "id": 1007,
       "lines": [
         "_witch_ got away. They say ==qgiver_ was behind it.",
-        "<--->",
+        "\u003C---\u003E",
         "_witch_ was never brought to justice. Never even really tortured."
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "_witch_ is recovering nicely, %pcf, you'll be glad to know."
+        "_witch_ is recovering nicely, %pcf, you\u0027ll be glad to know."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "<ce>                          Our sister _witch_",
-        "<ce>                    is dead, burned alive. Perhaps",
-        "<ce>                   thou could've saved her, perhaps",
-        "<ce>                  not. But you are not welcome here.",
-        "<ce>                  Perhaps not for quite a long time."
+        "\u003Cce\u003E                          Our sister _witch_",
+        "\u003Cce\u003E                    is dead, burned alive. Perhaps",
+        "\u003Cce\u003E                   thou could\u0027ve saved her, perhaps",
+        "\u003Cce\u003E                  not. But you are not welcome here.",
+        "\u003Cce\u003E                  Perhaps not for quite a long time."
       ]
     },
     {
@@ -98,152 +432,33 @@
     {
       "id": 1011,
       "lines": [
-        "<ce>                          ==qgiver_ sent you?",
-        "<ce>                        Praise ==daedra_! I'll",
-        "<ce>                         put on the _clothes_",
-        "<ce>                     and we can slip out of here."
+        "\u003Cce\u003E                          ==qgiver_ sent you?",
+        "\u003Cce\u003E                        Praise ==daedra_! I\u0027ll",
+        "\u003Cce\u003E                         put on the _clothes_",
+        "\u003Cce\u003E                     and we can slip out of here."
       ]
     },
     {
       "id": 1012,
       "lines": [
-        "<ce>                          \"It's _witch_, the",
-        "<ce>                        prisoner! Stop! Witch!\"",
-        "                                     <--->",
-        "<ce>                       \"No more prison for you,",
-        "<ce>                           _witch_! Straight",
-        "<ce>                       to execution this time!\"",
-        "                                     <--->",
-        "<ce>                             \"Halt! You're",
-        "<ce>                               _witch_!\""
+        "\u003Cce\u003E                          \u0022It\u0027s _witch_, the",
+        "\u003Cce\u003E                        prisoner! Stop! Witch!\u0022",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                       \u0022No more prison for you,",
+        "\u003Cce\u003E                           _witch_! Straight",
+        "\u003Cce\u003E                       to execution this time!\u0022",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                             \u0022Halt! You\u0027re",
+        "\u003Cce\u003E                               _witch_!\u0022"
       ]
     },
     {
       "id": 1013,
       "lines": [
-        "<ce>                      \"I think I can get back to",
-        "<ce>                         ==qgiver_ from here,\"",
-        "<ce>                          _witch_ thanks you",
-        "<ce>                         and goes on her way."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 111,
-      "lines": [
-        "Item _clothes_ womens_robe"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 113,
-      "lines": [
-        "Person _qgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 114,
-      "lines": [
-        "Person _witch_ face 1 faction The_Prostitutes female remote"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 115,
-      "lines": [
-        "Person _daedra_ face 105 factiontype Daedra"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 117,
-      "lines": [
-        "Place _mondung_ remote dungeon3"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 119,
-      "lines": [
-        "Clock _queston_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 121,
-      "lines": [
-        "Foe _guard_ is Warrior"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 124,
-      "lines": [
-        "dialog link for person _daedra_ ",
-        "start timer _queston_ ",
-        "reveal _mondung_ ",
-        "log 1010 step 0 ",
-        "get item _clothes_ ",
-        "place npc _witch_ at _mondung_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 131,
-      "lines": [
-        "_queston_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 134,
-      "lines": [
-        "_S.01_ task:",
-        "toting _clothes_ and _witch_ clicked ",
-        "create foe _guard_ every 2 minutes 30 times with 50% success msg 1012 ",
-        "hide npc _witch_ ",
-        "say 1011 ",
-        "add _witch_ face "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 141,
-      "lines": [
-        "_qgclicked_ task:",
-        "clicked npc _qgiver_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 144,
-      "lines": [
-        "_S.03_ task:",
-        "when _qgclicked_ and not _S.01_ ",
-        "clear _qgclicked_ _S.03_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 148,
-      "lines": [
-        "_reward_ task:",
-        "when _qgclicked_ and _S.01_ ",
-        "give pc nothing ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 153,
-      "lines": [
-        "_S.05_ task:",
-        "when _queston_ and _S.01_ ",
-        "say 1013 "
+        "\u003Cce\u003E                      \u0022I think I can get back to",
+        "\u003Cce\u003E                         ==qgiver_ from here,\u0022",
+        "\u003Cce\u003E                          _witch_ thanks you",
+        "\u003Cce\u003E                         and goes on her way."
       ]
     }
   ]

@@ -111,8 +111,12 @@ public sealed class QuestPersonSelectionTests
     {
         JsonArray root = TestPayload.QuestRecords();
         root.Add(JsonNode.Parse("""
-            {"name":"people","displayName":"","sourceFile":"people.txt","messages":[],"blocks":[{"kind":"person","firstLine":1,
-             "lines":["Person _qgiver_ group Questor","Person _vamp_ face 1 factiontype Vampire_Clan local anyInfo 1016 rumors 1017"]}]}
+            {"format":"worlds-quest.v1","name":"people","displayName":"","sourceFile":"people.txt","ends":["completed"],"nothingEnd":"completed",
+             "parts":[
+               {"name":"qgiver","kind":"person","atFirst":true,"shared":false,"mayLack":false,"canBeLost":false,"on":[],"sourceSpelling":"_qgiver_","person":{"group":"Questor","atHome":false}},
+               {"name":"vamp","kind":"person","atFirst":true,"shared":false,"mayLack":false,"canBeLost":false,"on":[],"sourceSpelling":"_vamp_","parameters":["anyInfo","1016","rumors","1017"],"person":{"face":1,"factionType":"Vampire_Clan","scope":"local","atHome":false}}
+             ],
+             "limits":[],"waits":[{"name":"begin","atFirst":true,"on":[],"repeats":false,"retriggers":false,"when":[],"actions":[]}],"reminders":[],"globals":[],"messages":[]}
             """));
         var definitions = TestPayload.WithQuests(root);
         var site = definitions.Locations.Records.First(value => value.Region == 17);
@@ -170,11 +174,10 @@ public sealed class QuestPersonSelectionTests
         var allocator = new DaggerfallQuestPersonAllocator(definitions, RandomMinimum.Create(), new(definitions, RandomMinimum.Create()),
             _ => new(site, Giver(), 152));
         var selection = allocator.Allocate(Instance(source.SourceFile), declaration);
-        var program = DaggerfallQuestTaskCompiler.Compile(source);
-        var save = Instance(source.SourceFile) with { Resources = [selection], Tasks = DaggerfallQuestTaskCompiler.InitialState(program) };
+        var save = Instance(source.SourceFile) with { Resources = [selection] };
         var bytes = JsonSerializer.SerializeToUtf8Bytes(save, DaggerfallSaveJsonContext.Default.DaggerfallQuestInstanceSave);
         var restored = JsonSerializer.Deserialize(bytes, DaggerfallSaveJsonContext.Default.DaggerfallQuestInstanceSave)!;
-        var runtime = new DaggerfallQuestRuntimeInstance(restored, program);
+        var runtime = new DaggerfallQuestRuntimeInstance(restored);
         var messages = new DaggerfallQuestMessages(new Presentation.DaggerfallTextResolver(definitions.Text), definitions.QuestSources.Quests);
         messages.Popup(runtime, 1017);
         var context = new DaggerfallQuestMessageContext(Presentation.DaggerfallTextContext.Empty with
@@ -191,8 +194,9 @@ public sealed class QuestPersonSelectionTests
     {
         JsonArray root = TestPayload.QuestRecords();
         root.Add(JsonNode.Parse("""
-            {"name":"homes","displayName":"","sourceFile":"homes.txt","messages":[],"blocks":[{"kind":"headless","firstLine":1,"lines":["create npc _vamp_"]},
-             {"kind":"person","firstLine":2,"lines":["Person _vamp_ face 1 factiontype Vampire_Clan local anyInfo 1016 rumors 1017"]}]}
+            {"format":"worlds-quest.v1","name":"homes","displayName":"","sourceFile":"homes.txt","ends":["completed"],"nothingEnd":"completed",
+             "parts":[{"name":"vamp","kind":"person","atFirst":true,"shared":false,"mayLack":false,"canBeLost":false,"on":[],"sourceSpelling":"_vamp_","parameters":["anyInfo","1016","rumors","1017"],"person":{"face":1,"factionType":"Vampire_Clan","scope":"local","atHome":false}}],
+             "limits":[],"waits":[{"name":"begin","atFirst":true,"on":[],"repeats":false,"retriggers":false,"when":[],"actions":[{"kind":"create-npc","targets":["vamp"]}]}],"reminders":[],"globals":[],"messages":[]}
             """));
         var definitions = TestPayload.WithQuests(root);
         var blocks = DaggerfallBlocksContent.Read(TestContentFiles.ReadCopy(Path.Combine(TestData.RepositoryRoot, "content/worldrpg/payloads/daggerfall.blocks.json")));
@@ -223,7 +227,7 @@ public sealed class QuestPersonSelectionTests
         var created = quests.Capture().Instances.Single();
         Assert.Equal(firstPerson.Binding, created.Resources.Single().Binding);
         var create = Assert.Single(created.Placements);
-        Assert.Equal("task:headless.1:0", create.Id);
+        Assert.Equal("task:begin:0", create.Id);
         Assert.Equal("vamp.home", create.PlaceSymbol);
         Assert.False(create.AutomaticHome);
         var second = quests.Start(Instance("homes.txt") with { InstanceId = "second-home" });

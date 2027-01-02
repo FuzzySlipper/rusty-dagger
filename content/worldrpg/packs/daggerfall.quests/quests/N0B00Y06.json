@@ -1,76 +1,311 @@
 {
+  "format": "worlds-quest.v1",
   "name": "N0B00Y06",
   "displayName": "Mummy Wrappings",
   "sourceFile": "N0B00Y06.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "wrappings",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_wrappings_",
+      "target": "mummy_wrappings",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon0",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon0"
+      ]
+    },
+    {
+      "name": "mummy",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mummy_",
+      "target": "mummy",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "queston",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Mummy Wrappings\u0027 (queston) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "reward",
+        "s.03",
+        "s.04"
+      ],
+      "starts": [
+        "queston"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "mummy",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "reward",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "wrappings",
+            "qgiver"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "take-item",
+          "targets": [
+            "wrappings"
+          ]
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "wrappings"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1011
+        }
+      ],
+      "needs": "clicked-item(wrappings)"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "mummy"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "give-item",
+          "targets": [
+            "wrappings",
+            "mummy"
+          ]
+        }
+      ],
+      "needs": "injured-foe(mummy)"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                     %oth, is there anything more",
-        "<ce>             exasperating than the discovery that the mummy",
-        "<ce>               wrappings you were planning on using in a",
-        "<ce>              potion have gone all sort-of green? I could",
-        "<ce>               use the Guild's wrappings, but the recipe",
-        "<ce>              specifically calls for \"superlatively fresh",
-        "<ce>             mummy wrappings,\" whatever that means. I don't",
-        "<ce>              suppose you'd be willing to scare me up some",
-        "<ce>               cloth off a mummy I know has more wrapping",
-        "<ce>                     than it knows what to do with?",
-        "                                     <--->",
-        "<ce>                  Recipes are a daft business, %pct.",
-        "<ce>               I'm working on a formula that calls for a",
-        "<ce>                  \"goodly piece of =mummy_.\" What is a",
-        "<ce>                   =mummy_? An herb? A mineral? Well,",
-        "<ce>              I've researched the matter and found =mummy_",
-        "<ce>             is a mummy. Imagine that. And this particular",
-        "<ce>                  mummy is right here in %reg. Could I",
-        "<ce>              talk you into going to its tomb and grabbing",
-        "<ce>            a piece of =mummy_ for, say, _gold_ gold pieces?"
+        "\u003Cce\u003E                     %oth, is there anything more",
+        "\u003Cce\u003E             exasperating than the discovery that the mummy",
+        "\u003Cce\u003E               wrappings you were planning on using in a",
+        "\u003Cce\u003E              potion have gone all sort-of green? I could",
+        "\u003Cce\u003E               use the Guild\u0027s wrappings, but the recipe",
+        "\u003Cce\u003E              specifically calls for \u0022superlatively fresh",
+        "\u003Cce\u003E             mummy wrappings,\u0022 whatever that means. I don\u0027t",
+        "\u003Cce\u003E              suppose you\u0027d be willing to scare me up some",
+        "\u003Cce\u003E               cloth off a mummy I know has more wrapping",
+        "\u003Cce\u003E                     than it knows what to do with?",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                  Recipes are a daft business, %pct.",
+        "\u003Cce\u003E               I\u0027m working on a formula that calls for a",
+        "\u003Cce\u003E                  \u0022goodly piece of =mummy_.\u0022 What is a",
+        "\u003Cce\u003E                   =mummy_? An herb? A mineral? Well,",
+        "\u003Cce\u003E              I\u0027ve researched the matter and found =mummy_",
+        "\u003Cce\u003E             is a mummy. Imagine that. And this particular",
+        "\u003Cce\u003E                  mummy is right here in %reg. Could I",
+        "\u003Cce\u003E              talk you into going to its tomb and grabbing",
+        "\u003Cce\u003E            a piece of =mummy_ for, say, _gold_ gold pieces?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                           Oh, %oth. I know",
-        "<ce>                     it's not a swing by the local",
-        "<ce>                     general store, but I had hoped",
-        "<ce>                      for a little enthusiasm and",
-        "<ce>                          adventurous whatnot."
+        "\u003Cce\u003E                           Oh, %oth. I know",
+        "\u003Cce\u003E                     it\u0027s not a swing by the local",
+        "\u003Cce\u003E                     general store, but I had hoped",
+        "\u003Cce\u003E                      for a little enthusiasm and",
+        "\u003Cce\u003E                          adventurous whatnot."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                      Jolly good, %pct. It'll be",
-        "<ce>                     worth _gold_ gold to you. Now",
-        "<ce>                    this mummy's tomb is not too far",
-        "<ce>                   away at all, so it shouldn't take",
-        "<ce>                 you any longer than =queston_ days to",
-        "<ce>                   get there, make your grab, and get",
-        "<ce>                     back. Remember, it's got to be",
-        "<ce>                   fresh -- preferably off its body.",
-        "<ce>                   The name of the place is something",
-        "<ce>                           like ___mondung_.",
-        "<ce>                    It's sure to be gruesome there.",
-        "<ce>                    You might want to bring a sword",
-        "<ce>                     or some such thing. Well, good",
-        "<ce>                            luck, young %ra."
+        "\u003Cce\u003E                      Jolly good, %pct. It\u0027ll be",
+        "\u003Cce\u003E                     worth _gold_ gold to you. Now",
+        "\u003Cce\u003E                    this mummy\u0027s tomb is not too far",
+        "\u003Cce\u003E                   away at all, so it shouldn\u0027t take",
+        "\u003Cce\u003E                 you any longer than =queston_ days to",
+        "\u003Cce\u003E                   get there, make your grab, and get",
+        "\u003Cce\u003E                     back. Remember, it\u0027s got to be",
+        "\u003Cce\u003E                   fresh -- preferably off its body.",
+        "\u003Cce\u003E                   The name of the place is something",
+        "\u003Cce\u003E                           like ___mondung_.",
+        "\u003Cce\u003E                    It\u0027s sure to be gruesome there.",
+        "\u003Cce\u003E                    You might want to bring a sword",
+        "\u003Cce\u003E                     or some such thing. Well, good",
+        "\u003Cce\u003E                            luck, young %ra."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                     Now that is a lovely piece of",
-        "<ce>                      wrapping. Thanks awfully. I",
-        "<ce>                    believe we agreed on _gold_ gold",
-        "<ce>                              pieces, yes?"
+        "\u003Cce\u003E                     Now that is a lovely piece of",
+        "\u003Cce\u003E                      wrapping. Thanks awfully. I",
+        "\u003Cce\u003E                    believe we agreed on _gold_ gold",
+        "\u003Cce\u003E                              pieces, yes?"
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "=mummy_ in ___mondung_ is supposedly all that's left of an ancient %t of %reg.",
-        "<--->",
+        "=mummy_ in ___mondung_ is supposedly all that\u0027s left of an ancient %t of %reg.",
+        "\u003C---\u003E",
         "=mummy_ was supposedly a %t in ancient %reg who was too wicked to die."
       ]
     },
@@ -78,54 +313,54 @@
       "id": 1006,
       "lines": [
         "I got a boil the other day ... but it healed.",
-        "<--->",
+        "\u003C---\u003E",
         "I just had a three hour conversation about the weather.",
-        "<--->",
+        "\u003C---\u003E",
         "The weather is pretty usual for this time of year.",
-        "<--->",
+        "\u003C---\u003E",
         "It seems a trifle coolish in %cn for this time of year.",
-        "<--->",
+        "\u003C---\u003E",
         "It sure is a lot warmer today than this time last year.",
-        "<--->",
+        "\u003C---\u003E",
         "My great aunt is going to a specialist across the Bay.",
-        "<--->",
-        "It's always funny what time it gets dark around here.",
-        "<--->",
+        "\u003C---\u003E",
+        "It\u0027s always funny what time it gets dark around here.",
+        "\u003C---\u003E",
         "We should erect a war statue around here.",
-        "<--->",
-        "The kids these days with their magic. %oth, I don't know.",
-        "<--->",
+        "\u003C---\u003E",
+        "The kids these days with their magic. %oth, I don\u0027t know.",
+        "\u003C---\u003E",
         "I had the weirdest dream last night.",
-        "<--->",
+        "\u003C---\u003E",
         "I heard a great joke. %jok",
-        "<--->",
-        "%jok Actually, that's a joke.",
-        "<--->",
+        "\u003C---\u003E",
+        "%jok Actually, that\u0027s a joke.",
+        "\u003C---\u003E",
         "%jok Can you explain that to me?",
-        "<--->",
+        "\u003C---\u003E",
         "The legal system in %reg has its good points and bad ones."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "=mummy_'s reign in %reg began before the First Era and ended with you.",
-        "<--->",
-        "_qgiver_ finally can finish %g3 potion thanks to =mummy_'s contribution."
+        "=mummy_\u0027s reign in %reg began before the First Era and ended with you.",
+        "\u003C---\u003E",
+        "_qgiver_ finally can finish %g3 potion thanks to =mummy_\u0027s contribution."
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "How are you, %pcf? I hope you aren't coming down with Mummy Rot or anything."
+        "How are you, %pcf? I hope you aren\u0027t coming down with Mummy Rot or anything."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "<ce>                     I needed that wrapping, %pcf.",
-        "<ce>                  It's very annoying to need something",
-        "<ce>                            and not have it."
+        "\u003Cce\u003E                     I needed that wrapping, %pcf.",
+        "\u003Cce\u003E                  It\u0027s very annoying to need something",
+        "\u003Cce\u003E                            and not have it."
       ]
     },
     {
@@ -143,108 +378,10 @@
     {
       "id": 1011,
       "lines": [
-        "<ce>                        You find the wrappings",
-        "<ce>                             that _qgiver_",
-        "<ce>                         wanted you to get from",
-        "<ce>                                =mummy_."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 148,
-      "lines": [
-        "Item _wrappings_ mummy_wrappings"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 149,
-      "lines": [
-        "Item _gold_ gold"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 151,
-      "lines": [
-        "Person _qgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 153,
-      "lines": [
-        "Place _mondung_ remote dungeon0"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 155,
-      "lines": [
-        "Clock _queston_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 157,
-      "lines": [
-        "Foe _mummy_ is Mummy"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 160,
-      "lines": [
-        "start timer _queston_ ",
-        "reveal _mondung_ ",
-        "log 1010 step 0 ",
-        "place foe _mummy_ at _mondung_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 165,
-      "lines": [
-        "_queston_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 168,
-      "lines": [
-        "_reward_ task:",
-        "toting _wrappings_ and _qgiver_ clicked ",
-        "give pc _gold_ ",
-        "take _wrappings_ from pc",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 175,
-      "lines": [
-        "variable _qgclicked_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 176,
-      "lines": [
-        "_S.03_ task:",
-        "clicked item _wrappings_ ",
-        "say 1011 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 180,
-      "lines": [
-        "_S.04_ task:",
-        "injured _mummy_ ",
-        "give item _wrappings_ to _mummy_ "
+        "\u003Cce\u003E                        You find the wrappings",
+        "\u003Cce\u003E                             that _qgiver_",
+        "\u003Cce\u003E                         wanted you to get from",
+        "\u003Cce\u003E                                =mummy_."
       ]
     }
   ]

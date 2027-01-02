@@ -1,65 +1,436 @@
 {
+  "format": "worlds-quest.v1",
   "name": "S0000005",
   "displayName": "Concern for Nulfaga",
   "sourceFile": "S0000005.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "declined",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "magicitem",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_magicitem_",
+      "target": "magic_item",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "nulfaga",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_nulfaga_",
+      "target": "nulfaga",
+      "parameters": [
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "Nulfaga",
+        "atHome": true
+      }
+    },
+    {
+      "name": "aubki",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_aubki_",
+      "target": "queen_aubk-i",
+      "parameters": [
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "Queen_Aubk-i",
+        "atHome": true
+      }
+    },
+    {
+      "name": "huntstart",
+      "kind": "place",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_huntstart_",
+      "target": "shedungent2",
+      "placeScope": "permanent",
+      "sites": [
+        "shedungent2"
+      ]
+    }
+  ],
+  "limits": [
+    {
+      "name": "2shedungent",
+      "counts": "hours",
+      "minimumSeconds": 12960000,
+      "maximumSeconds": 12960000,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 1,
+      "usesTravelDuration": false,
+      "isDestinationClock": true,
+      "why": "The deadline for \u0027Concern for Nulfaga\u0027 (2shedungent) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "drop-questor",
+          "targets": [
+            "aubki"
+          ]
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "yes",
+        "no",
+        "s.01",
+        "pcgetsgold",
+        "s.12"
+      ],
+      "starts": [
+        "2shedungent"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "prompt",
+          "targets": [
+            "yes",
+            "no"
+          ],
+          "messageAlias": "QuestorOffer"
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "nulfaga"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1011
+        }
+      ],
+      "needs": "clicked-npc(nulfaga)"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "aubki"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.01"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "s.11"
+      ],
+      "stops": [
+        "2shedungent"
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "magicitem"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "start-quest",
+          "targets": [
+            "S0000107"
+          ]
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "aubki"
+          ],
+          "step": 10
+        },
+        {
+          "kind": "mute-npc",
+          "targets": [
+            "aubki"
+          ]
+        },
+        {
+          "kind": "drop-questor",
+          "targets": [
+            "aubki"
+          ]
+        }
+      ],
+      "needs": "clicked-npc(aubki) and step-logic"
+    },
+    {
+      "name": "yes",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:begin",
+          "factValue": "yes"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "huntstart",
+            "16",
+            "50966"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "say",
+          "messageAlias": "AcceptQuest"
+        },
+        {
+          "kind": "add-questor",
+          "targets": [
+            "aubki"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "no",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:begin",
+          "factValue": "no"
+        }
+      ],
+      "ends": "declined",
+      "actions": [
+        {
+          "kind": "say",
+          "messageAlias": "RefuseQuest"
+        },
+        {
+          "kind": "drop-questor",
+          "targets": [
+            "aubki"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.11",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "aubki",
+            "s.11"
+          ],
+          "count": 15
+        }
+      ],
+      "needs": "repute-exceeds"
+    },
+    {
+      "name": "s.12",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.11"
+            },
+            {
+              "op": "and",
+              "step": "pcgetsgold"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "start-quest",
+          "targets": [
+            "S0000013"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "aubki",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.01"
+        }
+      ]
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                My husband's poor grandmother, Nulfaga,",
-        "<ce>                is rumored to be in very frail health,",
-        "<ce>                her once-brilliant mind almost utterly",
-        "<ce>                 destroyed. She has locked herself in",
-        "<ce>                her castle in the Wrothgarian Mountains",
-        "<ce>                and experiments in magical studies with",
-        "<ce>                 no regard for her own safety. I would",
-        "<ce>              know of her condition, but few possess the",
-        "<ce>               bravery to face the horrors of her castle",
-        "<ce>              and speak with her. My reward for a report",
-        "<ce>                    on her health is a magical _magicitem_.",
-        "<ce>                   Will you be my champion in this?"
+        "\u003Cce\u003E                My husband\u0027s poor grandmother, Nulfaga,",
+        "\u003Cce\u003E                is rumored to be in very frail health,",
+        "\u003Cce\u003E                her once-brilliant mind almost utterly",
+        "\u003Cce\u003E                 destroyed. She has locked herself in",
+        "\u003Cce\u003E                her castle in the Wrothgarian Mountains",
+        "\u003Cce\u003E                and experiments in magical studies with",
+        "\u003Cce\u003E                 no regard for her own safety. I would",
+        "\u003Cce\u003E              know of her condition, but few possess the",
+        "\u003Cce\u003E               bravery to face the horrors of her castle",
+        "\u003Cce\u003E              and speak with her. My reward for a report",
+        "\u003Cce\u003E                    on her health is a magical _magicitem_.",
+        "\u003Cce\u003E                   Will you be my champion in this?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                  A common enough response. But very",
-        "<ce>                      disappointing nevertheless."
+        "\u003Cce\u003E                  A common enough response. But very",
+        "\u003Cce\u003E                      disappointing nevertheless."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                    %oth, I am glad to have found a",
-        "<ce>                  champion. The name of her castle is",
-        "<ce>                Shedungent, and it should not take you",
-        "<ce>              longer than =2shedungent_ days to go there",
-        "<ce>              and return. If she is insane, Shedungent",
-        "<ce>               may be a very dangerous place indeed.",
-        "<ce>           Be very careful. May Kynareth and Mara protect you."
+        "\u003Cce\u003E                    %oth, I am glad to have found a",
+        "\u003Cce\u003E                  champion. The name of her castle is",
+        "\u003Cce\u003E                Shedungent, and it should not take you",
+        "\u003Cce\u003E              longer than =2shedungent_ days to go there",
+        "\u003Cce\u003E              and return. If she is insane, Shedungent",
+        "\u003Cce\u003E               may be a very dangerous place indeed.",
+        "\u003Cce\u003E           Be very careful. May Kynareth and Mara protect you."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>                  Until you have spoken with Nulfaga,",
-        "<ce>                 I am not interested in conversation."
+        "\u003Cce\u003E                  Until you have spoken with Nulfaga,",
+        "\u003Cce\u003E                 I am not interested in conversation."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>               I confess I doubted I would ever see you",
-        "<ce>                again. Your news that Nulfaga is still",
-        "<ce>               among the living does my heart much good.",
-        "<ce>                       Here is your _magicitem_."
+        "\u003Cce\u003E               I confess I doubted I would ever see you",
+        "\u003Cce\u003E                again. Your news that Nulfaga is still",
+        "\u003Cce\u003E               among the living does my heart much good.",
+        "\u003Cce\u003E                       Here is your _magicitem_."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "Why has the Queen developed this sudden affection for crazy old Nulfaga?",
-        "<--->",
+        "\u003C---\u003E",
         "Nulfaga is nothing but an insane witch. Why does Queen Aubk-i care if she dies?"
       ]
     },
@@ -67,15 +438,15 @@
       "id": 1006,
       "lines": [
         "The Queen has sent yet another mercenary after that %ra failed to find Nulfaga.",
-        "<--->",
-        "Queen Aubk-i couldn't wait for that %ra any longer. She sent another mercenary."
+        "\u003C---\u003E",
+        "Queen Aubk-i couldn\u0027t wait for that %ra any longer. She sent another mercenary."
       ]
     },
     {
       "id": 1007,
       "lines": [
         "It is nice to see Queen Aubk-i happy at last. She has a very pretty smile.",
-        "<--->",
+        "\u003C---\u003E",
         "Queen Aubk-i seems more than happy lately. She seems almost ... relieved."
       ]
     },
@@ -88,7 +459,7 @@
     {
       "id": 1009,
       "lines": [
-        "Ah, %pcn. The %ra that refused to visit my husband's grandmother."
+        "Ah, %pcn. The %ra that refused to visit my husband\u0027s grandmother."
       ]
     },
     {
@@ -98,7 +469,7 @@
         " Aubk-i, the Queen of Daggerfall has asked",
         " me to check on the condition of her",
         " grandmother-in-law, Nulfaga. I am to go",
-        " to Nulfaga's castle, Shedungent of Wrothgaria,",
+        " to Nulfaga\u0027s castle, Shedungent of Wrothgaria,",
         " and talk to her to see if she is well.",
         " I have =2shedungent_ days to report her condition",
         " to Aubk-i and get my reward."
@@ -107,206 +478,45 @@
     {
       "id": 1011,
       "lines": [
-        "<ce>               United thoughts and counsels, equal hope",
-        "<ce>              and hazard in the once glorious enterprise",
-        "<ce>              joined with me once, now misery hath joined",
-        "<ce>               in equal ruin! Eternal, eternal, eternal",
-        "<ce>               ruin. I tell the door to my soul to shut",
-        "<ce>                up. Oh, my child, why wouldst thou not",
-        "<ce>              listen, thy ear, thy glorious mortal face,",
-        "<ce>                 thy throat, and the arrow. Oh misery.",
-        "                                     <--->",
-        "<ce>                 Choosing out few words most horrible,",
-        "<ce>               let none them read! Verses, verses frame",
-        "<ce>               which with and other spells like terrible",
-        "<ce>                curses Heaven! Curse Oblivion! My boy!",
-        "<ce>                My boy is dead and let Tamriel tremble",
-        "<ce>                 until he and I findeth peace denied.",
-        "<ce>               Shut up the door to his tomb and my home.",
-        "                                     <--->",
-        "<ce>            Say, what strange motive, Goddess! could compel",
-        "<ce>             an arrow to my beloved Lysandus' bare throat?",
-        "<ce>              Did he die there mourned and blessed or are",
-        "<ce>              my pretty birdies all turned to graywings?",
-        "<ce>             Oh doorway to my heart, shut up lest I sunder",
-        "<ce>            thee. I search the afterworld, the underworld,",
-        "<ce>             and the world-between and no where do I find",
-        "<ce>              the lightness of my son. Oh, madness to thy",
-        "<ce>                       breast I cling suckling!",
-        "                                     <--->",
-        "<ce>                We are only like dead walls or vaulted",
-        "<ce>               graves, that, ruined, yield no echo. Oh,",
-        "<ce>                this gloomy world, in what a shadow or",
-        "<ce>                deep pit of darkness doth, womanish and",
-        "<ce>               fearful, mankind live. How came Lysandus",
-        "<ce>               by his death? In a mist, I know not how.",
-        "<ce>             Oblivion not come yet? Shut up mine door and",
-        "<ce>             keep out its gray skies. I'll move it nearer",
-        "<ce>             by a perspective, or make a glass that shall",
-        "<ce>              set all the world on fire upon an instant.",
-        "<ce>               I cannot sleep; my pillow is stuffed with",
-        "<ce>                        a litter of porcupines."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 130,
-      "lines": [
-        "Item _magicitem_ magic_item"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 132,
-      "lines": [
-        "Person _nulfaga_ named Nulfaga atHome"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 133,
-      "lines": [
-        "Person _aubki_ named Queen_Aubk-i atHome"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 135,
-      "lines": [
-        "Place _huntstart_ permanent Shedungent2"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 137,
-      "lines": [
-        "Clock _2shedungent_ 150.00:00 0 flag 1 range 0 1"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 141,
-      "lines": [
-        "start timer _2shedungent_ ",
-        "log 1010 step 0 ",
-        "prompt QuestorOffer yes yes no _no_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 145,
-      "lines": [
-        "_2shedungent_ task:",
-        "drop _aubki_ as questor ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 149,
-      "lines": [
-        "_S.01_ task:",
-        "clicked npc _nulfaga_ ",
-        "say 1011 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 153,
-      "lines": [
-        "_pcgetsgold_ task:",
-        "when _S.03_ and _S.01_ ",
-        "give pc _magicitem_ ",
-        "start quest 107 107 ",
-        "stop timer _2shedungent_ ",
-        "repute with _aubki_ exceeds 15 do _S.11_ ",
-        "change repute with _aubki_ by +10 ",
-        "mute npc _aubki_ ",
-        "drop _aubki_ as questor "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 163,
-      "lines": [
-        "_S.03_ task:",
-        "clicked npc _aubki_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 166,
-      "lines": [
-        "variable _2letter_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 167,
-      "lines": [
-        "variable _S.05_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 168,
-      "lines": [
-        "variable _S.06_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 169,
-      "lines": [
-        "variable _S.07_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 170,
-      "lines": [
-        "yes task:",
-        "reveal _huntstart_ in province 16 at 50966 ",
-        "say AcceptQuest ",
-        "add _aubki_ as questor "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 175,
-      "lines": [
-        "_no_ task:",
-        "say RefuseQuest ",
-        "drop _aubki_ as questor ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 180,
-      "lines": [
-        "_clearclick_ task:",
-        "when _S.03_ and not _S.01_ ",
-        "clear _S.03_ _clearclick_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 184,
-      "lines": [
-        "variable _S.11_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 185,
-      "lines": [
-        "_S.12_ task:",
-        "when _S.11_ and _pcgetsgold_ ",
-        "start quest 13 13 ",
-        "end quest "
+        "\u003Cce\u003E               United thoughts and counsels, equal hope",
+        "\u003Cce\u003E              and hazard in the once glorious enterprise",
+        "\u003Cce\u003E              joined with me once, now misery hath joined",
+        "\u003Cce\u003E               in equal ruin! Eternal, eternal, eternal",
+        "\u003Cce\u003E               ruin. I tell the door to my soul to shut",
+        "\u003Cce\u003E                up. Oh, my child, why wouldst thou not",
+        "\u003Cce\u003E              listen, thy ear, thy glorious mortal face,",
+        "\u003Cce\u003E                 thy throat, and the arrow. Oh misery.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                 Choosing out few words most horrible,",
+        "\u003Cce\u003E               let none them read! Verses, verses frame",
+        "\u003Cce\u003E               which with and other spells like terrible",
+        "\u003Cce\u003E                curses Heaven! Curse Oblivion! My boy!",
+        "\u003Cce\u003E                My boy is dead and let Tamriel tremble",
+        "\u003Cce\u003E                 until he and I findeth peace denied.",
+        "\u003Cce\u003E               Shut up the door to his tomb and my home.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E            Say, what strange motive, Goddess! could compel",
+        "\u003Cce\u003E             an arrow to my beloved Lysandus\u0027 bare throat?",
+        "\u003Cce\u003E              Did he die there mourned and blessed or are",
+        "\u003Cce\u003E              my pretty birdies all turned to graywings?",
+        "\u003Cce\u003E             Oh doorway to my heart, shut up lest I sunder",
+        "\u003Cce\u003E            thee. I search the afterworld, the underworld,",
+        "\u003Cce\u003E             and the world-between and no where do I find",
+        "\u003Cce\u003E              the lightness of my son. Oh, madness to thy",
+        "\u003Cce\u003E                       breast I cling suckling!",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                We are only like dead walls or vaulted",
+        "\u003Cce\u003E               graves, that, ruined, yield no echo. Oh,",
+        "\u003Cce\u003E                this gloomy world, in what a shadow or",
+        "\u003Cce\u003E                deep pit of darkness doth, womanish and",
+        "\u003Cce\u003E               fearful, mankind live. How came Lysandus",
+        "\u003Cce\u003E               by his death? In a mist, I know not how.",
+        "\u003Cce\u003E             Oblivion not come yet? Shut up mine door and",
+        "\u003Cce\u003E             keep out its gray skies. I\u0027ll move it nearer",
+        "\u003Cce\u003E             by a perspective, or make a glass that shall",
+        "\u003Cce\u003E              set all the world on fire upon an instant.",
+        "\u003Cce\u003E               I cannot sleep; my pillow is stuffed with",
+        "\u003Cce\u003E                        a litter of porcupines."
       ]
     }
   ]

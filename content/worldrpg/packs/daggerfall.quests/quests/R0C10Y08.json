@@ -1,70 +1,509 @@
 {
+  "format": "worlds-quest.v1",
   "name": "R0C10Y08",
   "displayName": "Theft from a Temple",
   "sourceFile": "R0C10Y08.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_reward_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "item",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_item_",
+      "target": "religious",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "face",
+        "112",
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "face": 112,
+        "atHome": false
+      }
+    },
+    {
+      "name": "transporter",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_transporter_",
+      "target": "local_3.0",
+      "parameters": [
+        "face",
+        "1",
+        "group",
+        "remote",
+        "anyInfo",
+        "1011"
+      ],
+      "person": {
+        "group": "Local_3.0",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "dummypriest",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_dummypriest_",
+      "target": "temple",
+      "parameters": [
+        "factiontype",
+        "remote"
+      ],
+      "person": {
+        "factionType": "Temple",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "itemplace",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_itemplace_",
+      "target": "temple",
+      "placeScope": "remote",
+      "sites": [
+        "temple"
+      ]
+    },
+    {
+      "name": "inn",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_inn_",
+      "target": "tavern",
+      "placeScope": "remote",
+      "sites": [
+        "tavern"
+      ]
+    },
+    {
+      "name": "f.00",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.00_",
+      "target": "monk",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 5,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u00271stparton\u0027 for \u0027Theft from a Temple\u0027 is due.",
+      "actions": [
+        {
+          "kind": "notify-step-came"
+        }
+      ]
+    },
+    {
+      "name": "2ndparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 2,
+      "maxRange": 3,
+      "usesTravelDuration": true,
+      "isDestinationClock": true,
+      "why": "Timed milestone \u00272ndparton\u0027 for \u0027Theft from a Temple\u0027 is due.",
+      "actions": [
+        {
+          "kind": "notify-step-came"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "pcgetsgold",
+        "pchasitem",
+        "queston",
+        "s.05",
+        "totemletter5"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "inn"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1015,
+          "step": 0
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "transporter",
+            "inn"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "questgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.05"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(questgiver) and step-logic"
+    },
+    {
+      "name": "pchasitem",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "item"
+        }
+      ],
+      "opens": [
+        "s.09"
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1012
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "dummypriest"
+          ],
+          "step": -10
+        }
+      ],
+      "needs": "clicked-item(item)"
+    },
+    {
+      "name": "queston",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "2ndparton"
+            }
+          ]
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "1stparton"
+            },
+            {
+              "op": "and-not",
+              "step": "s.05"
+            }
+          ]
+        }
+      ],
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "item"
+          ]
+        }
+      ],
+      "needs": "step-logic and step-logic"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "item",
+            "transporter"
+          ]
+        }
+      ],
+      "starts": [
+        "2ndparton"
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1010
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "itemplace"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.00"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 180,
+            "maximumGroups": 4,
+            "chance": 50,
+            "send": false
+          }
+        }
+      ],
+      "needs": "pc-at(itemplace)"
+    },
+    {
+      "name": "totemletter5",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "f.00",
+          "messageId": 1020
+        }
+      ],
+      "needs": "injured-foe(f.00)"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "questgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.05"
+        }
+      ]
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                      If you could, %pcf, I am in",
-        "<ce>              need of assistance from someone I know isn't",
-        "<ce>              a complete buffoon. I sent another mercenary",
-        "<ce>              out to deliver a small package to a temple,",
-        "<ce>            nothing of great value, but damned if it wasn't",
-        "<ce>               stolen. Well, at least this idiotic hired",
-        "<ce>                hand paid attention to where the bandits",
-        "<ce>                   went. Do you think you could help",
-        "<ce>                     me out and get my parcel back?"
+        "\u003Cce\u003E                      If you could, %pcf, I am in",
+        "\u003Cce\u003E              need of assistance from someone I know isn\u0027t",
+        "\u003Cce\u003E              a complete buffoon. I sent another mercenary",
+        "\u003Cce\u003E              out to deliver a small package to a temple,",
+        "\u003Cce\u003E            nothing of great value, but damned if it wasn\u0027t",
+        "\u003Cce\u003E               stolen. Well, at least this idiotic hired",
+        "\u003Cce\u003E                hand paid attention to where the bandits",
+        "\u003Cce\u003E                   went. Do you think you could help",
+        "\u003Cce\u003E                     me out and get my parcel back?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                 %oth, I was afraid you were going to",
-        "<ce>              say that. Ah well, I suppose that is better",
-        "<ce>                      than saying yes and failing."
+        "\u003Cce\u003E                 %oth, I was afraid you were going to",
+        "\u003Cce\u003E              say that. Ah well, I suppose that is better",
+        "\u003Cce\u003E                      than saying yes and failing."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                      Thank you in advance, %pcf.",
-        "<ce>              Now, the complications. The bandits sold the",
-        "<ce>                    _item_ to a temple, _itemplace_",
-        "<ce>                     in __itemplace_. It apparently",
-        "<ce>               has some sort of religious significance to",
-        "<ce>              them. In order to avoid embarrassment, I need",
-        "<ce>                   you to steal the _item_ out of the",
-        "<ce>                  temple and get it to _transporter_.",
-        "<ce>                  You'll find %g2 at _inn_ in __inn_.",
-        "<ce>           The _item_ must be in the moronic _transporter_'s",
-        "<ce>          hands within =1stparton_ days; and you must be back",
-        "<ce>            here from __inn_ in =2ndparton_ days after that,",
-        "<ce>          understand?  Not a lot of time. I'm counting on you,",
-        "<ce>                     %pcf. Good luck and farewell."
+        "\u003Cce\u003E                      Thank you in advance, %pcf.",
+        "\u003Cce\u003E              Now, the complications. The bandits sold the",
+        "\u003Cce\u003E                    _item_ to a temple, _itemplace_",
+        "\u003Cce\u003E                     in __itemplace_. It apparently",
+        "\u003Cce\u003E               has some sort of religious significance to",
+        "\u003Cce\u003E              them. In order to avoid embarrassment, I need",
+        "\u003Cce\u003E                   you to steal the _item_ out of the",
+        "\u003Cce\u003E                  temple and get it to _transporter_.",
+        "\u003Cce\u003E                  You\u0027ll find %g2 at _inn_ in __inn_.",
+        "\u003Cce\u003E           The _item_ must be in the moronic _transporter_\u0027s",
+        "\u003Cce\u003E          hands within =1stparton_ days; and you must be back",
+        "\u003Cce\u003E            here from __inn_ in =2ndparton_ days after that,",
+        "\u003Cce\u003E          understand?  Not a lot of time. I\u0027m counting on you,",
+        "\u003Cce\u003E                     %pcf. Good luck and farewell."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>              Yes? You didn't expect a reward before you",
-        "<ce>                 actually did anything, did you, %pcf?"
+        "\u003Cce\u003E              Yes? You didn\u0027t expect a reward before you",
+        "\u003Cce\u003E                 actually did anything, did you, %pcf?"
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                   %oth, welcome back, %pcf. I don't",
-        "<ce>             know why I hired that mental deficient in the",
-        "<ce>              first place. Well, here's your _reward_ gold",
-        "<ce>                   pieces. You certainly deserve it."
+        "\u003Cce\u003E                   %oth, welcome back, %pcf. I don\u0027t",
+        "\u003Cce\u003E             know why I hired that mental deficient in the",
+        "\u003Cce\u003E              first place. Well, here\u0027s your _reward_ gold",
+        "\u003Cce\u003E                   pieces. You certainly deserve it."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "_itemplace_ is tightening up their security for some reason.",
-        "<--->",
+        "\u003C---\u003E",
         "For some reason, _itemplace_ is more worried about thieves than usual."
       ]
     },
@@ -72,7 +511,7 @@
       "id": 1006,
       "lines": [
         "_itemplace_ recovered some kind of _item_ that was stolen.",
-        "<--->",
+        "\u003C---\u003E",
         "_itemplace_ recovered their stolen _item_ and moved it to a safer place."
       ]
     },
@@ -80,52 +519,52 @@
       "id": 1007,
       "lines": [
         "Some kind of valuable _item_ was stolen from _itemplace_.",
-        "<--->",
-        "It's getting so even temples are having break-ins. Shocking."
+        "\u003C---\u003E",
+        "It\u0027s getting so even temples are having break-ins. Shocking."
       ]
     },
     {
       "id": 1008,
       "lines": [
         "Fearfully good to see you again. How may I help you?",
-        "<--->",
-        "You're the %ra who helped me with that unpleasantness with the temple, yes?"
+        "\u003C---\u003E",
+        "You\u0027re the %ra who helped me with that unpleasantness with the temple, yes?"
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "<ce>                        %oth, it's you. Come to",
-        "<ce>                  apologize for your sloppy questing,",
-        "<ce>                     I suppose. Well, don't bother.",
-        "<ce>                          I haven't the time."
+        "\u003Cce\u003E                        %oth, it\u0027s you. Come to",
+        "\u003Cce\u003E                  apologize for your sloppy questing,",
+        "\u003Cce\u003E                     I suppose. Well, don\u0027t bother.",
+        "\u003Cce\u003E                          I haven\u0027t the time."
       ]
     },
     {
       "id": 1010,
       "lines": [
-        "<ce>                     Thank %god you arrived, %pcf.",
-        "<ce>                   Listen, hurry back to _questgiver_",
-        "<ce>                 -- %g will pretend to forget you ever",
-        "<ce>                 existed and you won't get a copper if",
-        "<ce>                  you're not back in =2ndparton_ days.",
-        "<ce>                      Believe me, I know %g3 ways."
+        "\u003Cce\u003E                     Thank %god you arrived, %pcf.",
+        "\u003Cce\u003E                   Listen, hurry back to _questgiver_",
+        "\u003Cce\u003E                 -- %g will pretend to forget you ever",
+        "\u003Cce\u003E                 existed and you won\u0027t get a copper if",
+        "\u003Cce\u003E                  you\u0027re not back in =2ndparton_ days.",
+        "\u003Cce\u003E                      Believe me, I know %g3 ways."
       ]
     },
     {
       "id": 1011,
       "lines": [
-        "<ce>           _transporter_ is a nervous-looking =transporter_",
-        "<ce>                   with connections to _questgiver_.",
-        "                                     <--->",
-        "A =transporter_ -- %g's %di of here at __transporter_."
+        "\u003Cce\u003E           _transporter_ is a nervous-looking =transporter_",
+        "\u003Cce\u003E                   with connections to _questgiver_.",
+        "                                     \u003C---\u003E",
+        "A =transporter_ -- %g\u0027s %di of here at __transporter_."
       ]
     },
     {
       "id": 1012,
       "lines": [
-        "<ce>                        You pick up the _item_.",
-        "<ce>                    Now to get it to _transporter_."
+        "\u003Cce\u003E                        You pick up the _item_.",
+        "\u003Cce\u003E                    Now to get it to _transporter_."
       ]
     },
     {
@@ -142,198 +581,13 @@
         " Finally, I have to return for my reward.",
         " I have =2ndparton_ days to travel from",
         " __inn_ to __questgiver_,",
-        " _questgiver_'s home in ___questgiver_."
+        " _questgiver_\u0027s home in ___questgiver_."
       ]
     },
     {
       "id": 1020,
       "lines": [
-        "<ce>           Stop, thief!  Vile desecrator of our holy _item_!"
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 143,
-      "lines": [
-        "Item _reward_ gold"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 144,
-      "lines": [
-        "Item _item_ religious"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 146,
-      "lines": [
-        "Person _questgiver_ face 112 group Questor"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 147,
-      "lines": [
-        "Person _transporter_ face 1 group Local_3.0 remote anyInfo 1011"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 148,
-      "lines": [
-        "Person _dummypriest_ factiontype Temple remote"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 150,
-      "lines": [
-        "Place _itemplace_ remote temple"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 151,
-      "lines": [
-        "Place _inn_ remote tavern"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 153,
-      "lines": [
-        "Clock _1stparton_ 00:00 0 flag 1 range 0 5"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 154,
-      "lines": [
-        "Clock _2ndparton_ 00:00 0 flag 1 range 2 3"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 156,
-      "lines": [
-        "Foe _F.00_ is Monk"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 159,
-      "lines": [
-        "place item _item_ at _itemplace_ "
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 160,
-      "lines": [
-        "start timer _1stparton_ ",
-        "reveal _inn_ ",
-        "log 1015 step 0 ",
-        "place npc _transporter_ at _inn_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 165,
-      "lines": [
-        "_pcgetsgold_ task:",
-        "when _S.05_ and _qgclicked_ ",
-        "give pc _reward_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 170,
-      "lines": [
-        "_pchasitem_ task:",
-        "clicked item _item_ ",
-        "pc at _itemplace_ set _S.09_ ",
-        "say 1012 ",
-        "change repute with _dummypriest_ by -10 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 176,
-      "lines": [
-        "_queston_ task:",
-        "when _2ndparton_ ",
-        "when _1stparton_ and not _S.05_ ",
-        "make _item_ permanent ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 182,
-      "lines": [
-        "variable _npcclicked_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 183,
-      "lines": [
-        "_qgclicked_ task:",
-        "clicked npc _questgiver_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 186,
-      "lines": [
-        "_S.05_ task:",
-        "toting _item_ and _transporter_ clicked ",
-        "start timer _2ndparton_ ",
-        "say 1010 "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 191,
-      "lines": [
-        "variable _1stparton_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 192,
-      "lines": [
-        "variable _2ndparton_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 193,
-      "lines": [
-        "_clearclick_ task:",
-        "when _qgclicked_ and not _S.05_ ",
-        "clear _qgclicked_ _clearclick_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 197,
-      "lines": [
-        "_S.09_ task:",
-        "create foe _F.00_ every 3 minutes 4 times with 50% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 200,
-      "lines": [
-        "totemLetter5 task:",
-        "injured _F.00_ saying 1020 "
+        "\u003Cce\u003E           Stop, thief!  Vile desecrator of our holy _item_!"
       ]
     }
   ]

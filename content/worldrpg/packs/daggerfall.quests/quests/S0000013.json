@@ -1,131 +1,531 @@
 {
+  "format": "worlds-quest.v1",
   "name": "S0000013",
-  "displayName": "Mynisera's Letters",
+  "displayName": "Mynisera\u0027s Letters",
   "sourceFile": "S0000013.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "declined",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "treasure",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_treasure_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1010"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1010"
+      }
+    },
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "letter48",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "letter48",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1020"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1020"
+      }
+    },
+    {
+      "name": "aubki",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_aubki_",
+      "target": "queen_aubk-i",
+      "parameters": [
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "Queen_Aubk-i",
+        "atHome": true
+      }
+    },
+    {
+      "name": "mynisera",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_mynisera_",
+      "target": "mynisera",
+      "parameters": [
+        "face",
+        "184",
+        "named"
+      ],
+      "person": {
+        "named": "Mynisera",
+        "face": 184,
+        "atHome": false
+      }
+    },
+    {
+      "name": "myndung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_myndung_",
+      "target": "castle_necromoghan",
+      "placeScope": "permanent",
+      "sites": [
+        "castle_necromoghan"
+      ]
+    }
+  ],
+  "limits": [
+    {
+      "name": "2myndung",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": true,
+      "why": "The deadline for \u0027Mynisera\u0027s Letters\u0027 (2myndung) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "drop-questor",
+          "targets": [
+            "aubki"
+          ]
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    },
+    {
+      "name": "s.04",
+      "counts": "hours",
+      "minimumSeconds": 864000,
+      "maximumSeconds": 1728000,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027s.04\u0027 for \u0027Mynisera\u0027s Letters\u0027 is due.",
+      "closes": [
+        "persist.186"
+      ],
+      "actions": [
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "mynisera"
+          ]
+        },
+        {
+          "kind": "give-pc",
+          "targets": [
+            "letter48"
+          ],
+          "messageId": 1015,
+          "step": 1
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "pcgetsgold",
+        "s.02",
+        "persist.186",
+        "dummy"
+      ],
+      "starts": [
+        "s.04"
+      ],
+      "actions": [
+        {
+          "kind": "add-questor",
+          "targets": [
+            "aubki"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "treasure",
+            "aubki"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "drop-questor",
+          "targets": [
+            "aubki"
+          ]
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "aubki"
+        }
+      ],
+      "opens": [
+        "yes",
+        "no"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "yes",
+            "no"
+          ],
+          "messageAlias": "QuestorOffer"
+        }
+      ],
+      "needs": "clicked-npc(aubki)"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "treasure"
+        }
+      ],
+      "needs": "item-used(treasure)"
+    },
+    {
+      "name": "persist.186",
+      "atFirst": false,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "closes": [
+        "s.02"
+      ],
+      "needs": "Step \u0027persist.186\u0027"
+    },
+    {
+      "name": "yes",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.02",
+          "factValue": "yes"
+        }
+      ],
+      "starts": [
+        "2myndung"
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "treasure",
+            "myndung"
+          ],
+          "markerPreference": "any"
+        },
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "myndung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1011,
+          "step": 0
+        },
+        {
+          "kind": "say",
+          "messageAlias": "AcceptQuest"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "no",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.02",
+          "factValue": "no"
+        }
+      ],
+      "ends": "declined",
+      "actions": [
+        {
+          "kind": "say",
+          "messageAlias": "RefuseQuest"
+        },
+        {
+          "kind": "drop-questor",
+          "targets": [
+            "aubki"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "dummy",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "treasure"
+        }
+      ],
+      "opens": [
+        "s.03"
+      ],
+      "needs": "clicked-item(treasure)"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                    %pcf, I do not know even how to",
-        "<ce>               broach this subject. I need you to promise",
-        "<ce>               me on your ancestors' honor that you will",
-        "<ce>              do what you can to help me and never breathe",
-        "<ce>                of what I say or what you see to anyone",
-        "<ce>                   else, anywhere. Will you so swear?"
+        "\u003Cce\u003E                    %pcf, I do not know even how to",
+        "\u003Cce\u003E               broach this subject. I need you to promise",
+        "\u003Cce\u003E               me on your ancestors\u0027 honor that you will",
+        "\u003Cce\u003E              do what you can to help me and never breathe",
+        "\u003Cce\u003E                of what I say or what you see to anyone",
+        "\u003Cce\u003E                   else, anywhere. Will you so swear?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>               It would be worse, I suppose, for you to",
-        "<ce>                swear and then not be true. Still, I had",
-        "<ce>                   hoped for more gallantry from you."
+        "\u003Cce\u003E               It would be worse, I suppose, for you to",
+        "\u003Cce\u003E                swear and then not be true. Still, I had",
+        "\u003Cce\u003E                   hoped for more gallantry from you."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                     I will trust you then, %pcf.",
-        "<ce>               The matter concerns my mother-in-law, the",
-        "<ce>                dowager queen of Daggerfall and widow of",
-        "<ce>                 Lysandus, Mynisera. As mistress of the",
-        "<ce>                household finances, I have noticed that",
-        "<ce>                she has been paying for the upkeep of a",
-        "<ce>                      fortress called ___myndung_",
-        "<ce>               complete with a large platoon of soldiers.",
-        "<ce>               A short while ago, she disappeared with a",
-        "<ce>              wrapped parcel of papers and came back days",
-        "<ce>                later with empty hands. She has recently",
-        "<ce>               left again with another parcel of letters",
-        "<ce>                and my spies have verified that she has",
-        "<ce>                     gone to ___myndung_. You will",
-        "<ce>                 have to trust that my suspicion of her",
-        "<ce>               activities is justifiable, for I am not in",
-        "<ce>               a position to offer proof. What I need for",
-        "<ce>                     you to do is go to ___myndung_",
-        "<ce>                 and find that parcel of letters or any",
-        "<ce>                 other information about her activities",
-        "<ce>                  there. Mynisera will be returning in",
-        "<ce>               =2myndung_ days. You cannot have any more",
-        "<ce>                   time than that, I fear. Good luck."
+        "\u003Cce\u003E                     I will trust you then, %pcf.",
+        "\u003Cce\u003E               The matter concerns my mother-in-law, the",
+        "\u003Cce\u003E                dowager queen of Daggerfall and widow of",
+        "\u003Cce\u003E                 Lysandus, Mynisera. As mistress of the",
+        "\u003Cce\u003E                household finances, I have noticed that",
+        "\u003Cce\u003E                she has been paying for the upkeep of a",
+        "\u003Cce\u003E                      fortress called ___myndung_",
+        "\u003Cce\u003E               complete with a large platoon of soldiers.",
+        "\u003Cce\u003E               A short while ago, she disappeared with a",
+        "\u003Cce\u003E              wrapped parcel of papers and came back days",
+        "\u003Cce\u003E                later with empty hands. She has recently",
+        "\u003Cce\u003E               left again with another parcel of letters",
+        "\u003Cce\u003E                and my spies have verified that she has",
+        "\u003Cce\u003E                     gone to ___myndung_. You will",
+        "\u003Cce\u003E                 have to trust that my suspicion of her",
+        "\u003Cce\u003E               activities is justifiable, for I am not in",
+        "\u003Cce\u003E               a position to offer proof. What I need for",
+        "\u003Cce\u003E                     you to do is go to ___myndung_",
+        "\u003Cce\u003E                 and find that parcel of letters or any",
+        "\u003Cce\u003E                 other information about her activities",
+        "\u003Cce\u003E                  there. Mynisera will be returning in",
+        "\u003Cce\u003E               =2myndung_ days. You cannot have any more",
+        "\u003Cce\u003E                   time than that, I fear. Good luck."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>                     I need some kind of evidence",
-        "<ce>                   in =2myndung_ days or less, %pcf."
+        "\u003Cce\u003E                     I need some kind of evidence",
+        "\u003Cce\u003E                   in =2myndung_ days or less, %pcf."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                How very sad. To be honest, this is not",
-        "<ce>                what I expected the letters to contain.",
-        "<ce>                 Poor Mynisera. Everyone at court knows",
-        "<ce>               that her husband, the late King Lysandus,",
-        "<ce>              preferred the face and form of another woman",
-        "<ce>               to hers, but she still attempts to hide all",
-        "<ce>               evidence of it. Her loyalty to Lysandus is",
-        "<ce>               almost as great as his foolish loyalty to",
-        "<ce>                              the emperor.",
-        "<ce>                                    ",
-        "<ce>              And those poor little children. How dreadful",
-        "<ce>             the butchery of the innocents. We know of the",
-        "<ce>               barbarism of the orcs, but surely they did",
-        "<ce>                not deserve that. Hardly surprising that",
-        "<ce>                Mynisera did not want it known that her",
-        "<ce>              father was responsible for such a grotesque",
-        "<ce>                  enterprise. Well, I thank you, %pcf,",
-        "<ce>               for your valor and your discretion. Please",
-        "<ce>               accept this small token of my esteem, not",
-        "<ce>                      as a payment but as a gift.",
-        "<ce>                          May %god bless thee."
+        "\u003Cce\u003E                How very sad. To be honest, this is not",
+        "\u003Cce\u003E                what I expected the letters to contain.",
+        "\u003Cce\u003E                 Poor Mynisera. Everyone at court knows",
+        "\u003Cce\u003E               that her husband, the late King Lysandus,",
+        "\u003Cce\u003E              preferred the face and form of another woman",
+        "\u003Cce\u003E               to hers, but she still attempts to hide all",
+        "\u003Cce\u003E               evidence of it. Her loyalty to Lysandus is",
+        "\u003Cce\u003E               almost as great as his foolish loyalty to",
+        "\u003Cce\u003E                              the emperor.",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E              And those poor little children. How dreadful",
+        "\u003Cce\u003E             the butchery of the innocents. We know of the",
+        "\u003Cce\u003E               barbarism of the orcs, but surely they did",
+        "\u003Cce\u003E                not deserve that. Hardly surprising that",
+        "\u003Cce\u003E                Mynisera did not want it known that her",
+        "\u003Cce\u003E              father was responsible for such a grotesque",
+        "\u003Cce\u003E                  enterprise. Well, I thank you, %pcf,",
+        "\u003Cce\u003E               for your valor and your discretion. Please",
+        "\u003Cce\u003E               accept this small token of my esteem, not",
+        "\u003Cce\u003E                      as a payment but as a gift.",
+        "\u003Cce\u003E                          May %god bless thee."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "<ce>                The letters are badly burned, but some",
-        "<ce>                        words can still be read."
+        "\u003Cce\u003E                The letters are badly burned, but some",
+        "\u003Cce\u003E                        words can still be read."
       ]
     },
     {
       "id": 1010,
       "lines": [
-        "<ce>                             (first page)",
-        "<ce>             ... been from thee too long, my heart doth ...",
-        "<ce>                                    ",
-        "<ce>                             (second page)",
-        "<ce>      ... you loveth my lips, but forget the words they breath ...",
-        "<ce>                                    ",
-        "<ce>                              (third page)",
-        "<ce>       ... she doth suspect you cuckold her ... and I worship and",
-        "<ce>      adore all parts of thee but thy hollow crown and thy hollow",
-        "<ce>     wedding ring, those two empty circles that trap and bring thee",
-        "<ce>      pain ... an I be so vain to be Lysandus' Medora evermore ...",
-        "<ce>      body and sip nectar from thy hand ... love m ... forever ...",
-        "<ce>                                    ",
-        "<ce>                             (fourth page)",
-        "<ce>     ...rcs. But they did assume the worse of the settlement, even",
-        "<ce>      after all the stallion orcs had been killed and the stro ...",
-        "<ce>     (for mare orcs are seldom weaker than stallion orcs in an ...",
-        "<ce>        only old and sick remained in the rude cam ... who could",
-        "<ce>        speak base Cyrodilic ... ied and begged for mercy for the",
-        "<ce>        children, but Prince Klaius said that the children would",
-        "<ce>       grow strong and hearty and only an unwise leader would",
-        "<ce>       show mercy to the subhumans. He gave his men leave to make",
-        "<ce>      sport with killing the children, and they were all murdered",
-        "<ce>        in ways that I cannot pen. I witnessed it, my lady, and",
-        "<ce>      though I beg your pardon, your father did great evil th ...",
-        "<ce>      the shame of mine that I didn't say no ... shame to all ...",
-        "<ce>                                    ",
-        "<ce>                              (fifth page)",
-        "<ce>           ...shall abandon mine responsibilities. You and...",
-        "<ce>           together. The rest of the world be damned. Let me",
-        "<ce>            put this...Betony behind. I shall crush them at",
-        "<ce>           Cryngaine. During...dead. No one will suspect that",
-        "<ce>                        a king would give up..."
+        "\u003Cce\u003E                             (first page)",
+        "\u003Cce\u003E             ... been from thee too long, my heart doth ...",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                             (second page)",
+        "\u003Cce\u003E      ... you loveth my lips, but forget the words they breath ...",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                              (third page)",
+        "\u003Cce\u003E       ... she doth suspect you cuckold her ... and I worship and",
+        "\u003Cce\u003E      adore all parts of thee but thy hollow crown and thy hollow",
+        "\u003Cce\u003E     wedding ring, those two empty circles that trap and bring thee",
+        "\u003Cce\u003E      pain ... an I be so vain to be Lysandus\u0027 Medora evermore ...",
+        "\u003Cce\u003E      body and sip nectar from thy hand ... love m ... forever ...",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                             (fourth page)",
+        "\u003Cce\u003E     ...rcs. But they did assume the worse of the settlement, even",
+        "\u003Cce\u003E      after all the stallion orcs had been killed and the stro ...",
+        "\u003Cce\u003E     (for mare orcs are seldom weaker than stallion orcs in an ...",
+        "\u003Cce\u003E        only old and sick remained in the rude cam ... who could",
+        "\u003Cce\u003E        speak base Cyrodilic ... ied and begged for mercy for the",
+        "\u003Cce\u003E        children, but Prince Klaius said that the children would",
+        "\u003Cce\u003E       grow strong and hearty and only an unwise leader would",
+        "\u003Cce\u003E       show mercy to the subhumans. He gave his men leave to make",
+        "\u003Cce\u003E      sport with killing the children, and they were all murdered",
+        "\u003Cce\u003E        in ways that I cannot pen. I witnessed it, my lady, and",
+        "\u003Cce\u003E      though I beg your pardon, your father did great evil th ...",
+        "\u003Cce\u003E      the shame of mine that I didn\u0027t say no ... shame to all ...",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                              (fifth page)",
+        "\u003Cce\u003E           ...shall abandon mine responsibilities. You and...",
+        "\u003Cce\u003E           together. The rest of the world be damned. Let me",
+        "\u003Cce\u003E            put this...Betony behind. I shall crush them at",
+        "\u003Cce\u003E           Cryngaine. During...dead. No one will suspect that",
+        "\u003Cce\u003E                        a king would give up..."
       ]
     },
     {
@@ -143,9 +543,9 @@
     {
       "id": 1015,
       "lines": [
-        "<ce>             A stalwart young woman wearing the livery of",
-        "<ce>             Daggerfall presents you with a letter. Turning",
-        "<ce>              sharply she mounts her horse and rides away."
+        "\u003Cce\u003E             A stalwart young woman wearing the livery of",
+        "\u003Cce\u003E             Daggerfall presents you with a letter. Turning",
+        "\u003Cce\u003E              sharply she mounts her horse and rides away."
       ]
     },
     {
@@ -158,158 +558,8 @@
         " me in the matter with Nulfaga. Please meet with",
         " me at Castle Daggerfall when next you pass through.",
         " ",
-        "<ce>                                 Aubk-i",
-        "<ce>                          Queen of Daggerfall"
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 150,
-      "lines": [
-        "Item _treasure_ letter used 1010"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 151,
-      "lines": [
-        "Item _gold_ gold"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 152,
-      "lines": [
-        "Item letter48 letter used 1020"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 154,
-      "lines": [
-        "Person _aubki_ named Queen_Aubk-i atHome"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 155,
-      "lines": [
-        "Person _mynisera_ face 184 named Mynisera"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 157,
-      "lines": [
-        "Place _myndung_ permanent Castle_Necromoghan"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 159,
-      "lines": [
-        "Clock _2myndung_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 160,
-      "lines": [
-        "Clock _S.04_ 10.00:00 20.00:00"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 164,
-      "lines": [
-        "start timer _S.04_ ",
-        "add _aubki_ as questor "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 167,
-      "lines": [
-        "_2myndung_ task:",
-        "drop _aubki_ as questor ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 171,
-      "lines": [
-        "_pcgetsgold_ task:",
-        "toting _treasure_ and _aubki_ clicked ",
-        "give pc _gold_ ",
-        "drop _aubki_ as questor ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 177,
-      "lines": [
-        "_S.02_ task:",
-        "clicked npc _aubki_ ",
-        "prompt QuestorOffer yes yes no _no_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 181,
-      "lines": [
-        "variable _S.03_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 182,
-      "lines": [
-        "_S.04_ task:",
-        "hide npc _mynisera_ ",
-        "give pc letter48 notify 1015 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 186,
-      "lines": [
-        "until _S.04_ performed:",
-        "clear _S.02_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 189,
-      "lines": [
-        "yes task:",
-        "place item _treasure_ at _myndung_ anymarker",
-        "start timer _2myndung_ ",
-        "reveal _myndung_ ",
-        "log 1011 step 0 ",
-        "say AcceptQuest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 196,
-      "lines": [
-        "_no_ task:",
-        "say RefuseQuest ",
-        "drop _aubki_ as questor ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 201,
-      "lines": [
-        "_dummy_ task:",
-        "clicked item _treasure_ say QuestorPostfailure ",
-        "_treasure_ used do _S.03_ "
+        "\u003Cce\u003E                                 Aubk-i",
+        "\u003Cce\u003E                          Queen of Daggerfall"
       ]
     }
   ]

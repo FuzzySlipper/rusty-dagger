@@ -1,83 +1,907 @@
 {
+  "format": "worlds-quest.v1",
   "name": "Q0C10Y00",
   "displayName": "A Great Errand",
   "sourceFile": "Q0C10Y00.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "item1",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_item1_",
+      "target": "mythic",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "item2",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_item2_",
+      "target": "mineral",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "item3",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_item3_",
+      "target": "organs",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "reward1",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_reward1_",
+      "target": "malachite",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "reward2",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_reward2_",
+      "target": "turquoise",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "reward3",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_reward3_",
+      "target": "jade",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group",
+        "anyInfo",
+        "1011"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "dungeon1",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_dungeon1_",
+      "target": "dungeon6",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon6"
+      ]
+    },
+    {
+      "name": "dungeon2",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_dungeon2_",
+      "target": "dungeon12",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon12"
+      ]
+    },
+    {
+      "name": "dungeon3",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_dungeon3_",
+      "target": "dungeon10",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon10"
+      ]
+    },
+    {
+      "name": "f.00",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.00_",
+      "target": "gargoyle",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "wereboar",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_wereboar_",
+      "target": "wereboar",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "spriggan",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_spriggan_",
+      "target": "spriggan",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "mummy",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mummy_",
+      "target": "mummy",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "zombie",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_zombie_",
+      "target": "zombie",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "skeleton",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_skeleton_",
+      "target": "skeletal_warrior",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "queston",
+      "counts": "hours",
+      "minimumSeconds": 600000,
+      "maximumSeconds": 900000,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 5,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027A Great Errand\u0027 (queston) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.10",
+        "s.14",
+        "pchasitem1",
+        "pchasitem2",
+        "pchasitem3",
+        "batty",
+        "s.12",
+        "s.13",
+        "s.15"
+      ],
+      "starts": [
+        "queston"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "dungeon3"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "dungeon2"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "dungeon1"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1015,
+          "step": 0
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pchasitem1",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "item1",
+            "qgiver"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1024
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "pchasitem2",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "item2",
+            "qgiver"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1025
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "pchasitem3",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "item3",
+            "qgiver"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1026
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "a1",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.10",
+          "factValue": "a1"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "zombie"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 900,
+            "maximumGroups": 5,
+            "chance": 5,
+            "send": false
+          }
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "zombie",
+            "dungeon1"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "a2",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.10",
+          "factValue": "a2"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "mummy"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 600,
+            "maximumGroups": 5,
+            "chance": 5,
+            "send": false
+          }
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "mummy",
+            "dungeon1"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "a3",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.10",
+          "factValue": "a3"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "skeleton"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 720,
+            "maximumGroups": 5,
+            "chance": 5,
+            "send": false
+          }
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "skeleton",
+            "dungeon1"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "a4",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.14",
+          "factValue": "a4"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.00"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 600,
+            "maximumGroups": 5,
+            "chance": 5,
+            "send": false
+          }
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "f.00",
+            "dungeon2"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "a5",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.14",
+          "factValue": "a5"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "spriggan"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 900,
+            "maximumGroups": 5,
+            "chance": 5,
+            "send": false
+          }
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "spriggan",
+            "dungeon2"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "a6",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.14",
+          "factValue": "a6"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "wereboar"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 720,
+            "maximumGroups": 5,
+            "chance": 5,
+            "send": false
+          }
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "wereboar",
+            "dungeon2"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "dungeon1"
+        }
+      ],
+      "opens": [
+        "a1",
+        "a2",
+        "a3"
+      ],
+      "actions": [
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "a1",
+            "a2",
+            "a3",
+            "a1"
+          ]
+        }
+      ],
+      "needs": "pc-at(dungeon1)"
+    },
+    {
+      "name": "batty",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "item1",
+          "messageId": 1021
+        }
+      ],
+      "needs": "clicked-item(item1)"
+    },
+    {
+      "name": "s.12",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "item2",
+          "messageId": 1022
+        }
+      ],
+      "needs": "clicked-item(item2)"
+    },
+    {
+      "name": "s.13",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "item3",
+          "messageId": 1023
+        }
+      ],
+      "needs": "clicked-item(item3)"
+    },
+    {
+      "name": "s.14",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "dungeon2"
+        }
+      ],
+      "opens": [
+        "a4",
+        "a5",
+        "a6"
+      ],
+      "actions": [
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "a4",
+            "a5",
+            "a6",
+            "a4"
+          ]
+        }
+      ],
+      "needs": "pc-at(dungeon2)"
+    },
+    {
+      "name": "s.15",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "pchasitem1"
+            },
+            {
+              "op": "and",
+              "step": "pchasitem2"
+            },
+            {
+              "op": "and",
+              "step": "pchasitem3"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward1"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward2"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward3"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                    If thou wisheth the help of the",
-        "<ce>                         ==qgiver_, first thou",
-        "<ce>                     must help us. Will thou bring",
-        "<ce>                      us the three ingredients we",
-        "<ce>                       need to complete our brew?"
+        "\u003Cce\u003E                    If thou wisheth the help of the",
+        "\u003Cce\u003E                         ==qgiver_, first thou",
+        "\u003Cce\u003E                     must help us. Will thou bring",
+        "\u003Cce\u003E                      us the three ingredients we",
+        "\u003Cce\u003E                       need to complete our brew?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                 Then get thee from our coven ground,",
-        "<ce>                    for ill favor follows those who",
-        "<ce>                      expect the world for aught."
+        "\u003Cce\u003E                 Then get thee from our coven ground,",
+        "\u003Cce\u003E                    for ill favor follows those who",
+        "\u003Cce\u003E                      expect the world for aught."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                   We witches need three ingredients",
-        "<ce>                   we cannot find to make our brew of",
-        "<ce>                   weather weaving.  First, a perfect",
-        "<ce>                       _item1_ from ___dungeon1_.",
-        "<ce>                    Second, search ___dungeon2_ for",
-        "<ce>                  _item2_, which will make the clouds",
-        "<ce>                  boil.  Lastly, the most efficacious",
-        "<ce>                      _item3_ thou must bring from",
-        "<ce>                     ___dungeon3_.  Bring us these",
-        "<ce>                        things in =queston_ days",
-        "<ce>                       before our stew doth cool."
+        "\u003Cce\u003E                   We witches need three ingredients",
+        "\u003Cce\u003E                   we cannot find to make our brew of",
+        "\u003Cce\u003E                   weather weaving.  First, a perfect",
+        "\u003Cce\u003E                       _item1_ from ___dungeon1_.",
+        "\u003Cce\u003E                    Second, search ___dungeon2_ for",
+        "\u003Cce\u003E                  _item2_, which will make the clouds",
+        "\u003Cce\u003E                  boil.  Lastly, the most efficacious",
+        "\u003Cce\u003E                      _item3_ thou must bring from",
+        "\u003Cce\u003E                     ___dungeon3_.  Bring us these",
+        "\u003Cce\u003E                        things in =queston_ days",
+        "\u003Cce\u003E                       before our stew doth cool."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>                       We need _item1_, _item2_,",
-        "<ce>                           and _item3_, %pcn.",
-        "<ce>                     We have not time for chatter."
+        "\u003Cce\u003E                       We need _item1_, _item2_,",
+        "\u003Cce\u003E                           and _item3_, %pcn.",
+        "\u003Cce\u003E                     We have not time for chatter."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                  Quick, sister, take this %ra's load.",
-        "<ce>                           Mince the _item1_,",
-        "<ce>                         peel the _item2_, and",
-        "<ce>                          grind the _item3_ to",
-        "<ce>                  bits. Here, we have three glittering",
-        "<ce>                 baubles we have no use for. Take them,",
-        "<ce>                   %pcn, as our way of thanking thee."
+        "\u003Cce\u003E                  Quick, sister, take this %ra\u0027s load.",
+        "\u003Cce\u003E                           Mince the _item1_,",
+        "\u003Cce\u003E                         peel the _item2_, and",
+        "\u003Cce\u003E                          grind the _item3_ to",
+        "\u003Cce\u003E                  bits. Here, we have three glittering",
+        "\u003Cce\u003E                 baubles we have no use for. Take them,",
+        "\u003Cce\u003E                   %pcn, as our way of thanking thee."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "The weather has been predictable lately. The Witches must be sleeping.",
-        "<--->",
+        "\u003C---\u003E",
         "One of those witches tried to come to town on business, but we chased her out."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "Remember when the witches cursed our %t? Guess they're losing their spark.",
-        "<--->",
-        "It's said that the ==qgiver_ are losing their skills."
+        "Remember when the witches cursed our %t? Guess they\u0027re losing their spark.",
+        "\u003C---\u003E",
+        "It\u0027s said that the ==qgiver_ are losing their skills."
       ]
     },
     {
       "id": 1007,
       "lines": [
         "You can almost feel the energy. Like the air is getting ready to explode.",
-        "<--->",
+        "\u003C---\u003E",
         "Whoever says the ==qgiver_ are losing their skills is a doomed fool."
       ]
     },
@@ -90,17 +914,17 @@
     {
       "id": 1009,
       "lines": [
-        "<ce>                  I asked thee for ingredients three,",
-        "<ce>                     but thou didst fail ==qgiver_.",
-        "<ce>                        Get thee from my sight."
+        "\u003Cce\u003E                  I asked thee for ingredients three,",
+        "\u003Cce\u003E                     but thou didst fail ==qgiver_.",
+        "\u003Cce\u003E                        Get thee from my sight."
       ]
     },
     {
       "id": 1011,
       "lines": [
-        "She's one of the ==qgiver_. Someone to be polite to.",
-        "<--->",
-        "She's a mighty prophetess, affiliated with the ==qgiver_."
+        "She\u0027s one of the ==qgiver_. Someone to be polite to.",
+        "\u003C---\u003E",
+        "She\u0027s a mighty prophetess, affiliated with the ==qgiver_."
       ]
     },
     {
@@ -121,336 +945,40 @@
     {
       "id": 1021,
       "lines": [
-        "<ce>                      You have found the _item1_",
-        "<ce>                        that _qgiver_ asked for."
+        "\u003Cce\u003E                      You have found the _item1_",
+        "\u003Cce\u003E                        that _qgiver_ asked for."
       ]
     },
     {
       "id": 1022,
       "lines": [
-        "<ce>                       This must be the _item2_",
-        "<ce>                         that _qgiver_ wanted."
+        "\u003Cce\u003E                       This must be the _item2_",
+        "\u003Cce\u003E                         that _qgiver_ wanted."
       ]
     },
     {
       "id": 1023,
       "lines": [
-        "<ce>                      This looks like the _item3_",
-        "<ce>                         that _qgiver_ needed."
+        "\u003Cce\u003E                      This looks like the _item3_",
+        "\u003Cce\u003E                         that _qgiver_ needed."
       ]
     },
     {
       "id": 1024,
       "lines": [
-        "<ce>  You offer up the _item1_."
+        "\u003Cce\u003E  You offer up the _item1_."
       ]
     },
     {
       "id": 1025,
       "lines": [
-        "<ce>  You offer up the _item2_."
+        "\u003Cce\u003E  You offer up the _item2_."
       ]
     },
     {
       "id": 1026,
       "lines": [
-        "<ce>  You offer up the _item3_."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 133,
-      "lines": [
-        "Item _item1_ mythic"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 134,
-      "lines": [
-        "Item _item2_ mineral"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 135,
-      "lines": [
-        "Item _item3_ organs"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 136,
-      "lines": [
-        "Item _reward1_ malachite"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 137,
-      "lines": [
-        "Item _reward2_ turquoise"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 138,
-      "lines": [
-        "Item _reward3_ jade"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 141,
-      "lines": [
-        "Person _qgiver_ group Questor anyInfo 1011"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 143,
-      "lines": [
-        "Place _dungeon1_ remote dungeon6"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 144,
-      "lines": [
-        "Place _dungeon2_ remote dungeon12"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 145,
-      "lines": [
-        "Place _dungeon3_ remote dungeon10"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 147,
-      "lines": [
-        "Clock _queston_ 6.22:40 10.10:00 flag 17 range 0 5"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 149,
-      "lines": [
-        "Foe _F.00_ is Gargoyle"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 150,
-      "lines": [
-        "Foe _wereboar_ is Wereboar"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 151,
-      "lines": [
-        "Foe _spriggan_ is Spriggan"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 152,
-      "lines": [
-        "Foe _mummy_ is Mummy"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 153,
-      "lines": [
-        "Foe _zombie_ is Zombie"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 154,
-      "lines": [
-        "Foe _skeleton_ is Skeletal_warrior"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 157,
-      "lines": [
-        "place item _item3_ at _dungeon3_ "
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 158,
-      "lines": [
-        "place item _item2_ at _dungeon2_ "
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 159,
-      "lines": [
-        "place item _item1_ at _dungeon1_ "
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 160,
-      "lines": [
-        "start timer _queston_ ",
-        "reveal _dungeon3_ ",
-        "reveal _dungeon2_ ",
-        "reveal _dungeon1_ ",
-        "log 1015 step 0 ",
-        "pc at _dungeon1_ set _S.10_ ",
-        "pc at _dungeon2_ set _S.14_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 168,
-      "lines": [
-        "_pchasitem1_ task:",
-        "toting _item1_ and _qgiver_ clicked",
-        "say 1024"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 172,
-      "lines": [
-        "_pchasitem2_ task:",
-        "toting _item2_ and _qgiver_ clicked ",
-        "say 1025"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 176,
-      "lines": [
-        "_pchasitem3_ task:",
-        "toting _item3_ and _qgiver_ clicked ",
-        "say 1026"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 180,
-      "lines": [
-        "_queston_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 183,
-      "lines": [
-        "_a1_ task:",
-        "create foe _zombie_ every 15 minutes 5 times with 5% success ",
-        "place foe _zombie_ at _dungeon1_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 187,
-      "lines": [
-        "_a2_ task:",
-        "create foe _mummy_ every 10 minutes 5 times with 5% success ",
-        "place foe _mummy_ at _dungeon1_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 191,
-      "lines": [
-        "_a3_ task:",
-        "create foe _skeleton_ every 12 minutes 5 times with 5% success ",
-        "place foe _skeleton_ at _dungeon1_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 195,
-      "lines": [
-        "_a4_ task:",
-        "create foe _F.00_ every 10 minutes 5 times with 5% success ",
-        "place foe _F.00_ at _dungeon2_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 199,
-      "lines": [
-        "_a5_ task:",
-        "create foe _spriggan_ every 15 minutes 5 times with 5% success ",
-        "place foe _spriggan_ at _dungeon2_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 203,
-      "lines": [
-        "_a6_ task:",
-        "create foe _wereboar_ every 12 minutes 5 times with 5% success ",
-        "place foe _wereboar_ at _dungeon2_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 207,
-      "lines": [
-        "_S.10_ task:",
-        "pick one of _a1_ _a2_ _a3_ _a1_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 210,
-      "lines": [
-        "_batty_ task:",
-        "clicked item _item1_ say 1021 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 213,
-      "lines": [
-        "_S.12_ task:",
-        "clicked item _item2_ say 1022"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 216,
-      "lines": [
-        "_S.13_ task:",
-        "clicked item _item3_ say 1023 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 219,
-      "lines": [
-        "_S.14_ task:",
-        "pick one of _a4_ _a5_ _a6_ _a4_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 222,
-      "lines": [
-        "_S.15_ task:",
-        "when _pchasitem1_ and _pchasitem2_ and _pchasitem3_ ",
-        "give pc _reward1_",
-        "give pc _reward2_",
-        "give pc _reward3_ ",
-        "end quest "
+        "\u003Cce\u003E  You offer up the _item3_."
       ]
     }
   ]

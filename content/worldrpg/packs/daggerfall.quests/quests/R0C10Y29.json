@@ -1,49 +1,269 @@
 {
+  "format": "worlds-quest.v1",
   "name": "R0C10Y29",
   "displayName": "The Court Writ",
   "sourceFile": "R0C10Y29.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_reward_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "ruler",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_ruler_",
+      "target": "province",
+      "parameters": [
+        "office"
+      ],
+      "person": {
+        "atHome": false,
+        "office": "Province"
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "limit",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 1,
+      "maxRange": 4,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Court Writ\u0027 (limit) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "change-repute",
+          "targets": [
+            "qgiver"
+          ],
+          "step": -5
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "qgclicked"
+      ],
+      "starts": [
+        "limit"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "qgclicked",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        }
+      ],
+      "opens": [
+        "depose",
+        "regency"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "depose",
+            "regency"
+          ],
+          "messageId": 1012
+        }
+      ],
+      "needs": "clicked-npc(qgiver)"
+    },
+    {
+      "name": "depose",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:qgclicked",
+          "factValue": "depose"
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "depose-office",
+          "targets": [
+            "ruler"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1004
+        },
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "regency",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:qgclicked",
+          "factValue": "regency"
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "declare-regency",
+          "targets": [
+            "ruler"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1005
+        },
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "fact-equals"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>         Word from the high court has reached me, %pcf.",
-        "<ce>         A sealed writ of inquiry stands against _ruler_.",
-        "<ce>         Will you bear the court's mandate and deliver the",
-        "<ce>         verdict for _reward_ gold pieces?"
+        "\u003Cce\u003E         Word from the high court has reached me, %pcf.",
+        "\u003Cce\u003E         A sealed writ of inquiry stands against _ruler_.",
+        "\u003Cce\u003E         Will you bear the court\u0027s mandate and deliver the",
+        "\u003Cce\u003E         verdict for _reward_ gold pieces?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>         Perhaps wisdom counsels silence in court affairs."
+        "\u003Cce\u003E         Perhaps wisdom counsels silence in court affairs."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>         Speak with me again once you have weighed whether",
-        "<ce>         _ruler_ should be deposed into exile or placed",
-        "<ce>         under an interim regency."
+        "\u003Cce\u003E         Speak with me again once you have weighed whether",
+        "\u003Cce\u003E         _ruler_ should be deposed into exile or placed",
+        "\u003Cce\u003E         under an interim regency."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>         The council awaits your answer on _ruler_, %pcf."
+        "\u003Cce\u003E         The council awaits your answer on _ruler_, %pcf."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>         So be it. The writ is sealed: _ruler_ stands deposed",
-        "<ce>         and driven into exile. Take your _reward_ gold pieces."
+        "\u003Cce\u003E         So be it. The writ is sealed: _ruler_ stands deposed",
+        "\u003Cce\u003E         and driven into exile. Take your _reward_ gold pieces."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "<ce>         A measured compromise. An interim regency shall govern",
-        "<ce>         in _ruler_'s stead. Take your _reward_ gold pieces."
+        "\u003Cce\u003E         A measured compromise. An interim regency shall govern",
+        "\u003Cce\u003E         in _ruler_\u0027s stead. Take your _reward_ gold pieces."
       ]
     },
     {
@@ -83,87 +303,9 @@
     {
       "id": 1012,
       "lines": [
-        "<ce>         The council awaits your recommendation on _ruler_.",
-        "<ce>         Enforce full deposition and exile (Yes), or broker",
-        "<ce>         an interim regency in the ruler's stead (No)?"
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 100,
-      "lines": [
-        "Item _reward_ gold"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 102,
-      "lines": [
-        "Person _qgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 103,
-      "lines": [
-        "Person _ruler_ office Province"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 105,
-      "lines": [
-        "Clock _limit_ 00:00 0 flag 1 range 1 4"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 108,
-      "lines": [
-        "start timer _limit_ ",
-        "log 1010 step 0 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 112,
-      "lines": [
-        "_qgclicked_ task:",
-        "clicked npc _qgiver_ ",
-        "prompt 1012 yes _depose_ no _regency_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 117,
-      "lines": [
-        "_depose_ task:",
-        "depose _ruler_ ",
-        "say 1004 ",
-        "give pc _reward_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 124,
-      "lines": [
-        "_regency_ task:",
-        "declare regency _ruler_ ",
-        "say 1005 ",
-        "give pc _reward_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 131,
-      "lines": [
-        "_limit_ task:",
-        "change repute with _qgiver_ by -5 ",
-        "end quest "
+        "\u003Cce\u003E         The council awaits your recommendation on _ruler_.",
+        "\u003Cce\u003E         Enforce full deposition and exile (Yes), or broker",
+        "\u003Cce\u003E         an interim regency in the ruler\u0027s stead (No)?"
       ]
     }
   ]

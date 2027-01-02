@@ -1,74 +1,436 @@
 {
+  "format": "worlds-quest.v1",
   "name": "R0C11Y19",
-  "displayName": "The Emperor's Gift",
+  "displayName": "The Emperor\u0027s Gift",
   "sourceFile": "R0C11Y19.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_reward_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "item1",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_item1_",
+      "target": "gold_bar",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "item2",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_item2_",
+      "target": "ring",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "face",
+        "72",
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "face": 72,
+        "atHome": false
+      }
+    },
+    {
+      "name": "contact",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_contact_",
+      "target": "pawnbroker",
+      "parameters": [
+        "face",
+        "80",
+        "group",
+        "remote"
+      ],
+      "person": {
+        "group": "Pawnbroker",
+        "face": 80,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "f.00",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.00_",
+      "target": "knight",
+      "parameters": [
+        "is",
+        "2"
+      ],
+      "foe": {
+        "count": 2
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 1,
+      "maxRange": 4,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Emperor\u0027s Gift\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "item2"
+          ]
+        },
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "item1"
+          ]
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "questgiver"
+          ],
+          "step": -50
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "pcgetsgold",
+        "pchasitem2",
+        "s.10"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1015,
+          "step": 0
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "item1"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "item2",
+            "questgiver"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "pchasitem2",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "item1",
+            "contact"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.00"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 300,
+            "maximumGroups": 3,
+            "chance": 35,
+            "send": false
+          }
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "item2"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1010
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "yes",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.10",
+          "factValue": "yes"
+        }
+      ],
+      "opens": [
+        "s.09"
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "no",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.10",
+          "factValue": "no"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "inventory-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "have-item",
+          "symbol": "item2"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "give-item",
+          "targets": [
+            "item2",
+            "f.00"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1021
+        }
+      ],
+      "needs": "have-item(item2)"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "f.00"
+        }
+      ],
+      "opens": [
+        "yes",
+        "no"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "yes",
+            "no"
+          ],
+          "messageId": 1020
+        }
+      ],
+      "needs": "injured-foe(f.00)"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>               I'm in rather a delicate situation, %pcf.",
-        "<ce>              If I could count on your diligence and your",
-        "<ce>                 silence, you could earn yourself, say,",
-        "<ce>              _reward_ gold pieces profiting on my misery.",
-        "<ce>                            Sound enticing?"
+        "\u003Cce\u003E               I\u0027m in rather a delicate situation, %pcf.",
+        "\u003Cce\u003E              If I could count on your diligence and your",
+        "\u003Cce\u003E                 silence, you could earn yourself, say,",
+        "\u003Cce\u003E              _reward_ gold pieces profiting on my misery.",
+        "\u003Cce\u003E                            Sound enticing?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                        %oth, blast, and %oth!",
-        "<ce>                 I'm surrounded by apathetic lazybones!",
-        "<ce>                        Nothing personal, %pcf."
+        "\u003Cce\u003E                        %oth, blast, and %oth!",
+        "\u003Cce\u003E                 I\u0027m surrounded by apathetic lazybones!",
+        "\u003Cce\u003E                        Nothing personal, %pcf."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                Well, that's good, anyway. Not long ago,",
-        "<ce>                during a time of financial stagnancy, I",
-        "<ce>                pawned a ring given to me by the Emperor",
-        "<ce>                  himself. I figured that Uriel Septim",
-        "<ce>                 never makes it down to this corner of",
-        "<ce>               the Empire, but now I hear his agents are",
-        "<ce>                   in the area, and I must have that",
-        "<ce>                  ring back. _contact_, of __contact_",
-        "<ce>           in ___contact_, will only hold it for =1stparton_",
-        "<ce>            more days.  Here's the gold to pay for the ring.",
-        "<ce>                 Good luck and %god speed your journey."
+        "\u003Cce\u003E                Well, that\u0027s good, anyway. Not long ago,",
+        "\u003Cce\u003E                during a time of financial stagnancy, I",
+        "\u003Cce\u003E                pawned a ring given to me by the Emperor",
+        "\u003Cce\u003E                  himself. I figured that Uriel Septim",
+        "\u003Cce\u003E                 never makes it down to this corner of",
+        "\u003Cce\u003E               the Empire, but now I hear his agents are",
+        "\u003Cce\u003E                   in the area, and I must have that",
+        "\u003Cce\u003E                  ring back. _contact_, of __contact_",
+        "\u003Cce\u003E           in ___contact_, will only hold it for =1stparton_",
+        "\u003Cce\u003E            more days.  Here\u0027s the gold to pay for the ring.",
+        "\u003Cce\u003E                 Good luck and %god speed your journey."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>                        My ring, %pcf? The %god-",
-        "<ce>                    forsaken ring I sent you to get?",
-        "<ce>                    Where is it? If you've lost it,",
-        "<ce>                    I'll have your rotten %ra hide!"
+        "\u003Cce\u003E                        My ring, %pcf? The %god-",
+        "\u003Cce\u003E                    forsaken ring I sent you to get?",
+        "\u003Cce\u003E                    Where is it? If you\u0027ve lost it,",
+        "\u003Cce\u003E                    I\u0027ll have your rotten %ra hide!"
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>               Oh good, oh good, the ring. Oh thank you,",
-        "<ce>                        thank you, %pcf. Here's",
-        "<ce>                  the _reward_ gold pieces I promised.",
-        "<ce>                    An expensive delivery, but truly",
-        "<ce>                           worth every piece."
+        "\u003Cce\u003E               Oh good, oh good, the ring. Oh thank you,",
+        "\u003Cce\u003E                        thank you, %pcf. Here\u0027s",
+        "\u003Cce\u003E                  the _reward_ gold pieces I promised.",
+        "\u003Cce\u003E                    An expensive delivery, but truly",
+        "\u003Cce\u003E                           worth every piece."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "The Emperor's men don't make a big production when they come to town, I hear.",
-        "<--->",
-        "They're not very flashy; the Emperor's men could be here even as we speak."
+        "The Emperor\u0027s men don\u0027t make a big production when they come to town, I hear.",
+        "\u003C---\u003E",
+        "They\u0027re not very flashy; the Emperor\u0027s men could be here even as we speak."
       ]
     },
     {
       "id": 1006,
       "lines": [
         "I hear _questgiver_ did not have a very pleasant meeting with the Imperials.",
-        "<--->",
+        "\u003C---\u003E",
         "For some reason, _questgiver_ is out of favor with the Emperor."
       ]
     },
@@ -76,7 +438,7 @@
       "id": 1007,
       "lines": [
         "_questgiver_ entertained the Imperial statesmen in great style, I understand.",
-        "<--->",
+        "\u003C---\u003E",
         "The Imperial statesmen were apparently very satisfied with their visit."
       ]
     },
@@ -84,30 +446,30 @@
       "id": 1008,
       "lines": [
         "Ah, hello, ring-bearer. What can I do for you?",
-        "<--->",
+        "\u003C---\u003E",
         "You helped keep me in good standing with the Empire. Now, what can I do for you?"
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "<ce>                    The Imperial emissaries didn't",
-        "<ce>                 notice the ring was gone, thank %god.",
-        "<ce>                 Still, you are not one of my favorite",
-        "<ce>                        people right now, %pcf."
+        "\u003Cce\u003E                    The Imperial emissaries didn\u0027t",
+        "\u003Cce\u003E                 notice the ring was gone, thank %god.",
+        "\u003Cce\u003E                 Still, you are not one of my favorite",
+        "\u003Cce\u003E                        people right now, %pcf."
       ]
     },
     {
       "id": 1010,
       "lines": [
-        "<ce>                    You must be %pcf. You're lucky",
-        "<ce>                 you made it when you did. I was about",
-        "<ce>                 to sell the ring to a very eager third",
-        "<ce>              party.  Well, if I understand correctly and",
-        "<ce>                         _questgiver_ wants the",
-        "<ce>                   ring before the Imperial statesmen",
-        "<ce>                   arrive, you better be on your way.",
-        "<ce>                      You only have a little time."
+        "\u003Cce\u003E                    You must be %pcf. You\u0027re lucky",
+        "\u003Cce\u003E                 you made it when you did. I was about",
+        "\u003Cce\u003E                 to sell the ring to a very eager third",
+        "\u003Cce\u003E              party.  Well, if I understand correctly and",
+        "\u003Cce\u003E                         _questgiver_ wants the",
+        "\u003Cce\u003E                   ring before the Imperial statesmen",
+        "\u003Cce\u003E                   arrive, you better be on your way.",
+        "\u003Cce\u003E                      You only have a little time."
       ]
     },
     {
@@ -128,171 +490,18 @@
     {
       "id": 1020,
       "lines": [
-        "<ce>                     Give me the ring. This can go",
-        "<ce>                      easy or hard. It's really up",
-        "<ce>                       to you. Either way, we get",
-        "<ce>                               the ring."
+        "\u003Cce\u003E                     Give me the ring. This can go",
+        "\u003Cce\u003E                      easy or hard. It\u0027s really up",
+        "\u003Cce\u003E                       to you. Either way, we get",
+        "\u003Cce\u003E                               the ring."
       ]
     },
     {
       "id": 1021,
       "lines": [
-        "<ce>                      Fool. Now you will die. Did",
-        "<ce>                       you really think we would",
-        "<ce>                          let a witness live?"
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 128,
-      "lines": [
-        "Item _reward_ gold"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 129,
-      "lines": [
-        "Item _item1_ gold_bar"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 130,
-      "lines": [
-        "Item _item2_ ring"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 132,
-      "lines": [
-        "Person _questgiver_ face 72 group Questor"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 133,
-      "lines": [
-        "Person _contact_ face 80 group Pawnbroker remote"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 136,
-      "lines": [
-        "Clock _1stparton_ 00:00 0 flag 17 range 1 4"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 138,
-      "lines": [
-        "Foe _F.00_ is 2 Knight"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 141,
-      "lines": [
-        "start timer _1stparton_ ",
-        "log 1015 step 0 ",
-        "get item _item1_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 145,
-      "lines": [
-        "_pcgetsgold_ task:",
-        "toting _item2_ and _questgiver_ clicked ",
-        "give pc _reward_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 150,
-      "lines": [
-        "variable _queston_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 151,
-      "lines": [
-        "variable _qgclicked_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 152,
-      "lines": [
-        "variable _npcclicked_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 153,
-      "lines": [
-        "_1stparton_ task:",
-        "make _item2_ permanent ",
-        "make _item1_ permanent ",
-        "change repute with _questgiver_ by -50 ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 159,
-      "lines": [
-        "variable _pchasitem1_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 160,
-      "lines": [
-        "_pchasitem2_ task:",
-        "toting _item1_ and _contact_ clicked ",
-        "create foe _F.00_ every 5 minutes 3 times with 35% success",
-        "get item _item2_ ",
-        "say 1010 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 166,
-      "lines": [
-        "yes task:",
-        "have _item2_ set _S.09_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 169,
-      "lines": [
-        "variable _no_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 170,
-      "lines": [
-        "_S.09_ task:",
-        "give item _item2_ to _F.00_",
-        "say 1021 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 175,
-      "lines": [
-        "_S.10_ task:",
-        "injured _F.00_ ",
-        "prompt 1020 yes yes no _no_ "
+        "\u003Cce\u003E                      Fool. Now you will die. Did",
+        "\u003Cce\u003E                       you really think we would",
+        "\u003Cce\u003E                          let a witness live?"
       ]
     }
   ]

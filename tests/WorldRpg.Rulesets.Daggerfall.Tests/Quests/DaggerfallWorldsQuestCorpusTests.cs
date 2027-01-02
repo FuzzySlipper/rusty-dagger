@@ -15,7 +15,7 @@ public sealed class DaggerfallWorldsQuestCorpusTests
     private static readonly string QuestsPackDir = Path.Combine(
         TestData.RepositoryRoot, "content", "worldrpg", "packs", "daggerfall.quests");
 
-    private static readonly string WorldsQuestsDir = Path.Combine(QuestsPackDir, "worlds-quests");
+    private static readonly string WorldsQuestsDir = Path.Combine(QuestsPackDir, DaggerfallQuestContent.RecordsFolder);
 
     private static readonly string[] ExtraActiveQuests =
     [
@@ -43,7 +43,7 @@ public sealed class DaggerfallWorldsQuestCorpusTests
             docs.Add(doc);
         }
 
-        IReadOnlyList<string> faults = DaggerfallWorldsQuestConverter.CheckAll(docs);
+        IReadOnlyList<string> faults = DaggerfallWorldsQuestBinder.CheckAll(docs);
         Assert.True(faults.Count == 0, $"QuestKind.Check / schema faults ({faults.Count}):\n" + string.Join('\n', faults.Take(20)));
     }
 

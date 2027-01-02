@@ -14,7 +14,7 @@ namespace WorldRpg.Rulesets.Daggerfall.Tests;
 public sealed class DaggerfallWorldsQuestCorpusWalkthroughTests
 {
     private static readonly string WorldsQuestsDir = Path.Combine(
-        TestData.RepositoryRoot, "content", "worldrpg", "packs", "daggerfall.quests", "worlds-quests");
+        TestData.RepositoryRoot, "content", "worldrpg", "packs", "daggerfall.quests", DaggerfallQuestContent.RecordsFolder);
 
     [Fact]
     public void All_250_live_bound_quests_pass_RustyWorlds_0_1_145_QuestKind_Check_with_zero_faults()

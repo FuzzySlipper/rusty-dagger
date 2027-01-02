@@ -1,87 +1,392 @@
 {
+  "format": "worlds-quest.v1",
   "name": "K0C01Y10",
   "displayName": "Background Information",
   "sourceFile": "K0C01Y10.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "bothdorjii",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_bothdorjii_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1011"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1011"
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon4",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon4"
+      ]
+    },
+    {
+      "name": "guardian",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_guardian_",
+      "target": "daedroth",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.01",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.01_",
+      "target": "fire_atronach",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "queston",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Background Information\u0027 (queston) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.01",
+        "s.03",
+        "s.04",
+        "s.05"
+      ],
+      "starts": [
+        "queston"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "guardian",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "bothdorjii"
+        }
+      ],
+      "opens": [
+        "s.02"
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1012
+        }
+      ],
+      "needs": "clicked-item(bothdorjii)"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "bothdorjii"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1015
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.01"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 60,
+            "maximumGroups": 1,
+            "chance": 100,
+            "send": false
+          }
+        }
+      ],
+      "needs": "item-used(bothdorjii)"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "queston"
+            },
+            {
+              "op": "and",
+              "step": "s.01"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1013
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "bothdorjii",
+            "qgiver"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "nothing"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "f.01"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1014
+        }
+      ],
+      "needs": "injured-foe(f.01)"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                           You're %pcn, yes?",
-        "<ce>                     The one who was shipwrecked?"
+        "\u003Cce\u003E                           You\u0027re %pcn, yes?",
+        "\u003Cce\u003E                     The one who was shipwrecked?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                      That's funny. You look just",
-        "<ce>                         like %pcn. Oh, well."
+        "\u003Cce\u003E                      That\u0027s funny. You look just",
+        "\u003Cce\u003E                         like %pcn. Oh, well."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>             I thought so. That storm that destroyed your",
-        "<ce>            boat was no natural winter squall, but I guess",
-        "<ce>             you suspected as much. I will gladly tell you",
-        "<ce>               what I know about it, if you will find a",
-        "<ce>              particular rare scroll for me. This is not",
-        "<ce>             the type of job I could give to the Fighters",
-        "<ce>              Guild, for the scroll is protected by some",
-        "<ce>               powerful daedric spirits and has the power",
-        "<ce>                 to summon creatures from the plane of",
-        "<ce>                     Oblivion. Go to ___mondung_,",
-        "<ce>               find the scroll, and bring it back to me",
-        "<ce>                before =queston_ days have passed and I",
-        "<ce>                  will tell you what I know about the",
-        "<ce>                  tempest that nearly destroyed you."
+        "\u003Cce\u003E             I thought so. That storm that destroyed your",
+        "\u003Cce\u003E            boat was no natural winter squall, but I guess",
+        "\u003Cce\u003E             you suspected as much. I will gladly tell you",
+        "\u003Cce\u003E               what I know about it, if you will find a",
+        "\u003Cce\u003E              particular rare scroll for me. This is not",
+        "\u003Cce\u003E             the type of job I could give to the Fighters",
+        "\u003Cce\u003E              Guild, for the scroll is protected by some",
+        "\u003Cce\u003E               powerful daedric spirits and has the power",
+        "\u003Cce\u003E                 to summon creatures from the plane of",
+        "\u003Cce\u003E                     Oblivion. Go to ___mondung_,",
+        "\u003Cce\u003E               find the scroll, and bring it back to me",
+        "\u003Cce\u003E                before =queston_ days have passed and I",
+        "\u003Cce\u003E                  will tell you what I know about the",
+        "\u003Cce\u003E                  tempest that nearly destroyed you."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                 Ah, the Bothdorjii Scroll. Very good.",
-        "<ce>                 Now, let me tell you about the storm.",
-        "<ce>                 You sailed an unmarked ship from the",
-        "<ce>                Imperial City, but your identity, your",
-        "<ce>                 mission, and your patron are known to",
-        "<ce>                   the perceptive. An unknown agent",
-        "<ce>                    convinced the Mad Witch of the",
-        "<ce>                Wrothgarian Mountains, the grandmother",
-        "<ce>                of the present king of Daggerfall, that",
-        "<ce>                 your ship carried the murderer of her",
-        "<ce>                 son, the late King Lysandus. That is",
-        "<ce>                       all that I can tell you."
+        "\u003Cce\u003E                 Ah, the Bothdorjii Scroll. Very good.",
+        "\u003Cce\u003E                 Now, let me tell you about the storm.",
+        "\u003Cce\u003E                 You sailed an unmarked ship from the",
+        "\u003Cce\u003E                Imperial City, but your identity, your",
+        "\u003Cce\u003E                 mission, and your patron are known to",
+        "\u003Cce\u003E                   the perceptive. An unknown agent",
+        "\u003Cce\u003E                    convinced the Mad Witch of the",
+        "\u003Cce\u003E                Wrothgarian Mountains, the grandmother",
+        "\u003Cce\u003E                of the present king of Daggerfall, that",
+        "\u003Cce\u003E                 your ship carried the murderer of her",
+        "\u003Cce\u003E                 son, the late King Lysandus. That is",
+        "\u003Cce\u003E                       all that I can tell you."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "I got a boil the other day ... but it healed.",
-        "<--->",
+        "\u003C---\u003E",
         "I just had a three hour conversation about the weather.",
-        "<--->",
+        "\u003C---\u003E",
         "The weather is pretty usual for this time of year.",
-        "<--->",
+        "\u003C---\u003E",
         "It seems a trifle coolish in %cn for this time of year.",
-        "<--->",
+        "\u003C---\u003E",
         "It sure is a lot warmer today than this time last year.",
-        "<--->",
+        "\u003C---\u003E",
         "My great aunt is going to a specialist across the Bay.",
-        "<--->",
-        "It's always funny what time it gets dark around here.",
-        "<--->",
+        "\u003C---\u003E",
+        "It\u0027s always funny what time it gets dark around here.",
+        "\u003C---\u003E",
         "We should erect a war statue around here.",
-        "<--->",
-        "The kids these days with their magic. %oth, I don't know.",
-        "<--->",
+        "\u003C---\u003E",
+        "The kids these days with their magic. %oth, I don\u0027t know.",
+        "\u003C---\u003E",
         "I had the weirdest dream last night.",
-        "<--->",
+        "\u003C---\u003E",
         "I heard a great joke. %jok",
-        "<--->",
-        "%jok Actually, that's a joke.",
-        "<--->",
+        "\u003C---\u003E",
+        "%jok Actually, that\u0027s a joke.",
+        "\u003C---\u003E",
         "%jok Can you explain that to me?",
-        "<--->",
+        "\u003C---\u003E",
         "The legal system in %reg has its good points and bad ones."
       ]
     },
@@ -89,31 +394,31 @@
       "id": 1006,
       "lines": [
         "I got a boil the other day ... but it healed.",
-        "<--->",
+        "\u003C---\u003E",
         "I just had a three hour conversation about the weather.",
-        "<--->",
+        "\u003C---\u003E",
         "The weather is pretty usual for this time of year.",
-        "<--->",
+        "\u003C---\u003E",
         "It seems a trifle coolish in %cn for this time of year.",
-        "<--->",
+        "\u003C---\u003E",
         "It sure is a lot warmer today than this time last year.",
-        "<--->",
+        "\u003C---\u003E",
         "My great aunt is going to a specialist across the Bay.",
-        "<--->",
-        "It's always funny what time it gets dark around here.",
-        "<--->",
+        "\u003C---\u003E",
+        "It\u0027s always funny what time it gets dark around here.",
+        "\u003C---\u003E",
         "We should erect a war statue around here.",
-        "<--->",
-        "The kids these days with their magic. %oth, I don't know.",
-        "<--->",
+        "\u003C---\u003E",
+        "The kids these days with their magic. %oth, I don\u0027t know.",
+        "\u003C---\u003E",
         "I had the weirdest dream last night.",
-        "<--->",
+        "\u003C---\u003E",
         "I heard a great joke. %jok",
-        "<--->",
-        "%jok Actually, that's a joke.",
-        "<--->",
+        "\u003C---\u003E",
+        "%jok Actually, that\u0027s a joke.",
+        "\u003C---\u003E",
         "%jok Can you explain that to me?",
-        "<--->",
+        "\u003C---\u003E",
         "The legal system in %reg has its good points and bad ones."
       ]
     },
@@ -121,7 +426,7 @@
       "id": 1007,
       "lines": [
         "The daedric stars burned bright and cold last evening.",
-        "<--->",
+        "\u003C---\u003E",
         "Dire portents of daedra in Mundus have I seen."
       ]
     },
@@ -134,9 +439,9 @@
     {
       "id": 1009,
       "lines": [
-        "<ce>                   I don't see why I should talk to",
-        "<ce>                         you at all, %pcf. You",
-        "<ce>                 didn't bring me the Bothdorjii Scroll."
+        "\u003Cce\u003E                   I don\u0027t see why I should talk to",
+        "\u003Cce\u003E                         you at all, %pcf. You",
+        "\u003Cce\u003E                 didn\u0027t bring me the Bothdorjii Scroll."
       ]
     },
     {
@@ -158,8 +463,8 @@
     {
       "id": 1011,
       "lines": [
-        "<ce>                         The Bothdorjii Scroll",
-        "<ce>                                    ",
+        "\u003Cce\u003E                         The Bothdorjii Scroll",
+        "\u003Cce\u003E                                    ",
         " Breathe candent smoke on the veil of Oblivion",
         " And force the line dispelled",
         " Awaken the sleepless, unquiet Princes",
@@ -179,147 +484,31 @@
     {
       "id": 1012,
       "lines": [
-        "<ce>                       You have found the scroll",
-        "<ce>                            _qgiver_ wants."
+        "\u003Cce\u003E                       You have found the scroll",
+        "\u003Cce\u003E                            _qgiver_ wants."
       ]
     },
     {
       "id": 1013,
       "lines": [
-        "<ce>                   You smell a brief puff of rancid",
-        "<ce>                   smoke and realize that the scroll",
-        "<ce>                         that _qgiver_ wanted",
-        "<ce>                           has disappeared."
+        "\u003Cce\u003E                   You smell a brief puff of rancid",
+        "\u003Cce\u003E                   smoke and realize that the scroll",
+        "\u003Cce\u003E                         that _qgiver_ wanted",
+        "\u003Cce\u003E                           has disappeared."
       ]
     },
     {
       "id": 1014,
       "lines": [
-        "<ce>                        You summoned me, %pcf.",
-        "<ce>                    And now you reject my embrace?"
+        "\u003Cce\u003E                        You summoned me, %pcf.",
+        "\u003Cce\u003E                    And now you reject my embrace?"
       ]
     },
     {
       "id": 1015,
       "lines": [
-        "<ce>                A burst of fire flies from the scroll,",
-        "<ce>                     creating a burning creature."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 187,
-      "lines": [
-        "Item _bothdorjii_ letter used 1011"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 190,
-      "lines": [
-        "Person _qgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 192,
-      "lines": [
-        "Place _mondung_ remote dungeon4"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 194,
-      "lines": [
-        "Clock _queston_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 196,
-      "lines": [
-        "Foe _guardian_ is Daedroth"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 197,
-      "lines": [
-        "Foe _F.01_ is Fire_atronach"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 200,
-      "lines": [
-        "place item _bothdorjii_ at _mondung_ "
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 201,
-      "lines": [
-        "start timer _queston_ ",
-        "reveal _mondung_ ",
-        "log 1010 step 0 ",
-        "place foe _guardian_ at _mondung_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 206,
-      "lines": [
-        "_queston_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 209,
-      "lines": [
-        "_S.01_ task:",
-        "clicked item _bothdorjii_ ",
-        "_bothdorjii_ used do _S.02_ ",
-        "say 1012 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 215,
-      "lines": [
-        "_S.02_ task:",
-        "say 1015",
-        "create foe _F.01_ every 1 minutes 1 times with 100% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 219,
-      "lines": [
-        "_S.03_ task:",
-        "when _queston_ and _S.01_ ",
-        "say 1013 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 223,
-      "lines": [
-        "_S.04_ task:",
-        "toting _bothdorjii_ and _qgiver_ clicked ",
-        "give pc nothing ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 228,
-      "lines": [
-        "_S.05_ task:",
-        "injured _F.01_ ",
-        "say 1014 "
+        "\u003Cce\u003E                A burst of fire flies from the scroll,",
+        "\u003Cce\u003E                     creating a burning creature."
       ]
     }
   ]

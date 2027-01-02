@@ -1,5 +1,3 @@
-using System.Globalization;
-using System.Text.RegularExpressions;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Crime;
 
@@ -17,38 +15,6 @@ internal sealed record DaggerfallQuestOfficeAction(
     int? RegentFactionId,
     string SourceFile,
     string InstanceId);
-
-internal static partial class DaggerfallQuestTaskCompiler
-{
-    private static readonly Regex ChangeRepute = Header(@"^change\s+repute\s+with\s+(?<person>[a-zA-Z0-9_.-]+)\s+by\s+(?<amount>[+-]\d+)$");
-    private static readonly Regex LegalRepute = Header(@"^legal\s+repute\s+(?<amount>[+-]?\d+)$");
-    private static readonly Regex ReputeExceeds = Header(@"^repute\s+with\s+(?<person>[a-zA-Z0-9_.-]+)\s+exceeds\s+(?<amount>\d+)\s+do\s+(?<task>[a-zA-Z0-9_.-]+)$");
-    private static readonly Regex WhenRepute = Header(@"^when\s+repute\s+with\s+(?<person>[a-zA-Z0-9_.-]+)\s+is\s+at\s+least\s+(?<amount>\d+)$");
-    private static readonly Regex SetCrime = Header(@"^setplayercrime\s+(?<crime>[a-zA-Z_]+)$");
-    private static readonly Regex DeposeOffice = Header(@"^(?:depose|exile)\s+(?<person>[a-zA-Z0-9_.-]+)$");
-    private static readonly Regex DeclareRegency = Header(@"^declare\s+regency\s+(?<person>[a-zA-Z0-9_.-]+)(?:\s+under\s+(?<regent>[a-zA-Z0-9_.-]+))?$");
-    private static readonly Regex RestoreOffice = Header(@"^restore\s+office\s+(?<person>[a-zA-Z0-9_.-]+)$");
-    private static DaggerfallQuestTaskOperation? CompileSocial(string line, int sourceLine)
-    {
-        foreach (var (pattern, kind) in new[] { (ChangeRepute, DaggerfallQuestTaskOperationKind.ChangeRepute),
-            (LegalRepute, DaggerfallQuestTaskOperationKind.LegalRepute), (ReputeExceeds, DaggerfallQuestTaskOperationKind.ReputeExceeds),
-            (WhenRepute, DaggerfallQuestTaskOperationKind.WhenRepute), (SetCrime, DaggerfallQuestTaskOperationKind.SetCrime),
-            (DeposeOffice, DaggerfallQuestTaskOperationKind.DeposeOffice), (DeclareRegency, DaggerfallQuestTaskOperationKind.DeclareRegency),
-            (RestoreOffice, DaggerfallQuestTaskOperationKind.RestoreOffice) })
-        {
-            var match = pattern.Match(line);
-            if (!match.Success) continue;
-            var targets = new List<string>();
-            if (match.Groups["person"].Success) targets.Add(Canonical(match.Groups["person"].Value));
-            if (match.Groups["regent"].Success) targets.Add(Canonical(match.Groups["regent"].Value));
-            if (match.Groups["task"].Success) targets.Add(Canonical(match.Groups["task"].Value));
-            if (match.Groups["crime"].Success) targets.Add(match.Groups["crime"].Value);
-            return new(kind, sourceLine, line, targets.ToArray(), [], null,
-                Step: match.Groups["amount"].Success ? int.Parse(match.Groups["amount"].Value, CultureInfo.InvariantCulture) : null);
-        }
-        return null;
-    }
-}
 
 internal sealed partial class DaggerfallQuestInstances
 {
@@ -71,7 +37,7 @@ internal sealed partial class DaggerfallQuestInstances
     /// <summary>Applies quest-driven office deposition, regency, or exile restoration through <see cref="DaggerfallOfficeLedger"/>.</summary>
     internal void BindOfficeActions(Func<DaggerfallQuestOfficeAction, bool> applyOfficeAction) => _applyOfficeAction = applyOfficeAction;
 
-    bool IDaggerfallQuestTaskLifecycle.SocialAction(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation)
+    private bool SocialAction(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation)
     {
         if (operation.Kind is DaggerfallQuestTaskOperationKind.DeposeOffice
             or DaggerfallQuestTaskOperationKind.DeclareRegency

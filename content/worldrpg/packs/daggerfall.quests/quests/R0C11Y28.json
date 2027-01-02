@@ -1,80 +1,1125 @@
 {
+  "format": "worlds-quest.v1",
   "name": "R0C11Y28",
   "displayName": "The Mad Slayer",
   "sourceFile": "R0C11Y28.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "i.00",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_I.00_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1011"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1011"
+      }
+    },
+    {
+      "name": "i.01",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_I.01_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1012"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1012"
+      }
+    },
+    {
+      "name": "letter31",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "letter31",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1013"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1013"
+      }
+    },
+    {
+      "name": "i.03",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_I.03_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1014"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1014"
+      }
+    },
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_reward_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "reward2",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_reward2_",
+      "target": "trinket",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "i.09",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_I.09_",
+      "target": "item",
+      "parameters": [
+        "class",
+        "15",
+        "subclass",
+        "13"
+      ],
+      "item": {
+        "artifact": false,
+        "class": 15,
+        "subclass": 13
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "contact",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_contact_",
+      "target": "librarian",
+      "parameters": [
+        "face",
+        "1",
+        "group",
+        "local",
+        "anyInfo",
+        "1027",
+        "rumors",
+        "1028"
+      ],
+      "person": {
+        "group": "Librarian",
+        "face": 1,
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "vamp",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_vamp_",
+      "target": "vampire_clan",
+      "parameters": [
+        "face",
+        "1",
+        "factiontype",
+        "local",
+        "anyInfo",
+        "1016",
+        "rumors",
+        "1017"
+      ],
+      "person": {
+        "factionType": "Vampire_Clan",
+        "face": 1,
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "widow",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_widow_",
+      "target": "resident2",
+      "parameters": [
+        "face",
+        "82",
+        "group",
+        "female",
+        "local",
+        "anyInfo",
+        "1018"
+      ],
+      "person": {
+        "group": "Resident2",
+        "face": 82,
+        "gender": "female",
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "rippername",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_rippername_",
+      "target": "group_6.0",
+      "parameters": [
+        "face",
+        "5",
+        "group",
+        "male",
+        "local"
+      ],
+      "person": {
+        "group": "Group_6.0",
+        "face": 5,
+        "gender": "male",
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "bookstore",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_bookstore_",
+      "target": "house2",
+      "placeScope": "local",
+      "sites": [
+        "house2"
+      ]
+    },
+    {
+      "name": "hookerhouse",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_hookerhouse_",
+      "target": "tavern",
+      "placeScope": "local",
+      "sites": [
+        "tavern"
+      ]
+    },
+    {
+      "name": "ripperhouse",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_ripperhouse_",
+      "target": "house1",
+      "placeScope": "local",
+      "sites": [
+        "house1"
+      ]
+    },
+    {
+      "name": "widowhouse",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_widowhouse_",
+      "target": "temple",
+      "placeScope": "local",
+      "sites": [
+        "temple"
+      ]
+    },
+    {
+      "name": "murder",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_murder_",
+      "target": "vampire",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 1800,
+      "maximumSeconds": 10800,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u00271stparton\u0027 for \u0027The Mad Slayer\u0027 is due.",
+      "starts": [
+        "2ndparton"
+      ]
+    },
+    {
+      "name": "2ndparton",
+      "counts": "hours",
+      "minimumSeconds": 1800,
+      "maximumSeconds": 21600,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": true,
+      "why": "Timed milestone \u00272ndparton\u0027 for \u0027The Mad Slayer\u0027 is due.",
+      "actions": [
+        {
+          "kind": "notify-step-came"
+        }
+      ]
+    },
+    {
+      "name": "total",
+      "counts": "hours",
+      "minimumSeconds": 259200,
+      "maximumSeconds": 259200,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 1,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Mad Slayer\u0027 (total) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.00",
+        "s.03",
+        "vampclicked",
+        "qgclicked",
+        "pcgetsgold",
+        "s.07",
+        "s.08",
+        "s.09",
+        "s.10",
+        "s.13",
+        "s.14",
+        "s.15",
+        "s.16",
+        "s.17"
+      ],
+      "starts": [
+        "total",
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "location",
+            "ripperhouse",
+            "person",
+            "rippername"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "widow"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "vamp"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1020,
+          "step": 0
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "contact",
+            "bookstore"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "vamp",
+            "hookerhouse"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "widow",
+            "widowhouse"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.00",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "murder",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1029
+        }
+      ],
+      "needs": "killed-foe(murder)"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "2ndparton"
+            },
+            {
+              "op": "and-not",
+              "step": "s.13"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "s.11"
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "i.01",
+            "bookstore"
+          ]
+        },
+        {
+          "kind": "place-item",
+          "targets": [
+            "i.00",
+            "bookstore"
+          ]
+        },
+        {
+          "kind": "place-item",
+          "targets": [
+            "letter31",
+            "bookstore"
+          ]
+        },
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "contact"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "vampclicked",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "vamp"
+        }
+      ],
+      "needs": "clicked-npc(vamp)"
+    },
+    {
+      "name": "qgclicked",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        }
+      ],
+      "needs": "clicked-npc(qgiver)"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.00"
+            },
+            {
+              "op": "and",
+              "step": "qgclicked"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.17"
+            },
+            {
+              "op": "and-not",
+              "step": "s.00"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "murder",
+            "ripperhouse"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "vampclicked"
+            },
+            {
+              "op": "and",
+              "step": "s.11"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "location",
+            "ripperhouse"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1024,
+          "step": 4
+        },
+        {
+          "kind": "say",
+          "messageId": 1026
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "hasletter"
+            },
+            {
+              "op": "and",
+              "step": "vampclicked"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "person",
+            "widow"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1023,
+          "step": 3
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "i.09"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1015
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "hasletter",
+      "atFirst": false,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Step \u0027hasletter\u0027"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "contact"
+        }
+      ],
+      "opens": [
+        "hasletter"
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "person",
+            "vamp"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1021,
+          "step": 1
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "i.03"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1010
+        }
+      ],
+      "needs": "clicked-npc(contact)"
+    },
+    {
+      "name": "s.11",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "letter31"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "person",
+            "vamp"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1022,
+          "step": 2
+        }
+      ],
+      "needs": "item-used(letter31)"
+    },
+    {
+      "name": "s.13",
+      "atFirst": false,
+      "on": [
+        "hour-changed"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "daily-from",
+          "minMinute": 360,
+          "maxMinute": 1080
+        }
+      ],
+      "needs": "daily-from"
+    },
+    {
+      "name": "s.14",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when-not",
+              "step": "s.13"
+            },
+            {
+              "op": "and-not",
+              "step": "s.00"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "murder"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 900,
+            "maximumGroups": 1,
+            "chance": 15,
+            "send": false
+          }
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.15",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "i.09",
+            "widow"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "location",
+            "ripperhouse"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1025,
+          "step": 5
+        },
+        {
+          "kind": "say",
+          "messageId": 1019
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.16",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "vampclicked"
+            },
+            {
+              "op": "and",
+              "step": "s.00"
+            }
+          ]
+        }
+      ],
+      "closes": [
+        "vampclicked"
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "reward2"
+          ],
+          "messageId": 1050
+        },
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "reward2"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.17",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.15"
+            },
+            {
+              "op": "or",
+              "step": "s.08"
+            }
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.00"
+        }
+      ]
+    },
+    {
+      "npc": "vamp",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.00"
+        }
+      ]
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>               There's a nightmare stalking the streets",
-        "<ce>                    of ___bookstore_. They're calling him the",
-        "<ce>                       ___bookstore_ Slayer, and so far no",
-        "<ce>               one can tell me if he's a man or a beast.",
-        "<ce>                  One of my finest sages, _contact_,",
-        "<ce>               is examing the bodies of the victims, but",
-        "<ce>                %g has begun getting disturbing letters",
-        "<ce>                and frankly fears for %g3 life. I need",
-        "<ce>              someone to investigate %g3 findings to see",
-        "<ce>               if %g3 fears are justified. Will you help",
-        "<ce>                    me in this, %pcf? I will offer",
-        "<ce>              you _reward_ gold pieces in return for the",
-        "<ce>                     retirement of the ___bookstore_ Slayer."
+        "\u003Cce\u003E               There\u0027s a nightmare stalking the streets",
+        "\u003Cce\u003E                    of ___bookstore_. They\u0027re calling him the",
+        "\u003Cce\u003E                       ___bookstore_ Slayer, and so far no",
+        "\u003Cce\u003E               one can tell me if he\u0027s a man or a beast.",
+        "\u003Cce\u003E                  One of my finest sages, _contact_,",
+        "\u003Cce\u003E               is examing the bodies of the victims, but",
+        "\u003Cce\u003E                %g has begun getting disturbing letters",
+        "\u003Cce\u003E                and frankly fears for %g3 life. I need",
+        "\u003Cce\u003E              someone to investigate %g3 findings to see",
+        "\u003Cce\u003E               if %g3 fears are justified. Will you help",
+        "\u003Cce\u003E                    me in this, %pcf? I will offer",
+        "\u003Cce\u003E              you _reward_ gold pieces in return for the",
+        "\u003Cce\u003E                     retirement of the ___bookstore_ Slayer."
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                 Not an uncommon response. Then I have",
-        "<ce>                 little choice, but to call on some of",
-        "<ce>                 my less-savoury contacts for help --",
-        "<ce>                   an option I was hoping to avoid."
+        "\u003Cce\u003E                 Not an uncommon response. Then I have",
+        "\u003Cce\u003E                 little choice, but to call on some of",
+        "\u003Cce\u003E                 my less-savoury contacts for help --",
+        "\u003Cce\u003E                   an option I was hoping to avoid."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                      Thank %god for that, anyway.",
-        "<ce>                    The people of %reg are becoming",
-        "<ce>               anxious about the lack of progress in the",
-        "<ce>                official investigations. I fear that we",
-        "<ce>                will have a mob situation soon, perhaps",
-        "<ce>                  in =total_ days or less. _contact_",
-        "<ce>                       works out of _bookstore_,",
-        "<ce>                 and I told %g2 I'd be sending someone",
-        "<ce>                  there soon. Watch out for yourself,",
-        "<ce>                     %pcf. Until this situation is",
-        "<ce>                    resolved, remember that the ___bookstore_",
-        "<ce>                          night has a knife."
+        "\u003Cce\u003E                      Thank %god for that, anyway.",
+        "\u003Cce\u003E                    The people of %reg are becoming",
+        "\u003Cce\u003E               anxious about the lack of progress in the",
+        "\u003Cce\u003E                official investigations. I fear that we",
+        "\u003Cce\u003E                will have a mob situation soon, perhaps",
+        "\u003Cce\u003E                  in =total_ days or less. _contact_",
+        "\u003Cce\u003E                       works out of _bookstore_,",
+        "\u003Cce\u003E                 and I told %g2 I\u0027d be sending someone",
+        "\u003Cce\u003E                  there soon. Watch out for yourself,",
+        "\u003Cce\u003E                     %pcf. Until this situation is",
+        "\u003Cce\u003E                    resolved, remember that the ___bookstore_",
+        "\u003Cce\u003E                          night has a knife."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>                        The ___bookstore_ Slayer is still",
-        "<ce>                at large. I have no time for chatting,",
-        "<ce>                            nor should you."
+        "\u003Cce\u003E                        The ___bookstore_ Slayer is still",
+        "\u003Cce\u003E                at large. I have no time for chatting,",
+        "\u003Cce\u003E                            nor should you."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                     %reg is at peace again, %pcf,",
-        "<ce>          thanks to you. Here is the _reward_ gold I promised",
-        "<ce>             -- gladly will I give it for the end of that",
-        "<ce>              maniac and your discretion in this matter.",
-        "<ce>                    %god truly blessed us when you",
-        "<ce>                             came to %reg."
+        "\u003Cce\u003E                     %reg is at peace again, %pcf,",
+        "\u003Cce\u003E          thanks to you. Here is the _reward_ gold I promised",
+        "\u003Cce\u003E             -- gladly will I give it for the end of that",
+        "\u003Cce\u003E              maniac and your discretion in this matter.",
+        "\u003Cce\u003E                    %god truly blessed us when you",
+        "\u003Cce\u003E                             came to %reg."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "It isn't safe to walk the streets of ___bookstore_ anymore. Not with the ___bookstore_ Slayer.",
-        "<--->",
-        "I hear the Slayer isn't a man at all, but a daedra come to punish us all.",
-        "<--->",
+        "It isn\u0027t safe to walk the streets of ___bookstore_ anymore. Not with the ___bookstore_ Slayer.",
+        "\u003C---\u003E",
+        "I hear the Slayer isn\u0027t a man at all, but a daedra come to punish us all.",
+        "\u003C---\u003E",
         "The last victim of the ___bookstore_ Slayer was found scattered in pieces over ___bookstore_.",
-        "<--->",
+        "\u003C---\u003E",
         "Some folks are wondering if the Slayer might be a vampire or a werewolf."
       ]
     },
@@ -82,24 +1127,24 @@
       "id": 1006,
       "lines": [
         "The killings stopped without us needing a mob. Guess the Slayer moved on.",
-        "<--->",
-        "_qgiver_'s just lucky the ___bookstore_ Slayer decided to move on. Panic was setting in.",
-        "<--->",
-        "_qgiver_ is still anxious. You'd think the Slayer's absence would relieve %g2.",
-        "<--->",
+        "\u003C---\u003E",
+        "_qgiver_\u0027s just lucky the ___bookstore_ Slayer decided to move on. Panic was setting in.",
+        "\u003C---\u003E",
+        "_qgiver_ is still anxious. You\u0027d think the Slayer\u0027s absence would relieve %g2.",
+        "\u003C---\u003E",
         "The ___bookstore_ Slayer disappeared just as suddenly as he came to ___bookstore_.",
-        "<--->",
-        "Some say the Slayer's still here, waiting for the stars to be right again."
+        "\u003C---\u003E",
+        "Some say the Slayer\u0027s still here, waiting for the stars to be right again."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "I'm still afraid to be out in ___bookstore_ alone, even with the Slayer supposedly dead.",
-        "<--->",
+        "I\u0027m still afraid to be out in ___bookstore_ alone, even with the Slayer supposedly dead.",
+        "\u003C---\u003E",
         "Guess the ___bookstore_ Slayer was just some poor lunatic. Nothing romantic to him at all.",
-        "<--->",
-        "The newest rumor is that the ___bookstore_ Slayer wasn't a vampire, but thought he was."
+        "\u003C---\u003E",
+        "The newest rumor is that the ___bookstore_ Slayer wasn\u0027t a vampire, but thought he was."
       ]
     },
     {
@@ -111,32 +1156,32 @@
     {
       "id": 1009,
       "lines": [
-        "<ce>                    You failed me in the ___bookstore_ Slayer",
-        "<ce>                         affair, %pcf. I don't",
-        "<ce>                  see any reason to believe you won't",
-        "<ce>                            fail me again."
+        "\u003Cce\u003E                    You failed me in the ___bookstore_ Slayer",
+        "\u003Cce\u003E                         affair, %pcf. I don\u0027t",
+        "\u003Cce\u003E                  see any reason to believe you won\u0027t",
+        "\u003Cce\u003E                            fail me again."
       ]
     },
     {
       "id": 1010,
       "lines": [
-        "<ce>                        Ah, %pcf, my dear %ra,",
-        "<ce>                I am very glad you've arrived. You have",
-        "<ce>              doubtless been told that I've become a bit",
-        "<ce>               of a hermit ever since I began receiving",
-        "<ce>                those letters threatening my life if I",
-        "<ce>               did not abandon my investigations. Well,",
-        "<ce>               now I have an old colleague in town with",
-        "<ce>                whose assistance I may be able to solve",
-        "<ce>               these murders. I would like you to bring",
-        "<ce>                       these notes to a _vamp_,",
-        "<ce>                       a =vamp_ you will find at",
-        "<ce>                      _hookerhouse_. If anything",
-        "<ce>               should happen to me, I want someone to be",
-        "<ce>              able to continue on in the investigations.",
-        "<ce>                        That will be _vamp_ and",
-        "<ce>                   you, %pcf. So don't get yourself",
-        "<ce>                           killed out there."
+        "\u003Cce\u003E                        Ah, %pcf, my dear %ra,",
+        "\u003Cce\u003E                I am very glad you\u0027ve arrived. You have",
+        "\u003Cce\u003E              doubtless been told that I\u0027ve become a bit",
+        "\u003Cce\u003E               of a hermit ever since I began receiving",
+        "\u003Cce\u003E                those letters threatening my life if I",
+        "\u003Cce\u003E               did not abandon my investigations. Well,",
+        "\u003Cce\u003E               now I have an old colleague in town with",
+        "\u003Cce\u003E                whose assistance I may be able to solve",
+        "\u003Cce\u003E               these murders. I would like you to bring",
+        "\u003Cce\u003E                       these notes to a _vamp_,",
+        "\u003Cce\u003E                       a =vamp_ you will find at",
+        "\u003Cce\u003E                      _hookerhouse_. If anything",
+        "\u003Cce\u003E               should happen to me, I want someone to be",
+        "\u003Cce\u003E              able to continue on in the investigations.",
+        "\u003Cce\u003E                        That will be _vamp_ and",
+        "\u003Cce\u003E                   you, %pcf. So don\u0027t get yourself",
+        "\u003Cce\u003E                           killed out there."
       ]
     },
     {
@@ -144,7 +1189,7 @@
       "lines": [
         "_contact_,",
         " ",
-        " Terminate your investigations of the %reg Slayer's",
+        " Terminate your investigations of the %reg Slayer\u0027s",
         " victims if you value your life. You are moving",
         " blindly into an inferno.",
         " ",
@@ -152,7 +1197,7 @@
         " studies are finished. Consider this a",
         " serious warning.",
         " ",
-        "<ce>                             A Well-Wisher"
+        "\u003Cce\u003E                             A Well-Wisher"
       ]
     },
     {
@@ -167,7 +1212,7 @@
         " demonstrate our power to stop you, for we will",
         " act but once.",
         " ",
-        "<ce>                             A Well-Wisher"
+        "\u003Cce\u003E                             A Well-Wisher"
       ]
     },
     {
@@ -191,9 +1236,9 @@
         " case I look forward to receiving your",
         " courier and note.",
         " ",
-        "<ce>                         Yours in admiration,",
+        "\u003Cce\u003E                         Yours in admiration,",
         " ",
-        "<ce>                                _vamp_"
+        "\u003Cce\u003E                                _vamp_"
       ]
     },
     {
@@ -203,7 +1248,7 @@
         " ",
         " Throat torn out, apparently",
         " with violent force (Slayer a",
-        " madman? Check into Lobornus'",
+        " madman? Check into Lobornus\u0027",
         " work with criminally insane in Agryn",
         " Prison). Death instantaneous,",
         " no sign of struggle (Slayer knew",
@@ -219,10 +1264,10 @@
         " Subject shows similar pathology to",
         " female victim. Throat torn out violently,",
         " bruises on upper arms as if gripped by",
-        " extremely strong man (Slayer's insanity",
+        " extremely strong man (Slayer\u0027s insanity",
         " produces superhuman strength? Note to self:",
         " write to Lobornus for research notes from",
-        " interesting case he reported at last year's",
+        " interesting case he reported at last year\u0027s",
         " Conclave). Bruising indicates some time",
         " between attack and death? (Could be unrelated",
         " to attack? Check on background of victim)."
@@ -231,30 +1276,30 @@
     {
       "id": 1015,
       "lines": [
-        "<ce>                    So, for all the days _contact_",
-        "<ce>                has spent with those flyblown cadavers",
-        "<ce>                         all %g comes up with",
-        "<ce>                     is this. %god, with this as a",
-        "<ce>                      start, _contact_ won't get",
-        "<ce>                an intimation of the Slayer's identity",
-        "<ce>                     for weeks yet. Listen, %pcf,",
-        "<ce>                     if you want to help _qgiver_,",
-        "<ce>                   take this flower over to _widow_",
-        "<ce>                        in _widowhouse_ -- %g3",
-        "<ce>                        brother was %mn, one of",
-        "<ce>                  the Slayer's victims. This may seem",
-        "<ce>                 like a trivial sentimentality, but it",
-        "<ce>                 will bring you closer to finding the",
-        "<ce>                        ___bookstore_ Slayer than any of",
-        "<ce>                        _contact_'s scientific",
-        "<ce>                      catalyses. Trust me, %pcf."
+        "\u003Cce\u003E                    So, for all the days _contact_",
+        "\u003Cce\u003E                has spent with those flyblown cadavers",
+        "\u003Cce\u003E                         all %g comes up with",
+        "\u003Cce\u003E                     is this. %god, with this as a",
+        "\u003Cce\u003E                      start, _contact_ won\u0027t get",
+        "\u003Cce\u003E                an intimation of the Slayer\u0027s identity",
+        "\u003Cce\u003E                     for weeks yet. Listen, %pcf,",
+        "\u003Cce\u003E                     if you want to help _qgiver_,",
+        "\u003Cce\u003E                   take this flower over to _widow_",
+        "\u003Cce\u003E                        in _widowhouse_ -- %g3",
+        "\u003Cce\u003E                        brother was %mn, one of",
+        "\u003Cce\u003E                  the Slayer\u0027s victims. This may seem",
+        "\u003Cce\u003E                 like a trivial sentimentality, but it",
+        "\u003Cce\u003E                 will bring you closer to finding the",
+        "\u003Cce\u003E                        ___bookstore_ Slayer than any of",
+        "\u003Cce\u003E                        _contact_\u0027s scientific",
+        "\u003Cce\u003E                      catalyses. Trust me, %pcf."
       ]
     },
     {
       "id": 1016,
       "lines": [
         "_vamp_ is the =vamp_ I met over at _hookerhouse_. Nice enough, but spooky.",
-        "<--->",
+        "\u003C---\u003E",
         "_vamp_ is the name of the =vamp_ staying over at _hookerhouse_."
       ]
     },
@@ -262,7 +1307,7 @@
       "id": 1017,
       "lines": [
         "_vamp_ is one of the %vcn, sent to ___bookstore_ to eliminate the mad Slayer.",
-        "<--->",
+        "\u003C---\u003E",
         "_vamp_ is a %vcn vampire here to stop the risk to %g3 security, the Slayer."
       ]
     },
@@ -270,31 +1315,31 @@
       "id": 1018,
       "lines": [
         "Poor _widow_ stays at _widowhouse_ ever since the Slayer got %g3 brother.",
-        "<--->",
-        "The %reg Slayer killed _widow_'s brother, and now %g never leaves _widowhouse_."
+        "\u003C---\u003E",
+        "The %reg Slayer killed _widow_\u0027s brother, and now %g never leaves _widowhouse_."
       ]
     },
     {
       "id": 1019,
       "lines": [
-        "<ce>               A red poppy? Oh, you must be my brother's",
-        "<ce>                    friend, _rippername_, yes? I do",
-        "<ce>             appreciate the comforting note you sent after",
-        "<ce>             his death. He didn't have very many friends,",
-        "<ce>            and, to tell the truth, he had never mentioned",
-        "<ce>             your name. But I certainly thank you for the",
-        "<ce>              lovely flowers and the invitation to visit",
-        "<ce>                         you at _ripperhouse_.",
-        "<ce>              I've always admired that place, and I would",
-        "<ce>                     like to see the inside of it.",
-        "<ce>                                    ",
-        "<ce>                  What, you're not _rippername_? Oh,",
-        "<ce>              I'm so sorry. Please forgive me, I haven't",
-        "<ce>              been myself since my brother... No, I don't",
-        "<ce>             think I have information that might help you",
-        "<ce>              find that murdering devil. You know I would",
-        "<ce>              help you if I could. But you will find the",
-        "<ce>               fiend that killed my brother, won't you?"
+        "\u003Cce\u003E               A red poppy? Oh, you must be my brother\u0027s",
+        "\u003Cce\u003E                    friend, _rippername_, yes? I do",
+        "\u003Cce\u003E             appreciate the comforting note you sent after",
+        "\u003Cce\u003E             his death. He didn\u0027t have very many friends,",
+        "\u003Cce\u003E            and, to tell the truth, he had never mentioned",
+        "\u003Cce\u003E             your name. But I certainly thank you for the",
+        "\u003Cce\u003E              lovely flowers and the invitation to visit",
+        "\u003Cce\u003E                         you at _ripperhouse_.",
+        "\u003Cce\u003E              I\u0027ve always admired that place, and I would",
+        "\u003Cce\u003E                     like to see the inside of it.",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                  What, you\u0027re not _rippername_? Oh,",
+        "\u003Cce\u003E              I\u0027m so sorry. Please forgive me, I haven\u0027t",
+        "\u003Cce\u003E              been myself since my brother... No, I don\u0027t",
+        "\u003Cce\u003E             think I have information that might help you",
+        "\u003Cce\u003E              find that murdering devil. You know I would",
+        "\u003Cce\u003E              help you if I could. But you will find the",
+        "\u003Cce\u003E               fiend that killed my brother, won\u0027t you?"
       ]
     },
     {
@@ -307,7 +1352,7 @@
         " before the murders inflame the populace",
         " to riot. _qgiver_ has a scientist",
         " who has been examining the bodies of the",
-        " Slayer's victims and has recently",
+        " Slayer\u0027s victims and has recently",
         " begun getting death threats, apparently",
         " from the Slayer. _contact_ is",
         " the name of this scientist, and %g",
@@ -329,7 +1374,7 @@
       "lines": [
         "%qdat:",
         " I got to _bookstore_ too late.",
-        " Apparently, _contact_'s death",
+        " Apparently, _contact_\u0027s death",
         " threats were very real. Among the letters",
         " I found was one from a colleague interested in",
         " meeting with _contact_, someone",
@@ -343,13 +1388,13 @@
         "%qdat:",
         " I met with _vamp_ who seems",
         " less than impressed with %g3",
-        " colleague _contact_'s work",
+        " colleague _contact_\u0027s work",
         " on the %reg Slayer victims.",
         " _vamp_ told me to bring",
         " a red poppy to someone named",
         " _widow_ whose brother",
         " was killed by the Slayer. I have some",
-        " suspicions, but I won't know for sure",
+        " suspicions, but I won\u0027t know for sure",
         " until I go to _widowhouse_",
         " where _widow_ lives."
       ]
@@ -358,14 +1403,14 @@
       "id": 1024,
       "lines": [
         "%qdat:",
-        " The late _contact_'s colleague",
+        " The late _contact_\u0027s colleague",
         " and murderer are one and the same person.",
         " _vamp_ is a vampire, but professes",
         " not to be the Slayer. If I kill the person",
         " %g says is the %reg Slayer, _rippername_",
         " of _ripperhouse_, _vamp_",
         " has promised me a reward, apparently",
-        " in addition to the reward I'd get",
+        " in addition to the reward I\u0027d get",
         " from _qgiver_."
       ]
     },
@@ -386,421 +1431,59 @@
     {
       "id": 1026,
       "lines": [
-        "<ce>                 Which letter brought you to me, %pcn?",
-        "<ce>             You are probably aware that I wrote them all.",
-        "<ce>                      After _contact_ refused to",
-        "<ce>           listen to my polite warnings about investigating",
-        "<ce>            matters beyond mortal understanding, I invited",
-        "<ce>             %g2 here as %g3 friend. I knew %g2, you see,",
-        "<ce>             years ago, before I became a vampire. We met,",
-        "<ce>                      went back to _bookstore_ to",
-        "<ce>              see the bodies, and there I slew %g2. Quite",
-        "<ce>             painlessly. I could tell %g would never have",
-        "<ce>              halted his studies. More than that I cannot",
-        "<ce>               say, except that the Slayer is a vampire",
-        "<ce>               like myself, but mad from the blessing of",
-        "<ce>                      immortality. _rippername_,",
-        "<ce>             that's the Slayer's real name and %g lives at",
-        "<ce>                    _ripperhouse_. If you go there",
-        "<ce>            and slay %g2, I will reward you. If you intend",
-        "<ce>                     to continue with _contact_'s",
-        "<ce>              studies, I will have no choice but to kill",
-        "<ce>                 you as well. That is my simple offer."
+        "\u003Cce\u003E                 Which letter brought you to me, %pcn?",
+        "\u003Cce\u003E             You are probably aware that I wrote them all.",
+        "\u003Cce\u003E                      After _contact_ refused to",
+        "\u003Cce\u003E           listen to my polite warnings about investigating",
+        "\u003Cce\u003E            matters beyond mortal understanding, I invited",
+        "\u003Cce\u003E             %g2 here as %g3 friend. I knew %g2, you see,",
+        "\u003Cce\u003E             years ago, before I became a vampire. We met,",
+        "\u003Cce\u003E                      went back to _bookstore_ to",
+        "\u003Cce\u003E              see the bodies, and there I slew %g2. Quite",
+        "\u003Cce\u003E             painlessly. I could tell %g would never have",
+        "\u003Cce\u003E              halted his studies. More than that I cannot",
+        "\u003Cce\u003E               say, except that the Slayer is a vampire",
+        "\u003Cce\u003E               like myself, but mad from the blessing of",
+        "\u003Cce\u003E                      immortality. _rippername_,",
+        "\u003Cce\u003E             that\u0027s the Slayer\u0027s real name and %g lives at",
+        "\u003Cce\u003E                    _ripperhouse_. If you go there",
+        "\u003Cce\u003E            and slay %g2, I will reward you. If you intend",
+        "\u003Cce\u003E                     to continue with _contact_\u0027s",
+        "\u003Cce\u003E              studies, I will have no choice but to kill",
+        "\u003Cce\u003E                 you as well. That is my simple offer."
       ]
     },
     {
       "id": 1027,
       "lines": [
         "_contact_ is quite a learned scientist over in _bookstore_, %di of here.",
-        "<--->",
+        "\u003C---\u003E",
         "_contact_ is a =contact_ who works out of _bookstore_."
       ]
     },
     {
       "id": 1028,
       "lines": [
-        "_contact_ is dissecting the Slayer's victims and someone doesn't like that.",
-        "<--->",
-        "_contact_'s a scientist at _bookstore_, who has been getting threat letters."
+        "_contact_ is dissecting the Slayer\u0027s victims and someone doesn\u0027t like that.",
+        "\u003C---\u003E",
+        "_contact_\u0027s a scientist at _bookstore_, who has been getting threat letters."
       ]
     },
     {
       "id": 1029,
       "lines": [
-        "<ce>  The Mad Slayer is no more."
+        "\u003Cce\u003E  The Mad Slayer is no more."
       ]
     },
     {
       "id": 1050,
       "lines": [
-        "<ce>                   By killing _rippername_, you have",
-        "<ce>                 aided both %reg and myself. For this,",
-        "<ce>                  I give you a _reward2_. Perhaps we",
-        "<ce>                     may meet again one day, %pcn.",
-        "<ce>                  You have intrigued me in our brief",
-        "<ce>              acquaintance. May the night keep you safe."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 393,
-      "lines": [
-        "Item _I.00_ letter used 1011"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 394,
-      "lines": [
-        "Item _I.01_ letter used 1012"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 395,
-      "lines": [
-        "Item letter31 letter used 1013"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 396,
-      "lines": [
-        "Item _I.03_ letter used 1014"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 398,
-      "lines": [
-        "Item _reward_ gold"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 399,
-      "lines": [
-        "Item _reward2_ trinket"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 401,
-      "lines": [
-        "Item _I.09_ item class 15 subclass 13"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 403,
-      "lines": [
-        "Person _qgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 404,
-      "lines": [
-        "Person _contact_ face 1 group Librarian local anyInfo 1027 rumors 1028"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 405,
-      "lines": [
-        "Person _vamp_ face 1 factiontype Vampire_Clan local anyInfo 1016 rumors 1017"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 406,
-      "lines": [
-        "Person _widow_ face 82 group Resident2 female local anyInfo 1018"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 407,
-      "lines": [
-        "Person _rippername_ face 5 group Group_6.0 male local"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 409,
-      "lines": [
-        "Place _bookstore_ local house2"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 410,
-      "lines": [
-        "Place _hookerhouse_ local tavern"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 411,
-      "lines": [
-        "Place _ripperhouse_ local house1"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 412,
-      "lines": [
-        "Place _widowhouse_ local temple"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 414,
-      "lines": [
-        "Clock _1stparton_ 00:30 03:00"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 415,
-      "lines": [
-        "Clock _2ndparton_ 00:30 06:00"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 416,
-      "lines": [
-        "Clock _total_ 3.00:00 0 flag 1 range 0 1"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 418,
-      "lines": [
-        "Foe _murder_ is Vampire"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 422,
-      "lines": [
-        "dialog link for location _ripperhouse_ person _rippername_ ",
-        "dialog link for person _widow_ ",
-        "dialog link for person _vamp_ ",
-        "start timer _total_ ",
-        "start timer _1stparton_ ",
-        "log 1020 step 0 ",
-        "place npc _contact_ at _bookstore_ ",
-        "place npc _vamp_ at _hookerhouse_ ",
-        "place npc _widow_ at _widowhouse_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 436,
-      "lines": [
-        "_S.00_ task:",
-        "killed 1 _murder_ ",
-        "say 1029"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 440,
-      "lines": [
-        "_1stparton_ task:",
-        "start timer _2ndparton_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 443,
-      "lines": [
-        "variable _2ndparton_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 444,
-      "lines": [
-        "_S.03_ task:",
-        "when _2ndparton_ and not _S.13_ ",
-        "letter31 used do _S.11_ ",
-        "place item _I.01_ at _bookstore_ ",
-        "place item _I.00_ at _bookstore_ ",
-        "place item letter31 at _bookstore_ ",
-        "hide npc _contact_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 453,
-      "lines": [
-        "_vampclicked_ task:",
-        "clicked npc _vamp_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 456,
-      "lines": [
-        "_qgclicked_ task:",
-        "clicked npc _qgiver_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 459,
-      "lines": [
-        "_qgclearclick_ task:",
-        "when not _S.00_ and _qgclicked_ ",
-        "clear _qgclicked_ _qgclearclick_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 463,
-      "lines": [
-        "_pcgetsgold_ task:",
-        "when _S.00_ and _qgclicked_ ",
-        "give pc _reward_ ",
-        "unset _qgclicked_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 473,
-      "lines": [
-        "_S.07_ task:",
-        "when _S.17_ and not _S.00_ ",
-        "place foe _murder_ at _ripperhouse_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 477,
-      "lines": [
-        "_S.08_ task:",
-        "when _vampclicked_ and _S.11_ ",
-        "add dialog for location _ripperhouse_ ",
-        "log 1024 step 4 ",
-        "say 1026 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 483,
-      "lines": [
-        "_S.09_ task:",
-        "when _hasletter_ and _vampclicked_",
-        "add dialog for person _widow_ ",
-        "log 1023 step 3 ",
-        "get item _I.09_ ",
-        "say 1015 "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 490,
-      "lines": [
-        "variable _hasletter_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 491,
-      "lines": [
-        "_S.10_ task:",
-        "clicked npc _contact_ ",
-        "add dialog for person _vamp_ ",
-        "log 1021 step 1 ",
-        "get item _I.03_",
-        "setvar _hasletter_",
-        "say 1010"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 499,
-      "lines": [
-        "_vampclearclick_ task:",
-        "when _vampclicked_ and not _S.00_",
-        "clear _vampclicked_ _vampclearclick_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 503,
-      "lines": [
-        "_S.11_ task:",
-        "add dialog for person _vamp_ ",
-        "log 1022 step 2 "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 507,
-      "lines": [
-        "variable _S.12_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 508,
-      "lines": [
-        "_S.13_ task:",
-        "daily from 06:00 to 18:00 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 511,
-      "lines": [
-        "_S.14_ task:",
-        "when not _S.13_ and not _S.00_ ",
-        "create foe _murder_ every 15 minutes 1 times with 15% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 515,
-      "lines": [
-        "_S.15_ task:",
-        "toting _I.09_ and _widow_ clicked ",
-        "add dialog for location _ripperhouse_ ",
-        "log 1025 step 5 ",
-        "say 1019 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 521,
-      "lines": [
-        "_S.16_ task:",
-        "when _vampclicked_ and _S.00_ ",
-        "get item _reward2_ saying 1050 ",
-        "make _reward2_ permanent ",
-        "unset _vampclicked_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 527,
-      "lines": [
-        "_S.17_ task:",
-        "when _S.15_ or _S.08_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 530,
-      "lines": [
-        "_total_ task:",
-        "end quest "
+        "\u003Cce\u003E                   By killing _rippername_, you have",
+        "\u003Cce\u003E                 aided both %reg and myself. For this,",
+        "\u003Cce\u003E                  I give you a _reward2_. Perhaps we",
+        "\u003Cce\u003E                     may meet again one day, %pcn.",
+        "\u003Cce\u003E                  You have intrigued me in our brief",
+        "\u003Cce\u003E              acquaintance. May the night keep you safe."
       ]
     }
   ]

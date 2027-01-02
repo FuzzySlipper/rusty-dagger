@@ -228,7 +228,7 @@ public sealed class DaggerfallRuleset : ISaveableGameRuleset, IInstalledContentR
             // without one would leave the player's hands unpresented.
             if (inputs.ClassicPresentation.Viewmodel is null || inputs.ClassicPresentation.UnarmedVisual is null)
                 throw new InvalidOperationException("The base payload publishes no classic viewmodel selection for the session.");
-            DaggerfallQuestAdmission quests = DaggerfallQuestContent.Admit(definitions.QuestSources, new DaggerfallQuestLanguage());
+            DaggerfallQuestAdmission quests = DaggerfallQuestContent.Admit(definitions.QuestSources, DaggerfallWorldsQuestBinder.ValidateAndCheck);
             // The authored new-game definition names the quests a new game starts, so a bundle that does
             // not carry one is refused by name rather than starting a game silently without it.
             string[] missingNewGameQuests = [.. definitions.NewGame.Quests.Where(file => !definitions.QuestSources.Quests.ContainsKey(file))];

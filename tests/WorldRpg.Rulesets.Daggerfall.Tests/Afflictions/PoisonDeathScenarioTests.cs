@@ -97,9 +97,10 @@ public sealed class PoisonDeathScenarioTests
         DaggerfallQuestResourceState foe = Assert.Single(quests.Capture().Instances).Resources.Single(value => value.Symbol == "enemy");
         Assert.Equal([PoisoningFixture.SiteActor], foe.DefeatedFoeIds);
         Assert.False(foe.FoeInjured);
-        Assert.False(quests.Capture().Instances.Single().Tasks.Single(task => task.Symbol == "dead").IsSet);
+        string worldsName = quests.Capture().Instances.Single().WorldsQuestName!;
+        Assert.False(quests.WorldsQuests.Of(worldsName)!.Has("dead"));
         quests.Advance(new DaggerfallVariableStore(definitions.QuestSources.Tables.Globals.Lookup), DaggerfallCalendar.Start);
-        Assert.True(quests.Capture().Instances.Single().Tasks.Single(task => task.Symbol == "dead").IsSet);
+        Assert.True(quests.WorldsQuests.Of(worldsName)!.Has("dead"));
     }
 
     private static void ActorDied(IReadOnlyList<IProductFact> delivered, out ActorDiedFact died)

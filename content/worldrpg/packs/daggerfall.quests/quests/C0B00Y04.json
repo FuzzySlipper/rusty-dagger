@@ -1,72 +1,311 @@
 {
+  "format": "worlds-quest.v1",
   "name": "C0B00Y04",
   "displayName": "The Insane Priest",
   "sourceFile": "C0B00Y04.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "priest",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_priest_",
+      "target": "monk",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "queston",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Insane Priest\u0027 (queston) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "bonk",
+        "cick",
+        "success"
+      ],
+      "starts": [
+        "queston"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "priest",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "bonk",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "priest"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1011
+        },
+        {
+          "kind": "add-face",
+          "targets": [
+            "priest",
+            "foe"
+          ]
+        },
+        {
+          "kind": "remove-foe",
+          "targets": [
+            "priest"
+          ]
+        }
+      ],
+      "needs": "injured-foe(priest)"
+    },
+    {
+      "name": "cick",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "bonk"
+            },
+            {
+              "op": "and",
+              "step": "queston"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1012
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "success",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "bonk"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "nothing"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "bonk"
+        }
+      ]
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                        __qgiver_ often delves",
-        "<ce>                 into mysteries of cosmic proportions,",
-        "<ce>                  and occasionally we misjudge one of",
-        "<ce>                 our priests' suppleness of sanity in",
-        "<ce>                 the face of eternity. In other words,",
-        "<ce>                  one of our priests has gone off his",
-        "<ce>                    nut. Will you help us bring the",
-        "<ce>                       lunatic back to __qgiver_?",
-        "                                     <--->",
-        "<ce>                         Old =priest_ is on a",
-        "<ce>                    rampage again. Could be that %g",
-        "<ce>                        got into __qgiver_ wine",
-        "<ce>                   cellars again. Regardless, are you",
-        "<ce>                    available to help bring the old",
-        "<ce>                            loony back home?"
+        "\u003Cce\u003E                        __qgiver_ often delves",
+        "\u003Cce\u003E                 into mysteries of cosmic proportions,",
+        "\u003Cce\u003E                  and occasionally we misjudge one of",
+        "\u003Cce\u003E                 our priests\u0027 suppleness of sanity in",
+        "\u003Cce\u003E                 the face of eternity. In other words,",
+        "\u003Cce\u003E                  one of our priests has gone off his",
+        "\u003Cce\u003E                    nut. Will you help us bring the",
+        "\u003Cce\u003E                       lunatic back to __qgiver_?",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                         Old =priest_ is on a",
+        "\u003Cce\u003E                    rampage again. Could be that %g",
+        "\u003Cce\u003E                        got into __qgiver_ wine",
+        "\u003Cce\u003E                   cellars again. Regardless, are you",
+        "\u003Cce\u003E                    available to help bring the old",
+        "\u003Cce\u003E                            loony back home?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                        %oth, I hope that when",
-        "<ce>                     you lose your mind, someone is",
-        "<ce>                      kind enough to come to your",
-        "<ce>                             rescue, %pct."
+        "\u003Cce\u003E                        %oth, I hope that when",
+        "\u003Cce\u003E                     you lose your mind, someone is",
+        "\u003Cce\u003E                      kind enough to come to your",
+        "\u003Cce\u003E                             rescue, %pct."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                     Good of you, %pct. Now then,",
-        "<ce>                       =priest_ has run off to a",
-        "<ce>                     place called ___mondung_. Try",
-        "<ce>                 not to hurt the poor maniac too much.",
-        "<ce>                         =priest_ doesn't know",
-        "<ce>                  what %g's doing right now. Just give",
-        "<ce>                   %g2 a little knock on the head and",
-        "<ce>                bring %g2 back here. I'll wait =queston_",
-        "<ce>                       days for you. Be careful."
+        "\u003Cce\u003E                     Good of you, %pct. Now then,",
+        "\u003Cce\u003E                       =priest_ has run off to a",
+        "\u003Cce\u003E                     place called ___mondung_. Try",
+        "\u003Cce\u003E                 not to hurt the poor maniac too much.",
+        "\u003Cce\u003E                         =priest_ doesn\u0027t know",
+        "\u003Cce\u003E                  what %g\u0027s doing right now. Just give",
+        "\u003Cce\u003E                   %g2 a little knock on the head and",
+        "\u003Cce\u003E                bring %g2 back here. I\u0027ll wait =queston_",
+        "\u003Cce\u003E                       days for you. Be careful."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                     Good to see you again, %pct.",
-        "<ce>                      Don't worry about =priest_.",
-        "<ce>                      We'll take good care of %g2."
+        "\u003Cce\u003E                     Good to see you again, %pct.",
+        "\u003Cce\u003E                      Don\u0027t worry about =priest_.",
+        "\u003Cce\u003E                      We\u0027ll take good care of %g2."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "That lunatic =priest_ is holed up in ___mondung_. Only an idiot would go there.",
-        "<--->",
-        "___mondung_ is a dangerous place for sane people. _priest_ won't last long."
+        "\u003C---\u003E",
+        "___mondung_ is a dangerous place for sane people. _priest_ won\u0027t last long."
       ]
     },
     {
       "id": 1006,
       "lines": [
         "Apparently, =priest_ is never coming back home.",
-        "<--->",
+        "\u003C---\u003E",
         "=priest_ is still out of %g3 mind, wandering about ___mondung_."
       ]
     },
@@ -74,7 +313,7 @@
       "id": 1007,
       "lines": [
         "A %ra rescued that crazy =priest_. Whether %g3 sanity was saved is a question.",
-        "<--->",
+        "\u003C---\u003E",
         "=priest_ is either very holy, very drunk, or very mad. Or possibly all three."
       ]
     },
@@ -108,130 +347,28 @@
     {
       "id": 1011,
       "lines": [
-        "<ce>                       \"%oth, that was my head!\"",
-        "<ce>                          =priest_ falls down",
-        "<ce>                    unconscious and you pick %g2 up.",
-        "                                     <--->",
-        "<ce>                        =priest_ rolls %g3 eyes",
-        "<ce>                      in pain and madness. With a",
-        "<ce>                        low groan, %g falls into",
-        "<ce>                               your arms."
+        "\u003Cce\u003E                       \u0022%oth, that was my head!\u0022",
+        "\u003Cce\u003E                          =priest_ falls down",
+        "\u003Cce\u003E                    unconscious and you pick %g2 up.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                        =priest_ rolls %g3 eyes",
+        "\u003Cce\u003E                      in pain and madness. With a",
+        "\u003Cce\u003E                        low groan, %g falls into",
+        "\u003Cce\u003E                               your arms."
       ]
     },
     {
       "id": 1012,
       "lines": [
-        "<ce>                      You hear a light, maniacal",
-        "<ce>                          giggle, and =priest_",
-        "<ce>                    disappears, as if into thin air.",
-        "                                     <--->",
-        "<ce>                     \"I have a kingdom to rule, I",
-        "<ce>                    can't spend all my time picking",
-        "<ce>                          damn lint!\" =priest_",
-        "<ce>                    slips your grasp with surprising",
-        "<ce>                           agility and flees."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "person",
-      "firstLine": 124,
-      "lines": [
-        "Person _qgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 126,
-      "lines": [
-        "Place _mondung_ remote dungeon"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 129,
-      "lines": [
-        "Clock _queston_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 131,
-      "lines": [
-        "Foe _priest_ is Monk"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 134,
-      "lines": [
-        "start timer _queston_ ",
-        "reveal _mondung_ ",
-        "log 1010 step 0 ",
-        "place foe _priest_ at _mondung_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 139,
-      "lines": [
-        "variable _reward_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 140,
-      "lines": [
-        "_bonk_ task:",
-        "injured _priest_ ",
-        "say 1011 ",
-        "add foe _priest_ face ",
-        "remove foe _priest_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 147,
-      "lines": [
-        "_queston_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 150,
-      "lines": [
-        "_cick_ task:",
-        "when _bonk_ and _queston_ ",
-        "say 1012 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 154,
-      "lines": [
-        "_S.04_ task:",
-        "clicked npc _qgiver_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 157,
-      "lines": [
-        "_success_ task:",
-        "when _S.04_ and _bonk_ ",
-        "give pc nothing ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 162,
-      "lines": [
-        "_nope_ task:",
-        "when _S.04_ and not _bonk_ ",
-        "clear _S.04_ _nope_ "
+        "\u003Cce\u003E                      You hear a light, maniacal",
+        "\u003Cce\u003E                          giggle, and =priest_",
+        "\u003Cce\u003E                    disappears, as if into thin air.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                     \u0022I have a kingdom to rule, I",
+        "\u003Cce\u003E                    can\u0027t spend all my time picking",
+        "\u003Cce\u003E                          damn lint!\u0022 =priest_",
+        "\u003Cce\u003E                    slips your grasp with surprising",
+        "\u003Cce\u003E                           agility and flees."
       ]
     }
   ]

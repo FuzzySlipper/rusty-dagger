@@ -1,74 +1,442 @@
 {
+  "format": "worlds-quest.v1",
   "name": "L0B00Y00",
   "displayName": "A Renegade Member",
   "sourceFile": "L0B00Y00.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondun",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondun_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "assassin",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_assassin_",
+      "target": "assassin",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "nightblade",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_nightblade_",
+      "target": "nightblade",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "acrobat",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_acrobat_",
+      "target": "acrobat",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "battlemage",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_battlemage_",
+      "target": "battle_mage",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "queston",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027A Renegade Member\u0027 (queston) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.05",
+        "s.06",
+        "s.07",
+        "s.08",
+        "pcgetsgold",
+        "mondead"
+      ],
+      "starts": [
+        "queston"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondun"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "s.05",
+            "s.06",
+            "s.07",
+            "s.08"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "mondead"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "nothing"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic"
+    },
+    {
+      "name": "mondead",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "nightblade",
+          "messageId": 1021,
+          "count": 1
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "battlemage",
+          "messageId": 1021,
+          "count": 1
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "acrobat",
+          "messageId": 1021,
+          "count": 1
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "assassin",
+          "messageId": 1021,
+          "count": 1
+        }
+      ],
+      "needs": "killed-foe(nightblade) and killed-foe(battlemage) and killed-foe(acrobat) and killed-foe(assassin)"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.05"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "nightblade",
+            "mondun"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.06"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "battlemage",
+            "mondun"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.07"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "acrobat",
+            "mondun"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.08"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "assassin",
+            "mondun"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "mondead"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                There is a traitor in the Brotherhood.",
-        "<ce>               You will perform the necessary accounting",
-        "<ce>                   on this liability, will you not?",
-        "                                     <--->",
-        "<ce>                 From time to time, the Brotherhood is",
-        "<ce>                 forced to do an accounting in our own",
-        "<ce>                books. A traitor has been found within",
-        "<ce>                our order who must be settled. You have",
-        "<ce>                    been selected to do the honors."
+        "\u003Cce\u003E                There is a traitor in the Brotherhood.",
+        "\u003Cce\u003E               You will perform the necessary accounting",
+        "\u003Cce\u003E                   on this liability, will you not?",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                 From time to time, the Brotherhood is",
+        "\u003Cce\u003E                 forced to do an accounting in our own",
+        "\u003Cce\u003E                books. A traitor has been found within",
+        "\u003Cce\u003E                our order who must be settled. You have",
+        "\u003Cce\u003E                    been selected to do the honors."
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                 An ignoble reply. I expected better."
+        "\u003Cce\u003E                 An ignoble reply. I expected better."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                   Very good. The traitor has taken",
-        "<ce>                         refuge in ___mondun_",
-        "<ce>                 to the %di. If you have not returned",
-        "<ce>                 in =queston_ days, your honor will be",
-        "<ce>               forfeit and another will take your place.",
-        "<ce>                     Do not fail us in this, %pcf."
+        "\u003Cce\u003E                   Very good. The traitor has taken",
+        "\u003Cce\u003E                         refuge in ___mondun_",
+        "\u003Cce\u003E                 to the %di. If you have not returned",
+        "\u003Cce\u003E                 in =queston_ days, your honor will be",
+        "\u003Cce\u003E               forfeit and another will take your place.",
+        "\u003Cce\u003E                     Do not fail us in this, %pcf."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>                  The traitor is not dead. Do not try",
-        "<ce>                       to convince me otherwise."
+        "\u003Cce\u003E                  The traitor is not dead. Do not try",
+        "\u003Cce\u003E                       to convince me otherwise."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                Well done. You have reason to be proud."
+        "\u003Cce\u003E                Well done. You have reason to be proud."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "That assassin ran off to ___mondun_ like the hounds of hell were behind him.",
-        "<--->",
-        "_qgiver_ can't just let that traitor go, after what %g did to the Brotherhood."
+        "\u003C---\u003E",
+        "_qgiver_ can\u0027t just let that traitor go, after what %g did to the Brotherhood."
       ]
     },
     {
       "id": 1006,
       "lines": [
         "That traitor is apparently tougher than _qgiver_ thought. What an escape.",
-        "<--->",
-        "<ce>              The nightblade has moved north I hear, but",
+        "\u003C---\u003E",
+        "\u003Cce\u003E              The nightblade has moved north I hear, but",
         " the memory still plagues the Brotherhood."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "The traitor's story just proves it: you don't play around with the Brotherhood.",
-        "<--->",
+        "The traitor\u0027s story just proves it: you don\u0027t play around with the Brotherhood.",
+        "\u003C---\u003E",
         "I never thought the Brotherhood would be merciful to a dolt like that traitor assassin."
       ]
     },
@@ -81,9 +449,9 @@
     {
       "id": 1009,
       "lines": [
-        "<ce>                  I am ill at ease speaking with you.",
-        "<ce>                  After all, I trusted you to account",
-        "<ce>                       that traitor, didn't I?"
+        "\u003Cce\u003E                  I am ill at ease speaking with you.",
+        "\u003Cce\u003E                  After all, I trusted you to account",
+        "\u003Cce\u003E                       that traitor, didn\u0027t I?"
       ]
     },
     {
@@ -99,149 +467,9 @@
     {
       "id": 1021,
       "lines": [
-        "<ce>                        \"I am not...the traitor",
-        "<ce>                     you...think I am. The...real",
-        "<ce>            traitor is...\" The contract has been fulfilled."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "person",
-      "firstLine": 91,
-      "lines": [
-        "Person _qgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 93,
-      "lines": [
-        "Place _mondun_ remote dungeon"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 95,
-      "lines": [
-        "Clock _queston_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 97,
-      "lines": [
-        "Foe _assassin_ is Assassin"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 98,
-      "lines": [
-        "Foe _nightblade_ is Nightblade"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 99,
-      "lines": [
-        "Foe _acrobat_ is Acrobat"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 100,
-      "lines": [
-        "Foe _battlemage_ is Battle_mage"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 103,
-      "lines": [
-        "start timer _queston_ ",
-        "reveal _mondun_ ",
-        "log 1010 step 0 ",
-        "pick one of _S.05_ _S.06_ _S.07_ _S.08_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 108,
-      "lines": [
-        "_queston_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 111,
-      "lines": [
-        "_pcgetsgold_ task:",
-        "when _mondead_ and _qgclicked_ ",
-        "give pc nothing ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 116,
-      "lines": [
-        "_mondead_ task:",
-        "killed 1 _nightblade_ saying 1021 ",
-        "killed 1 _battlemage_ saying 1021 ",
-        "killed 1 _acrobat_ saying 1021 ",
-        "killed 1 _assassin_ saying 1021 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 122,
-      "lines": [
-        "_qgclicked_ task:",
-        "clicked npc _qgiver_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 125,
-      "lines": [
-        "_clearclick_ task:",
-        "when _qgclicked_ and not _mondead_ ",
-        "say 1003",
-        "clear _qgclicked_ _clearclick_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 130,
-      "lines": [
-        "_S.05_ task:",
-        "place foe _nightblade_ at _mondun_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 133,
-      "lines": [
-        "_S.06_ task:",
-        "place foe _battlemage_ at _mondun_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 136,
-      "lines": [
-        "_S.07_ task:",
-        "place foe _acrobat_ at _mondun_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 139,
-      "lines": [
-        "_S.08_ task:",
-        "place foe _assassin_ at _mondun_ "
+        "\u003Cce\u003E                        \u0022I am not...the traitor",
+        "\u003Cce\u003E                     you...think I am. The...real",
+        "\u003Cce\u003E            traitor is...\u0022 The contract has been fulfilled."
       ]
     }
   ]

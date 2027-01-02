@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Presentation;
 using WorldRpg.Rulesets.Daggerfall.World;
@@ -27,82 +26,61 @@ internal sealed record DaggerfallQuestWorldUpdate(string Kind, int? Region, int?
     }
 }
 
-internal static partial class DaggerfallQuestTaskCompiler
-{
-    private static readonly Regex DroppedAt = Header(@"^dropped\s+(?<item>[a-zA-Z0-9_.-]+)\s+at\s+(?<place>[a-zA-Z0-9_.-]+)(?:\s+saying\s+(?<message>\d+))?$");
-    private static readonly Regex RevealPlace = Header(@"^reveal\s+(?<place>[a-zA-Z0-9_.-]+)(?:\s+(?<map>readmap)|\s+in\s+province\s+(?<region>\d+)\s+at\s+(?<location>\d+))?$");
-    private static readonly Regex TeleportPlace = Header(@"^(?:teleport\s+pc\s+to\s+(?<place>[a-zA-Z0-9_.-]+)|transfer\s+pc\s+inside\s+(?<place>[a-zA-Z0-9_.-]+)\s+marker\s+(?<marker>\d+))$");
-    private static readonly Regex[] WorldUpdates =
-    [
-        Header(@"^worldupdate\s+(?<kind>location)\s+at\s+(?<location>\d+)\s+in\s+region\s+(?<region>\d+)\s+variant\s+(?<variant>[a-zA-Z0-9_.-]+)$"),
-        Header(@"^worldupdate\s+(?<kind>locationnew)\s+named\s+(?<name>.+)\s+in\s+region\s+(?<region>\d+)\s+variant\s+(?<variant>[a-zA-Z0-9_.-]+)$"),
-    ];
-    private static DaggerfallQuestTaskOperation? CompileWorldAction(string line, int sourceLine)
-    {
-        if (DroppedAt.Match(line) is { Success: true } drop)
-            return new(DaggerfallQuestTaskOperationKind.DroppedAt, sourceLine, line, [Canonical(drop.Groups["item"].Value), Canonical(drop.Groups["place"].Value)], [],
-                drop.Groups["message"].Success ? Step(drop.Groups["message"].Value, sourceLine) : null);
-        if (RevealPlace.Match(line) is { Success: true } reveal)
-            return new(DaggerfallQuestTaskOperationKind.RevealPlace, sourceLine, line,
-                reveal.Groups["region"].Success ? [Canonical(reveal.Groups["place"].Value), reveal.Groups["region"].Value, reveal.Groups["location"].Value]
-                    : [Canonical(reveal.Groups["place"].Value)], [], null, Step: reveal.Groups["map"].Success ? 1 : 0);
-        if (TeleportPlace.Match(line) is { Success: true } teleport)
-            return new(DaggerfallQuestTaskOperationKind.TeleportPlace, sourceLine, line, [Canonical(teleport.Groups["place"].Value)], [], null,
-                MarkerIndex: teleport.Groups["marker"].Success ? Step(teleport.Groups["marker"].Value, sourceLine) : null);
-        foreach (var pattern in WorldUpdates)
-        {
-            var match = pattern.Match(line);
-            if (!match.Success) continue;
-            string kind = match.Groups["kind"].Value.ToLowerInvariant();
-            int? Number(string name) => match.Groups[name].Success ? Step(match.Groups[name].Value, sourceLine) : null;
-            string? Text(string name) => match.Groups[name].Success ? match.Groups[name].Value : null;
-            return new(DaggerfallQuestTaskOperationKind.WorldUpdate, sourceLine, line, [], [], null,
-                WorldUpdate: new(kind, Number("region"), Number("location"), Text("name"), match.Groups["variant"].Value));
-        }
-        return null;
-    }
-}
-
 internal sealed partial class DaggerfallQuestInstances : IDaggerfallQuestItemDrops
 {
     /// <summary>Whether any of these quests states a world update anywhere, which only running it can tell is taken.</summary>
-    internal bool StateWorldUpdates(IEnumerable<string> sourceFiles) => sourceFiles.Any(sourceFile => Program(sourceFile).Tasks
-        .Any(task => task.Operations.Any(operation => operation.Kind == DaggerfallQuestTaskOperationKind.WorldUpdate)));
+    internal bool StateWorldUpdates(IEnumerable<string> sourceFiles) => sourceFiles.Any(sourceFile =>
+    {
+        DaggerfallWorldsQuestDocument doc = Document(sourceFile);
+        return doc.Waits.Any(w => w.Actions?.Any(a => a.Kind == "world-update") == true)
+            || doc.Limits.Any(l => l.Actions?.Any(a => a.Kind == "world-update") == true);
+    });
 
     private Func<DaggerfallQuestRuntimeInstance, DaggerfallQuestTaskOperation, bool>? _worldAction;
     internal void BindWorldActions(Func<DaggerfallQuestRuntimeInstance, DaggerfallQuestTaskOperation, bool> apply) => _worldAction = apply;
-    bool IDaggerfallQuestTaskLifecycle.WorldAction(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation) =>
+    private bool WorldAction(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation) =>
         (_worldAction ?? throw new InvalidOperationException("Quest world actions are not composed."))(instance, operation);
 
-    private IEnumerable<(DaggerfallQuestRuntimeInstance Instance, DaggerfallQuestTaskRuntimeState State, int Index, DaggerfallQuestTaskOperation Operation)> DropWatchers(DaggerfallItemInstanceMetadata item)
+    private IEnumerable<(DaggerfallQuestRuntimeInstance Instance, string Key, DaggerfallQuestTaskOperation Operation)> DropWatchers(DaggerfallItemInstanceMetadata item)
     {
         if (item.QuestId is not { } quest || item.QuestItemSymbol is not { } symbol || !_instances.TryGetValue(quest, out var instance)
             || instance.Lifecycle != DaggerfallQuestLifecycle.Active) yield break;
-        var program = Program(instance.SourceFile);
-        for (int task = 0; task < program.Tasks.Count; task++)
-            for (int index = 0; index < program.Tasks[task].Operations.Count; index++)
+        var wq = WorldsQuest(instance);
+        if (wq is not { IsOpen: true }) yield break;
+        DaggerfallWorldsQuestDocument doc = Document(instance.SourceFile);
+        foreach (WorldsQuestWaitSpec wait in doc.Waits)
+        {
+            if (!wq.Waits.Contains(wait.Name)) continue;
+            for (int index = 0; index < wait.When.Count; index++)
             {
-                var operation = program.Tasks[task].Operations[index];
-                if (!instance.Tasks[task].IsDropped && operation.Kind == DaggerfallQuestTaskOperationKind.DroppedAt && operation.Targets[0] == symbol
-                    && !instance.Tasks[task].OperationCompleted[index])
-                    yield return (instance, instance.Tasks[task], index, operation);
+                WorldsQuestConditionSpec cond = wait.When[index];
+                if (cond.Kind != "dropped-at") continue;
+                DaggerfallQuestTaskOperation op = DaggerfallWorldsQuestOps.FromCondition(cond, index);
+                if (op.Targets.Length >= 2 && op.Targets[0] == symbol)
+                    yield return (instance, ReceiptKey(wait.Name, "cond", index), op);
             }
+        }
     }
-    /// <summary>The original's <c>AllowDrop</c>: a running drop-at-place task for the item has the player at its place.</summary>
+    /// <summary>The original's <c>AllowDrop</c>: a running drop-at-place wait for the item has the player at its place.</summary>
     public bool MayLeave(DaggerfallItemInstanceMetadata item) =>
         DropWatchers(item).Any(watch => IsAtPlace(watch.Instance, watch.Operation.Targets[1]));
     /// <summary>The original's <c>PlayerDropped</c>, set for the watchers whose place the player is at.</summary>
     public void Left(DaggerfallItemInstanceMetadata item)
     {
+        bool any = false;
         foreach (var watch in DropWatchers(item))
             if (IsAtPlace(watch.Instance, watch.Operation.Targets[1]))
-                watch.State.OperationState[watch.Index] = watch.State.OperationState[watch.Index] with { ItemDropped = true };
+            {
+                watch.Instance.SetReceipt(watch.Key, watch.Instance.GetReceipt(watch.Key) with { ItemDropped = true });
+                any = true;
+            }
+        if (any) _pendingEvents.Add(DaggerfallWorldsQuestEvents.DroppedItem);
     }
-    /// <summary>Picked up again before its task read the drop: the drop no longer counts.</summary>
+    /// <summary>Picked up again before its wait read the drop: the drop no longer counts.</summary>
     public void Returned(DaggerfallItemInstanceMetadata item)
     {
         foreach (var watch in DropWatchers(item))
-            watch.State.OperationState[watch.Index] = watch.State.OperationState[watch.Index] with { ItemDropped = false };
+            watch.Instance.SetReceipt(watch.Key, watch.Instance.GetReceipt(watch.Key) with { ItemDropped = false });
     }
     private bool IsAtPlace(DaggerfallQuestRuntimeInstance instance, string symbol)
     {

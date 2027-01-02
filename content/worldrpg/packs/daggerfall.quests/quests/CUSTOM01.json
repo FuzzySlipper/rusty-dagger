@@ -1,65 +1,435 @@
 {
+  "format": "worlds-quest.v1",
   "name": "CUSTOM01",
   "displayName": "From Dusk Till Dead",
   "sourceFile": "CUSTOM01.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_reward_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "group",
+        "male"
+      ],
+      "person": {
+        "group": "Questor",
+        "gender": "male",
+        "atHome": false
+      }
+    },
+    {
+      "name": "graveyard",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_graveyard_",
+      "target": "graveyard",
+      "placeScope": "remote",
+      "sites": [
+        "graveyard"
+      ]
+    },
+    {
+      "name": "zombie",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_zombie_",
+      "target": "zombie",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "skeleton",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_skeleton_",
+      "target": "skeletal_warrior",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "necromancer",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_necromancer_",
+      "target": "battle_mage",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "timelimit",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027From Dusk Till Dead\u0027 (timelimit) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "onsite",
+        "daytime",
+        "attackplayer",
+        "summonnecromancer",
+        "necromancerdead",
+        "rewardplayer"
+      ],
+      "starts": [
+        "timelimit"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "graveyard"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1040,
+          "step": 0
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "onsite",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "graveyard"
+        }
+      ],
+      "needs": "pc-at(graveyard)"
+    },
+    {
+      "name": "daytime",
+      "atFirst": false,
+      "on": [
+        "hour-changed"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "daily-from",
+          "minMinute": 300,
+          "maxMinute": 1080
+        }
+      ],
+      "needs": "daily-from"
+    },
+    {
+      "name": "attackplayer",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "onsite"
+            },
+            {
+              "op": "and-not",
+              "step": "daytime"
+            },
+            {
+              "op": "and-not",
+              "step": "necromancerdead"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "zombie"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 300,
+            "chance": 60,
+            "send": false
+          }
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "skeleton"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 300,
+            "chance": 60,
+            "send": false
+          }
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "summonnecromancer",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "zombie",
+          "count": 4
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "skeleton",
+          "count": 4
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1020
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "necromancer"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 60,
+            "maximumGroups": 1,
+            "chance": 100,
+            "send": false
+          }
+        }
+      ],
+      "needs": "killed-foe(zombie) and killed-foe(skeleton)"
+    },
+    {
+      "name": "necromancerdead",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "necromancer",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1030
+        }
+      ],
+      "needs": "killed-foe(necromancer)"
+    },
+    {
+      "name": "rewardplayer",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "questgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "necromancerdead"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(questgiver) and step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "questgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "necromancerdead"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>I hope you're not afraid of the dark, %pcn...",
-        "<ce>Some necromancer is raising hordes of zombies",
-        "<ce>and skeletons at ___graveyard_.",
-        "<ce>We have a contract to end this villain's life",
-        "<ce>and put a stop to their evil deeds.",
-        "<ce>There's _reward_ gold in it for you."
+        "\u003Cce\u003EI hope you\u0027re not afraid of the dark, %pcn...",
+        "\u003Cce\u003ESome necromancer is raising hordes of zombies",
+        "\u003Cce\u003Eand skeletons at ___graveyard_.",
+        "\u003Cce\u003EWe have a contract to end this villain\u0027s life",
+        "\u003Cce\u003Eand put a stop to their evil deeds.",
+        "\u003Cce\u003EThere\u0027s _reward_ gold in it for you."
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>Necromancers are tricky business, %pcn.",
-        "<ce>I don't blame you for passing on this one."
+        "\u003Cce\u003ENecromancers are tricky business, %pcn.",
+        "\u003Cce\u003EI don\u0027t blame you for passing on this one."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>Great. Go to ___graveyard_",
-        "<ce>after dark and slay zombies and skeletons",
-        "<ce>in the graveyard outside until",
-        "<ce>the necromancer is enraged enough",
-        "<ce>to come out of hiding and face you.",
-        "<ce>You'll have =timeLimit_ days to get back to me when done.",
-        "<ce>I'll have your _reward_ gold waiting for you."
+        "\u003Cce\u003EGreat. Go to ___graveyard_",
+        "\u003Cce\u003Eafter dark and slay zombies and skeletons",
+        "\u003Cce\u003Ein the graveyard outside until",
+        "\u003Cce\u003Ethe necromancer is enraged enough",
+        "\u003Cce\u003Eto come out of hiding and face you.",
+        "\u003Cce\u003EYou\u0027ll have =timeLimit_ days to get back to me when done.",
+        "\u003Cce\u003EI\u0027ll have your _reward_ gold waiting for you."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>I'm disappointed in you, %pcn.",
-        "<ce>Now I have to give the contract to someone more reliable."
+        "\u003Cce\u003EI\u0027m disappointed in you, %pcn.",
+        "\u003Cce\u003ENow I have to give the contract to someone more reliable."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>Good job, hero. You've saved many innocent lives."
+        "\u003Cce\u003EGood job, hero. You\u0027ve saved many innocent lives."
       ]
     },
     {
       "id": 1020,
       "lines": [
-        "<ce>As this undead falls, you feel the ground",
-        "<ce>vibrate underfoot. The necromancer is here!"
+        "\u003Cce\u003EAs this undead falls, you feel the ground",
+        "\u003Cce\u003Evibrate underfoot. The necromancer is here!"
       ]
     },
     {
       "id": 1030,
       "lines": [
-        "<ce>\"You'll pay... with your... soul!\"",
-        "<ce>The necromancer slumps to the ground.",
-        "<ce>Their undead army will disperse and",
-        "<ce>no longer threaten nearby villages."
+        "\u003Cce\u003E\u0022You\u0027ll pay... with your... soul!\u0022",
+        "\u003Cce\u003EThe necromancer slumps to the ground.",
+        "\u003Cce\u003ETheir undead army will disperse and",
+        "\u003Cce\u003Eno longer threaten nearby villages."
       ]
     },
     {
@@ -75,148 +445,6 @@
         " until the fiend emerges from hiding.",
         " I have =timeLimit_ days time to kill the necromancer",
         " and return to collect my payment."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 61,
-      "lines": [
-        "Item _reward_ gold"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 63,
-      "lines": [
-        "Person _questgiver_ group Questor male"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 65,
-      "lines": [
-        "Place _graveyard_ remote graveyard"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 67,
-      "lines": [
-        "Clock _timeLimit_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 69,
-      "lines": [
-        "Foe _zombie_ is Zombie"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 70,
-      "lines": [
-        "Foe _skeleton_ is Skeletal_warrior"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 71,
-      "lines": [
-        "Foe _necromancer_ is Battle_mage"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 74,
-      "lines": [
-        "start timer _timeLimit_",
-        "reveal _graveyard_",
-        "pc at _graveyard_ set _onsite_",
-        "log 1040 step 0"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 79,
-      "lines": [
-        "_timeLimit_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 82,
-      "lines": [
-        "variable _onsite_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 83,
-      "lines": [
-        "_daytime_ task:",
-        "daily from 05:00 to 18:00"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 86,
-      "lines": [
-        "_attackPlayer_ task:",
-        "when _onsite_ and not _daytime_ and not _necromancerDead_",
-        "create foe _zombie_ every 5 minutes indefinitely with 60% success",
-        "create foe _skeleton_ every 5 minutes indefinitely with 60% success"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 91,
-      "lines": [
-        "_summonNecromancer_ task:",
-        "killed 4 _zombie_",
-        "killed 4 _skeleton_",
-        "say 1020",
-        "create foe _necromancer_ every 1 minutes 1 times with 100% success"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 97,
-      "lines": [
-        "_necromancerDead_ task:",
-        "killed _necromancer_",
-        "say 1030"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 101,
-      "lines": [
-        "_questorClicked_ task:",
-        "clicked npc _questgiver_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 104,
-      "lines": [
-        "_clearclick_ task:",
-        "when _questorClicked_ and not _necromancerDead_",
-        "say 1003",
-        "clear _questorClicked_ _clearclick_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 109,
-      "lines": [
-        "_rewardPlayer_ task:",
-        "when _questorClicked_ and _necromancerDead_",
-        "give pc _reward_",
-        "end quest"
       ]
     }
   ]

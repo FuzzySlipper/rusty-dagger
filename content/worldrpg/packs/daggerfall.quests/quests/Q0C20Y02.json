@@ -1,7 +1,242 @@
 {
+  "format": "worlds-quest.v1",
   "name": "Q0C20Y02",
   "displayName": "An Expensive Purchase",
   "sourceFile": "Q0C20Y02.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_reward_",
+      "target": "gem",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "magicitem",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_magicitem_",
+      "target": "magic_item",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "face",
+        "112",
+        "group",
+        "anyInfo",
+        "1011"
+      ],
+      "person": {
+        "group": "Questor",
+        "face": 112,
+        "atHome": false
+      }
+    },
+    {
+      "name": "other",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_other_",
+      "target": "knightly_guard",
+      "parameters": [
+        "factiontype",
+        "remote"
+      ],
+      "person": {
+        "factionType": "Knightly_Guard",
+        "scope": "remote",
+        "atHome": false
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 1,
+      "maxRange": 4,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for 'An Expensive Purchase' (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "magicitem"
+          ]
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "pcgetsgold",
+        "pchasitem"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1025,
+          "step": 0
+        },
+        {
+          "kind": "create-npc",
+          "targets": [
+            "other"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "magicitem",
+            "questgiver"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "pchasitem",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "other",
+          "targets": [
+            "other",
+            "s.07"
+          ],
+          "count": 1000
+        }
+      ],
+      "opens": [
+        "s.07"
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "magicitem"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1010
+        }
+      ],
+      "needs": "clicked-npc(other)"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "otherwise:pchasitem",
+          "factValue": "s.07"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1020
+        }
+      ],
+      "needs": "fact-equals"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
@@ -134,117 +369,6 @@
         " =1stparton_ days to get the",
         " _magicitem_ and get back to",
         " ___questgiver_."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 124,
-      "lines": [
-        "Item _reward_ gem"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 125,
-      "lines": [
-        "Item _magicitem_ magic_item"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 127,
-      "lines": [
-        "Person _questgiver_ face 112 group Questor anyInfo 1011"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 128,
-      "lines": [
-        "Person _other_ factiontype Knightly_Guard remote"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 130,
-      "lines": [
-        "Clock _1stparton_ 00:00 0 flag 17 range 1 4"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 134,
-      "lines": [
-        "start timer _1stparton_ ",
-        "log 1025 step 0 ",
-        "create npc _other_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 138,
-      "lines": [
-        "_pcgetsgold_ task:",
-        "toting _magicitem_ and _questgiver_ clicked ",
-        "give pc _reward_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 143,
-      "lines": [
-        "_pchasitem_ task:",
-        "clicked _other_ and at least 1000 gold otherwise do _S.07_ ",
-        "get item _magicitem_ ",
-        "say 1010 "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 148,
-      "lines": [
-        "variable _npcclicked_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 149,
-      "lines": [
-        "variable _qgclicked_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 150,
-      "lines": [
-        "_1stparton_ task:",
-        "make _magicitem_ permanent ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 154,
-      "lines": [
-        "variable _2ndparton_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 155,
-      "lines": [
-        "variable _queston_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 156,
-      "lines": [
-        "_S.07_ task:",
-        "say 1020 "
       ]
     }
   ]

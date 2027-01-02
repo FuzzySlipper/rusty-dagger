@@ -1,110 +1,461 @@
 {
+  "format": "worlds-quest.v1",
   "name": "M0B20Y02",
   "displayName": "Pack of Giants",
   "sourceFile": "M0B20Y02.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_reward_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon13",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon13"
+      ]
+    },
+    {
+      "name": "newdung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_newdung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "monster",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster_",
+      "target": "giant",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Pack of Giants\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "map",
+        "nomap",
+        "s.01",
+        "pcgetsgold",
+        "mondead",
+        "s.05",
+        "s.09"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1030,
+          "step": 0
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "map",
+            "nomap",
+            "nomap",
+            "nomap"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "questgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "mondead"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(questgiver) and step-logic"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "mondung"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "monster"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 900,
+            "maximumGroups": 15,
+            "chance": 50,
+            "send": false
+          }
+        }
+      ],
+      "needs": "pc-at(mondung)"
+    },
+    {
+      "name": "mondead",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "monster",
+          "count": 6
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1010
+        }
+      ],
+      "needs": "killed-foe(monster)"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "monster",
+          "messageId": 1020
+        }
+      ],
+      "needs": "injured-foe(monster)"
+    },
+    {
+      "name": "map",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "map"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "nomap",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "nomap"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "map"
+            },
+            {
+              "op": "and",
+              "step": "pcgetsgold"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "newdung"
+          ],
+          "step": 1
+        },
+        {
+          "kind": "say",
+          "messageId": 1080
+        }
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "questgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "mondead"
+        }
+      ]
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                  Yeah, I got a little job for you. I",
-        "<ce>                   wouldn't give this to just anyone,",
-        "<ce>                  but I know you do good work. There's",
-        "<ce>                 this pack of giants that want killing.",
-        "<ce>                 Pay is pretty standard, _reward_ gold",
-        "<ce>                         pieces. You up for it?"
+        "\u003Cce\u003E                  Yeah, I got a little job for you. I",
+        "\u003Cce\u003E                   wouldn\u0027t give this to just anyone,",
+        "\u003Cce\u003E                  but I know you do good work. There\u0027s",
+        "\u003Cce\u003E                 this pack of giants that want killing.",
+        "\u003Cce\u003E                 Pay is pretty standard, _reward_ gold",
+        "\u003Cce\u003E                         pieces. You up for it?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                      Awright, whatever. Sounded",
-        "<ce>                    like your kind of thing is all."
+        "\u003Cce\u003E                      Awright, whatever. Sounded",
+        "\u003Cce\u003E                    like your kind of thing is all."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                      Good deal, %pcf. Our client",
-        "<ce>                 places the giants at their stronghold,",
-        "<ce>                       ___mondung_. He says there",
-        "<ce>                   are six of 'em, and he ain't gonna",
-        "<ce>                    pay unless all six are stiffed,",
-        "<ce>                      and in =1stparton_ days. Got",
-        "<ce>                            it, %pcf? Good."
+        "\u003Cce\u003E                      Good deal, %pcf. Our client",
+        "\u003Cce\u003E                 places the giants at their stronghold,",
+        "\u003Cce\u003E                       ___mondung_. He says there",
+        "\u003Cce\u003E                   are six of \u0027em, and he ain\u0027t gonna",
+        "\u003Cce\u003E                    pay unless all six are stiffed,",
+        "\u003Cce\u003E                      and in =1stparton_ days. Got",
+        "\u003Cce\u003E                            it, %pcf? Good."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>                   You know, until those six giants",
-        "<ce>                  ain't breathing no more, there ain't",
-        "<ce>                         no time for chattin'."
+        "\u003Cce\u003E                   You know, until those six giants",
+        "\u003Cce\u003E                  ain\u0027t breathing no more, there ain\u0027t",
+        "\u003Cce\u003E                         no time for chattin\u0027."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                     %oth, them giants didn't know",
-        "<ce>                     what him 'em, did they, %pcf?",
-        "<ce>                Here's your _reward_ gold, as promised."
+        "\u003Cce\u003E                     %oth, them giants didn\u0027t know",
+        "\u003Cce\u003E                     what him \u0027em, did they, %pcf?",
+        "\u003Cce\u003E                Here\u0027s your _reward_ gold, as promised."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "There's a bunch of giants in ___mondung_, but they don't bother anyone.",
-        "<--->",
+        "There\u0027s a bunch of giants in ___mondung_, but they don\u0027t bother anyone.",
+        "\u003C---\u003E",
         "I hear the %t wants those giants in ___mondung_ dead once and for all."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "Something scared those giants off. Wonder what it could've been.",
-        "<--->",
-        "If I were one of those giants, I would've ran off too. Too much traffic."
+        "Something scared those giants off. Wonder what it could\u0027ve been.",
+        "\u003C---\u003E",
+        "If I were one of those giants, I would\u0027ve ran off too. Too much traffic."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "I wonder how soon it'll be before a new group of giants move into ___mondung_.",
-        "<--->",
-        "I kinda feel sorry for those giants. They didn't really bother anyone."
+        "I wonder how soon it\u0027ll be before a new group of giants move into ___mondung_.",
+        "\u003C---\u003E",
+        "I kinda feel sorry for those giants. They didn\u0027t really bother anyone."
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "<ce>                    Giants are tough. You did well",
-        "<ce>                   %pcf. You'll go far in the guild."
+        "\u003Cce\u003E                    Giants are tough. You did well",
+        "\u003Cce\u003E                   %pcf. You\u0027ll go far in the guild."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "<ce>                   Giants were too much for you huh?",
-        "<ce>                    Maybe the guild should have sent",
-        "<ce>                     you out after pygmies instead."
+        "\u003Cce\u003E                   Giants were too much for you huh?",
+        "\u003Cce\u003E                    Maybe the guild should have sent",
+        "\u003Cce\u003E                     you out after pygmies instead."
       ]
     },
     {
       "id": 1010,
       "lines": [
-        "<ce>                      All of the giants are dead."
+        "\u003Cce\u003E                      All of the giants are dead."
       ]
     },
     {
       "id": 1020,
       "lines": [
-        "<ce>                       This is GIANT territory!",
-        "<ce>                       Go back to your puny lands",
-        "<ce>                                %ra fly!",
-        "                                     <--->",
-        "<ce>                        I ate a %ra yesterday.",
-        "<ce>                            It tasted good.",
-        "                                     <--->",
-        "<ce>                      Smash you! Smash you flat!"
+        "\u003Cce\u003E                       This is GIANT territory!",
+        "\u003Cce\u003E                       Go back to your puny lands",
+        "\u003Cce\u003E                                %ra fly!",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                        I ate a %ra yesterday.",
+        "\u003Cce\u003E                            It tasted good.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                      Smash you! Smash you flat!"
       ]
     },
     {
@@ -122,149 +473,10 @@
     {
       "id": 1080,
       "lines": [
-        "<ce>                       Hey %pct, if it's killing",
-        "<ce>                        you're looking for, take",
-        "<ce>                        this map to ___newdung_.",
-        "<ce>                          Plenty of it there."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 112,
-      "lines": [
-        "Item _reward_ gold"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 114,
-      "lines": [
-        "Person _questgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 116,
-      "lines": [
-        "Place _mondung_ remote dungeon13"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 117,
-      "lines": [
-        "Place _newdung_ remote dungeon"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 119,
-      "lines": [
-        "Clock _1stparton_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 121,
-      "lines": [
-        "Foe _monster_ is Giant"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 124,
-      "lines": [
-        "start timer _1stparton_ ",
-        "reveal _mondung_ ",
-        "log 1030 step 0 ",
-        "pick one of _map_ _nomap_ _nomap_ _nomap_ ",
-        "pc at _mondung_ set _S.01_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 130,
-      "lines": [
-        "_pcgetsgold_ task:",
-        "when _qgclicked_ and _mondead_ ",
-        "give pc _reward_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 135,
-      "lines": [
-        "_S.01_ task:",
-        "create foe _monster_ every 15 minutes 15 times with 50% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 138,
-      "lines": [
-        "_mondead_ task:",
-        "killed 6 _monster_ ",
-        "say 1010 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 142,
-      "lines": [
-        "_qgclicked_ task:",
-        "clicked npc _questgiver_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 145,
-      "lines": [
-        "_1stparton_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 148,
-      "lines": [
-        "_S.05_ task:",
-        "injured _monster_ saying 1020 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 151,
-      "lines": [
-        "_clearclick_ task:",
-        "when _qgclicked_ and not _mondead_ ",
-        "clear _qgclicked_ _clearclick_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 155,
-      "lines": [
-        "variable _map_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 156,
-      "lines": [
-        "variable _nomap_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 157,
-      "lines": [
-        "_S.09_ task:",
-        "when _map_ and _pcgetsgold_ ",
-        "reveal _newdung_ readmap",
-        "    say 1080 "
+        "\u003Cce\u003E                       Hey %pct, if it\u0027s killing",
+        "\u003Cce\u003E                        you\u0027re looking for, take",
+        "\u003Cce\u003E                        this map to ___newdung_.",
+        "\u003Cce\u003E                          Plenty of it there."
       ]
     }
   ]

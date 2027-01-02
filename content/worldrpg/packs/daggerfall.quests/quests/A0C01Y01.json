@@ -1,86 +1,386 @@
 {
+  "format": "worlds-quest.v1",
   "name": "A0C01Y01",
   "displayName": "The Bodyguard",
   "sourceFile": "A0C01Y01.txt",
+  "ends": [
+    "came-to-nothing",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "face",
+        "1",
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "face": 1,
+        "atHome": false
+      }
+    },
+    {
+      "name": "qgiverhome",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_qgiverhome_",
+      "target": "house2",
+      "placeScope": "local",
+      "sites": [
+        "house2"
+      ]
+    },
+    {
+      "name": "villains",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_villains_",
+      "target": "assassin",
+      "parameters": [
+        "is",
+        "2"
+      ],
+      "foe": {
+        "count": 2
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "timer",
+      "counts": "hours",
+      "minimumSeconds": 97200,
+      "maximumSeconds": 97200,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Bodyguard\u0027 (timer) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "inside",
+        "nighttime",
+        "slain",
+        "questdone",
+        "inj",
+        "spawnenemy"
+      ],
+      "starts": [
+        "timer"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "nighttime",
+      "atFirst": false,
+      "on": [
+        "hour-changed"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "daily-from",
+          "minMinute": 1260,
+          "maxMinute": 1439
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-npc",
+          "targets": [
+            "qgiver",
+            "qgiverhome"
+          ]
+        }
+      ],
+      "needs": "daily-from"
+    },
+    {
+      "name": "slain",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "villains",
+          "count": 2
+        }
+      ],
+      "needs": "killed-foe(villains)"
+    },
+    {
+      "name": "questdone",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "slain"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic"
+    },
+    {
+      "name": "inside",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "qgiverhome"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1013
+        }
+      ],
+      "needs": "pc-at(qgiverhome)"
+    },
+    {
+      "name": "inj",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "villains",
+          "messageId": 1011
+        }
+      ],
+      "needs": "injured-foe(villains)"
+    },
+    {
+      "name": "spawnenemy",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "inside"
+            },
+            {
+              "op": "and",
+              "step": "nighttime"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "villains"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 600,
+            "maximumGroups": 1,
+            "chance": 100,
+            "send": false
+          }
+        }
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "slain"
+        }
+      ]
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                    %pcn, I fear for my very life.",
-        "<ce>                    Will you protect me? _villains_s",
-        "<ce>              have threatened to kill me tonight because I",
-        "<ce>                have refused to sell my land. I can pay",
-        "<ce>                            you _gold_ gold.",
-        "                                     <--->",
-        "<ce>               You find me in desperate straits, my dear",
-        "<ce>                  %ra. I have received word from some",
-        "<ce>                 %cn thugs that they intend to ransack",
-        "<ce>                my house tonight. I don't suppose you'd",
-        "<ce>                  be available to do a little creative",
-        "<ce>                 facial rearrangement on these fellows?"
+        "\u003Cce\u003E                    %pcn, I fear for my very life.",
+        "\u003Cce\u003E                    Will you protect me? _villains_s",
+        "\u003Cce\u003E              have threatened to kill me tonight because I",
+        "\u003Cce\u003E                have refused to sell my land. I can pay",
+        "\u003Cce\u003E                            you _gold_ gold.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E               You find me in desperate straits, my dear",
+        "\u003Cce\u003E                  %ra. I have received word from some",
+        "\u003Cce\u003E                 %cn thugs that they intend to ransack",
+        "\u003Cce\u003E                my house tonight. I don\u0027t suppose you\u0027d",
+        "\u003Cce\u003E                  be available to do a little creative",
+        "\u003Cce\u003E                 facial rearrangement on these fellows?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                    Fear not for my safety, %pcn. I",
-        "<ce>                shall find another protector... somehow."
+        "\u003Cce\u003E                    Fear not for my safety, %pcn. I",
+        "\u003Cce\u003E                shall find another protector... somehow."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>             Thank you and bless you! They will strike at",
-        "<ce>                 _qgiverhome_ in the three hours before",
-        "<ce>              midnight. Be there and wait with me for that",
-        "<ce>               time. Once they have been defeated, I will",
-        "<ce>                          be safe once again."
+        "\u003Cce\u003E             Thank you and bless you! They will strike at",
+        "\u003Cce\u003E                 _qgiverhome_ in the three hours before",
+        "\u003Cce\u003E              midnight. Be there and wait with me for that",
+        "\u003Cce\u003E               time. Once they have been defeated, I will",
+        "\u003Cce\u003E                          be safe once again."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                 You have saved my life, %pcf. I will",
-        "<ce>                 gladly pay you our agreed upon amount."
+        "\u003Cce\u003E                 You have saved my life, %pcf. I will",
+        "\u003Cce\u003E                 gladly pay you our agreed upon amount."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "<ce>                    _qgiver_ is in trouble with the",
-        "<ce>                Thieves Guild. I hear they are going to",
-        "<ce>                             rough %g2 up."
+        "\u003Cce\u003E                    _qgiver_ is in trouble with the",
+        "\u003Cce\u003E                Thieves Guild. I hear they are going to",
+        "\u003Cce\u003E                             rough %g2 up."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "<ce>                    I saw _qgiver_ recently. %G was",
-        "<ce>                        beaten up by some thugs."
+        "\u003Cce\u003E                    I saw _qgiver_ recently. %G was",
+        "\u003Cce\u003E                        beaten up by some thugs."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "<ce>                        Aren't you the %ra that",
-        "<ce>                  chased off those thugs that tried to",
-        "<ce>                           beat up _qgiver_?"
+        "\u003Cce\u003E                        Aren\u0027t you the %ra that",
+        "\u003Cce\u003E                  chased off those thugs that tried to",
+        "\u003Cce\u003E                           beat up _qgiver_?"
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "<ce>                 I still remember what you did for me,",
-        "<ce>                     %pcf. Chasing off those thugs",
-        "<ce>                        leaves me in your debt."
+        "\u003Cce\u003E                 I still remember what you did for me,",
+        "\u003Cce\u003E                     %pcf. Chasing off those thugs",
+        "\u003Cce\u003E                        leaves me in your debt."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "<ce>                I still have the scars from when those",
-        "<ce>                 thugs found me. I hired you to protect",
-        "<ce>                 me and you blew it. Get away from me."
+        "\u003Cce\u003E                I still have the scars from when those",
+        "\u003Cce\u003E                 thugs found me. I hired you to protect",
+        "\u003Cce\u003E                 me and you blew it. Get away from me."
       ]
     },
     {
@@ -96,138 +396,16 @@
     {
       "id": 1011,
       "lines": [
-        "<ce>               This is not your problem, stranger. Leave",
-        "<ce>                   _qgiver_ to us or we will cut you",
-        "<ce>                         down where you stand!"
+        "\u003Cce\u003E               This is not your problem, stranger. Leave",
+        "\u003Cce\u003E                   _qgiver_ to us or we will cut you",
+        "\u003Cce\u003E                         down where you stand!"
       ]
     },
     {
       "id": 1013,
       "lines": [
-        "<ce>                  This must be the place. It fits the",
-        "<ce>                     description _qgiver_ gave you."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 76,
-      "lines": [
-        "Item _gold_ gold"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 78,
-      "lines": [
-        "Person _qgiver_ face 1 group Questor"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 80,
-      "lines": [
-        "Place _qgiverhome_ local house2"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 82,
-      "lines": [
-        "Clock _timer_ 1.03:00"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 85,
-      "lines": [
-        "Foe _villains_ is 2 Assassin"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 88,
-      "lines": [
-        "start timer _timer_ ",
-        "log 1010 step 0 ",
-        "pc at _qgiverhome_ set _inside_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 93,
-      "lines": [
-        "_timer_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 96,
-      "lines": [
-        "_nighttime_ task:",
-        "daily from 21:00 to 23:59",
-        "place npc _qgiver_ at _qgiverhome_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 101,
-      "lines": [
-        "_slain_ task:",
-        "killed 2 _villains_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 104,
-      "lines": [
-        "_questdone_ task:",
-        "when _clickqgiver_ and _slain_ ",
-        "give pc _gold_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 108,
-      "lines": [
-        "_clickqgiver_ task:",
-        "clicked npc _qgiver_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 111,
-      "lines": [
-        "_inside_ task:",
-        "say 1013"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 114,
-      "lines": [
-        "_inj_ task:",
-        "injured _villains_ saying 1011 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 117,
-      "lines": [
-        "_clearclick_ task:",
-        "when not _slain_ and _clickqgiver_ ",
-        "clear _clickqgiver_ _clearclick_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 121,
-      "lines": [
-        "_spawnenemy_ task:",
-        "when _inside_ and _nighttime_",
-        "create foe _villains_ every 10 minutes 1 times with 100% success "
+        "\u003Cce\u003E                  This must be the place. It fits the",
+        "\u003Cce\u003E                     description _qgiver_ gave you."
       ]
     }
   ]

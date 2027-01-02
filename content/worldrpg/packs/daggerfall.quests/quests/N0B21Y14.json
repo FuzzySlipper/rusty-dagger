@@ -1,39 +1,876 @@
 {
+  "format": "worlds-quest.v1",
   "name": "N0B21Y14",
   "displayName": "Oracle",
   "sourceFile": "N0B21Y14.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "oraclenote",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_oracleNote_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1011"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1011"
+      }
+    },
+    {
+      "name": "oraclemsg",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_oracleMsg_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1024"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1024"
+      }
+    },
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "oracle",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_oracle_",
+      "target": "the_oracle",
+      "parameters": [
+        "face",
+        "251",
+        "named",
+        "anyInfo",
+        "1013"
+      ],
+      "person": {
+        "named": "The_Oracle",
+        "face": 251,
+        "atHome": false
+      }
+    },
+    {
+      "name": "acolyte",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_acolyte_",
+      "target": "the_acolyte",
+      "parameters": [
+        "face",
+        "5",
+        "named",
+        "anyInfo",
+        "1012"
+      ],
+      "person": {
+        "named": "The_Acolyte",
+        "face": 5,
+        "atHome": false
+      }
+    },
+    {
+      "name": "noble",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_noble_",
+      "target": "province",
+      "parameters": [
+        "face",
+        "25",
+        "factiontype",
+        "local"
+      ],
+      "person": {
+        "factionType": "Province",
+        "face": 25,
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "thd",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_thd_",
+      "target": "queen_akorithi",
+      "parameters": [
+        "named"
+      ],
+      "person": {
+        "named": "Queen_Akorithi",
+        "atHome": false
+      }
+    },
+    {
+      "name": "love",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_love_",
+      "target": "group_7.0",
+      "parameters": [
+        "face",
+        "1",
+        "group"
+      ],
+      "person": {
+        "group": "Group_7.0",
+        "face": 1,
+        "atHome": false
+      }
+    },
+    {
+      "name": "giver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_giver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "temple",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_temple_",
+      "target": "temple",
+      "placeScope": "local",
+      "sites": [
+        "temple"
+      ]
+    },
+    {
+      "name": "noblehouse",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_noblehouse_",
+      "target": "house2",
+      "placeScope": "local",
+      "sites": [
+        "house2"
+      ]
+    },
+    {
+      "name": "oracletemple",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_oracletemple_",
+      "target": "temple",
+      "placeScope": "remote",
+      "sites": [
+        "temple"
+      ]
+    }
+  ],
+  "limits": [
+    {
+      "name": "queston1",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Oracle\u0027 (queston1) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    },
+    {
+      "name": "queston2",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Oracle\u0027 (queston2) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.02",
+        "s.01",
+        "readletter",
+        "s.00",
+        "s.03",
+        "s.04",
+        "s.05",
+        "s.06",
+        "s.07",
+        "s.08",
+        "npc1",
+        "s.10"
+      ],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "location",
+            "temple",
+            "person",
+            "acolyte"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "location",
+            "mondung",
+            "person",
+            "thd"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "location",
+            "noblehouse",
+            "person",
+            "love"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "noble"
+          ]
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "s.02",
+            "s.01"
+          ]
+        },
+        {
+          "kind": "reserve-place",
+          "targets": [
+            "noblehouse"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "oracle",
+            "oracletemple"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "acolyte",
+            "temple"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "noble",
+            "noblehouse"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.00",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "acolyte"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "person",
+            "oracle"
+          ]
+        },
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "location",
+            "noblehouse",
+            "person",
+            "noble"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1016,
+          "step": 1
+        },
+        {
+          "kind": "say",
+          "messageId": 1015
+        }
+      ],
+      "needs": "clicked-npc(acolyte)"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.01"
+        }
+      ],
+      "starts": [
+        "queston1"
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "oraclenote"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.02"
+        }
+      ],
+      "starts": [
+        "queston2"
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "oraclemsg"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "oracle"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "oracle"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1017
+        },
+        {
+          "kind": "add-face",
+          "targets": [
+            "oracle",
+            "person"
+          ]
+        }
+      ],
+      "needs": "clicked-npc(oracle)"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "noble"
+        }
+      ],
+      "needs": "clicked-npc(noble)"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.04"
+            },
+            {
+              "op": "and",
+              "step": "s.03"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1018
+        },
+        {
+          "kind": "give-pc",
+          "targets": [
+            "nothing"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "thd"
+          ],
+          "step": 10
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.04"
+            },
+            {
+              "op": "and",
+              "step": "s.07"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "gold"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1019
+        },
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "love"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "love"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1022
+        },
+        {
+          "kind": "add-face",
+          "targets": [
+            "love",
+            "person"
+          ]
+        }
+      ],
+      "needs": "clicked-npc(love)"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.04"
+            },
+            {
+              "op": "and-not",
+              "step": "s.03"
+            },
+            {
+              "op": "and-not",
+              "step": "s.07"
+            }
+          ]
+        }
+      ],
+      "closes": [
+        "s.04"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1021,
+          "step": 2
+        },
+        {
+          "kind": "say",
+          "messageId": 1020
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "love",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "npc1",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.10"
+            },
+            {
+              "op": "and-not",
+              "step": "s.05"
+            },
+            {
+              "op": "and-not",
+              "step": "s.06"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1023
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "queston1"
+            },
+            {
+              "op": "or",
+              "step": "queston2"
+            }
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "readletter",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "oraclenote"
+        },
+        {
+          "kind": "item-used",
+          "symbol": "oraclemsg"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "person",
+            "acolyte"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1014,
+          "step": 0
+        }
+      ],
+      "needs": "item-used(oraclenote) and item-used(oraclemsg)"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                       Are you %pcn?  The %pct?"
+        "\u003Cce\u003E                       Are you %pcn?  The %pct?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                    Very well, forgive the mistake."
+        "\u003Cce\u003E                    Very well, forgive the mistake."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                  Ah, good.  I have a letter for you.",
-        "<ce>                  Apparently more than simple chance",
-        "<ce>                           brought you here."
+        "\u003Cce\u003E                  Ah, good.  I have a letter for you.",
+        "\u003Cce\u003E                  Apparently more than simple chance",
+        "\u003Cce\u003E                           brought you here."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                  You are a credit to the guild, %pcf."
+        "\u003Cce\u003E                  You are a credit to the guild, %pcf."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "_noble_ is certainly one of the greatest nobles in %reg.",
-        "<--->",
+        "\u003C---\u003E",
         "If anything were to happen to _noble_, I shudder to think."
       ]
     },
@@ -47,7 +884,7 @@
       "id": 1007,
       "lines": [
         "The stars last night spoke of a disaster narrowly averted.",
-        "<--->",
+        "\u003C---\u003E",
         "The Acolyte passed through town recently. I wonder what he wanted."
       ]
     },
@@ -68,7 +905,7 @@
         " Please come meet with me as soon as",
         " possible; time is a circumscribed",
         " commodity.",
-        "      Without your help, the Oracle's dark",
+        "      Without your help, the Oracle\u0027s dark",
         " prophesy will come to pass in =queston1_ days,",
         " and all %reg will weep.",
         "      I must see you soon.",
@@ -82,16 +919,16 @@
     {
       "id": 1012,
       "lines": [
-        "The Acolyte was said to be a nobleman before he became the Oracle's disciple.",
-        "<--->",
-        "The Acolyte does all of the Oracle's footwork. Understandable at her age.",
-        "<--->",
+        "The Acolyte was said to be a nobleman before he became the Oracle\u0027s disciple.",
+        "\u003C---\u003E",
+        "The Acolyte does all of the Oracle\u0027s footwork. Understandable at her age.",
+        "\u003C---\u003E",
         "The Acolyte used to be a nobleman, but he is devoted to serving the Oracle.",
-        "<--->",
+        "\u003C---\u003E",
         "The Acolyte is that =acolyte_ down at _temple_.",
-        "<--->",
-        "The Acolyte has been the Oracle's servant for years, since he was very young.",
-        "<--->",
+        "\u003C---\u003E",
+        "The Acolyte has been the Oracle\u0027s servant for years, since he was very young.",
+        "\u003C---\u003E",
         "When the Oracle gives the Acolyte his prophesy, he will leave her at last."
       ]
     },
@@ -99,16 +936,16 @@
       "id": 1013,
       "lines": [
         "The Oracle has no eyes but she is said to be the wisest woman in Tamriel.",
-        "<--->",
+        "\u003C---\u003E",
         "The Oracle has traditionally been the counselor to the monarchs of Sentinel.",
-        "<--->",
+        "\u003C---\u003E",
         "The Oracle advised King Camaron against warring with Daggerfall.",
-        "<--->",
-        "King Camaron didn't listen to the Oracle's advice against warring with Daggerfall.",
-        "<--->",
+        "\u003C---\u003E",
+        "King Camaron didn\u0027t listen to the Oracle\u0027s advice against warring with Daggerfall.",
+        "\u003C---\u003E",
         "The Oracle knew that Sentinel would lose the war with Daggerfall.",
-        "<--->",
-        "If Camaron of Sentinel had listened to the Oracle, he'd be alive today."
+        "\u003C---\u003E",
+        "If Camaron of Sentinel had listened to the Oracle, he\u0027d be alive today."
       ]
     },
     {
@@ -124,24 +961,24 @@
     {
       "id": 1015,
       "lines": [
-        "<ce>                      Thank you for coming, %pcf.",
-        "<ce>                The Oracle has foreseen the death of one",
-        "<ce>                   of the great nobles of __temple_,",
-        "<ce>                      the noble _noble_, and like",
-        "<ce>               a pebble in a still pond, %g3 death will",
-        "<ce>             lead to great calamity for %reg. I have tried",
-        "<ce>               speaking with %g2, but I am not permitted",
-        "<ce>                 to enter %g3 company in _noblehouse_.",
-        "<ce>              My mistress, the Oracle, intends to come to",
-        "<ce>                      __temple_ to speak with %g3",
-        "<ce>                Grace, and I last heard that she was in",
-        "<ce>                  __oracletemple_. I am not familiar",
-        "<ce>               with these parts, so I don't know how far",
-        "<ce>                away that is. I need you to either talk",
-        "<ce>              to _noble_ and convince %g2 to protect %g2self,",
-        "<ce>                or find the Oracle somewhere near",
-        "<ce>               __oracletemple_ and bring her to see %g2.",
-        "<ce>       There is precious little time. Please, I beg thee, hurry."
+        "\u003Cce\u003E                      Thank you for coming, %pcf.",
+        "\u003Cce\u003E                The Oracle has foreseen the death of one",
+        "\u003Cce\u003E                   of the great nobles of __temple_,",
+        "\u003Cce\u003E                      the noble _noble_, and like",
+        "\u003Cce\u003E               a pebble in a still pond, %g3 death will",
+        "\u003Cce\u003E             lead to great calamity for %reg. I have tried",
+        "\u003Cce\u003E               speaking with %g2, but I am not permitted",
+        "\u003Cce\u003E                 to enter %g3 company in _noblehouse_.",
+        "\u003Cce\u003E              My mistress, the Oracle, intends to come to",
+        "\u003Cce\u003E                      __temple_ to speak with %g3",
+        "\u003Cce\u003E                Grace, and I last heard that she was in",
+        "\u003Cce\u003E                  __oracletemple_. I am not familiar",
+        "\u003Cce\u003E               with these parts, so I don\u0027t know how far",
+        "\u003Cce\u003E                away that is. I need you to either talk",
+        "\u003Cce\u003E              to _noble_ and convince %g2 to protect %g2self,",
+        "\u003Cce\u003E                or find the Oracle somewhere near",
+        "\u003Cce\u003E               __oracletemple_ and bring her to see %g2.",
+        "\u003Cce\u003E       There is precious little time. Please, I beg thee, hurry."
       ]
     },
     {
@@ -155,7 +992,7 @@
         " calamity to all %reg. I have been",
         " asked either to speak with _noble_",
         " myself or go to __oracletemple_",
-        " to escort the Oracle, the Acolyte's",
+        " to escort the Oracle, the Acolyte\u0027s",
         " mistress, here. She might be able to",
         " convince _noble_, but, then again,",
         " so might I."
@@ -164,59 +1001,59 @@
     {
       "id": 1017,
       "lines": [
-        "<ce>                         You are %pcn, the %ra",
-        "<ce>                    my Acolyte sent to escort me to",
-        "<ce>                          _noble_. I gave my",
-        "<ce>                 eyes to the gods, you see, and I saw",
-        "<ce>                your approach through their eyes. Now,",
-        "<ce>                    let us hurry to _noblehouse_ in",
-        "<ce>                    __noblehouse_ before _noble_'s",
-        "<ce>                             fate is set."
+        "\u003Cce\u003E                         You are %pcn, the %ra",
+        "\u003Cce\u003E                    my Acolyte sent to escort me to",
+        "\u003Cce\u003E                          _noble_. I gave my",
+        "\u003Cce\u003E                 eyes to the gods, you see, and I saw",
+        "\u003Cce\u003E                your approach through their eyes. Now,",
+        "\u003Cce\u003E                    let us hurry to _noblehouse_ in",
+        "\u003Cce\u003E                    __noblehouse_ before _noble_\u0027s",
+        "\u003Cce\u003E                             fate is set."
       ]
     },
     {
       "id": 1018,
       "lines": [
-        "<ce>                     The Oracle speaks to _noble_,",
-        "<ce>               and her calm, persuasive tones work their",
-        "<ce>                magic. It takes only a few moments for",
-        "<ce>              %g2 to recognize the wisdom in her advice,",
-        "<ce>               and %g agrees to go into hiding for a few",
-        "<ce>                    days for the good of %reg. The",
-        "<ce>                Oracle thanks you for escorting her and",
-        "<ce>               tells you that she will recommend you to",
-        "<ce>                the court of Sentinel for your bravery",
-        "<ce>                         and resourcefulness."
+        "\u003Cce\u003E                     The Oracle speaks to _noble_,",
+        "\u003Cce\u003E               and her calm, persuasive tones work their",
+        "\u003Cce\u003E                magic. It takes only a few moments for",
+        "\u003Cce\u003E              %g2 to recognize the wisdom in her advice,",
+        "\u003Cce\u003E               and %g agrees to go into hiding for a few",
+        "\u003Cce\u003E                    days for the good of %reg. The",
+        "\u003Cce\u003E                Oracle thanks you for escorting her and",
+        "\u003Cce\u003E               tells you that she will recommend you to",
+        "\u003Cce\u003E                the court of Sentinel for your bravery",
+        "\u003Cce\u003E                         and resourcefulness."
       ]
     },
     {
       "id": 1019,
       "lines": [
-        "<ce>                      _noble_ and _love_ embrace,",
-        "<ce>                 and then %g pleads that, for the good",
-        "<ce>                   of all %reg, _noble_ must go into",
-        "<ce>                 hiding with %g3 most trusted guards.",
-        "<ce>                  At once, %g agrees, but not before",
-        "<ce>                   giving you _gold_ gold pieces in",
-        "<ce>                   gratitude for rescuing %g3 love."
+        "\u003Cce\u003E                      _noble_ and _love_ embrace,",
+        "\u003Cce\u003E                 and then %g pleads that, for the good",
+        "\u003Cce\u003E                   of all %reg, _noble_ must go into",
+        "\u003Cce\u003E                 hiding with %g3 most trusted guards.",
+        "\u003Cce\u003E                  At once, %g agrees, but not before",
+        "\u003Cce\u003E                   giving you _gold_ gold pieces in",
+        "\u003Cce\u003E                   gratitude for rescuing %g3 love."
       ]
     },
     {
       "id": 1020,
       "lines": [
-        "<ce>               As I told that blasted Acolyte, I am not",
-        "<ce>               interested in hiding my head because some",
-        "<ce>                mad old crone had a bad dream about me.",
-        "<ce>               As it happens, I am waiting for some word",
-        "<ce>                         about my love _love_,",
-        "<ce>                who was kidnapped. I will listen to %g3",
-        "<ce>               advice on this matter, but I will not go",
-        "<ce>                into hiding while %g remains in danger.",
-        "<ce>                 I should never have let %g2 go within",
-        "<ce>                     a hundred feet of ___mondung_",
-        "<ce>              without proper escort, but I will certainly",
-        "<ce>                not abandon my love now. There is your",
-        "<ce>                             answer, %pct."
+        "\u003Cce\u003E               As I told that blasted Acolyte, I am not",
+        "\u003Cce\u003E               interested in hiding my head because some",
+        "\u003Cce\u003E                mad old crone had a bad dream about me.",
+        "\u003Cce\u003E               As it happens, I am waiting for some word",
+        "\u003Cce\u003E                         about my love _love_,",
+        "\u003Cce\u003E                who was kidnapped. I will listen to %g3",
+        "\u003Cce\u003E               advice on this matter, but I will not go",
+        "\u003Cce\u003E                into hiding while %g remains in danger.",
+        "\u003Cce\u003E                 I should never have let %g2 go within",
+        "\u003Cce\u003E                     a hundred feet of ___mondung_",
+        "\u003Cce\u003E              without proper escort, but I will certainly",
+        "\u003Cce\u003E                not abandon my love now. There is your",
+        "\u003Cce\u003E                             answer, %pct."
       ]
     },
     {
@@ -235,21 +1072,21 @@
     {
       "id": 1022,
       "lines": [
-        "<ce>                       You've come from _noble_",
-        "<ce>                    to rescue me? %oth, let us make",
-        "<ce>                  haste then. I've had a terrible --",
-        "<ce>              and, I fear, prophetic -- dream about %g2."
+        "\u003Cce\u003E                       You\u0027ve come from _noble_",
+        "\u003Cce\u003E                    to rescue me? %oth, let us make",
+        "\u003Cce\u003E                  haste then. I\u0027ve had a terrible --",
+        "\u003Cce\u003E              and, I fear, prophetic -- dream about %g2."
       ]
     },
     {
       "id": 1023,
       "lines": [
-        "<ce>                     It is too late. The hour has",
-        "<ce>                    come when fate has won the war",
-        "<ce>                   with human will. The wind itself",
-        "<ce>                           whispers _noble_",
-        "<ce>                          is dead. %reg will",
-        "<ce>                               tremble."
+        "\u003Cce\u003E                     It is too late. The hour has",
+        "\u003Cce\u003E                    come when fate has won the war",
+        "\u003Cce\u003E                   with human will. The wind itself",
+        "\u003Cce\u003E                           whispers _noble_",
+        "\u003Cce\u003E                          is dead. %reg will",
+        "\u003Cce\u003E                               tremble."
       ]
     },
     {
@@ -273,269 +1110,6 @@
         " ",
         " ",
         "                   The Acolyte"
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 253,
-      "lines": [
-        "Item _oracleNote_ letter used 1011"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 254,
-      "lines": [
-        "Item _oracleMsg_ letter used 1024"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 256,
-      "lines": [
-        "Item _gold_ gold"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 258,
-      "lines": [
-        "Person _oracle_ face 251 named The_Oracle anyInfo 1013"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 259,
-      "lines": [
-        "Person _acolyte_ face 5 named The_Acolyte anyInfo 1012"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 261,
-      "lines": [
-        "Person _noble_ face 25 factiontype Province local"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 262,
-      "lines": [
-        "Person _thd_ named Queen_Akorithi"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 264,
-      "lines": [
-        "Person _love_ face 1 group Group_7.0"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 265,
-      "lines": [
-        "Person _giver_ group Questor"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 267,
-      "lines": [
-        "Place _mondung_ remote dungeon"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 268,
-      "lines": [
-        "Place _temple_ local temple"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 269,
-      "lines": [
-        "Place _noblehouse_ local house2"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 270,
-      "lines": [
-        "Place _oracletemple_ remote temple"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 272,
-      "lines": [
-        "Clock _queston1_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 273,
-      "lines": [
-        "Clock _queston2_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 277,
-      "lines": [
-        "dialog link for location _temple_ person _acolyte_ ",
-        "dialog link for location _mondung_ person _thd_ ",
-        "dialog link for location _noblehouse_ person _love_ ",
-        "dialog link for person _noble_ ",
-        "pick one of _S.02_ _S.01_ ",
-        "_oracleNote_ used do _readletter_ ",
-        "_oracleMsg_ used do _readletter_ ",
-        "create npc at _noblehouse_ ",
-        "place npc _oracle_ at _oracletemple_ ",
-        "place npc _acolyte_ at _temple_ ",
-        "place npc _noble_ at _noblehouse_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 289,
-      "lines": [
-        "_S.00_ task:",
-        "clicked npc _acolyte_ ",
-        "add dialog for person _oracle_ ",
-        "add dialog for location _noblehouse_ person _noble_ ",
-        "log 1016 step 1 ",
-        "say 1015 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 296,
-      "lines": [
-        "_S.01_ task:",
-        "start timer _queston1_ ",
-        "get item _oracleNote_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 300,
-      "lines": [
-        "_S.02_ task:",
-        "start timer _queston2_ ",
-        "get item _oracleMsg_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 304,
-      "lines": [
-        "_S.03_ task:",
-        "clicked npc _oracle_ ",
-        "hide npc _oracle_ ",
-        "say 1017 ",
-        "add _oracle_ face "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 310,
-      "lines": [
-        "_S.04_ task:",
-        "clicked npc _noble_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 313,
-      "lines": [
-        "_S.05_ task:",
-        "when _S.04_ and _S.03_ ",
-        "say 1018 ",
-        "give pc nothing ",
-        "change repute with _thd_ by +10 ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 321,
-      "lines": [
-        "_S.06_ task:",
-        "when _S.04_ and _S.07_ ",
-        "get item _gold_ ",
-        "say 1019 ",
-        "give pc _gold_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 329,
-      "lines": [
-        "_S.07_ task:",
-        "clicked npc _love_ ",
-        "hide npc _love_ ",
-        "say 1022 ",
-        "add _love_ face "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 335,
-      "lines": [
-        "_S.08_ task:",
-        "when _S.04_ and not _S.03_ and not _S.07_ ",
-        "reveal _mondung_ ",
-        "log 1021 step 2 ",
-        "say 1020 ",
-        "place npc _love_ at _mondung_ ",
-        "clear _S.04_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 343,
-      "lines": [
-        "_npc1_ task:",
-        "when _S.10_ and not _S.05_ and not _S.06_ ",
-        "say 1023 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 347,
-      "lines": [
-        "_S.10_ task:",
-        "when _queston1_ or _queston2_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 350,
-      "lines": [
-        "_readletter_ task:",
-        "add dialog for person _acolyte_ ",
-        "log 1014 step 0 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 354,
-      "lines": [
-        "_queston1_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 357,
-      "lines": [
-        "_queston2_ task:",
-        "end quest "
       ]
     }
   ]

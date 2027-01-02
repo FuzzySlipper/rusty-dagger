@@ -1,7 +1,1087 @@
 {
+  "format": "worlds-quest.v1",
   "name": "C0B00Y02",
   "displayName": "The Possessed Child",
   "sourceFile": "C0B00Y02.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "item",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_item_",
+      "target": "religious",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_reward_",
+      "target": "religious",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "parameters": [
+        "range",
+        "50",
+        "to",
+        "50"
+      ],
+      "item": {
+        "artifact": false,
+        "rangeLow": 50,
+        "rangeHigh": 50
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "child",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_child_",
+      "target": "children",
+      "parameters": [
+        "face",
+        "1",
+        "faction",
+        "local"
+      ],
+      "person": {
+        "faction": "Children",
+        "face": 1,
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "guardian",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_guardian_",
+      "target": "knightly_guard",
+      "parameters": [
+        "face",
+        "1",
+        "factiontype",
+        "local"
+      ],
+      "person": {
+        "factionType": "Knightly_Guard",
+        "face": 1,
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "priest",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_priest_",
+      "target": "temple",
+      "parameters": [
+        "face",
+        "104",
+        "factiontype",
+        "remote"
+      ],
+      "person": {
+        "factionType": "Temple",
+        "face": 104,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "hooker",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_hooker_",
+      "target": "the_prostitutes",
+      "parameters": [
+        "face",
+        "1",
+        "faction",
+        "local"
+      ],
+      "person": {
+        "faction": "The_Prostitutes",
+        "face": 1,
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "house",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_house_",
+      "target": "house2",
+      "placeScope": "local",
+      "sites": [
+        "house2"
+      ]
+    },
+    {
+      "name": "house2",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_house2_",
+      "target": "house2",
+      "placeScope": "local",
+      "sites": [
+        "house2"
+      ]
+    },
+    {
+      "name": "house3",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_house3_",
+      "target": "random",
+      "placeScope": "remote",
+      "sites": [
+        "random"
+      ]
+    },
+    {
+      "name": "tavern",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_tavern_",
+      "target": "tavern",
+      "placeScope": "local",
+      "sites": [
+        "tavern"
+      ]
+    },
+    {
+      "name": "daedra",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_daedra_",
+      "target": "daedroth",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "queston",
+      "counts": "hours",
+      "minimumSeconds": 432000,
+      "maximumSeconds": 864000,
+      "flag": 17,
+      "minRange": 1,
+      "maxRange": 4,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for 'The Possessed Child' (queston) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "sham",
+        "real",
+        "haverelic",
+        "talkguardian",
+        "realtalk",
+        "shamtalk",
+        "clickchild",
+        "exorcise",
+        "revealsham",
+        "firstclickchild",
+        "clickpriest",
+        "priestgivesitem",
+        "thanks",
+        "bribe",
+        "rescueitem",
+        "victory"
+      ],
+      "starts": [
+        "queston"
+      ],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "location",
+            "house2",
+            "person",
+            "hooker"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "sham",
+            "real"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "child",
+            "house"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "guardian",
+            "tavern"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "priest",
+            "house3"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "talkguardian",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "guardian"
+        }
+      ],
+      "needs": "clicked-npc(guardian)"
+    },
+    {
+      "name": "real",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "real"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "sham",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "sham"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "realtalk",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "talkguardian"
+            },
+            {
+              "op": "and",
+              "step": "real"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1013,
+          "step": 1
+        },
+        {
+          "kind": "say",
+          "messageId": 1011
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "shamtalk",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "talkguardian"
+            },
+            {
+              "op": "and",
+              "step": "sham"
+            },
+            {
+              "op": "and-not",
+              "step": "revealsham"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1014,
+          "step": 2
+        },
+        {
+          "kind": "say",
+          "messageId": 1012
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "clickchild",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "child"
+        }
+      ],
+      "needs": "clicked-npc(child)"
+    },
+    {
+      "name": "exorcise",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "haverelic"
+            },
+            {
+              "op": "and",
+              "step": "real"
+            },
+            {
+              "op": "and",
+              "step": "clickchild"
+            }
+          ]
+        }
+      ],
+      "closes": [
+        "talkguardian"
+      ],
+      "actions": [
+        {
+          "kind": "take-item",
+          "targets": [
+            "item"
+          ]
+        },
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "child"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1015
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "daedra",
+            "house"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "revealsham",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "haverelic"
+            },
+            {
+              "op": "and",
+              "step": "sham"
+            },
+            {
+              "op": "and",
+              "step": "clickchild"
+            }
+          ]
+        }
+      ],
+      "closes": [
+        "talkguardian"
+      ],
+      "actions": [
+        {
+          "kind": "take-item",
+          "targets": [
+            "item"
+          ]
+        },
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "child"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1016
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "guardian",
+            "house2"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "hooker",
+            "tavern"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "haverelic",
+      "atFirst": false,
+      "on": [
+        "inventory-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "have-item",
+          "symbol": "item"
+        }
+      ],
+      "needs": "have-item(item)"
+    },
+    {
+      "name": "firstclickchild",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "clickchild"
+            },
+            {
+              "op": "and-not",
+              "step": "haverelic"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1020,
+          "step": 3
+        },
+        {
+          "kind": "say",
+          "messageId": 1017
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "clickpriest",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "priest"
+        }
+      ],
+      "needs": "clicked-npc(priest)"
+    },
+    {
+      "name": "priestgivesitem",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "clickpriest"
+            },
+            {
+              "op": "and",
+              "step": "firstclickchild"
+            },
+            {
+              "op": "and-not",
+              "step": "exorcise"
+            },
+            {
+              "op": "and-not",
+              "step": "rescueitem"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "givenitem"
+      ],
+      "closes": [
+        "clickpriest",
+        "clickchild"
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1019
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "item"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "givenitem",
+      "atFirst": false,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Step 'givenitem'"
+    },
+    {
+      "name": "thanks",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "talkguardian"
+            },
+            {
+              "op": "and",
+              "step": "exorcise"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1021
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "hookerconfess",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:bribe",
+          "factValue": "hookerconfess"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "location",
+            "house2"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1026,
+          "step": 6
+        },
+        {
+          "kind": "say",
+          "messageId": 1024
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "toopoor",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "otherwise:bribe",
+          "factValue": "toopoor"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1022
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "bribe",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "hooker",
+          "targets": [
+            "hooker",
+            "toopoor"
+          ],
+          "count": 50
+        }
+      ],
+      "opens": [
+        "toopoor",
+        "hookerconfess",
+        "refuseconfess"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "hookerconfess",
+            "refuseconfess"
+          ],
+          "messageId": 1023
+        }
+      ],
+      "needs": "clicked-npc(hooker)"
+    },
+    {
+      "name": "refuseconfess",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:bribe",
+          "factValue": "refuseconfess"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "gold"
+          ]
+        },
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "gold"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "rescueitem",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "talkguardian"
+            },
+            {
+              "op": "and",
+              "step": "revealsham"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "item"
+          ]
+        },
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "guardian"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1025
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "victory",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "rescueitem"
+            }
+          ]
+        },
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "exorcise"
+            }
+          ]
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "clickpriest"
+            },
+            {
+              "op": "and",
+              "step": "rescueitem"
+            }
+          ]
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "clickpriest"
+            },
+            {
+              "op": "and",
+              "step": "exorcise"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic and clicked-npc(qgiver) and step-logic and step-logic and step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "priest",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "firstclickchild"
+        },
+        {
+          "op": "and-not",
+          "step": "rescueitem"
+        },
+        {
+          "op": "and-not",
+          "step": "exorcise"
+        },
+        {
+          "op": "and-not",
+          "step": "givenitem"
+        }
+      ],
+      "messageId": 1018
+    },
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "rescueitem"
+        },
+        {
+          "op": "and-not",
+          "step": "exorcise"
+        }
+      ]
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
@@ -323,346 +1403,6 @@
         " stole the _item_ from me. The possession was obviously",
         " a scam, and _priest_ and",
         " _qgiver_ will want the _item_ back."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 295,
-      "lines": [
-        "Item _item_ religious"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 296,
-      "lines": [
-        "Item _reward_ religious"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 297,
-      "lines": [
-        "Item _gold_ gold range 50 to 50"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 299,
-      "lines": [
-        "Person _qgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 300,
-      "lines": [
-        "Person _child_ face 1 faction Children local"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 301,
-      "lines": [
-        "Person _guardian_ face 1 factiontype Knightly_Guard local"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 302,
-      "lines": [
-        "Person _priest_ face 104 factiontype Temple remote"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 303,
-      "lines": [
-        "Person _hooker_ face 1 faction The_Prostitutes local"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 305,
-      "lines": [
-        "Place _house_ local house2"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 306,
-      "lines": [
-        "Place _house2_ local house2"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 307,
-      "lines": [
-        "Place _house3_ remote random"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 308,
-      "lines": [
-        "Place _tavern_ local tavern"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 310,
-      "lines": [
-        "Clock _queston_ 5.00:00 10.00:00 flag 17 range 1 4"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 312,
-      "lines": [
-        "Foe _daedra_ is Daedroth"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 315,
-      "lines": [
-        "dialog link for location _house2_ person _hooker_ ",
-        "start timer _queston_ ",
-        "log 1010 step 0 ",
-        "pick one of _sham_ _real_",
-        "place npc _child_ at _house_ ",
-        "place npc _guardian_ at _tavern_ ",
-        "place npc _priest_ at _house3_",
-        "have _item_ set _haverelic_  "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 324,
-      "lines": [
-        "_queston_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 327,
-      "lines": [
-        "_talkguardian_ task:",
-        "clicked npc _guardian_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 330,
-      "lines": [
-        "variable _real_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 331,
-      "lines": [
-        "variable _sham_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 332,
-      "lines": [
-        "_realtalk_ task:",
-        "when _talkguardian_ and _real_ ",
-        "log 1013 step 1 ",
-        "say 1011 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 337,
-      "lines": [
-        "_shamtalk_ task:",
-        "when _talkguardian_ and _sham_ and not _revealsham_",
-        "log 1014 step 2 ",
-        "say 1012 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 342,
-      "lines": [
-        "_clickchild_ task:",
-        "clicked npc _child_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 345,
-      "lines": [
-        "_exorcise_ task:",
-        "when _haverelic_ and _real_ and _clickchild_",
-        "take _item_ from pc ",
-        "hide npc _child_ ",
-        "say 1015 ",
-        "place foe _daedra_ at _house_ ",
-        "clear _talkguardian_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 356,
-      "lines": [
-        "_revealsham_ task:",
-        "when _haverelic_ and _sham_ and _clickchild_ ",
-        "take _item_ from pc",
-        "hide npc _child_ ",
-        "say 1016 ",
-        "place npc _guardian_ at _house2_ ",
-        "place npc _hooker_ at _tavern_ ",
-        "clear _talkguardian_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 365,
-      "lines": [
-        "variable _haverelic_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 366,
-      "lines": [
-        "_firstclickchild_ task:",
-        "when _clickchild_ and not _haverelic_ ",
-        "log 1020 step 3 ",
-        "say 1017 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 372,
-      "lines": [
-        "_clickpriest_ task:",
-        "clicked npc _priest_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 375,
-      "lines": [
-        "_rebuff_ task:",
-        "when _clickpriest_ and not _firstclickchild_ and not _rescueitem_ and not _exorcise_ and not _givenitem_",
-        "say 1018 ",
-        "clear _clickpriest_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 380,
-      "lines": [
-        "_priestgivesitem_ task:",
-        "when _clickpriest_ and _firstclickchild_ and not _exorcise_ and not _rescueitem_",
-        "say 1019 ",
-        "start task _givenitem_",
-        "get item _item_ ",
-        "clear _clickpriest_",
-        "clear _clickchild_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 391,
-      "lines": [
-        "variable _givenitem_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 392,
-      "lines": [
-        "_thanks_ task:",
-        "when _talkguardian_ and _exorcise_ ",
-        "say 1021 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 396,
-      "lines": [
-        "_hookerconfess_ task:",
-        "add dialog for location _house2_ ",
-        "log 1026 step 6 ",
-        "say 1024 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 401,
-      "lines": [
-        "_toopoor_ task:",
-        "say 1022 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 404,
-      "lines": [
-        "_bribe_ task:",
-        "clicked _hooker_ and at least 50 gold otherwise do _toopoor_ ",
-        "prompt 1023 yes _hookerconfess_ no _refuseconfess_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 408,
-      "lines": [
-        "_refuseconfess_ task:",
-        "get item _gold_ ",
-        "make _gold_ permanent "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 412,
-      "lines": [
-        "_rescueitem_ task:",
-        "when _talkguardian_ and _revealsham_ ",
-        "get item _item_ ",
-        "hide npc _guardian_ ",
-        "say 1025 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 427,
-      "lines": [
-        "_victory_ task:",
-        "when _qgclicked_ and _rescueitem_",
-        "when _qgclicked_ and _exorcise_ ",
-        "when _clickpriest_ and _rescueitem_",
-        "when _clickpriest_ and _exorcise_",
-        "give pc _reward_ ",
-        "end quest"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 435,
-      "lines": [
-        "_qgclicked_ task:",
-        "clicked npc _qgiver_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 438,
-      "lines": [
-        "_clearclick_ task:",
-        "when _qgclicked_ and not _rescueitem_ and not _exorcise_",
-        "clear _qgclicked_ _clearclick_"
       ]
     }
   ]

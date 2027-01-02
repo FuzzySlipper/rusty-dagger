@@ -102,12 +102,20 @@ internal sealed partial class DaggerfallQuestInstances
     {
         HashSet<string> named = new(StringComparer.Ordinal);
         foreach (int messageId in messageIds) named.UnionWith(Messages.DetailSymbols(instance.SourceFile, messageId));
-        DaggerfallQuestClockState? clock = instance.Clocks
-            .Where(value => value.Enabled && !value.Finished && value.RemainingSeconds > 0 && named.Contains(value.Symbol))
-            .OrderBy(value => value.RemainingSeconds).FirstOrDefault();
-        if (clock is null) return null;
-        DaggerfallCalendar due = DaggerfallCalendar.FromAbsoluteSeconds(checked(now.ToAbsoluteSeconds() + clock.RemainingSeconds));
-        return $"Due by {due.DescribeDate()} at {due.DescribeTime()} ({DaggerfallCalendar.DescribeDuration(clock.RemainingSeconds)} left)";
+        if (WorldsQuest(instance) is not { IsOpen: true } quest) return null;
+        double nowHours = now.ToAbsoluteSeconds() / 3600d;
+        long? earliestRemaining = null;
+        foreach (string limitName in quest.Limits)
+        {
+            if (!named.Contains(limitName)) continue;
+            if (quest.Until(limitName) is not double dueHours) continue;
+            long remaining = (long)Math.Round((dueHours - nowHours) * 3600d);
+            if (remaining > 0 && (earliestRemaining is null || remaining < earliestRemaining.Value))
+                earliestRemaining = remaining;
+        }
+        if (earliestRemaining is not long seconds) return null;
+        DaggerfallCalendar due = DaggerfallCalendar.FromAbsoluteSeconds(checked(now.ToAbsoluteSeconds() + seconds));
+        return $"Due by {due.DescribeDate()} at {due.DescribeTime()} ({DaggerfallCalendar.DescribeDuration(seconds)} left)";
     }
 
     /// <summary>

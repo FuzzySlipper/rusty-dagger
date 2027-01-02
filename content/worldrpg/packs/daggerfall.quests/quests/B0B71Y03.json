@@ -1,77 +1,1270 @@
 {
+  "format": "worlds-quest.v1",
   "name": "B0B71Y03",
   "displayName": "The Artifact",
   "sourceFile": "B0B71Y03.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "failed"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "aurielshield",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_aurielshield_",
+      "target": "auriels_shield",
+      "parameters": [
+        "artifact"
+      ],
+      "item": {
+        "artifact": true
+      }
+    },
+    {
+      "name": "aurielsbow",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_aurielsbow_",
+      "target": "auriels_bow",
+      "parameters": [
+        "artifact"
+      ],
+      "item": {
+        "artifact": true
+      }
+    },
+    {
+      "name": "lordsmail",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_lordsmail_",
+      "target": "lords_mail",
+      "parameters": [
+        "artifact"
+      ],
+      "item": {
+        "artifact": true
+      }
+    },
+    {
+      "name": "witch",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_witch_",
+      "target": "the_glenmoril_witches",
+      "parameters": [
+        "face",
+        "1",
+        "faction",
+        "remote"
+      ],
+      "person": {
+        "faction": "The_Glenmoril_Witches",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "child",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_child_",
+      "target": "children",
+      "parameters": [
+        "face",
+        "211",
+        "faction",
+        "female",
+        "remote"
+      ],
+      "person": {
+        "faction": "Children",
+        "face": 211,
+        "gender": "female",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "ruler",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_ruler_",
+      "target": "noble",
+      "parameters": [
+        "group",
+        "remote"
+      ],
+      "person": {
+        "group": "Noble",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "local",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_local_",
+      "target": "resident2",
+      "parameters": [
+        "face",
+        "33",
+        "group",
+        "local"
+      ],
+      "person": {
+        "group": "Resident2",
+        "face": 33,
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "face",
+        "67",
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "face": 67,
+        "atHome": false
+      }
+    },
+    {
+      "name": "dungeon1",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_dungeon1_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "palace",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_palace_",
+      "target": "palace",
+      "placeScope": "remote",
+      "sites": [
+        "palace"
+      ]
+    },
+    {
+      "name": "dungeon2",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_dungeon2_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "f.00",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.00_",
+      "target": "knight",
+      "parameters": [
+        "is",
+        "2"
+      ],
+      "foe": {
+        "count": 2
+      }
+    },
+    {
+      "name": "battlemage",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_battlemage_",
+      "target": "battle_mage",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "warrior",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_warrior_",
+      "target": "warrior",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "finddaughter",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 1,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027finddaughter\u0027 for \u0027The Artifact\u0027 is due.",
+      "actions": [
+        {
+          "kind": "notify-step-came"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "artifact1",
+        "artifact2",
+        "artifact3",
+        "s.10",
+        "s.00",
+        "s.01",
+        "how1",
+        "how2",
+        "fire",
+        "greklith",
+        "s.12",
+        "s.15",
+        "s.16",
+        "s.17",
+        "s.18",
+        "s.19",
+        "s.20",
+        "s.21",
+        "s.22",
+        "s.23",
+        "s.24",
+        "s.25",
+        "s.26"
+      ],
+      "starts": [
+        "finddaughter"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "dungeon1"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "artifact1",
+            "artifact2",
+            "artifact3"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "child",
+            "palace"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "witch",
+            "dungeon1"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.00",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "witch"
+        }
+      ],
+      "needs": "clicked-npc(witch)"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "child",
+          "messageId": 1025
+        }
+      ],
+      "closes": [
+        "s.00"
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.00"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 180,
+            "maximumGroups": 5,
+            "chance": 30,
+            "send": false
+          }
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "battlemage"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 240,
+            "maximumGroups": 5,
+            "chance": 25,
+            "send": false
+          }
+        },
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "child"
+          ]
+        },
+        {
+          "kind": "add-face",
+          "targets": [
+            "child",
+            "person"
+          ]
+        }
+      ],
+      "needs": "clicked-npc(child)"
+    },
+    {
+      "name": "artifact1",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "artifact1"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "artifact2",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "artifact2"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "artifact3",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "artifact3"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "how1",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.16"
+            },
+            {
+              "op": "and",
+              "step": "artifact1"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1011,
+          "step": 1
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "how2",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.16"
+            },
+            {
+              "op": "and",
+              "step": "artifact2"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1012,
+          "step": 1
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "fire",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.16"
+            },
+            {
+              "op": "and",
+              "step": "artifact3"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1013,
+          "step": 1
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "palace"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "warrior"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 300,
+            "maximumGroups": 5,
+            "chance": 50,
+            "send": false
+          }
+        }
+      ],
+      "needs": "pc-at(palace)"
+    },
+    {
+      "name": "greklith",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "warrior",
+          "messageId": 1026
+        }
+      ],
+      "needs": "injured-foe(warrior)"
+    },
+    {
+      "name": "s.12",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "battlemage"
+        },
+        {
+          "kind": "injured-foe",
+          "symbol": "f.00"
+        }
+      ],
+      "opens": [
+        "s.13",
+        "s.14"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "s.13",
+            "s.14"
+          ],
+          "messageId": 1027
+        }
+      ],
+      "needs": "injured-foe(battlemage) and injured-foe(f.00)"
+    },
+    {
+      "name": "s.13",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.12",
+          "factValue": "s.13"
+        }
+      ],
+      "ends": "failed",
+      "actions": [
+        {
+          "kind": "drop-face",
+          "targets": [
+            "child",
+            "person"
+          ]
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "local"
+          ],
+          "step": 6
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "witch"
+          ],
+          "step": -10
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.14",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.12",
+          "factValue": "s.14"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "change-repute",
+          "targets": [
+            "ruler"
+          ],
+          "step": -50
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.15",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.01"
+            },
+            {
+              "op": "and-not",
+              "step": "s.13"
+            },
+            {
+              "op": "and",
+              "step": "s.00"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "dungeon2"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.16",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.00"
+            },
+            {
+              "op": "and-not",
+              "step": "s.01"
+            }
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.17",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "artifact1"
+            },
+            {
+              "op": "and",
+              "step": "s.15"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "aurielsbow",
+            "dungeon2"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1050,
+          "step": 2
+        },
+        {
+          "kind": "say",
+          "messageId": 1031
+        },
+        {
+          "kind": "drop-face",
+          "targets": [
+            "child",
+            "person"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.18",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "artifact2"
+            },
+            {
+              "op": "and",
+              "step": "s.15"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "aurielshield",
+            "dungeon2"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1051,
+          "step": 2
+        },
+        {
+          "kind": "say",
+          "messageId": 1032
+        },
+        {
+          "kind": "drop-face",
+          "targets": [
+            "child",
+            "person"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.19",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "artifact3"
+            },
+            {
+              "op": "and",
+              "step": "s.15"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "lordsmail",
+            "dungeon2"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1052,
+          "step": 2
+        },
+        {
+          "kind": "say",
+          "messageId": 1033
+        },
+        {
+          "kind": "drop-face",
+          "targets": [
+            "child",
+            "person"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.20",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "aurielsbow"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "aurielsbow"
+          ]
+        }
+      ],
+      "needs": "clicked-item(aurielsbow)"
+    },
+    {
+      "name": "s.21",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "aurielshield"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "aurielshield"
+          ]
+        }
+      ],
+      "needs": "clicked-item(aurielshield)"
+    },
+    {
+      "name": "s.22",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "lordsmail"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "lordsmail"
+          ]
+        }
+      ],
+      "needs": "clicked-item(lordsmail)"
+    },
+    {
+      "name": "s.23",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.20"
+            },
+            {
+              "op": "or",
+              "step": "s.22"
+            },
+            {
+              "op": "or",
+              "step": "s.21"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "nothing"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.24",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.00"
+            },
+            {
+              "op": "and",
+              "step": "artifact1"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1020
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.25",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.00"
+            },
+            {
+              "op": "and",
+              "step": "artifact2"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1021
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.26",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.00"
+            },
+            {
+              "op": "and",
+              "step": "artifact3"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1022
+        }
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                      A rumor has surfaced as to",
-        "<ce>                     the whereabouts of an ancient",
-        "<ce>                       artifact of power. This is",
-        "<ce>                          a once in a lifetime",
-        "<ce>                       opportunity. Are you up to",
-        "<ce>                               it, %pct?"
+        "\u003Cce\u003E                      A rumor has surfaced as to",
+        "\u003Cce\u003E                     the whereabouts of an ancient",
+        "\u003Cce\u003E                       artifact of power. This is",
+        "\u003Cce\u003E                          a once in a lifetime",
+        "\u003Cce\u003E                       opportunity. Are you up to",
+        "\u003Cce\u003E                               it, %pct?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                      Not the ambitious type, eh?",
-        "<ce>                        Some other lucky knight",
-        "<ce>                       will be sure to snap this",
-        "<ce>                                one up."
+        "\u003Cce\u003E                      Not the ambitious type, eh?",
+        "\u003Cce\u003E                        Some other lucky knight",
+        "\u003Cce\u003E                       will be sure to snap this",
+        "\u003Cce\u003E                                one up."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                       I thought I detected the",
-        "<ce>                       gleam of ambition in your",
-        "<ce>                         eyes %pcf. Supposedly,",
-        "<ce>                       a witch living deep in the",
-        "<ce>                         bowels of ___dungeon1_",
-        "<ce>                      has discovered a clue about",
-        "<ce>                       where to find this thing.",
-        "<ce>                          I'd start with her."
+        "\u003Cce\u003E                       I thought I detected the",
+        "\u003Cce\u003E                       gleam of ambition in your",
+        "\u003Cce\u003E                         eyes %pcf. Supposedly,",
+        "\u003Cce\u003E                       a witch living deep in the",
+        "\u003Cce\u003E                         bowels of ___dungeon1_",
+        "\u003Cce\u003E                      has discovered a clue about",
+        "\u003Cce\u003E                       where to find this thing.",
+        "\u003Cce\u003E                          I\u0027d start with her."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                             Your quest is",
-        "<ce>                               complete."
+        "\u003Cce\u003E                             Your quest is",
+        "\u003Cce\u003E                               complete."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "I got a boil the other day ... but it healed.",
-        "<--->",
+        "\u003C---\u003E",
         "I just had a three hour conversation about the weather.",
-        "<--->",
+        "\u003C---\u003E",
         "The weather is pretty usual for this time of year.",
-        "<--->",
+        "\u003C---\u003E",
         "It seems a trifle coolish in %cn for this time of year.",
-        "<--->",
+        "\u003C---\u003E",
         "It sure is a lot warmer today than this time last year.",
-        "<--->",
+        "\u003C---\u003E",
         "My great aunt is going to a specialist across the Bay.",
-        "<--->",
-        "It's always funny what time it gets dark around here.",
-        "<--->",
+        "\u003C---\u003E",
+        "It\u0027s always funny what time it gets dark around here.",
+        "\u003C---\u003E",
         "We should erect a war statue around here.",
-        "<--->",
-        "The kids these days with their magic. %oth, I don't know.",
-        "<--->",
+        "\u003C---\u003E",
+        "The kids these days with their magic. %oth, I don\u0027t know.",
+        "\u003C---\u003E",
         "I had the weirdest dream last night.",
-        "<--->",
+        "\u003C---\u003E",
         "I heard a great joke. %jok",
-        "<--->",
-        "%jok Actually, that's a joke.",
-        "<--->",
+        "\u003C---\u003E",
+        "%jok Actually, that\u0027s a joke.",
+        "\u003C---\u003E",
         "%jok Can you explain that to me?",
-        "<--->",
+        "\u003C---\u003E",
         "The legal system in %reg has its good points and bad ones."
       ]
     },
@@ -79,31 +1272,31 @@
       "id": 1006,
       "lines": [
         "I got a boil the other day ... but it healed.",
-        "<--->",
+        "\u003C---\u003E",
         "I just had a three hour conversation about the weather.",
-        "<--->",
+        "\u003C---\u003E",
         "The weather is pretty usual for this time of year.",
-        "<--->",
+        "\u003C---\u003E",
         "It seems a trifle coolish in %cn for this time of year.",
-        "<--->",
+        "\u003C---\u003E",
         "It sure is a lot warmer today than this time last year.",
-        "<--->",
+        "\u003C---\u003E",
         "My great aunt is going to a specialist across the Bay.",
-        "<--->",
-        "It's always funny what time it gets dark around here.",
-        "<--->",
+        "\u003C---\u003E",
+        "It\u0027s always funny what time it gets dark around here.",
+        "\u003C---\u003E",
         "We should erect a war statue around here.",
-        "<--->",
-        "The kids these days with their magic. %oth, I don't know.",
-        "<--->",
+        "\u003C---\u003E",
+        "The kids these days with their magic. %oth, I don\u0027t know.",
+        "\u003C---\u003E",
         "I had the weirdest dream last night.",
-        "<--->",
+        "\u003C---\u003E",
         "I heard a great joke. %jok",
-        "<--->",
-        "%jok Actually, that's a joke.",
-        "<--->",
+        "\u003C---\u003E",
+        "%jok Actually, that\u0027s a joke.",
+        "\u003C---\u003E",
         "%jok Can you explain that to me?",
-        "<--->",
+        "\u003C---\u003E",
         "The legal system in %reg has its good points and bad ones."
       ]
     },
@@ -111,31 +1304,31 @@
       "id": 1007,
       "lines": [
         "I got a boil the other day ... but it healed.",
-        "<--->",
+        "\u003C---\u003E",
         "I just had a three hour conversation about the weather.",
-        "<--->",
+        "\u003C---\u003E",
         "The weather is pretty usual for this time of year.",
-        "<--->",
+        "\u003C---\u003E",
         "It seems a trifle coolish in %cn for this time of year.",
-        "<--->",
+        "\u003C---\u003E",
         "It sure is a lot warmer today than this time last year.",
-        "<--->",
+        "\u003C---\u003E",
         "My great aunt is going to a specialist across the Bay.",
-        "<--->",
-        "It's always funny what time it gets dark around here.",
-        "<--->",
+        "\u003C---\u003E",
+        "It\u0027s always funny what time it gets dark around here.",
+        "\u003C---\u003E",
         "We should erect a war statue around here.",
-        "<--->",
-        "The kids these days with their magic. %oth, I don't know.",
-        "<--->",
+        "\u003C---\u003E",
+        "The kids these days with their magic. %oth, I don\u0027t know.",
+        "\u003C---\u003E",
         "I had the weirdest dream last night.",
-        "<--->",
+        "\u003C---\u003E",
         "I heard a great joke. %jok",
-        "<--->",
-        "%jok Actually, that's a joke.",
-        "<--->",
+        "\u003C---\u003E",
+        "%jok Actually, that\u0027s a joke.",
+        "\u003C---\u003E",
         "%jok Can you explain that to me?",
-        "<--->",
+        "\u003C---\u003E",
         "The legal system in %reg has its good points and bad ones."
       ]
     },
@@ -148,8 +1341,8 @@
     {
       "id": 1009,
       "lines": [
-        "I haven't anything to say to you, %pcf.",
-        "<--->",
+        "I haven\u0027t anything to say to you, %pcf.",
+        "\u003C---\u003E",
         "I wasted my breath talking to you before."
       ]
     },
@@ -207,130 +1400,130 @@
     {
       "id": 1021,
       "lines": [
-        "<ce>              I am _witch_. So, you want _aurielshield_.",
-        "<ce>          It is true that I know something of it. You must do",
-        "<ce>            something for me if you wish to learn my secret.",
-        "<ce>            Long ago, when I was young and your grandfather",
-        "<ce>                  was less than a gleam in your great",
-        "<ce>             grandmother's eye, I gave birth to a daughter.",
-        "<ce>        I left the child to be raised by others, but now that my",
-        "<ce>                   powers are waning, I need an heir.",
-        "<ce>                 My daughter is long dead, but I have a",
-        "<ce>                  great granddaughter of the right age",
-        "<ce>                     named _child_. Bring her to me",
-        "<ce>         within =finddaughter_ days and I will tell you what I",
-        "<ce>               know of _aurielshield_. _child_'s parents",
-        "<ce>           know nothing of her birthright and will certainly",
-        "<ce>                    resist any attempt to take her.",
-        "<ce>                     You will find her in _palace_",
-        "<ce>                             in __palace_."
+        "\u003Cce\u003E              I am _witch_. So, you want _aurielshield_.",
+        "\u003Cce\u003E          It is true that I know something of it. You must do",
+        "\u003Cce\u003E            something for me if you wish to learn my secret.",
+        "\u003Cce\u003E            Long ago, when I was young and your grandfather",
+        "\u003Cce\u003E                  was less than a gleam in your great",
+        "\u003Cce\u003E             grandmother\u0027s eye, I gave birth to a daughter.",
+        "\u003Cce\u003E        I left the child to be raised by others, but now that my",
+        "\u003Cce\u003E                   powers are waning, I need an heir.",
+        "\u003Cce\u003E                 My daughter is long dead, but I have a",
+        "\u003Cce\u003E                  great granddaughter of the right age",
+        "\u003Cce\u003E                     named _child_. Bring her to me",
+        "\u003Cce\u003E         within =finddaughter_ days and I will tell you what I",
+        "\u003Cce\u003E               know of _aurielshield_. _child_\u0027s parents",
+        "\u003Cce\u003E           know nothing of her birthright and will certainly",
+        "\u003Cce\u003E                    resist any attempt to take her.",
+        "\u003Cce\u003E                     You will find her in _palace_",
+        "\u003Cce\u003E                             in __palace_."
       ]
     },
     {
       "id": 1020,
       "lines": [
-        "<ce>               I am _witch_. So, you want _aurielsbow_.",
-        "<ce>          It is true that I know something of it. You must do",
-        "<ce>            something for me if you wish to learn my secret.",
-        "<ce>            Long ago, when I was young and your grandfather",
-        "<ce>                  was less than a gleam in your great",
-        "<ce>             grandmother's eye, I gave birth to a daughter.",
-        "<ce>        I left the child to be raised by others, but now that my",
-        "<ce>                   powers are waning, I need an heir.",
-        "<ce>                 My daughter is long dead, but I have a",
-        "<ce>                  great granddaughter of the right age",
-        "<ce>                     named _child_. Bring her to me",
-        "<ce>         within =finddaughter_ days and I will tell you what I",
-        "<ce>                know of _aurielsbow_. _child_'s parents",
-        "<ce>           know nothing of her birthright and will certainly",
-        "<ce>                    resist any attempt to take her.",
-        "<ce>                     You will find her in _palace_",
-        "<ce>                             in __palace_."
+        "\u003Cce\u003E               I am _witch_. So, you want _aurielsbow_.",
+        "\u003Cce\u003E          It is true that I know something of it. You must do",
+        "\u003Cce\u003E            something for me if you wish to learn my secret.",
+        "\u003Cce\u003E            Long ago, when I was young and your grandfather",
+        "\u003Cce\u003E                  was less than a gleam in your great",
+        "\u003Cce\u003E             grandmother\u0027s eye, I gave birth to a daughter.",
+        "\u003Cce\u003E        I left the child to be raised by others, but now that my",
+        "\u003Cce\u003E                   powers are waning, I need an heir.",
+        "\u003Cce\u003E                 My daughter is long dead, but I have a",
+        "\u003Cce\u003E                  great granddaughter of the right age",
+        "\u003Cce\u003E                     named _child_. Bring her to me",
+        "\u003Cce\u003E         within =finddaughter_ days and I will tell you what I",
+        "\u003Cce\u003E                know of _aurielsbow_. _child_\u0027s parents",
+        "\u003Cce\u003E           know nothing of her birthright and will certainly",
+        "\u003Cce\u003E                    resist any attempt to take her.",
+        "\u003Cce\u003E                     You will find her in _palace_",
+        "\u003Cce\u003E                             in __palace_."
       ]
     },
     {
       "id": 1022,
       "lines": [
-        "<ce>                I am _witch_. So, you want _lordsmail_.",
-        "<ce>          It is true that I know something of it. You must do",
-        "<ce>            something for me if you wish to learn my secret.",
-        "<ce>            Long ago, when I was young and your grandfather",
-        "<ce>                  was less than a gleam in your great",
-        "<ce>             grandmother's eye, I gave birth to a daughter.",
-        "<ce>        I left the child to be raised by others, but now that my",
-        "<ce>                   powers are waning, I need an heir.",
-        "<ce>                 My daughter is long dead, but I have a",
-        "<ce>                  great granddaughter of the right age",
-        "<ce>                     named _child_. Bring her to me",
-        "<ce>         within =finddaughter_ days and I will tell you what I",
-        "<ce>                 know of _lordsmail_. _child_'s parents",
-        "<ce>           know nothing of her birthright and will certainly",
-        "<ce>                    resist any attempt to take her.",
-        "<ce>                     You will find her in _palace_",
-        "<ce>                             in __palace_."
+        "\u003Cce\u003E                I am _witch_. So, you want _lordsmail_.",
+        "\u003Cce\u003E          It is true that I know something of it. You must do",
+        "\u003Cce\u003E            something for me if you wish to learn my secret.",
+        "\u003Cce\u003E            Long ago, when I was young and your grandfather",
+        "\u003Cce\u003E                  was less than a gleam in your great",
+        "\u003Cce\u003E             grandmother\u0027s eye, I gave birth to a daughter.",
+        "\u003Cce\u003E        I left the child to be raised by others, but now that my",
+        "\u003Cce\u003E                   powers are waning, I need an heir.",
+        "\u003Cce\u003E                 My daughter is long dead, but I have a",
+        "\u003Cce\u003E                  great granddaughter of the right age",
+        "\u003Cce\u003E                     named _child_. Bring her to me",
+        "\u003Cce\u003E         within =finddaughter_ days and I will tell you what I",
+        "\u003Cce\u003E                 know of _lordsmail_. _child_\u0027s parents",
+        "\u003Cce\u003E           know nothing of her birthright and will certainly",
+        "\u003Cce\u003E                    resist any attempt to take her.",
+        "\u003Cce\u003E                     You will find her in _palace_",
+        "\u003Cce\u003E                             in __palace_."
       ]
     },
     {
       "id": 1025,
       "lines": [
-        "<ce>                      What are you doing!? I don't",
-        "<ce>                       want to go with you. Help!",
-        "<ce>                          Mommy, daddy, help!"
+        "\u003Cce\u003E                      What are you doing!? I don\u0027t",
+        "\u003Cce\u003E                       want to go with you. Help!",
+        "\u003Cce\u003E                          Mommy, daddy, help!"
       ]
     },
     {
       "id": 1026,
       "lines": [
-        "<ce>                          Intruder! Intruder!"
+        "\u003Cce\u003E                          Intruder! Intruder!"
       ]
     },
     {
       "id": 1027,
       "lines": [
-        "<ce>                          Put down _child_ or",
-        "<ce>                     I will be forced to kill you."
+        "\u003Cce\u003E                          Put down _child_ or",
+        "\u003Cce\u003E                     I will be forced to kill you."
       ]
     },
     {
       "id": 1032,
       "lines": [
-        "<ce>                     Ah yes, my heir. What did you",
-        "<ce>                      say its name was? _child_?",
-        "<ce>                         Yes, %g will do fine.",
-        "<ce>                         %pcn, you have earned",
-        "<ce>                  the right to pursue _aurielshield_.",
-        "<ce>                      The stars have told me that",
-        "<ce>                    the path to _aurielshield_ leads",
-        "<ce>                         through ___dungeon2_.",
-        "<ce>                          That is all I know."
+        "\u003Cce\u003E                     Ah yes, my heir. What did you",
+        "\u003Cce\u003E                      say its name was? _child_?",
+        "\u003Cce\u003E                         Yes, %g will do fine.",
+        "\u003Cce\u003E                         %pcn, you have earned",
+        "\u003Cce\u003E                  the right to pursue _aurielshield_.",
+        "\u003Cce\u003E                      The stars have told me that",
+        "\u003Cce\u003E                    the path to _aurielshield_ leads",
+        "\u003Cce\u003E                         through ___dungeon2_.",
+        "\u003Cce\u003E                          That is all I know."
       ]
     },
     {
       "id": 1031,
       "lines": [
-        "<ce>                     Ah yes, my heir. What did you",
-        "<ce>                      say its name was? _child_?",
-        "<ce>                         Yes, %g will do fine.",
-        "<ce>                         %pcn, you have earned",
-        "<ce>                   the right to pursue _aurielsbow_.",
-        "<ce>                      The stars have told me that",
-        "<ce>                     the path to _aurielsbow_ leads",
-        "<ce>                         through ___dungeon2_.",
-        "<ce>                          That is all I know."
+        "\u003Cce\u003E                     Ah yes, my heir. What did you",
+        "\u003Cce\u003E                      say its name was? _child_?",
+        "\u003Cce\u003E                         Yes, %g will do fine.",
+        "\u003Cce\u003E                         %pcn, you have earned",
+        "\u003Cce\u003E                   the right to pursue _aurielsbow_.",
+        "\u003Cce\u003E                      The stars have told me that",
+        "\u003Cce\u003E                     the path to _aurielsbow_ leads",
+        "\u003Cce\u003E                         through ___dungeon2_.",
+        "\u003Cce\u003E                          That is all I know."
       ]
     },
     {
       "id": 1033,
       "lines": [
-        "<ce>                     Ah yes, my heir. What did you",
-        "<ce>                      say its name was? _child_?",
-        "<ce>                         Yes, %g will do fine.",
-        "<ce>                         %pcn, you have earned",
-        "<ce>                    the right to pursue _lordsmail_.",
-        "<ce>                      The stars have told me that",
-        "<ce>                     the path to _lordsmail_ leads",
-        "<ce>                         through ___dungeon2_.",
-        "<ce>                          That is all I know."
+        "\u003Cce\u003E                     Ah yes, my heir. What did you",
+        "\u003Cce\u003E                      say its name was? _child_?",
+        "\u003Cce\u003E                         Yes, %g will do fine.",
+        "\u003Cce\u003E                         %pcn, you have earned",
+        "\u003Cce\u003E                    the right to pursue _lordsmail_.",
+        "\u003Cce\u003E                      The stars have told me that",
+        "\u003Cce\u003E                     the path to _lordsmail_ leads",
+        "\u003Cce\u003E                         through ___dungeon2_.",
+        "\u003Cce\u003E                          That is all I know."
       ]
     },
     {
@@ -358,372 +1551,6 @@
         " _witch_ has told me that",
         " the path to _lordsmail_",
         " is through ___dungeon2_."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 321,
-      "lines": [
-        "Item _aurielshield_ artifact Auriels_Shield"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 322,
-      "lines": [
-        "Item _aurielsbow_ artifact Auriels_Bow"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 323,
-      "lines": [
-        "Item _lordsmail_ artifact Lords_Mail"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 325,
-      "lines": [
-        "Person _witch_ face 1 faction The_Glenmoril_Witches remote"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 326,
-      "lines": [
-        "Person _child_ face 211 faction Children female remote"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 327,
-      "lines": [
-        "Person _ruler_ group Noble remote"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 328,
-      "lines": [
-        "Person _local_ face 33 group Resident2 local"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 329,
-      "lines": [
-        "Person _questgiver_ face 67 group Questor"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 331,
-      "lines": [
-        "Place _dungeon1_ remote dungeon"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 332,
-      "lines": [
-        "Place _palace_ remote palace"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 333,
-      "lines": [
-        "Place _dungeon2_ remote dungeon"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 335,
-      "lines": [
-        "Clock _finddaughter_ 00:00 0 flag 17 range 1 2"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 337,
-      "lines": [
-        "Foe _F.00_ is 2 Knight"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 338,
-      "lines": [
-        "Foe _battlemage_ is Battle_mage"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 339,
-      "lines": [
-        "Foe _warrior_ is Warrior"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 342,
-      "lines": [
-        "start timer _finddaughter_ ",
-        "reveal _dungeon1_ ",
-        "log 1010 step 0 ",
-        "pick one of _artifact1_ _artifact2_ _artifact3_ ",
-        "pc at _palace_ set _S.10_ ",
-        "place npc _child_ at _palace_ ",
-        "place npc _witch_ at _dungeon1_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 350,
-      "lines": [
-        "_S.00_ task:",
-        "clicked npc _witch_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 353,
-      "lines": [
-        "_S.01_ task:",
-        "clicked npc _child_ say 1025 ",
-        "create foe _F.00_ every 3 minutes 5 times with 30% success ",
-        "create foe _battlemage_ every 4 minutes 5 times with 25% success ",
-        "hide npc _child_ ",
-        "add _child_ face ",
-        "clear _S.00_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 366,
-      "lines": [
-        "variable _finddaughter_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 367,
-      "lines": [
-        "variable _artifact1_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 368,
-      "lines": [
-        "variable _artifact2_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 369,
-      "lines": [
-        "variable _artifact3_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 370,
-      "lines": [
-        "_how1_ task:",
-        "when _S.16_ and _artifact1_ ",
-        "log 1011 step 1 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 374,
-      "lines": [
-        "_how2_ task:",
-        "when _S.16_ and _artifact2_ ",
-        "log 1012 step 1 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 378,
-      "lines": [
-        "_fire_ task:",
-        "when _S.16_ and _artifact3_ ",
-        "log 1013 step 1 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 382,
-      "lines": [
-        "_S.10_ task:",
-        "create foe _warrior_ every 5 minutes 5 times with 50% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 385,
-      "lines": [
-        "_greklith_ task:",
-        "injured _warrior_ saying 1026 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 388,
-      "lines": [
-        "_S.12_ task:",
-        "injured _battlemage_ ",
-        "injured _F.00_ ",
-        "prompt 1027 yes _S.13_ no _S.14_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 393,
-      "lines": [
-        "_S.13_ task:",
-        "drop _child_ face ",
-        "change repute with _local_ by +6 ",
-        "change repute with _witch_ by -10 ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 400,
-      "lines": [
-        "_S.14_ task:",
-        "change repute with _ruler_ by -50 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 403,
-      "lines": [
-        "_S.15_ task:",
-        "when _S.01_ and not _S.13_ and _S.00_ ",
-        "reveal _dungeon2_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 407,
-      "lines": [
-        "_S.16_ task:",
-        "when _S.00_ and not _S.01_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 410,
-      "lines": [
-        "_S.17_ task:",
-        "when _artifact1_ and _S.15_ ",
-        "place item _aurielsbow_ at _dungeon2_ ",
-        "log 1050 step 2 ",
-        "say 1031 ",
-        "drop _child_ face"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 418,
-      "lines": [
-        "_S.18_ task:",
-        "when _artifact2_ and _S.15_ ",
-        "place item _aurielshield_ at _dungeon2_ ",
-        "log 1051 step 2 ",
-        "say 1032 ",
-        "drop _child_ face"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 426,
-      "lines": [
-        "_S.19_ task:",
-        "when _artifact3_ and _S.15_ ",
-        "place item _lordsmail_ at _dungeon2_ ",
-        "log 1052 step 2 ",
-        "say 1033 ",
-        "drop _child_ face"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 434,
-      "lines": [
-        "_S.20_ task:",
-        "clicked item _aurielsbow_ ",
-        "make _aurielsbow_ permanent ",
-        "_0x3c_ 19"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 440,
-      "lines": [
-        "_S.21_ task:",
-        "clicked item _aurielshield_ ",
-        "make _aurielshield_ permanent "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 444,
-      "lines": [
-        "_S.22_ task:",
-        "clicked item _lordsmail_ ",
-        "make _lordsmail_ permanent "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 448,
-      "lines": [
-        "_S.23_ task:",
-        "when _S.20_ or _S.22_ or _S.21_ ",
-        "give pc nothing ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 453,
-      "lines": [
-        "_S.24_ task:",
-        "when _S.00_ and _artifact1_",
-        "say 1020 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 457,
-      "lines": [
-        "_S.25_ task:",
-        "when _S.00_ and _artifact2_",
-        "say 1021 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 461,
-      "lines": [
-        "_S.26_ task:",
-        "when _S.00_ and _artifact3_",
-        "say 1022 "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 465,
-      "lines": [
-        "variable _love_"
       ]
     }
   ]

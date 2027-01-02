@@ -97,7 +97,8 @@ public sealed class LycanthropySessionTests
     {
         System.Text.Json.Nodes.JsonArray root = TestPayload.QuestRecords();
         root.Add(System.Text.Json.Nodes.JsonNode.Parse("""
-            {"name":"curefixture","displayName":"Cure","sourceFile":"curefixture.txt","messages":[],"blocks":[{"kind":"headless","firstLine":1,"lines":["cure lycanthropy"],"global":null}]}
+            {"format":"worlds-quest.v1","name":"curefixture","displayName":"Cure","sourceFile":"curefixture.txt","ends":["completed"],"nothingEnd":"completed","parts":[],"limits":[],
+            "waits":[{"name":"begin","atFirst":true,"on":[],"repeats":false,"retriggers":false,"when":[],"actions":[{"kind":"cure-lycanthropy"}]}],"reminders":[],"globals":[],"messages":[]}
             """));
         var definitions = TestPayload.WithQuests(root);
         using var s = Restore(null, definitions);

@@ -563,18 +563,8 @@ public sealed class DaggerfallActorLedgerTests
 
     private static void TriggerTask(DaggerfallSession session, string instanceId, string taskSymbol)
     {
-        DaggerfallQuestInstancesSave snapshot = session.State.Quests.Capture();
-        session.State.Quests.Restore(snapshot with
-        {
-            Instances = snapshot.Instances.Select(instance => instance.InstanceId == instanceId
-                ? instance with
-                {
-                    Tasks = instance.Tasks.Select(task => task.Symbol == taskSymbol
-                        ? task with { IsSet = true }
-                        : task).ToArray(),
-                }
-                : instance).ToArray(),
-        });
+        string worldsName = session.State.Quests.Capture().Instances.Single(i => i.InstanceId == instanceId).WorldsQuestName!;
+        Assert.Null(session.State.Quests.WorldsQuests.Make(worldsName, taskSymbol, 0d));
     }
 
     private static DaggerfallDefinitions CivilianEscortQuestDefinitions()
@@ -582,15 +572,21 @@ public sealed class DaggerfallActorLedgerTests
         JsonArray root = TestPayload.QuestRecords();
         root.Add(JsonNode.Parse("""
             {
+              "format": "worlds-quest.v1",
               "name": "escort-civ",
               "displayName": "",
               "sourceFile": "escort-civ.txt",
-              "messages": [],
-              "blocks": [
-                { "kind": "person", "firstLine": 1, "lines": ["Person _vip_ group Questor"] },
-                { "kind": "task", "firstLine": 10, "lines": ["_join_ task:", "add _vip_ face"] },
-                { "kind": "task", "firstLine": 20, "lines": ["_deliver_ task:", "drop _vip_ face"] }
-              ]
+              "ends": ["completed"],
+              "nothingEnd": "completed",
+              "parts": [{ "name": "vip", "kind": "person", "atFirst": true, "shared": false, "mayLack": false, "canBeLost": false, "on": [], "sourceSpelling": "_vip_", "person": { "group": "Questor", "atHome": false } }],
+              "limits": [],
+              "waits": [
+                { "name": "join", "atFirst": true, "on": ["fact-changed"], "repeats": false, "retriggers": false, "when": [{ "kind": "fact-equals", "factKey": "run", "factValue": "join" }], "actions": [{ "kind": "add-face", "targets": ["vip"] }] },
+                { "name": "deliver", "atFirst": true, "on": ["fact-changed"], "repeats": false, "retriggers": false, "when": [{ "kind": "fact-equals", "factKey": "run", "factValue": "deliver" }], "actions": [{ "kind": "drop-face", "targets": ["vip"] }] }
+              ],
+              "reminders": [],
+              "globals": [],
+              "messages": []
             }
             """)!);
         return TestPayload.WithQuests(root);
@@ -601,15 +597,21 @@ public sealed class DaggerfallActorLedgerTests
         JsonArray root = TestPayload.QuestRecords();
         root.Add(JsonNode.Parse("""
             {
+              "format": "worlds-quest.v1",
               "name": "escort",
               "displayName": "",
               "sourceFile": "escort.txt",
-              "messages": [],
-              "blocks": [
-                { "kind": "person", "firstLine": 1, "lines": ["Person _vip_ named Br'itsa atHome female"] },
-                { "kind": "task", "firstLine": 10, "lines": ["_join_ task:", "add _vip_ face"] },
-                { "kind": "task", "firstLine": 20, "lines": ["_deliver_ task:", "drop _vip_ face", "place npc _vip_ at _vip_.home"] }
-              ]
+              "ends": ["completed"],
+              "nothingEnd": "completed",
+              "parts": [{ "name": "vip", "kind": "person", "atFirst": true, "shared": false, "mayLack": false, "canBeLost": false, "on": [], "sourceSpelling": "_vip_", "person": { "named": "Br'itsa", "gender": "Female", "atHome": true } }],
+              "limits": [],
+              "waits": [
+                { "name": "join", "atFirst": true, "on": ["fact-changed"], "repeats": false, "retriggers": false, "when": [{ "kind": "fact-equals", "factKey": "run", "factValue": "join" }], "actions": [{ "kind": "add-face", "targets": ["vip"] }] },
+                { "name": "deliver", "atFirst": true, "on": ["fact-changed"], "repeats": false, "retriggers": false, "when": [{ "kind": "fact-equals", "factKey": "run", "factValue": "deliver" }], "actions": [{ "kind": "drop-face", "targets": ["vip"] }, { "kind": "place-npc", "targets": ["vip", "vip.home"] }] }
+              ],
+              "reminders": [],
+              "globals": [],
+              "messages": []
             }
             """)!);
         return TestPayload.WithQuests(root);

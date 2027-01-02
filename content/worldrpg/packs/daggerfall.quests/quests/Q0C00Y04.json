@@ -1,67 +1,475 @@
 {
+  "format": "worlds-quest.v1",
   "name": "Q0C00Y04",
   "displayName": "A Special Mixture",
   "sourceFile": "Q0C00Y04.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "potion",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_potion_",
+      "target": "pure_water",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mage",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_mage_",
+      "target": "the_mages_guild",
+      "parameters": [
+        "face",
+        "105",
+        "faction",
+        "remote"
+      ],
+      "person": {
+        "faction": "The_Mages_Guild",
+        "face": 105,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mguild",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mguild_",
+      "target": "magery",
+      "placeScope": "remote",
+      "sites": [
+        "magery"
+      ]
+    },
+    {
+      "name": "vampire",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_vampire_",
+      "target": "vampire",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "werewolf",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_werewolf_",
+      "target": "werewolf",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "wereboar",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_wereboar_",
+      "target": "wereboar",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "queston",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027A Special Mixture\u0027 (queston) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "potion"
+          ]
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.03",
+        "s.01",
+        "persist.178",
+        "s.02",
+        "s.04",
+        "reward"
+      ],
+      "starts": [
+        "queston"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "potion"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "mage",
+            "mguild"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "hour-changed"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "daily-from",
+          "minMinute": 400,
+          "maxMinute": 1040
+        }
+      ],
+      "closes": [
+        "persist.178"
+      ],
+      "needs": "daily-from"
+    },
+    {
+      "name": "persist.178",
+      "atFirst": false,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "werewolf"
+          ],
+          "messageId": 1013,
+          "foeSpawn": {
+            "intervalSeconds": 1140,
+            "maximumGroups": 12,
+            "chance": 50,
+            "send": false
+          }
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "wereboar"
+          ],
+          "messageId": 1014,
+          "foeSpawn": {
+            "intervalSeconds": 660,
+            "maximumGroups": 10,
+            "chance": 40,
+            "send": false
+          }
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "vampire"
+          ],
+          "messageId": 1012,
+          "foeSpawn": {
+            "intervalSeconds": 900,
+            "maximumGroups": 7,
+            "chance": 70,
+            "send": false
+          }
+        }
+      ],
+      "needs": "Step \u0027persist.178\u0027"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "potion",
+            "mage"
+          ]
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "potion"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1015
+        },
+        {
+          "kind": "cure-vampirism"
+        },
+        {
+          "kind": "cure-lycanthropy"
+        }
+      ],
+      "needs": "item-used(potion)"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.02"
+            },
+            {
+              "op": "and",
+              "step": "s.03"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1017
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "reward",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.02"
+            },
+            {
+              "op": "and-not",
+              "step": "s.03"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                     ==qgiver_ have been contacted",
-        "<ce>                  by the Mages Guild and asked about a",
-        "<ce>                 special potion, a very sacred formula",
-        "<ce>                         much desired in %reg.",
-        "<ce>                  They would be willing to pay _gold_",
-        "<ce>                   gold pieces for it, which would be",
-        "<ce>                  yours. All we want is the regard of",
-        "<ce>                   the Mages Guild. The journey will",
-        "<ce>                      not be an easy one. Are you",
-        "<ce>                              interested?"
+        "\u003Cce\u003E                     ==qgiver_ have been contacted",
+        "\u003Cce\u003E                  by the Mages Guild and asked about a",
+        "\u003Cce\u003E                 special potion, a very sacred formula",
+        "\u003Cce\u003E                         much desired in %reg.",
+        "\u003Cce\u003E                  They would be willing to pay _gold_",
+        "\u003Cce\u003E                   gold pieces for it, which would be",
+        "\u003Cce\u003E                  yours. All we want is the regard of",
+        "\u003Cce\u003E                   the Mages Guild. The journey will",
+        "\u003Cce\u003E                      not be an easy one. Are you",
+        "\u003Cce\u003E                              interested?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                           I understand. I'm",
-        "<ce>                          disappointed, but I",
-        "<ce>                              understand."
+        "\u003Cce\u003E                           I understand. I\u0027m",
+        "\u003Cce\u003E                          disappointed, but I",
+        "\u003Cce\u003E                              understand."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                     Very good, %pcf. Here is the",
-        "<ce>                 potion. Now, you should be safe during",
-        "<ce>                the day, for those who want it strictly",
-        "<ce>                  travel by night. They are expecting",
-        "<ce>                    the potion at the Mages Guild of",
-        "<ce>                        ___mguild_ in =queston_",
-        "<ce>                      days or less, so tarry not.",
-        "<ce>                       Ask for a mage by the name",
-        "<ce>                               of _mage_."
+        "\u003Cce\u003E                     Very good, %pcf. Here is the",
+        "\u003Cce\u003E                 potion. Now, you should be safe during",
+        "\u003Cce\u003E                the day, for those who want it strictly",
+        "\u003Cce\u003E                  travel by night. They are expecting",
+        "\u003Cce\u003E                    the potion at the Mages Guild of",
+        "\u003Cce\u003E                        ___mguild_ in =queston_",
+        "\u003Cce\u003E                      days or less, so tarry not.",
+        "\u003Cce\u003E                       Ask for a mage by the name",
+        "\u003Cce\u003E                               of _mage_."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                     Ah, a most rare and wondrous",
-        "<ce>                   formula. Here are your _gold_ gold",
-        "<ce>                      pieces. A bargain price for",
-        "<ce>                              this potion."
+        "\u003Cce\u003E                     Ah, a most rare and wondrous",
+        "\u003Cce\u003E                   formula. Here are your _gold_ gold",
+        "\u003Cce\u003E                      pieces. A bargain price for",
+        "\u003Cce\u003E                              this potion."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "The peace between the Mages Guild and ==qgiver_ is surprising.",
-        "<--->",
-        "It won't last, this peace between the mages and the witches."
+        "\u003C---\u003E",
+        "It won\u0027t last, this peace between the mages and the witches."
       ]
     },
     {
       "id": 1006,
       "lines": [
         "==qgiver_ went back on an agreement with the Mages Guild.",
-        "<--->",
+        "\u003C---\u003E",
         "The Mages Guild is cutting off relations with ==qgiver_."
       ]
     },
@@ -69,7 +477,7 @@
       "id": 1007,
       "lines": [
         "The potion ==qgiver_ gave the Mages Guild cures vampirism!",
-        "<--->",
+        "\u003C---\u003E",
         "The potion ==qgiver_ gave the Mages Guild cures lycanthropy!"
       ]
     },
@@ -82,12 +490,12 @@
     {
       "id": 1009,
       "lines": [
-        "<ce>                  We have been working to strengthen",
-        "<ce>                  relations with the Mages Guild, but",
-        "<ce>                   thou hast destroyed all by failing",
-        "<ce>                     to deliver that potion, %pcf.",
-        "<ce>                    Get thee from my sight. I cannot",
-        "<ce>                         stand to look on thee."
+        "\u003Cce\u003E                  We have been working to strengthen",
+        "\u003Cce\u003E                  relations with the Mages Guild, but",
+        "\u003Cce\u003E                   thou hast destroyed all by failing",
+        "\u003Cce\u003E                     to deliver that potion, %pcf.",
+        "\u003Cce\u003E                    Get thee from my sight. I cannot",
+        "\u003Cce\u003E                         stand to look on thee."
       ]
     },
     {
@@ -110,54 +518,54 @@
     {
       "id": 1012,
       "lines": [
-        "<ce>                     A voice gritty with the dirt",
-        "<ce>                    of the grave hisses, \"You! That",
-        "<ce>                         potion belongs to us!\"",
-        "                                     <--->",
-        "<ce>                    \"Give me the potion,\" somebody",
-        "<ce>                     snarls. \"It doesn't belong to",
-        "<ce>                                 you!\"",
-        "                                     <--->",
-        "<ce>                       You hear someone howl an",
-        "<ce>                    unnatural, savage cry of desire.",
-        "<ce>                       \"The potion! The potion!\""
+        "\u003Cce\u003E                     A voice gritty with the dirt",
+        "\u003Cce\u003E                    of the grave hisses, \u0022You! That",
+        "\u003Cce\u003E                         potion belongs to us!\u0022",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                    \u0022Give me the potion,\u0022 somebody",
+        "\u003Cce\u003E                     snarls. \u0022It doesn\u0027t belong to",
+        "\u003Cce\u003E                                 you!\u0022",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                       You hear someone howl an",
+        "\u003Cce\u003E                    unnatural, savage cry of desire.",
+        "\u003Cce\u003E                       \u0022The potion! The potion!\u0022"
       ]
     },
     {
       "id": 1013,
       "lines": [
-        "<ce>                              The howl of",
-        "<ce>                           a wolf sounds out.",
-        "                                     <--->",
-        "<ce>                          You hear something",
-        "<ce>                          snarl a piteous cry",
-        "<ce>                              of yearning.",
-        "                                     <--->",
-        "<ce>                       The cry of a wolf pierces",
-        "<ce>                      the night. It is not a howl",
-        "<ce>                      of hunger, but of yearning."
+        "\u003Cce\u003E                              The howl of",
+        "\u003Cce\u003E                           a wolf sounds out.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                          You hear something",
+        "\u003Cce\u003E                          snarl a piteous cry",
+        "\u003Cce\u003E                              of yearning.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                       The cry of a wolf pierces",
+        "\u003Cce\u003E                      the night. It is not a howl",
+        "\u003Cce\u003E                      of hunger, but of yearning."
       ]
     },
     {
       "id": 1014,
       "lines": [
-        "<ce>                           The high-pitched",
-        "<ce>                            shriek of a boar",
-        "<ce>                           pierces the night.",
-        "                                     <--->",
-        "<ce>                         You hear the guttural",
-        "<ce>                      snarl of a boar, its timbre",
-        "<ce>                        shaking in desperation.",
-        "                                     <--->",
-        "<ce>                       The still night suddenly",
-        "<ce>                      breaks with the high-pitched",
-        "<ce>                        snarl of an angry boar."
+        "\u003Cce\u003E                           The high-pitched",
+        "\u003Cce\u003E                            shriek of a boar",
+        "\u003Cce\u003E                           pierces the night.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                         You hear the guttural",
+        "\u003Cce\u003E                      snarl of a boar, its timbre",
+        "\u003Cce\u003E                        shaking in desperation.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                       The still night suddenly",
+        "\u003Cce\u003E                      breaks with the high-pitched",
+        "\u003Cce\u003E                        snarl of an angry boar."
       ]
     },
     {
       "id": 1015,
       "lines": [
-        "<ce>                           You feel strange."
+        "\u003Cce\u003E                           You feel strange."
       ]
     },
     {
@@ -169,151 +577,10 @@
     {
       "id": 1017,
       "lines": [
-        "<ce>                     What's this? The formula has",
-        "<ce>                   been desecrated! I am disappointed",
-        "<ce>                   that you cannot do this one simple",
-        "<ce>                             thing for me."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 150,
-      "lines": [
-        "Item _potion_ Pure_water"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 151,
-      "lines": [
-        "Item _gold_ gold"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 153,
-      "lines": [
-        "Person _qgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 154,
-      "lines": [
-        "Person _mage_ face 105 faction The_Mages_Guild remote"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 156,
-      "lines": [
-        "Place _mguild_ remote magery"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 158,
-      "lines": [
-        "Clock _queston_ 00:00 0 flag 1 range 0 2"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 160,
-      "lines": [
-        "Foe _vampire_ is Vampire"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 161,
-      "lines": [
-        "Foe _werewolf_ is Werewolf"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 162,
-      "lines": [
-        "Foe _wereboar_ is Wereboar"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 165,
-      "lines": [
-        "start timer _queston_ ",
-        "log 1010 step 0 ",
-        "get item _potion_ ",
-        "_potion_ used do _S.03_ ",
-        "place npc _mage_ at _mguild_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 171,
-      "lines": [
-        "_queston_ task:",
-        "make _potion_ permanent ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 175,
-      "lines": [
-        "_S.01_ task:",
-        "daily from 06:40 to 17:20 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 178,
-      "lines": [
-        "until _S.01_ performed:",
-        "create foe _werewolf_ every 19 minutes 12 times with 50% success msg 1013 ",
-        "create foe _wereboar_ every 11 minutes 10 times with 40% success msg 1014 ",
-        "create foe _vampire_ every 15 minutes 7 times with 70% success msg 1012 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 183,
-      "lines": [
-        "_S.02_ task:",
-        "toting _potion_ and _mage_ clicked "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 186,
-      "lines": [
-        "_S.03_ task:",
-        "say 1015 ",
-        "cure vampirism ",
-        "cure lycanthropy "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 191,
-      "lines": [
-        "_S.04_ task:",
-        "when _S.02_ and _S.03_ ",
-        "say 1017 ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 196,
-      "lines": [
-        "_reward_ task:",
-        "when _S.02_ and not _S.03_ ",
-        "give pc _gold_ ",
-        "end quest "
+        "\u003Cce\u003E                     What\u0027s this? The formula has",
+        "\u003Cce\u003E                   been desecrated! I am disappointed",
+        "\u003Cce\u003E                   that you cannot do this one simple",
+        "\u003Cce\u003E                             thing for me."
       ]
     }
   ]

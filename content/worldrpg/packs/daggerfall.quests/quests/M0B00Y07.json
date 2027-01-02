@@ -1,52 +1,430 @@
 {
+  "format": "worlds-quest.v1",
   "name": "M0B00Y07",
   "displayName": "Unwanted Houseguest",
   "sourceFile": "M0B00Y07.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "house",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_house_",
+      "target": "random",
+      "placeScope": "remote",
+      "sites": [
+        "random"
+      ]
+    },
+    {
+      "name": "newdung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_newdung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "monster",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster_",
+      "target": "sabretooth_tiger",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "bear",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_bear_",
+      "target": "grizzley_bear",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "2dung",
+      "counts": "hours",
+      "minimumSeconds": 86400,
+      "maximumSeconds": 86400,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": true,
+      "why": "The deadline for \u0027Unwanted Houseguest\u0027 (2dung) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "map",
+        "nomap",
+        "monster1",
+        "monster2",
+        "mondead",
+        "s.02",
+        "s.06"
+      ],
+      "starts": [
+        "2dung"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "map",
+            "nomap",
+            "nomap"
+          ]
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "monster1",
+            "monster2"
+          ]
+        },
+        {
+          "kind": "reserve-place",
+          "targets": [
+            "house"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "mondead",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "monster",
+          "messageId": 1011,
+          "count": 1
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "bear",
+          "messageId": 1012,
+          "count": 1
+        }
+      ],
+      "needs": "killed-foe(monster) and killed-foe(bear)"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "mondead"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic"
+    },
+    {
+      "name": "map",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "map"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "nomap",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "nomap"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "map"
+            },
+            {
+              "op": "and",
+              "step": "s.02"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "newdung"
+          ],
+          "step": 1
+        },
+        {
+          "kind": "say",
+          "messageId": 1080
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "monster1",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "monster1"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "bear",
+            "house"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "monster2",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "monster2"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "monster",
+            "house"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "mondead"
+        }
+      ]
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                 Every once in a while we get an idiot",
-        "<ce>                 like this client. Some fool left his",
-        "<ce>               back door open and a wild animal got in.",
-        "<ce>                He seems rather confused as to whether",
-        "<ce>                it is a bear or a tiger, but in either",
-        "<ce>                  case, it wanted to eat him. We need",
-        "<ce>                  you to go and slay the animal. Your",
-        "<ce>                     standard fee is _gold_ gold.",
-        "<ce>                         Want to take it %pcn?"
+        "\u003Cce\u003E                 Every once in a while we get an idiot",
+        "\u003Cce\u003E                 like this client. Some fool left his",
+        "\u003Cce\u003E               back door open and a wild animal got in.",
+        "\u003Cce\u003E                He seems rather confused as to whether",
+        "\u003Cce\u003E                it is a bear or a tiger, but in either",
+        "\u003Cce\u003E                  case, it wanted to eat him. We need",
+        "\u003Cce\u003E                  you to go and slay the animal. Your",
+        "\u003Cce\u003E                     standard fee is _gold_ gold.",
+        "\u003Cce\u003E                         Want to take it %pcn?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                  Gotcha. Let the tiger have him. The",
-        "<ce>                  guy is a fool for letting it in in",
-        "<ce>                         the first place, eh?"
+        "\u003Cce\u003E                  Gotcha. Let the tiger have him. The",
+        "\u003Cce\u003E                  guy is a fool for letting it in in",
+        "\u003Cce\u003E                         the first place, eh?"
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                     Great. Go over to _house_ in",
-        "<ce>                    __house_. I'll give you =2dung_",
-        "<ce>                  days to kill it and get back to me."
+        "\u003Cce\u003E                     Great. Go over to _house_ in",
+        "\u003Cce\u003E                    __house_. I\u0027ll give you =2dung_",
+        "\u003Cce\u003E                  days to kill it and get back to me."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                        No great difficulties I",
-        "<ce>                      trust? Thought not. Here's",
-        "<ce>                           your _gold_ gold."
+        "\u003Cce\u003E                        No great difficulties I",
+        "\u003Cce\u003E                      trust? Thought not. Here\u0027s",
+        "\u003Cce\u003E                           your _gold_ gold."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "<ce>                   I hear there's a tiger trapped in",
-        "<ce>                      _house_. He's going to have",
-        "<ce>                        to pay to get it slain."
+        "\u003Cce\u003E                   I hear there\u0027s a tiger trapped in",
+        "\u003Cce\u003E                      _house_. He\u0027s going to have",
+        "\u003Cce\u003E                        to pay to get it slain."
       ]
     },
     {
@@ -58,7 +436,7 @@
     {
       "id": 1007,
       "lines": [
-        "Didn't you kill that rampaging tiger that got into _house_?"
+        "Didn\u0027t you kill that rampaging tiger that got into _house_?"
       ]
     },
     {
@@ -88,168 +466,22 @@
     {
       "id": 1011,
       "lines": [
-        "<ce>                        The _monster_ is dead."
+        "\u003Cce\u003E                        The _monster_ is dead."
       ]
     },
     {
       "id": 1012,
       "lines": [
-        "<ce>                          The _bear_ is dead."
+        "\u003Cce\u003E                          The _bear_ is dead."
       ]
     },
     {
       "id": 1080,
       "lines": [
-        "<ce>                      Hey, I just remembered, one",
-        "<ce>                       of the members just found",
-        "<ce>                       this map to ___newdung_.",
-        "<ce>                   Don't kill everything in one day."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 94,
-      "lines": [
-        "Item _gold_ gold"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 96,
-      "lines": [
-        "Person _qgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 98,
-      "lines": [
-        "Place _house_ remote random"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 99,
-      "lines": [
-        "Place _newdung_ remote dungeon"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 101,
-      "lines": [
-        "Clock _2dung_ 1.00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 103,
-      "lines": [
-        "Foe _monster_ is Sabretooth_tiger"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 104,
-      "lines": [
-        "Foe _bear_ is Grizzley_bear"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 107,
-      "lines": [
-        "start timer _2dung_ ",
-        "log 1010 step 0 ",
-        "pick one of _map_ _nomap_ _nomap_ ",
-        "pick one of _monster1_ _monster2_ ",
-        "create npc at _house_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 113,
-      "lines": [
-        "_2dung_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 116,
-      "lines": [
-        "_mondead_ task:",
-        "killed 1 _monster_ saying 1011 ",
-        "killed 1 _bear_ saying 1012 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 120,
-      "lines": [
-        "_S.02_ task:",
-        "when _qgclicked_ and _mondead_ ",
-        "give pc _gold_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 125,
-      "lines": [
-        "_clearclick_ task:",
-        "when _qgclicked_ and not _mondead_ ",
-        "clear _qgclicked_ _clearclick_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 129,
-      "lines": [
-        "_qgclicked_ task:",
-        "clicked npc _qgiver_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 132,
-      "lines": [
-        "variable _map_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 133,
-      "lines": [
-        "variable _nomap_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 134,
-      "lines": [
-        "_S.06_ task:",
-        "when _map_ and _S.02_ ",
-        "reveal _newdung_ readmap",
-        "    say 1080 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 139,
-      "lines": [
-        "_monster1_ task:",
-        "place foe _bear_ at _house_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 142,
-      "lines": [
-        "_monster2_ task:",
-        "place foe _monster_ at _house_ "
+        "\u003Cce\u003E                      Hey, I just remembered, one",
+        "\u003Cce\u003E                       of the members just found",
+        "\u003Cce\u003E                       this map to ___newdung_.",
+        "\u003Cce\u003E                   Don\u0027t kill everything in one day."
       ]
     }
   ]

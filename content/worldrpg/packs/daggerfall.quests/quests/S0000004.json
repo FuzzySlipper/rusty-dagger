@@ -1,96 +1,612 @@
 {
+  "format": "worlds-quest.v1",
   "name": "S0000004",
-  "displayName": "Morgiah's Wedding",
+  "displayName": "Morgiah\u0027s Wedding",
   "sourceFile": "S0000004.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "declined",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "letter44",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "letter44",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1010"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1010"
+      }
+    },
+    {
+      "name": "letter13",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "letter13",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1011"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1011"
+      }
+    },
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_reward_",
+      "target": "trinket",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "engagement",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "engagement",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1014"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1014"
+      }
+    },
+    {
+      "name": "morgiah",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_morgiah_",
+      "target": "princess_morgiah",
+      "parameters": [
+        "named"
+      ],
+      "person": {
+        "named": "Princess_Morgiah",
+        "atHome": false
+      }
+    },
+    {
+      "name": "necs",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_necs_",
+      "target": "king_of_worms",
+      "parameters": [
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "King_of_Worms",
+        "atHome": true
+      }
+    },
+    {
+      "name": "scourgbarrow",
+      "kind": "place",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_scourgbarrow_",
+      "target": "scourgbarrow1",
+      "placeScope": "permanent",
+      "sites": [
+        "scourgbarrow1"
+      ]
+    }
+  ],
+  "limits": [
+    {
+      "name": "2ndgo",
+      "counts": "hours",
+      "minimumSeconds": 2592000,
+      "maximumSeconds": 2592000,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 1,
+      "usesTravelDuration": false,
+      "isDestinationClock": true,
+      "why": "The deadline for \u0027Morgiah\u0027s Wedding\u0027 (2ndgo) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "drop-questor",
+          "targets": [
+            "morgiah"
+          ]
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    },
+    {
+      "name": "s.01",
+      "counts": "hours",
+      "minimumSeconds": 604800,
+      "maximumSeconds": 1209600,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027s.01\u0027 for \u0027Morgiah\u0027s Wedding\u0027 is due.",
+      "opens": [
+        "s.07"
+      ],
+      "actions": [
+        {
+          "kind": "rumor",
+          "messageId": 1013
+        }
+      ]
+    },
+    {
+      "name": "letterdelay",
+      "counts": "hours",
+      "minimumSeconds": 86400,
+      "maximumSeconds": 86400,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Morgiah\u0027s Wedding\u0027 (letterdelay) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "start-quest",
+          "targets": [
+            "S0000021"
+          ]
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "yes",
+        "no",
+        "s.02",
+        "s.03",
+        "s.09"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "yes",
+            "no"
+          ],
+          "messageAlias": "QuestorOffer"
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "morgiah",
+            "s.07"
+          ],
+          "count": 10
+        }
+      ],
+      "opens": [
+        "s.10"
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "engagement"
+          ],
+          "messageId": 1015,
+          "step": 1
+        }
+      ],
+      "needs": "repute-exceeds"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "letter13",
+            "morgiah"
+          ]
+        }
+      ],
+      "opens": [
+        "s.08"
+      ],
+      "starts": [
+        "s.01"
+      ],
+      "stops": [
+        "2ndgo"
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "remove-journal",
+          "step": 0
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "morgiah"
+          ],
+          "step": 10
+        },
+        {
+          "kind": "drop-questor",
+          "targets": [
+            "morgiah"
+          ]
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "letter44",
+            "necs"
+          ],
+          "messageId": 1016
+        }
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "letter13"
+          ]
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "necs"
+          ],
+          "step": 10
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "yes",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:begin",
+          "factValue": "yes"
+        }
+      ],
+      "starts": [
+        "2ndgo"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1012,
+          "step": 0
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "letter44"
+          ]
+        },
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "scourgbarrow",
+            "1",
+            "450958"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "say",
+          "messageAlias": "AcceptQuest"
+        },
+        {
+          "kind": "add-questor",
+          "targets": [
+            "morgiah"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "no",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:begin",
+          "factValue": "no"
+        }
+      ],
+      "ends": "declined",
+      "actions": [
+        {
+          "kind": "say",
+          "messageAlias": "RefuseQuest"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.08\u0027"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.01"
+            },
+            {
+              "op": "and-not",
+              "step": "s.07"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "start-quest",
+          "targets": [
+            "S0000021"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "inventory-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "have-item",
+          "symbol": "engagement"
+        }
+      ],
+      "starts": [
+        "letterdelay"
+      ],
+      "needs": "have-item(engagement)"
+    }
+  ],
+  "reminders": [],
+  "globals": [
+    {
+      "globalName": "MorgiahSatisfied",
+      "waitName": "s.08",
+      "globalKey": 23
+    }
+  ],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                You're trying to track down that letter",
-        "<ce>               of the Emperor's, yes? There are very few",
-        "<ce>               scandals in the Bay of which I am totally",
-        "<ce>             ignorant. I could give you some information,",
-        "<ce>              but nothing is without a price, that I know",
-        "<ce>               well. I need a champion who doesn't fear the",
-        "<ce>                 fire of Oblivion. Are you interested?"
+        "\u003Cce\u003E                You\u0027re trying to track down that letter",
+        "\u003Cce\u003E               of the Emperor\u0027s, yes? There are very few",
+        "\u003Cce\u003E               scandals in the Bay of which I am totally",
+        "\u003Cce\u003E             ignorant. I could give you some information,",
+        "\u003Cce\u003E              but nothing is without a price, that I know",
+        "\u003Cce\u003E               well. I need a champion who doesn\u0027t fear the",
+        "\u003Cce\u003E                 fire of Oblivion. Are you interested?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>              Pity. I will find someone else to help me.",
-        "<ce>             But who will you find to help you, I wonder?"
+        "\u003Cce\u003E              Pity. I will find someone else to help me.",
+        "\u003Cce\u003E             But who will you find to help you, I wonder?"
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>               %oth, that is a relief to me. Do not ask",
-        "<ce>             any questions -- get this letter to a certain",
-        "<ce>               high-level sorcerer at the Necromancers'",
-        "<ce>                crypt, Scourg Barrow in the Dragontail",
-        "<ce>               Mountains. Avoid the rift. If you see it,",
-        "<ce>                        you have gone too far.",
-        "<ce>                                    ",
-        "<ce>                  They will not be expecting you and",
-        "<ce>               will not wait for any introductions. The",
-        "<ce>               necromancers feel that death is a reward",
-        "<ce>              for the living, not a punishment. Once you",
-        "<ce>              have delivered the letter, they would feel",
-        "<ce>                no need to guarantee your safety. It is",
-        "<ce>                their way. I need the letter delivered",
-        "<ce>                     and a response from _necs_ in",
-        "<ce>              my hand one month from now at the absolute",
-        "<ce>                   latest. The risks are very high,",
-        "<ce>                       %pcf, please do not fail."
+        "\u003Cce\u003E               %oth, that is a relief to me. Do not ask",
+        "\u003Cce\u003E             any questions -- get this letter to a certain",
+        "\u003Cce\u003E               high-level sorcerer at the Necromancers\u0027",
+        "\u003Cce\u003E                crypt, Scourg Barrow in the Dragontail",
+        "\u003Cce\u003E               Mountains. Avoid the rift. If you see it,",
+        "\u003Cce\u003E                        you have gone too far.",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                  They will not be expecting you and",
+        "\u003Cce\u003E               will not wait for any introductions. The",
+        "\u003Cce\u003E               necromancers feel that death is a reward",
+        "\u003Cce\u003E              for the living, not a punishment. Once you",
+        "\u003Cce\u003E              have delivered the letter, they would feel",
+        "\u003Cce\u003E                no need to guarantee your safety. It is",
+        "\u003Cce\u003E                their way. I need the letter delivered",
+        "\u003Cce\u003E                     and a response from _necs_ in",
+        "\u003Cce\u003E              my hand one month from now at the absolute",
+        "\u003Cce\u003E                   latest. The risks are very high,",
+        "\u003Cce\u003E                       %pcf, please do not fail."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>                    I need a response to my letter",
-        "<ce>                          from _necs_, %pcf."
+        "\u003Cce\u003E                    I need a response to my letter",
+        "\u003Cce\u003E                          from _necs_, %pcf."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                It's done! I'll be queen of Firsthold!",
-        "<ce>            Although I'm sure the engagement will be quite",
-        "<ce>            lengthy. Now, I promised you information about",
-        "<ce>                         the Emperor's letter.",
-        "<ce>                                    ",
-        "<ce>            The letter you seek is in the hands of Gortwog,",
-        "<ce>            the Warlord of the Orcs. He bought it from the",
-        "<ce>            Thieves Guild of Daggerfall after one of their",
-        "<ce>                  number stole it from Queen Aubk-i.",
-        "<ce>                                    ",
-        "<ce>            I confess I don't know why the Emperor sent it",
-        "<ce>            to Aubk-i. The girl is innocent to a fault, and",
-        "<ce>             everyone knows that Gothryd is not the loyal",
-        "<ce>           empire toady that Lysandus was. Of course my own",
-        "<ce>           family... well enough of this boring court gossip.",
-        "<ce>                                    ",
-        "<ce>              If you really want to find this letter, you",
-        "<ce>             should get in good with Mynisera, the former",
-        "<ce>               Queen of Daggerfall, and Queen Mother to",
-        "<ce>              Gothryd. I wouldn't directly approach her.",
-        "<ce>                 Start with someone of lower station."
+        "\u003Cce\u003E                It\u0027s done! I\u0027ll be queen of Firsthold!",
+        "\u003Cce\u003E            Although I\u0027m sure the engagement will be quite",
+        "\u003Cce\u003E            lengthy. Now, I promised you information about",
+        "\u003Cce\u003E                         the Emperor\u0027s letter.",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E            The letter you seek is in the hands of Gortwog,",
+        "\u003Cce\u003E            the Warlord of the Orcs. He bought it from the",
+        "\u003Cce\u003E            Thieves Guild of Daggerfall after one of their",
+        "\u003Cce\u003E                  number stole it from Queen Aubk-i.",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E            I confess I don\u0027t know why the Emperor sent it",
+        "\u003Cce\u003E            to Aubk-i. The girl is innocent to a fault, and",
+        "\u003Cce\u003E             everyone knows that Gothryd is not the loyal",
+        "\u003Cce\u003E           empire toady that Lysandus was. Of course my own",
+        "\u003Cce\u003E           family... well enough of this boring court gossip.",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E              If you really want to find this letter, you",
+        "\u003Cce\u003E             should get in good with Mynisera, the former",
+        "\u003Cce\u003E               Queen of Daggerfall, and Queen Mother to",
+        "\u003Cce\u003E              Gothryd. I wouldn\u0027t directly approach her.",
+        "\u003Cce\u003E                 Start with someone of lower station."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "If it weren't for Morgiah's reputation, Wayrest would embrace her brother.",
-        "<--->",
+        "If it weren\u0027t for Morgiah\u0027s reputation, Wayrest would embrace her brother.",
+        "\u003C---\u003E",
         "How could we crown the brother of a manipulative witch like Princess Morgiah?"
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "Princess Morgiah's mood has worsened. And no one has as bad a temper as she.",
-        "<--->",
+        "Princess Morgiah\u0027s mood has worsened. And no one has as bad a temper as she.",
+        "\u003C---\u003E",
         "I suppose it is time that Princess Morgiah married. But who would want her?"
       ]
     },
@@ -98,41 +614,41 @@
       "id": 1007,
       "lines": [
         "Princess Morgiah is engaged to the King of Firsthold. A miracle of %god indeed.",
-        "<--->",
-        "What could've possessed the King of Firsthold to propose marriage to Morgiah?",
-        "<--->",
+        "\u003C---\u003E",
+        "What could\u0027ve possessed the King of Firsthold to propose marriage to Morgiah?",
+        "\u003C---\u003E",
         "Morgiah has a three-year engagement! Royals are a strange lot."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "<ce>                  You've failed me, %pcf. I required an answer from _necs_ within one month.",
-        "<ce>                  Now you dare return to me so late? Begone!"
+        "\u003Cce\u003E                  You\u0027ve failed me, %pcf. I required an answer from _necs_ within one month.",
+        "\u003Cce\u003E                  Now you dare return to me so late? Begone!"
       ]
     },
     {
       "id": 1010,
       "lines": [
         "_necs_,",
-        "<ce>                                    ",
-        "<ce>                I agree to your terms. I will give you",
-        "<ce>              my first and you will exert your influence",
-        "<ce>              on the King of Firsthold on Sumurset Isle.",
-        "<ce>               Only you can let him speak with his dead",
-        "<ce>              son. For that, he would even marry Nulfaga!",
-        "<ce>                                    ",
-        "<ce>                                 -- M"
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                I agree to your terms. I will give you",
+        "\u003Cce\u003E              my first and you will exert your influence",
+        "\u003Cce\u003E              on the King of Firsthold on Sumurset Isle.",
+        "\u003Cce\u003E               Only you can let him speak with his dead",
+        "\u003Cce\u003E              son. For that, he would even marry Nulfaga!",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                                 -- M"
       ]
     },
     {
       "id": 1011,
       "lines": [
         "Princess,",
-        "<ce>                                    ",
+        "\u003Cce\u003E                                    ",
         " Done.",
-        "<ce>                                    ",
-        "<ce>                               -- _necs_"
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                               -- _necs_"
       ]
     },
     {
@@ -153,240 +669,45 @@
       "id": 1013,
       "lines": [
         "Princess Morgiah has left Wayrest for Sumurset Isle and the King of Firsthold.",
-        "<--->",
+        "\u003C---\u003E",
         "Wayrest has cemented relations with the High Elves of Firsthold by marriage.",
-        "<--->",
+        "\u003C---\u003E",
         "Firsthold has a new queen, and Wayrest has lost a princess.",
-        "<--->",
-        "Morgiah will be happy being Karoodil's queen in Firsthold.",
-        "<--->",
-        "Morgiah will be the first queen of Firsthold who isn't a High Elf."
+        "\u003C---\u003E",
+        "Morgiah will be happy being Karoodil\u0027s queen in Firsthold.",
+        "\u003C---\u003E",
+        "Morgiah will be the first queen of Firsthold who isn\u0027t a High Elf."
       ]
     },
     {
       "id": 1014,
       "lines": [
-        "<ce>                           King Eadwyre and",
-        "<ce>                           Queen Barenziah,",
-        "<ce>                       Sovereigns of the Kingdom",
-        "<ce>                              of Wayrest",
-        "<ce>                 Are Proud to Announce The Engagement",
-        "<ce>                   of Morgiah, Princess of Wayrest,",
-        "<ce>                             to Karoodil,",
-        "<ce>                           King of Firsthold",
-        "<ce>                       in the Isle of Sumurset."
+        "\u003Cce\u003E                           King Eadwyre and",
+        "\u003Cce\u003E                           Queen Barenziah,",
+        "\u003Cce\u003E                       Sovereigns of the Kingdom",
+        "\u003Cce\u003E                              of Wayrest",
+        "\u003Cce\u003E                 Are Proud to Announce The Engagement",
+        "\u003Cce\u003E                   of Morgiah, Princess of Wayrest,",
+        "\u003Cce\u003E                             to Karoodil,",
+        "\u003Cce\u003E                           King of Firsthold",
+        "\u003Cce\u003E                       in the Isle of Sumurset."
       ]
     },
     {
       "id": 1015,
       "lines": [
-        "<ce>           A young lad with the Rose of Wayrest embroidered",
-        "<ce>           on his surcoat appears at your side, hands you an",
-        "<ce>                    engraved card, and disappears."
+        "\u003Cce\u003E           A young lad with the Rose of Wayrest embroidered",
+        "\u003Cce\u003E           on his surcoat appears at your side, hands you an",
+        "\u003Cce\u003E                    engraved card, and disappears."
       ]
     },
     {
       "id": 1016,
       "lines": [
-        "<ce>                  Very good. If you are not rewarded",
-        "<ce>                   with death by the loyal servants",
-        "<ce>                   of the Barrow, give this note to",
-        "<ce>                       Princess Morgiah, please."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 163,
-      "lines": [
-        "Item letter44 letter used 1010"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 164,
-      "lines": [
-        "Item letter13 letter used 1011"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 165,
-      "lines": [
-        "Item _reward_ trinket"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 166,
-      "lines": [
-        "Item engagement letter used 1014"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 168,
-      "lines": [
-        "Person _morgiah_ named Princess_Morgiah"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 169,
-      "lines": [
-        "Person _necs_ named King_of_Worms atHome"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 171,
-      "lines": [
-        "Place _scourgbarrow_ permanent ScourgBarrow1"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 173,
-      "lines": [
-        "Clock _2ndgo_ 30.00:00 0 flag 1 range 0 1"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 174,
-      "lines": [
-        "Clock _S.01_ 7.00:00 14.00:00"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 175,
-      "lines": [
-        "Clock _letterdelay_ 1.00:00"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 178,
-      "lines": [
-        "prompt QuestorOffer yes yes no _no_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 180,
-      "lines": [
-        "_2ndgo_ task:",
-        "drop _morgiah_ as questor ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 184,
-      "lines": [
-        "_S.01_ task:",
-        "repute with _morgiah_ exceeds 10 do _S.07_ ",
-        "rumor mill 1013 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 188,
-      "lines": [
-        "_S.07_ task:",
-        "have engagement set _S.10_ ",
-        "give pc engagement notify 1015 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 192,
-      "lines": [
-        "_S.02_ task:",
-        "toting letter13 and _morgiah_ clicked ",
-        "give pc _reward_ ",
-        "start timer _S.01_ ",
-        "stop timer _2ndgo_ ",
-        "remove log step 0 ",
-        "start task _S.08_ ",
-        "change repute with _morgiah_ by +10 ",
-        "drop _morgiah_ as questor "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 202,
-      "lines": [
-        "_S.03_ task:",
-        "toting letter44 and _necs_ clicked saying 1016 ",
-        "get item letter13 ",
-        "change repute with _necs_ by +10 "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 207,
-      "lines": [
-        "variable _S.04_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 208,
-      "lines": [
-        "yes task:",
-        "start timer _2ndgo_ ",
-        "log 1012 step 0 ",
-        "get item letter44 ",
-        "reveal _scourgbarrow_ in province 1 at 450958 ",
-        "say AcceptQuest ",
-        "add _morgiah_ as questor "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 216,
-      "lines": [
-        "_no_ task:",
-        "say RefuseQuest ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "global",
-      "firstLine": 220,
-      "lines": [
-        "MorgiahSatisfied _S.08_"
-      ],
-      "global": 23
-    },
-    {
-      "kind": "task",
-      "firstLine": 221,
-      "lines": [
-        "_S.09_ task:",
-        "when _S.01_ and not _S.07_",
-        "start quest 21 21 ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 226,
-      "lines": [
-        "_S.10_ task:",
-        "start timer _letterdelay_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 230,
-      "lines": [
-        "_letterdelay_ task:",
-        "start quest 21 21 ",
-        "end quest "
+        "\u003Cce\u003E                  Very good. If you are not rewarded",
+        "\u003Cce\u003E                   with death by the loyal servants",
+        "\u003Cce\u003E                   of the Barrow, give this note to",
+        "\u003Cce\u003E                       Princess Morgiah, please."
       ]
     }
   ]

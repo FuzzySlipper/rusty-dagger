@@ -1,86 +1,1212 @@
 {
+  "format": "worlds-quest.v1",
   "name": "A0C00Y16",
   "displayName": "Missing Person Case",
   "sourceFile": "A0C00Y16.txt",
+  "ends": [
+    "came-to-nothing",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "missingperson",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_missingperson_",
+      "target": "group_6.0",
+      "parameters": [
+        "face",
+        "1",
+        "group",
+        "local"
+      ],
+      "person": {
+        "group": "Group_6.0",
+        "face": 1,
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "friend1",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_friend1_",
+      "target": "local_3.1",
+      "parameters": [
+        "group",
+        "local"
+      ],
+      "person": {
+        "group": "Local_3.1",
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "friend2",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_friend2_",
+      "target": "local_3.1",
+      "parameters": [
+        "group",
+        "local"
+      ],
+      "person": {
+        "group": "Local_3.1",
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "friend3",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_friend3_",
+      "target": "local_3.1",
+      "parameters": [
+        "group",
+        "local"
+      ],
+      "person": {
+        "group": "Local_3.1",
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "friend4",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_friend4_",
+      "target": "local_4.1",
+      "parameters": [
+        "group",
+        "local"
+      ],
+      "person": {
+        "group": "Local_4.1",
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "hidingplace",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_hidingplace_",
+      "target": "random",
+      "placeScope": "local",
+      "sites": [
+        "random"
+      ]
+    },
+    {
+      "name": "f.00",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.00_",
+      "target": "barbarian",
+      "parameters": [
+        "is",
+        "3"
+      ],
+      "foe": {
+        "count": 3
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "s.16",
+      "counts": "hours",
+      "minimumSeconds": 172800,
+      "maximumSeconds": 172800,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Missing Person Case\u0027 (s.16) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    },
+    {
+      "name": "delay",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Missing Person Case\u0027 (delay) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.00",
+        "s.02",
+        "s.03",
+        "s.01",
+        "s.04",
+        "s.05",
+        "s.06",
+        "s.07",
+        "s.08",
+        "s.09",
+        "s.10",
+        "s.11",
+        "s.12",
+        "s.13",
+        "s.14",
+        "s.15",
+        "s.17",
+        "yes",
+        "givereward",
+        "s.22",
+        "s.23",
+        "s.24",
+        "s.25",
+        "s.26",
+        "s.27",
+        "s.28"
+      ],
+      "starts": [
+        "s.16"
+      ],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "friend4"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "missingperson"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "location",
+            "hidingplace",
+            "person",
+            "friend3"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "s.00",
+            "s.02",
+            "s.03",
+            "s.01"
+          ]
+        },
+        {
+          "kind": "create-npc",
+          "targets": [
+            "friend4"
+          ]
+        },
+        {
+          "kind": "create-npc",
+          "targets": [
+            "friend2"
+          ]
+        },
+        {
+          "kind": "create-npc",
+          "targets": [
+            "friend3"
+          ]
+        },
+        {
+          "kind": "create-npc",
+          "targets": [
+            "friend1"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.00",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.00"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-npc",
+          "targets": [
+            "missingperson",
+            "hidingplace"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.01"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.02"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.03"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "friend1"
+        }
+      ],
+      "needs": "clicked-npc(friend1)"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "friend2"
+        }
+      ],
+      "needs": "clicked-npc(friend2)"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "friend3"
+        }
+      ],
+      "needs": "clicked-npc(friend3)"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "friend4"
+        }
+      ],
+      "needs": "clicked-npc(friend4)"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.00"
+            },
+            {
+              "op": "and",
+              "step": "s.04"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "location",
+            "hidingplace"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1021
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.02"
+            },
+            {
+              "op": "and",
+              "step": "s.05"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1022
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.03"
+            },
+            {
+              "op": "and",
+              "step": "s.06"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1023
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.11",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.01"
+            },
+            {
+              "op": "and",
+              "step": "s.07"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.00"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 60,
+            "maximumGroups": 1,
+            "chance": 100,
+            "send": false
+          }
+        },
+        {
+          "kind": "say",
+          "messageId": 1024
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.12",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when-not",
+              "step": "s.00"
+            },
+            {
+              "op": "and",
+              "step": "s.04"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "person",
+            "friend3"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1031
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.13",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when-not",
+              "step": "s.02"
+            },
+            {
+              "op": "and",
+              "step": "s.05"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "person",
+            "friend4"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1032
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.14",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when-not",
+              "step": "s.03"
+            },
+            {
+              "op": "and",
+              "step": "s.06"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1033
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.15",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when-not",
+              "step": "s.01"
+            },
+            {
+              "op": "and",
+              "step": "s.07"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1034
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.17",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "f.00",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "friend4"
+          ]
+        }
+      ],
+      "needs": "killed-foe(f.00)"
+    },
+    {
+      "name": "yes",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.08"
+            },
+            {
+              "op": "or",
+              "step": "s.09"
+            },
+            {
+              "op": "or",
+              "step": "s.10"
+            },
+            {
+              "op": "or",
+              "step": "s.11"
+            },
+            {
+              "op": "or",
+              "step": "s.22"
+            }
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "givereward",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "questgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "yes"
+            }
+          ]
+        }
+      ],
+      "starts": [
+        "delay"
+      ],
+      "needs": "clicked-npc(questgiver) and step-logic"
+    },
+    {
+      "name": "s.22",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "missingperson"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-face",
+          "targets": [
+            "missingperson",
+            "person"
+          ],
+          "messageId": 1040
+        },
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "missingperson"
+          ]
+        }
+      ],
+      "needs": "clicked-npc(missingperson)"
+    },
+    {
+      "name": "s.23",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "questgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.22"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "drop-face",
+          "targets": [
+            "missingperson",
+            "person"
+          ]
+        }
+      ],
+      "needs": "clicked-npc(questgiver) and step-logic"
+    },
+    {
+      "name": "s.24",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "questgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.08"
+            },
+            {
+              "op": "and-not",
+              "step": "s.22"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1051
+        }
+      ],
+      "needs": "clicked-npc(questgiver) and step-logic"
+    },
+    {
+      "name": "s.25",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "questgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.09"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1052
+        }
+      ],
+      "needs": "clicked-npc(questgiver) and step-logic"
+    },
+    {
+      "name": "s.26",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "questgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.10"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1053
+        }
+      ],
+      "needs": "clicked-npc(questgiver) and step-logic"
+    },
+    {
+      "name": "s.27",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "questgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.11"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1054
+        }
+      ],
+      "needs": "clicked-npc(questgiver) and step-logic"
+    },
+    {
+      "name": "s.28",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "questgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.22"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1050
+        }
+      ],
+      "needs": "clicked-npc(questgiver) and step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "questgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "yes"
+        }
+      ]
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                     My name is _questgiver_. Can",
-        "<ce>                   you help me find my friend? I can",
-        "<ce>                       only pay you _gold_ gold.",
-        "                                     <--->",
-        "<ce>               Please help me. My friend _missingperson_",
-        "<ce>               is missing. I am afraid that %g might have",
-        "<ce>                 been hurt. I will pay you _gold_ gold",
-        "<ce>                        pieces if you find %g2."
+        "\u003Cce\u003E                     My name is _questgiver_. Can",
+        "\u003Cce\u003E                   you help me find my friend? I can",
+        "\u003Cce\u003E                       only pay you _gold_ gold.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E               Please help me. My friend _missingperson_",
+        "\u003Cce\u003E               is missing. I am afraid that %g might have",
+        "\u003Cce\u003E                 been hurt. I will pay you _gold_ gold",
+        "\u003Cce\u003E                        pieces if you find %g2."
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>             Good day, %ra. I will look for someone else.",
-        "                                     <--->",
-        "<ce>                     Is no-one willing to help me?",
-        "                                     <--->",
-        "<ce>                     A thousand pardons. I mistook",
-        "<ce>                      you for a heroic adventurer."
+        "\u003Cce\u003E             Good day, %ra. I will look for someone else.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                     Is no-one willing to help me?",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                     A thousand pardons. I mistook",
+        "\u003Cce\u003E                      you for a heroic adventurer."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>            My prayers have been answered. _missingperson_",
-        "<ce>             has not been seen for four days, and I am very",
-        "<ce>             worried about %g2. %G has been seen consorting",
-        "<ce>                   with _friend1_ and _friend2_. You",
-        "<ce>              might want to start with them. If you can't",
-        "<ce>                 find _missingperson_ within two days,",
-        "<ce>                    you need not search any further."
+        "\u003Cce\u003E            My prayers have been answered. _missingperson_",
+        "\u003Cce\u003E             has not been seen for four days, and I am very",
+        "\u003Cce\u003E             worried about %g2. %G has been seen consorting",
+        "\u003Cce\u003E                   with _friend1_ and _friend2_. You",
+        "\u003Cce\u003E              might want to start with them. If you can\u0027t",
+        "\u003Cce\u003E                 find _missingperson_ within two days,",
+        "\u003Cce\u003E                    you need not search any further."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                Here is the _gold_ gold I promised you."
+        "\u003Cce\u003E                Here is the _gold_ gold I promised you."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "<ce>                  I hear _questgiver_ is frantically",
-        "<ce>                     searching for _missingperson_."
+        "\u003Cce\u003E                  I hear _questgiver_ is frantically",
+        "\u003Cce\u003E                     searching for _missingperson_."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "<ce>                    No one has seen _missingperson_",
-        "<ce>                 for days now. %G has been given up for",
-        "<ce>                  dead. I hear _questgiver_ is grief-",
-        "<ce>                           stricken over it."
+        "\u003Cce\u003E                    No one has seen _missingperson_",
+        "\u003Cce\u003E                 for days now. %G has been given up for",
+        "\u003Cce\u003E                  dead. I hear _questgiver_ is grief-",
+        "\u003Cce\u003E                           stricken over it."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "<ce>                 Say, aren't you that %ra that helped",
-        "<ce>                   _questgiver_ find _missingperson_?"
+        "\u003Cce\u003E                 Say, aren\u0027t you that %ra that helped",
+        "\u003Cce\u003E                   _questgiver_ find _missingperson_?"
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "<ce>                   How can I turn down the %ra that",
-        "<ce>                     found _missingperson_ for me?"
+        "\u003Cce\u003E                   How can I turn down the %ra that",
+        "\u003Cce\u003E                     found _missingperson_ for me?"
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "<ce>                 I know it wasn't your fault you were",
-        "<ce>                     unable to find _missingperson_",
-        "<ce>                for me. They found %g2 body in a gutter."
+        "\u003Cce\u003E                 I know it wasn\u0027t your fault you were",
+        "\u003Cce\u003E                     unable to find _missingperson_",
+        "\u003Cce\u003E                for me. They found %g2 body in a gutter."
       ]
     },
     {
@@ -99,497 +1225,141 @@
     {
       "id": 1021,
       "lines": [
-        "<ce>                  You're looking for _missingperson_?",
-        "<ce>                Well, %g is hiding in _hidingplace_,",
-        "<ce>                      but don't tell _questgiver_.",
-        "<ce>                      _missingperson_ has sworn to",
-        "<ce>                      never speak to _questgiver_",
-        "<ce>                        again. Don't ask me why."
+        "\u003Cce\u003E                  You\u0027re looking for _missingperson_?",
+        "\u003Cce\u003E                Well, %g is hiding in _hidingplace_,",
+        "\u003Cce\u003E                      but don\u0027t tell _questgiver_.",
+        "\u003Cce\u003E                      _missingperson_ has sworn to",
+        "\u003Cce\u003E                      never speak to _questgiver_",
+        "\u003Cce\u003E                        again. Don\u0027t ask me why."
       ]
     },
     {
       "id": 1022,
       "lines": [
-        "<ce>                  Have I seen _missingperson_ lately?",
-        "<ce>                  Sure. The guards caught %g2 stealing",
-        "<ce>                    from a temple. _questgiver_ will",
-        "<ce>                      be livid when %g finds out."
+        "\u003Cce\u003E                  Have I seen _missingperson_ lately?",
+        "\u003Cce\u003E                  Sure. The guards caught %g2 stealing",
+        "\u003Cce\u003E                    from a temple. _questgiver_ will",
+        "\u003Cce\u003E                      be livid when %g finds out."
       ]
     },
     {
       "id": 1023,
       "lines": [
-        "<ce>                    Did _questgiver_ put you up to",
-        "<ce>                    this? I thought so. %oth, %g had",
-        "<ce>                        a nasty fight with",
-        "<ce>                         _missingperson_ a few",
-        "<ce>                       days ago. _missingperson_",
-        "<ce>               left town and hasn't been seen since. No,",
-        "<ce>                      I don't know where %g went."
+        "\u003Cce\u003E                    Did _questgiver_ put you up to",
+        "\u003Cce\u003E                    this? I thought so. %oth, %g had",
+        "\u003Cce\u003E                        a nasty fight with",
+        "\u003Cce\u003E                         _missingperson_ a few",
+        "\u003Cce\u003E                       days ago. _missingperson_",
+        "\u003Cce\u003E               left town and hasn\u0027t been seen since. No,",
+        "\u003Cce\u003E                      I don\u0027t know where %g went."
       ]
     },
     {
       "id": 1024,
       "lines": [
-        "<ce>                       _missingperson_? Yeah, I",
-        "<ce>                       know what happened to %g2.",
-        "<ce>                      %G got killed, that's what.",
-        "<ce>                       My friend Smiley asked %g2",
-        "<ce>                      real nice for %g3 gold, and",
-        "<ce>                        %g wouldn't hand it over.",
-        "<ce>                     You really should meet Smiley",
-        "<ce>                     and my other friends. Get the",
-        "<ce>                              %ra, Smiley!"
+        "\u003Cce\u003E                       _missingperson_? Yeah, I",
+        "\u003Cce\u003E                       know what happened to %g2.",
+        "\u003Cce\u003E                      %G got killed, that\u0027s what.",
+        "\u003Cce\u003E                       My friend Smiley asked %g2",
+        "\u003Cce\u003E                      real nice for %g3 gold, and",
+        "\u003Cce\u003E                        %g wouldn\u0027t hand it over.",
+        "\u003Cce\u003E                     You really should meet Smiley",
+        "\u003Cce\u003E                     and my other friends. Get the",
+        "\u003Cce\u003E                              %ra, Smiley!"
       ]
     },
     {
       "id": 1031,
       "lines": [
-        "<ce>                     _missingperson_? Naw. Haven't",
-        "<ce>                     seen %g2 for a couple of days.",
-        "<ce>                     Try asking _friend3_. %G might",
-        "<ce>                                 know."
+        "\u003Cce\u003E                     _missingperson_? Naw. Haven\u0027t",
+        "\u003Cce\u003E                     seen %g2 for a couple of days.",
+        "\u003Cce\u003E                     Try asking _friend3_. %G might",
+        "\u003Cce\u003E                                 know."
       ]
     },
     {
       "id": 1032,
       "lines": [
-        "<ce>                 %oth. I haven't seen _missingperson_",
-        "<ce>              since the day before yesterday. You could",
-        "<ce>                      ask _friend4_ or _friend1_.",
-        "<ce>                        One of them might know."
+        "\u003Cce\u003E                 %oth. I haven\u0027t seen _missingperson_",
+        "\u003Cce\u003E              since the day before yesterday. You could",
+        "\u003Cce\u003E                      ask _friend4_ or _friend1_.",
+        "\u003Cce\u003E                        One of them might know."
       ]
     },
     {
       "id": 1033,
       "lines": [
-        "<ce>                      _friend1_ told you I might",
-        "<ce>                 know something about _missingperson_?",
-        "<ce>                   Afraid not. All I know is %g went",
-        "<ce>                 out drinking last night. Hope nothing",
-        "<ce>                          bad happened to %g2."
+        "\u003Cce\u003E                      _friend1_ told you I might",
+        "\u003Cce\u003E                 know something about _missingperson_?",
+        "\u003Cce\u003E                   Afraid not. All I know is %g went",
+        "\u003Cce\u003E                 out drinking last night. Hope nothing",
+        "\u003Cce\u003E                          bad happened to %g2."
       ]
     },
     {
       "id": 1034,
       "lines": [
-        "<ce>               Sorry, I haven't seen _missingperson_ in",
-        "<ce>                       a while. I don't know why",
-        "<ce>                        _friend2_ would send you",
-        "<ce>                        to me... Have you tried",
-        "<ce>                               _friend1_?"
+        "\u003Cce\u003E               Sorry, I haven\u0027t seen _missingperson_ in",
+        "\u003Cce\u003E                       a while. I don\u0027t know why",
+        "\u003Cce\u003E                        _friend2_ would send you",
+        "\u003Cce\u003E                        to me... Have you tried",
+        "\u003Cce\u003E                               _friend1_?"
       ]
     },
     {
       "id": 1040,
       "lines": [
-        "<ce>                      What are you doing here? I",
-        "<ce>                         don't ever want to see",
-        "<ce>                      _questgiver_ again. Hey! Let",
-        "<ce>                     me go! You can't just drag me",
-        "<ce>                      through the streets to %g2."
+        "\u003Cce\u003E                      What are you doing here? I",
+        "\u003Cce\u003E                         don\u0027t ever want to see",
+        "\u003Cce\u003E                      _questgiver_ again. Hey! Let",
+        "\u003Cce\u003E                     me go! You can\u0027t just drag me",
+        "\u003Cce\u003E                      through the streets to %g2."
       ]
     },
     {
       "id": 1050,
       "lines": [
-        "<ce>                       _missingperson_! I didn't",
-        "<ce>                    expect you to actually bring %g2",
-        "<ce>                      here, %pcn. _missingperson_,",
-        "<ce>                     where have you been? I've been",
-        "<ce>                        worried about you. %pcf,",
-        "<ce>                        I'll take it from here."
+        "\u003Cce\u003E                       _missingperson_! I didn\u0027t",
+        "\u003Cce\u003E                    expect you to actually bring %g2",
+        "\u003Cce\u003E                      here, %pcn. _missingperson_,",
+        "\u003Cce\u003E                     where have you been? I\u0027ve been",
+        "\u003Cce\u003E                        worried about you. %pcf,",
+        "\u003Cce\u003E                        I\u0027ll take it from here."
       ]
     },
     {
       "id": 1051,
       "lines": [
-        "<ce>                    So, _missingperson_ is hiding,",
-        "<ce>                     eh? I'll go get that miscreant",
-        "<ce>                    out of %g3 hiding place. You've",
-        "<ce>                        been very helpful, %pcn."
+        "\u003Cce\u003E                    So, _missingperson_ is hiding,",
+        "\u003Cce\u003E                     eh? I\u0027ll go get that miscreant",
+        "\u003Cce\u003E                    out of %g3 hiding place. You\u0027ve",
+        "\u003Cce\u003E                        been very helpful, %pcn."
       ]
     },
     {
       "id": 1052,
       "lines": [
-        "<ce>                    In jail!? I have to leave right",
-        "<ce>                      away. Maybe I can bribe the",
-        "<ce>                              magistrate."
+        "\u003Cce\u003E                    In jail!? I have to leave right",
+        "\u003Cce\u003E                      away. Maybe I can bribe the",
+        "\u003Cce\u003E                              magistrate."
       ]
     },
     {
       "id": 1053,
       "lines": [
-        "<ce>                        So _missingperson_ has",
-        "<ce>                    left town? %G didn't need to do",
-        "<ce>                    that. I would have forgiven %g2."
+        "\u003Cce\u003E                        So _missingperson_ has",
+        "\u003Cce\u003E                    left town? %G didn\u0027t need to do",
+        "\u003Cce\u003E                    that. I would have forgiven %g2."
       ]
     },
     {
       "id": 1054,
       "lines": [
-        "<ce>                     Dead!? How can that be? I hope",
-        "<ce>                      you made that Smiley suffer,",
-        "<ce>                         %pcn. This is a day of",
-        "<ce>                          great sorrow for me.",
+        "\u003Cce\u003E                     Dead!? How can that be? I hope",
+        "\u003Cce\u003E                      you made that Smiley suffer,",
+        "\u003Cce\u003E                         %pcn. This is a day of",
+        "\u003Cce\u003E                          great sorrow for me.",
         " "
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 195,
-      "lines": [
-        "Item _gold_ gold"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 197,
-      "lines": [
-        "Person _questgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 198,
-      "lines": [
-        "Person _missingperson_ face 1 group Group_6.0 local"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 199,
-      "lines": [
-        "Person _friend1_ group Local_3.1 local"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 200,
-      "lines": [
-        "Person _friend2_ group Local_3.1 local"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 201,
-      "lines": [
-        "Person _friend3_ group Local_3.1 local"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 202,
-      "lines": [
-        "Person _friend4_ group Local_4.1 local"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 204,
-      "lines": [
-        "Place _hidingplace_ local random"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 206,
-      "lines": [
-        "Clock _S.16_ 2.00:00"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 209,
-      "lines": [
-        "Clock _delay_ 00:00"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 211,
-      "lines": [
-        "Foe _F.00_ is 3 Barbarian"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 214,
-      "lines": [
-        "dialog link for person _friend4_ ",
-        "dialog link for person _missingperson_ ",
-        "dialog link for location _hidingplace_ person _friend3_ ",
-        "start timer _S.16_ ",
-        "log 1010 step 0 ",
-        "pick one of _S.00_ _S.02_ _S.03_ _S.01_ ",
-        "create npc _friend4_ ",
-        "create npc _friend2_ ",
-        "create npc _friend3_ ",
-        "create npc _friend1_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 225,
-      "lines": [
-        "_S.00_ task:",
-        "place npc _missingperson_ at _hidingplace_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 228,
-      "lines": [
-        "variable _S.01_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 229,
-      "lines": [
-        "variable _S.02_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 230,
-      "lines": [
-        "variable _S.03_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 231,
-      "lines": [
-        "_S.04_ task:",
-        "clicked npc _friend1_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 234,
-      "lines": [
-        "_S.05_ task:",
-        "clicked npc _friend2_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 237,
-      "lines": [
-        "_S.06_ task:",
-        "clicked npc _friend3_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 240,
-      "lines": [
-        "_S.07_ task:",
-        "clicked npc _friend4_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 243,
-      "lines": [
-        "_S.08_ task:",
-        "when _S.00_ and _S.04_ ",
-        "add dialog for location _hidingplace_",
-        "say 1021 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 248,
-      "lines": [
-        "_S.09_ task:",
-        "when _S.02_ and _S.05_ ",
-        "say 1022 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 252,
-      "lines": [
-        "_S.10_ task:",
-        "when _S.03_ and _S.06_ ",
-        "say 1023 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 256,
-      "lines": [
-        "_S.11_ task:",
-        "when _S.01_ and _S.07_ ",
-        "create foe _F.00_ every 1 minutes 1 times with 100% success ",
-        "say 1024 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 261,
-      "lines": [
-        "_S.12_ task:",
-        "when not _S.00_ and _S.04_ ",
-        "add dialog for person _friend3_",
-        "say 1031 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 266,
-      "lines": [
-        "_S.13_ task:",
-        "when not _S.02_ and _S.05_ ",
-        "add dialog for person _friend4_",
-        "say 1032 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 271,
-      "lines": [
-        "_S.14_ task:",
-        "when not _S.03_ and _S.06_ ",
-        "say 1033 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 275,
-      "lines": [
-        "_S.15_ task:",
-        "when not _S.01_ and _S.07_ ",
-        "say 1034 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 279,
-      "lines": [
-        "_S.16_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 282,
-      "lines": [
-        "_S.17_ task:",
-        "killed 1 _F.00_ ",
-        "hide npc _friend4_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 286,
-      "lines": [
-        "_S.18_ task:",
-        "clicked npc _questgiver_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 289,
-      "lines": [
-        "_clearclick_ task:",
-        "when not _yes_ and _S.18_ ",
-        "clear _S.18_ _clearclick_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 293,
-      "lines": [
-        "_yes_ task:",
-        "when _S.08_ or _S.09_ or _S.10_ or _S.11_ or _S.22_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 296,
-      "lines": [
-        "_givereward_ task:",
-        "when _yes_ and _S.18_ ",
-        "start timer _delay_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 300,
-      "lines": [
-        "_delay_ task:",
-        "give pc _gold_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 304,
-      "lines": [
-        "_S.22_ task:",
-        "clicked npc _missingperson_ ",
-        "add _missingperson_ face saying 1040 ",
-        "hide npc _missingperson_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 309,
-      "lines": [
-        "_S.23_ task:",
-        "when _S.22_ and _S.18_ ",
-        "drop _missingperson_ face "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 313,
-      "lines": [
-        "_S.24_ task:",
-        "when _S.18_ and _S.08_ and not _S.22_ ",
-        "say 1051 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 317,
-      "lines": [
-        "_S.25_ task:",
-        "when _S.18_ and _S.09_ ",
-        "say 1052 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 321,
-      "lines": [
-        "_S.26_ task:",
-        "when _S.18_ and _S.10_ ",
-        "say 1053 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 325,
-      "lines": [
-        "_S.27_ task:",
-        "when _S.18_ and _S.11_ ",
-        "say 1054 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 329,
-      "lines": [
-        "_S.28_ task:",
-        "when _S.18_ and _S.22_ ",
-        "say 1050 "
       ]
     }
   ]

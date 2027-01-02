@@ -1,82 +1,306 @@
 {
+  "format": "worlds-quest.v1",
   "name": "N0C00Y13",
   "displayName": "An Ancient Scroll",
   "sourceFile": "N0C00Y13.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "ingredient",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_ingredient_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1020"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1020"
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "dungeon",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_dungeon_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "atronach",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_atronach_",
+      "target": "ice_atronach",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "traveltime",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027An Ancient Scroll\u0027 (traveltime) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.01",
+        "s.02"
+      ],
+      "starts": [
+        "traveltime"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "dungeon"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "ingredient",
+            "questgiver"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "nothing"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "ingredient"
+        }
+      ],
+      "opens": [
+        "s.03"
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1040
+        }
+      ],
+      "needs": "clicked-item(ingredient)"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "ingredient"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1045
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "atronach"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 60,
+            "maximumGroups": 1,
+            "chance": 100,
+            "send": false
+          }
+        }
+      ],
+      "needs": "item-used(ingredient)"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                   Hmmph. You're not a guild member.",
-        "<ce>                    I really shouldn't give out jobs",
-        "<ce>                    to non-members. However, I have",
-        "<ce>                    something that I need done that",
-        "<ce>                    I don't really want anyone else",
-        "<ce>                    in the guild to find out about.",
-        "<ce>                    If you do this for me for free,",
-        "<ce>                     I'll spread it around that you",
-        "<ce>                       are our kind of %ra. What",
-        "<ce>                            do you say %pcf?"
+        "\u003Cce\u003E                   Hmmph. You\u0027re not a guild member.",
+        "\u003Cce\u003E                    I really shouldn\u0027t give out jobs",
+        "\u003Cce\u003E                    to non-members. However, I have",
+        "\u003Cce\u003E                    something that I need done that",
+        "\u003Cce\u003E                    I don\u0027t really want anyone else",
+        "\u003Cce\u003E                    in the guild to find out about.",
+        "\u003Cce\u003E                    If you do this for me for free,",
+        "\u003Cce\u003E                     I\u0027ll spread it around that you",
+        "\u003Cce\u003E                       are our kind of %ra. What",
+        "\u003Cce\u003E                            do you say %pcf?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                        Go away. You bother me.",
-        "                                     <--->",
-        "<ce>                               Ingrate."
+        "\u003Cce\u003E                        Go away. You bother me.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                               Ingrate."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                       My name is _questgiver_.",
-        "<ce>                  There is an ancient text supposedly",
-        "<ce>                         hidden in ___dungeon_.",
-        "<ce>              Bring it back to me within =traveltime_ days",
-        "<ce>                    and I'll consider the job done."
+        "\u003Cce\u003E                       My name is _questgiver_.",
+        "\u003Cce\u003E                  There is an ancient text supposedly",
+        "\u003Cce\u003E                         hidden in ___dungeon_.",
+        "\u003Cce\u003E              Bring it back to me within =traveltime_ days",
+        "\u003Cce\u003E                    and I\u0027ll consider the job done."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                Excellent. I remembered to warn you not",
-        "<ce>                to read this, didn't I?  Could be quite",
-        "<ce>                dangerous if you pronounced \"nagog\" with",
-        "<ce>            the hard g, as laymen are apt.  Well, thanks for",
-        "<ce>                     your help, %pcn. Keep this up",
-        "<ce>                 and we'll consider you for membership",
-        "<ce>                          in the Mages Guild."
+        "\u003Cce\u003E                Excellent. I remembered to warn you not",
+        "\u003Cce\u003E                to read this, didn\u0027t I?  Could be quite",
+        "\u003Cce\u003E                dangerous if you pronounced \u0022nagog\u0022 with",
+        "\u003Cce\u003E            the hard g, as laymen are apt.  Well, thanks for",
+        "\u003Cce\u003E                     your help, %pcn. Keep this up",
+        "\u003Cce\u003E                 and we\u0027ll consider you for membership",
+        "\u003Cce\u003E                          in the Mages Guild."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "I got a boil the other day ... but it healed.",
-        "<--->",
+        "\u003C---\u003E",
         "I just had a three hour conversation about the weather.",
-        "<--->",
+        "\u003C---\u003E",
         "The weather is pretty usual for this time of year.",
-        "<--->",
+        "\u003C---\u003E",
         "It seems a trifle coolish in %cn for this time of year.",
-        "<--->",
+        "\u003C---\u003E",
         "It sure is a lot warmer today than this time last year.",
-        "<--->",
+        "\u003C---\u003E",
         "My great aunt is going to a specialist across the Bay.",
-        "<--->",
-        "It's always funny what time it gets dark around here.",
-        "<--->",
+        "\u003C---\u003E",
+        "It\u0027s always funny what time it gets dark around here.",
+        "\u003C---\u003E",
         "We should erect a war statue around here.",
-        "<--->",
-        "The kids these days with their magic. %oth, I don't know.",
-        "<--->",
+        "\u003C---\u003E",
+        "The kids these days with their magic. %oth, I don\u0027t know.",
+        "\u003C---\u003E",
         "I had the weirdest dream last night.",
-        "<--->",
+        "\u003C---\u003E",
         "I heard a great joke. %jok",
-        "<--->",
-        "%jok Actually, that's a joke.",
-        "<--->",
+        "\u003C---\u003E",
+        "%jok Actually, that\u0027s a joke.",
+        "\u003C---\u003E",
         "%jok Can you explain that to me?",
-        "<--->",
+        "\u003C---\u003E",
         "The legal system in %reg has some good points and bad ones."
       ]
     },
@@ -84,31 +308,31 @@
       "id": 1006,
       "lines": [
         "I got a boil the other day ... but it healed.",
-        "<--->",
+        "\u003C---\u003E",
         "I just had a three hour conversation about the weather.",
-        "<--->",
+        "\u003C---\u003E",
         "The weather is pretty usual for this time of year.",
-        "<--->",
+        "\u003C---\u003E",
         "It seems a trifle coolish in %cn for this time of year.",
-        "<--->",
+        "\u003C---\u003E",
         "It sure is a lot warmer today than this time last year.",
-        "<--->",
+        "\u003C---\u003E",
         "My great aunt is going to a specialist across the Bay.",
-        "<--->",
-        "It's always funny what time it gets dark around here.",
-        "<--->",
+        "\u003C---\u003E",
+        "It\u0027s always funny what time it gets dark around here.",
+        "\u003C---\u003E",
         "We should erect a war statue around here.",
-        "<--->",
-        "The kids these days with their magic. %oth, I don't know.",
-        "<--->",
+        "\u003C---\u003E",
+        "The kids these days with their magic. %oth, I don\u0027t know.",
+        "\u003C---\u003E",
         "I had the weirdest dream last night.",
-        "<--->",
+        "\u003C---\u003E",
         "I heard a great joke. %jok",
-        "<--->",
-        "%jok Actually, that's a joke.",
-        "<--->",
+        "\u003C---\u003E",
+        "%jok Actually, that\u0027s a joke.",
+        "\u003C---\u003E",
         "%jok Can you explain that to me?",
-        "<--->",
+        "\u003C---\u003E",
         "The legal system in %reg has some good points and bad ones."
       ]
     },
@@ -116,31 +340,31 @@
       "id": 1007,
       "lines": [
         "I got a boil the other day ... but it healed.",
-        "<--->",
+        "\u003C---\u003E",
         "I just had a three hour conversation about the weather.",
-        "<--->",
+        "\u003C---\u003E",
         "The weather is pretty usual for this time of year.",
-        "<--->",
+        "\u003C---\u003E",
         "It seems a trifle coolish in %cn for this time of year.",
-        "<--->",
+        "\u003C---\u003E",
         "It sure is a lot warmer today than this time last year.",
-        "<--->",
+        "\u003C---\u003E",
         "My great aunt is going to a specialist across the Bay.",
-        "<--->",
-        "It's always funny what time it gets dark around here.",
-        "<--->",
+        "\u003C---\u003E",
+        "It\u0027s always funny what time it gets dark around here.",
+        "\u003C---\u003E",
         "We should erect a war statue around here.",
-        "<--->",
-        "The kids these days with their magic. %oth, I don't know.",
-        "<--->",
+        "\u003C---\u003E",
+        "The kids these days with their magic. %oth, I don\u0027t know.",
+        "\u003C---\u003E",
         "I had the weirdest dream last night.",
-        "<--->",
+        "\u003C---\u003E",
         "I heard a great joke. %jok",
-        "<--->",
-        "%jok Actually, that's a joke.",
-        "<--->",
+        "\u003C---\u003E",
+        "%jok Actually, that\u0027s a joke.",
+        "\u003C---\u003E",
         "%jok Can you explain that to me?",
-        "<--->",
+        "\u003C---\u003E",
         "The legal system in %reg has some good points and bad ones."
       ]
     },
@@ -153,10 +377,10 @@
     {
       "id": 1009,
       "lines": [
-        "<ce>               I can't imagine a simpler assignment than",
-        "<ce>               the one I gave you -- just find a rare old",
-        "<ce>               scroll. Now, I can't imagine a reason why",
-        "<ce>                    I should keeping talking to you."
+        "\u003Cce\u003E               I can\u0027t imagine a simpler assignment than",
+        "\u003Cce\u003E               the one I gave you -- just find a rare old",
+        "\u003Cce\u003E               scroll. Now, I can\u0027t imagine a reason why",
+        "\u003Cce\u003E                    I should keeping talking to you."
       ]
     },
     {
@@ -173,117 +397,27 @@
     {
       "id": 1020,
       "lines": [
-        "Zephrim alga n' nagog. Carti",
-        " alga n' belyl. Azuth Zephrim ne'",
+        "Zephrim alga n\u0027 nagog. Carti",
+        " alga n\u0027 belyl. Azuth Zephrim ne\u0027",
         " nagog. Partik aloy partik frae i",
-        " eyominathraq n' toyl. Berik azuth",
-        " n' nagog. Charlaq gimle n' maluk",
+        " eyominathraq n\u0027 toyl. Berik azuth",
+        " n\u0027 nagog. Charlaq gimle n\u0027 maluk",
         " Zephrim qork."
       ]
     },
     {
       "id": 1040,
       "lines": [
-        "<ce>                      This must be the parchment",
-        "<ce>                     _questgiver_ sent you to find."
+        "\u003Cce\u003E                      This must be the parchment",
+        "\u003Cce\u003E                     _questgiver_ sent you to find."
       ]
     },
     {
       "id": 1045,
       "lines": [
-        "<ce>                      As you read the final word,",
-        "<ce>                      a frigid blast almost whirls",
-        "<ce>                      the paper out of your hands."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 184,
-      "lines": [
-        "Item _ingredient_ letter used 1020"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 186,
-      "lines": [
-        "Person _questgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 188,
-      "lines": [
-        "Place _dungeon_ remote dungeon"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 190,
-      "lines": [
-        "Clock _traveltime_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 192,
-      "lines": [
-        "Foe _atronach_ is Ice_atronach"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 195,
-      "lines": [
-        "place item _ingredient_ at _dungeon_ "
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 196,
-      "lines": [
-        "start timer _traveltime_ ",
-        "reveal _dungeon_ ",
-        "log 1010 step 0 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 200,
-      "lines": [
-        "_traveltime_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 203,
-      "lines": [
-        "_S.01_ task:",
-        "toting _ingredient_ and _questgiver_ clicked ",
-        "give pc nothing ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 208,
-      "lines": [
-        "_S.02_ task:",
-        "clicked item _ingredient_ ",
-        "_ingredient_ used do _S.03_ ",
-        "say 1040 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 214,
-      "lines": [
-        "_S.03_ task:",
-        "say 1045",
-        "create foe _atronach_ every 1 minutes 1 times with 100% success "
+        "\u003Cce\u003E                      As you read the final word,",
+        "\u003Cce\u003E                      a frigid blast almost whirls",
+        "\u003Cce\u003E                      the paper out of your hands."
       ]
     }
   ]

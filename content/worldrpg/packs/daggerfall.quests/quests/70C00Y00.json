@@ -1,100 +1,354 @@
 {
+  "format": "worlds-quest.v1",
   "name": "70C00Y00",
-  "displayName": "Sanguine's Quest",
+  "displayName": "Sanguine\u0027s Quest",
   "sourceFile": "70C00Y00.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "artifact",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_artifact_",
+      "target": "sanguine_rose",
+      "parameters": [
+        "artifact",
+        "anyInfo",
+        "1014"
+      ],
+      "item": {
+        "artifact": true,
+        "anyInfoMessage": "1014"
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "sanguine",
+      "parameters": [
+        "face",
+        "112",
+        "named",
+        "anyInfo",
+        "1011"
+      ],
+      "person": {
+        "named": "Sanguine",
+        "face": 112,
+        "atHome": false
+      }
+    },
+    {
+      "name": "contact",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_contact_",
+      "target": "the_cabal",
+      "parameters": [
+        "face",
+        "232",
+        "faction",
+        "remote",
+        "anyInfo",
+        "1012"
+      ],
+      "person": {
+        "faction": "The_Cabal",
+        "face": 232,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon4",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon4"
+      ]
+    },
+    {
+      "name": "monster",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster_",
+      "target": "monk",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 2,
+      "maxRange": 5,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Sanguine\u0027s Quest\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "pcgetsgold",
+        "mondead"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1020,
+          "step": 0
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "monster",
+            "mondung"
+          ]
+        },
+        {
+          "kind": "create-npc",
+          "targets": [
+            "contact"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "contact"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "mondead"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "artifact"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(contact) and step-logic"
+    },
+    {
+      "name": "mondead",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "monster",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1015
+        }
+      ],
+      "needs": "killed-foe(monster)"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "contact",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "mondead"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>               Power is such a lovely word, isn't it? It",
-        "<ce>               drips from the tongue like honey. If power",
-        "<ce>                is your aphrodisiac, I would be ecstatic",
-        "<ce>                    to present you with _artifact_.",
-        "<ce>                 All you have to do for me in return is",
-        "<ce>               punish a perfectly awful priest who dared",
-        "<ce>                  to challenge me. Sounds good to you?"
+        "\u003Cce\u003E               Power is such a lovely word, isn\u0027t it? It",
+        "\u003Cce\u003E               drips from the tongue like honey. If power",
+        "\u003Cce\u003E                is your aphrodisiac, I would be ecstatic",
+        "\u003Cce\u003E                    to present you with _artifact_.",
+        "\u003Cce\u003E                 All you have to do for me in return is",
+        "\u003Cce\u003E               punish a perfectly awful priest who dared",
+        "\u003Cce\u003E                  to challenge me. Sounds good to you?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                        A pox on you, %pcn. How",
-        "<ce>                 dare you summon me forth and refuse my",
-        "<ce>                generous offer? Pray that I forgive you,",
-        "<ce>                          %pcf. Sanguine is an",
-        "<ce>                        enemy none should have."
+        "\u003Cce\u003E                        A pox on you, %pcn. How",
+        "\u003Cce\u003E                 dare you summon me forth and refuse my",
+        "\u003Cce\u003E                generous offer? Pray that I forgive you,",
+        "\u003Cce\u003E                          %pcf. Sanguine is an",
+        "\u003Cce\u003E                        enemy none should have."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                     You won't regret this, %pcf,",
-        "<ce>                  provided you fulfill your end of our",
-        "<ce>                  agreement. This sanctimonius monk is",
-        "<ce>                       not harmless; =monster_ is",
-        "<ce>                    %g3 name and %g burned my lovely",
-        "<ce>                    worshippers to crisps. Go to the",
-        "<ce>                    abandoned temple where %g lurks,",
-        "<ce>                          ___mondung_, and rip",
-        "<ce>                      %g3 heart from %g3 chest. My",
-        "<ce>                         agent, _contact_ will",
-        "<ce>                       await you in ___contact_.",
-        "<ce>                        _contact_ does not like",
-        "<ce>                  to wait so accomplish the murder in",
-        "<ce>                  =1stparton_ days or less. I have the",
-        "<ce>                 delicious feeling we'll see each other",
-        "<ce>                        again, %pcf. I hope so."
+        "\u003Cce\u003E                     You won\u0027t regret this, %pcf,",
+        "\u003Cce\u003E                  provided you fulfill your end of our",
+        "\u003Cce\u003E                  agreement. This sanctimonius monk is",
+        "\u003Cce\u003E                       not harmless; =monster_ is",
+        "\u003Cce\u003E                    %g3 name and %g burned my lovely",
+        "\u003Cce\u003E                    worshippers to crisps. Go to the",
+        "\u003Cce\u003E                    abandoned temple where %g lurks,",
+        "\u003Cce\u003E                          ___mondung_, and rip",
+        "\u003Cce\u003E                      %g3 heart from %g3 chest. My",
+        "\u003Cce\u003E                         agent, _contact_ will",
+        "\u003Cce\u003E                       await you in ___contact_.",
+        "\u003Cce\u003E                        _contact_ does not like",
+        "\u003Cce\u003E                  to wait so accomplish the murder in",
+        "\u003Cce\u003E                  =1stparton_ days or less. I have the",
+        "\u003Cce\u003E                 delicious feeling we\u0027ll see each other",
+        "\u003Cce\u003E                        again, %pcf. I hope so."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>                  That pietistic reactionary is still",
-        "<ce>                      alive and you know it, %pcf.",
-        "<ce>                 Don't play games with Sanguine, %pct.",
-        "<ce>                       You won't like the rules."
+        "\u003Cce\u003E                  That pietistic reactionary is still",
+        "\u003Cce\u003E                      alive and you know it, %pcf.",
+        "\u003Cce\u003E                 Don\u0027t play games with Sanguine, %pct.",
+        "\u003Cce\u003E                       You won\u0027t like the rules."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                      Charmed to meet you, %pcn.",
-        "<ce>                        I'm _contact_. Sanguine",
-        "<ce>                 must be quite enraptured with you. He",
-        "<ce>                      had _artifact_ set aside for",
-        "<ce>                  his favored disciples. And now it's",
-        "<ce>                 yours. I hope you enjoy it immensely."
+        "\u003Cce\u003E                      Charmed to meet you, %pcn.",
+        "\u003Cce\u003E                        I\u0027m _contact_. Sanguine",
+        "\u003Cce\u003E                 must be quite enraptured with you. He",
+        "\u003Cce\u003E                      had _artifact_ set aside for",
+        "\u003Cce\u003E                  his favored disciples. And now it\u0027s",
+        "\u003Cce\u003E                 yours. I hope you enjoy it immensely."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "All those orgies that used to go on have been stamped out by =monster_.",
-        "<--->",
-        "There isn't much to do since =monster_ set a torch to the orgies."
+        "\u003C---\u003E",
+        "There isn\u0027t much to do since =monster_ set a torch to the orgies."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "=monster_'s moved on -- %g's looking for dens of decadence to the north.",
-        "<--->",
-        "Everyone's afraid to do anything at all fun with people like =monster_ around."
+        "=monster_\u0027s moved on -- %g\u0027s looking for dens of decadence to the north.",
+        "\u003C---\u003E",
+        "Everyone\u0027s afraid to do anything at all fun with people like =monster_ around."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "Lots of people are happy about =monster_'s death. Just deserts for %g3 ilk.",
-        "<--->",
-        "The orgies have started up again now that =monster_'s out of the picture."
+        "Lots of people are happy about =monster_\u0027s death. Just deserts for %g3 ilk.",
+        "\u003C---\u003E",
+        "The orgies have started up again now that =monster_\u0027s out of the picture."
       ]
     },
     {
       "id": 1011,
       "lines": [
         "Sanguine is the Daedra Prince of Lust. Anything in excess is his motto.",
-        "<--->",
+        "\u003C---\u003E",
         "The Daedra Prince of Perversity and Unnatural Sexual Relations, of course."
       ]
     },
@@ -102,26 +356,26 @@
       "id": 1012,
       "lines": [
         "Just a leering =contact_ %di of here in __contact_.",
-        "<--->",
+        "\u003C---\u003E",
         "_contact_ is the name of a naughty =contact_ in __contact_."
       ]
     },
     {
       "id": 1014,
       "lines": [
-        "<ce>The Sanguine Rose summons a daedra to fight for you.  A risky proposition",
-        "<ce>                                at best.",
-        "<--->",
-        "<ce>The possessor of the Sanguine Rose is supposed to have the power to summon",
-        "<ce>                    aid from the plane of Oblivion."
+        "\u003Cce\u003EThe Sanguine Rose summons a daedra to fight for you.  A risky proposition",
+        "\u003Cce\u003E                                at best.",
+        "\u003C---\u003E",
+        "\u003Cce\u003EThe possessor of the Sanguine Rose is supposed to have the power to summon",
+        "\u003Cce\u003E                    aid from the plane of Oblivion."
       ]
     },
     {
       "id": 1015,
       "lines": [
-        "<ce>                          =monster_ is dead.",
-        "<ce>                       Sanguine will be ecstatic,",
-        "<ce>                               you hope."
+        "\u003Cce\u003E                          =monster_ is dead.",
+        "\u003Cce\u003E                       Sanguine will be ecstatic,",
+        "\u003Cce\u003E                               you hope."
       ]
     },
     {
@@ -136,106 +390,6 @@
         " in ___contact_ in",
         " =1stparton_ days to meet with _contact_",
         " at a place called __contact_."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 129,
-      "lines": [
-        "Item _artifact_ artifact Sanguine_Rose anyInfo 1014"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 131,
-      "lines": [
-        "Person _questgiver_ face 112 named Sanguine anyInfo 1011"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 132,
-      "lines": [
-        "Person _contact_ face 232 faction The_Cabal remote anyInfo 1012"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 134,
-      "lines": [
-        "Place _mondung_ remote dungeon4"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 136,
-      "lines": [
-        "Clock _1stparton_ 00:00 0 flag 1 range 2 5"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 138,
-      "lines": [
-        "Foe _monster_ is Monk"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 141,
-      "lines": [
-        "start timer _1stparton_ ",
-        "reveal _mondung_ ",
-        "log 1020 step 0 ",
-        "place foe _monster_ at _mondung_ ",
-        "create npc _contact_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 147,
-      "lines": [
-        "_pcgetsgold_ task:",
-        "when _qgclicked_ and _mondead_ ",
-        "give pc _artifact_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 153,
-      "lines": [
-        "_mondead_ task:",
-        "killed 1 _monster_ ",
-        "say 1015 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 157,
-      "lines": [
-        "_qgclicked_ task:",
-        "clicked npc _contact_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 160,
-      "lines": [
-        "_1stparton_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 163,
-      "lines": [
-        "_clearclick_ task:",
-        "when _qgclicked_ and not _mondead_ ",
-        "say 1003",
-        "clear _qgclicked_ "
       ]
     }
   ]

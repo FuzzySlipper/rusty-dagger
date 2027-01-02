@@ -9,7 +9,6 @@ using WorldRpg.Rulesets.Daggerfall.Content;
 
 using WorldRpg.Rulesets.Daggerfall.World;
 using Xunit;
-using static WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallQuestEnvironmentTests;
 using WorldRpg.Rulesets.Daggerfall.Facts;
 
 namespace WorldRpg.Rulesets.Daggerfall.Tests;
@@ -61,4 +60,10 @@ public sealed class DaggerfallQuestDiseasesTests
         Assert.DoesNotContain(stage.Effects.Active, effect => effect.Definition.Key == "disease-witches-pox");
         Assert.Throws<NotSupportedException>(() => stage.Diseases.Apply(instance, Operation(DaggerfallQuestTaskOperationKind.MakePcDiseased, "MissingDisease")));
     }
+
+    private static DaggerfallQuestRuntimeInstance Instance() =>
+        new(new("quest:1", "00B00Y00.txt", "00B00Y00", DaggerfallQuestLifecycle.Active, null, [], []));
+
+    private static DaggerfallQuestTaskOperation Operation(DaggerfallQuestTaskOperationKind kind, string target) =>
+        new(kind, 1, kind.ToString(), [target], null);
 }

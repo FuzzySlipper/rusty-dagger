@@ -88,8 +88,6 @@ internal sealed record DaggerfallSavePayload(
     /// <summary>Every current quest instance; an empty collection is meaningful current state.</summary>
     [JsonRequired]
     public DaggerfallQuestInstancesSave Quests { get; init; } = new([]);
-    /// <summary>Curated Daggerfall quests running on Rusty Worlds <c>Questing</c> (DEC-14).</summary>
-    public DaggerfallWorldsQuestsSave WorldsQuests { get; init; } = DaggerfallWorldsQuestsSave.Empty;
     /// <summary>Sparse office overrides (office -> holder, previous holder, cause); empty when untouched.</summary>
     [JsonRequired]
     public DaggerfallOfficeLedgerSave OfficeLedger { get; init; } = DaggerfallOfficeLedgerSave.Empty;
@@ -1006,7 +1004,7 @@ internal sealed record DaggerfallSavePayload(
                 throw new ArgumentException($"Saved encounter refers to missing actor definition '{definition}'.");
         }
         Quests.Validate(definitions);
-        foreach (var operation in Quests.Instances.SelectMany(instance => instance.Tasks).SelectMany(task => task.OperationState))
+        foreach (var operation in Quests.Instances.SelectMany(instance => instance.Receipts).Select(entry => entry.State))
             foreach (var profile in new DaggerfallWorldProfileKey?[] { operation.FoeSpawn?.PendingProfile, operation.GuardSpawn?.Profile })
                 if (profile is { } required && required != inputs.ProfileKey && profiles?.TryGet(required, out _) != true)
                     throw new ArgumentException($"Quest spawn request names unavailable admitted profile '{required.LogicalId}'.");
@@ -1089,7 +1087,7 @@ internal sealed record DaggerfallSavePayload(
             throw new ArgumentException("Saved quest offer has no matching provider.");
         Quests.ValidateBindings(combatants, savedLedger, locations, questStacks, questUnique.ToDictionary(value => value.EntityId),
             QuestCustody.ToDictionary(value => value.Id, value => value.InstanceId), savedNpcs, definitions, allBanished.ToHashSet());
-        foreach (var reward in Quests.Instances.SelectMany(instance => instance.Tasks).SelectMany(task => task.OperationState)
+        foreach (var reward in Quests.Instances.SelectMany(instance => instance.Receipts).Select(entry => entry.State)
             .Select(operation => operation.Reward).OfType<DaggerfallQuestRewardState>())
             if (reward is { LootOpened: false, GroundContainer: { } rewardContainer } && !GroundContainers.Any(ground => ground.Id == rewardContainer))
                 throw new ArgumentException("Pending quest reward refers to an unavailable loot container.");
@@ -1246,7 +1244,6 @@ internal sealed record DaggerfallSavePayload(
         PoliticalBoard?.Validate();
         ArgumentNullException.ThrowIfNull(Quests);
         Quests.Validate();
-        WorldsQuests?.Validate();
         ArgumentNullException.ThrowIfNull(Doors);
         foreach (DaggerfallDoorSave door in Doors) { ArgumentNullException.ThrowIfNull(door); door.Validate(); }
         ArgumentNullException.ThrowIfNull(DungeonMotion);
@@ -1678,7 +1675,7 @@ internal sealed record DaggerfallVariablesSave(DaggerfallVariableSave[] Entries)
 [JsonSerializable(typeof(DaggerfallIdentifyRequest))]
 [JsonSerializable(typeof(DaggerfallInfectionsSave))]
 [JsonSerializable(typeof(DaggerfallSavePayload))]
-[JsonSerializable(typeof(DaggerfallWorldsQuestsSave))]
+[JsonSerializable(typeof(RustyWorlds.Questing.QuestsState))]
 [JsonSerializable(typeof(DaggerfallStatsSave))]
 [JsonSerializable(typeof(DaggerfallNotebookSave))]
 [JsonSerializable(typeof(DaggerfallCharacterSave))]

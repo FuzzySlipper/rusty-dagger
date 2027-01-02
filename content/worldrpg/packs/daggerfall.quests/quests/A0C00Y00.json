@@ -1,92 +1,1102 @@
 {
+  "format": "worlds-quest.v1",
   "name": "A0C00Y00",
   "displayName": "The Postman",
   "sourceFile": "A0C00Y00.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired",
+    "failed"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "letter3a",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter3a_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1012"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1012"
+      }
+    },
+    {
+      "name": "falseletter1",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_falseletter1_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1011"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1011"
+      }
+    },
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "treasure",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_treasure_",
+      "target": "trinket",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "falseletter2",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_falseletter2_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1016"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1016"
+      }
+    },
+    {
+      "name": "falseletter3",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_falseletter3_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1017"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1017"
+      }
+    },
+    {
+      "name": "falseletter4",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_falseletter4_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1018"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1018"
+      }
+    },
+    {
+      "name": "letter4a",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter4a_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1019"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1019"
+      }
+    },
+    {
+      "name": "letter5",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter5_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1020"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1020"
+      }
+    },
+    {
+      "name": "letter6",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter6_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1021"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1021"
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "face",
+        "1",
+        "group",
+        "anyInfo",
+        "1030",
+        "rumors",
+        "1031"
+      ],
+      "person": {
+        "group": "Questor",
+        "face": 1,
+        "atHome": false
+      }
+    },
+    {
+      "name": "npc1",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_npc1_",
+      "target": "local_4.0",
+      "parameters": [
+        "face",
+        "4",
+        "group",
+        "male",
+        "remote"
+      ],
+      "person": {
+        "group": "Local_4.0",
+        "face": 4,
+        "gender": "male",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "npc2",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_npc2_",
+      "target": "local_3.0",
+      "parameters": [
+        "face",
+        "4",
+        "group",
+        "male",
+        "remote"
+      ],
+      "person": {
+        "group": "Local_3.0",
+        "face": 4,
+        "gender": "male",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "npc3",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_npc3_",
+      "target": "group_6.0",
+      "parameters": [
+        "face",
+        "2",
+        "group",
+        "female",
+        "remote"
+      ],
+      "person": {
+        "group": "Group_6.0",
+        "face": 2,
+        "gender": "female",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "inn",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_inn_",
+      "target": "tavern",
+      "placeScope": "remote",
+      "sites": [
+        "tavern"
+      ]
+    },
+    {
+      "name": "ranger",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_ranger_",
+      "target": "ranger",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "spellsword",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_spellsword_",
+      "target": "spellsword",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "knight",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_knight_",
+      "target": "knight",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "monk",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monk_",
+      "target": "monk",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "traveltime",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Postman\u0027 (traveltime) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "letter1",
+        "letter2",
+        "letter3",
+        "letter4",
+        "s.00",
+        "questdone",
+        "badend",
+        "s.02",
+        "s.03",
+        "s.04",
+        "s.06",
+        "s.15"
+      ],
+      "starts": [
+        "traveltime"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "letter1",
+            "letter2",
+            "letter3",
+            "letter4"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.00",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "inn",
+          "messageId": 1013
+        }
+      ],
+      "needs": "pc-at(inn)"
+    },
+    {
+      "name": "questdone",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.02"
+            },
+            {
+              "op": "and",
+              "step": "s.03"
+            },
+            {
+              "op": "and-not",
+              "step": "traveltime"
+            },
+            {
+              "op": "and-not",
+              "step": "s.04"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "badend",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.02"
+            },
+            {
+              "op": "and",
+              "step": "s.04"
+            }
+          ]
+        }
+      ],
+      "ends": "failed",
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1022
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "letter6",
+            "qgiver"
+          ]
+        },
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "letter4a",
+            "qgiver"
+          ]
+        },
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "letter3a",
+            "qgiver"
+          ]
+        },
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "letter5",
+            "qgiver"
+          ]
+        }
+      ],
+      "needs": "toting-item-clicked-npc and toting-item-clicked-npc and toting-item-clicked-npc and toting-item-clicked-npc"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "dropped-item"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "dropped-at",
+          "targets": [
+            "falseletter3",
+            "inn"
+          ],
+          "messageId": 1015
+        },
+        {
+          "kind": "dropped-at",
+          "targets": [
+            "falseletter1",
+            "inn"
+          ],
+          "messageId": 1015
+        },
+        {
+          "kind": "dropped-at",
+          "targets": [
+            "falseletter4",
+            "inn"
+          ],
+          "messageId": 1015
+        },
+        {
+          "kind": "dropped-at",
+          "targets": [
+            "falseletter2",
+            "inn"
+          ],
+          "messageId": 1015
+        }
+      ],
+      "closes": [
+        "s.15"
+      ],
+      "needs": "dropped-at and dropped-at and dropped-at and dropped-at"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "treasure"
+        }
+      ],
+      "opens": [
+        "s.11",
+        "s.12",
+        "s.13",
+        "s.14"
+      ],
+      "actions": [
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "s.11",
+            "s.12",
+            "s.13",
+            "s.14"
+          ]
+        }
+      ],
+      "needs": "clicked-item(treasure)"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "spellsword"
+        },
+        {
+          "kind": "injured-foe",
+          "symbol": "knight"
+        },
+        {
+          "kind": "injured-foe",
+          "symbol": "monk"
+        },
+        {
+          "kind": "injured-foe",
+          "symbol": "ranger"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1014
+        }
+      ],
+      "needs": "injured-foe(spellsword) and injured-foe(knight) and injured-foe(monk) and injured-foe(ranger)"
+    },
+    {
+      "name": "letter1",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "letter1"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "letter3a",
+            "inn"
+          ]
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "falseletter1"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "letter2",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "letter2"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "letter4a",
+            "inn"
+          ]
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "falseletter2"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "letter3",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "letter3"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "letter5",
+            "inn"
+          ]
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "falseletter3"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "letter4",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "letter4"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "letter6",
+            "inn"
+          ]
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "falseletter4"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.11",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.04",
+          "factValue": "s.11"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "knight"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 60,
+            "maximumGroups": 1,
+            "chance": 100,
+            "send": false
+          }
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.12",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.04",
+          "factValue": "s.12"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "monk"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 60,
+            "maximumGroups": 1,
+            "chance": 100,
+            "send": false
+          }
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.13",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.04",
+          "factValue": "s.13"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "spellsword"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 60,
+            "maximumGroups": 1,
+            "chance": 100,
+            "send": false
+          }
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.14",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.04",
+          "factValue": "s.14"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "ranger"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 60,
+            "maximumGroups": 1,
+            "chance": 100,
+            "send": false
+          }
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.15",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "falseletter4"
+        },
+        {
+          "kind": "clicked-item",
+          "symbol": "falseletter1"
+        },
+        {
+          "kind": "clicked-item",
+          "symbol": "falseletter2"
+        },
+        {
+          "kind": "clicked-item",
+          "symbol": "falseletter3"
+        }
+      ],
+      "closes": [
+        "s.03"
+      ],
+      "needs": "clicked-item(falseletter4) and clicked-item(falseletter1) and clicked-item(falseletter2) and clicked-item(falseletter3)"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.02"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                 My name is _qgiver_. I have a mission",
-        "<ce>         that requires the utmost stealth and secrecy. The risk",
-        "<ce>         is minimal, and I will pay you _gold_ gold pieces. It",
-        "<ce>        will only take =traveltime_ days of your time. I cannot",
-        "<ce>             tell you more unless you accept this mission.",
-        "                                     <--->",
-        "<ce>            Hullo there, young %ra. How would you like to make",
-        "<ce>          _gold_ gold pieces just by performing what I'm told",
-        "<ce>          is called in mercenary circles \"the old switcheroo\"?"
+        "\u003Cce\u003E                 My name is _qgiver_. I have a mission",
+        "\u003Cce\u003E         that requires the utmost stealth and secrecy. The risk",
+        "\u003Cce\u003E         is minimal, and I will pay you _gold_ gold pieces. It",
+        "\u003Cce\u003E        will only take =traveltime_ days of your time. I cannot",
+        "\u003Cce\u003E             tell you more unless you accept this mission.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E            Hullo there, young %ra. How would you like to make",
+        "\u003Cce\u003E          _gold_ gold pieces just by performing what I\u0027m told",
+        "\u003Cce\u003E          is called in mercenary circles \u0022the old switcheroo\u0022?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>           I understand. I am glad that I did not reveal any",
-        "<ce>               details to you. Now you cannot betray me.",
-        "                                     <--->",
-        "<ce>           Very well, but lack of ambition may well be your",
-        "<ce>                       downfall, my young friend."
+        "\u003Cce\u003E           I understand. I am glad that I did not reveal any",
+        "\u003Cce\u003E               details to you. Now you cannot betray me.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E           Very well, but lack of ambition may well be your",
+        "\u003Cce\u003E                       downfall, my young friend."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                        Go to _inn_ in __inn_.",
-        "<ce>            Lodged there is a courier bearing a letter. Take",
-        "<ce>            it and leave this false one in its place. Do not",
-        "<ce>             disturb any of his belongings. If he finds out",
-        "<ce>              that the letter has been switched, all of my",
-        "<ce>             plans will be ruined. If you are caught, don't",
-        "<ce>                       bother trying to find me."
+        "\u003Cce\u003E                        Go to _inn_ in __inn_.",
+        "\u003Cce\u003E            Lodged there is a courier bearing a letter. Take",
+        "\u003Cce\u003E            it and leave this false one in its place. Do not",
+        "\u003Cce\u003E             disturb any of his belongings. If he finds out",
+        "\u003Cce\u003E              that the letter has been switched, all of my",
+        "\u003Cce\u003E             plans will be ruined. If you are caught, don\u0027t",
+        "\u003Cce\u003E                       bother trying to find me."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>             Don't you have a letter to 'deliver' for me?",
-        "                                     <--->",
-        "<ce>         Come back when you have completed your mission, %pcf."
+        "\u003Cce\u003E             Don\u0027t you have a letter to \u0027deliver\u0027 for me?",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E         Come back when you have completed your mission, %pcf."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>               Ah! Well done, %pcf. Here is your reward.",
-        "<ce>            Never mention this affair to anyone. I will deny",
-        "<ce>                           ever meeting you."
+        "\u003Cce\u003E               Ah! Well done, %pcf. Here is your reward.",
+        "\u003Cce\u003E            Never mention this affair to anyone. I will deny",
+        "\u003Cce\u003E                           ever meeting you."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "<ce>                The harvest looks to be good this year."
+        "\u003Cce\u003E                The harvest looks to be good this year."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "<ce>               _qgiver_ has fallen on hard times lately."
+        "\u003Cce\u003E               _qgiver_ has fallen on hard times lately."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "<ce>            _qgiver_ has run into a string of luck lately."
+        "\u003Cce\u003E            _qgiver_ has run into a string of luck lately."
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "<ce>           Shhh. I certainly do remember that little letter",
-        "<ce>             switching mission you ran for me, but I would",
-        "<ce>                 rather that nobody else knew about it."
+        "\u003Cce\u003E           Shhh. I certainly do remember that little letter",
+        "\u003Cce\u003E             switching mission you ran for me, but I would",
+        "\u003Cce\u003E                 rather that nobody else knew about it."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "<ce>              It's you! All I asked was that you switch a",
-        "<ce>             simple letter, and you could not even do that!",
-        "<ce>                           Leave my presence."
+        "\u003Cce\u003E              It\u0027s you! All I asked was that you switch a",
+        "\u003Cce\u003E             simple letter, and you could not even do that!",
+        "\u003Cce\u003E                           Leave my presence."
       ]
     },
     {
@@ -135,23 +1145,23 @@
     {
       "id": 1013,
       "lines": [
-        "<ce>          This tavern looks like any other. However, for you",
-        "<ce>             it a place where stealth counts for more than",
-        "<ce>            strength. Now to find out where the courier has",
-        "<ce>                           left that letter."
+        "\u003Cce\u003E          This tavern looks like any other. However, for you",
+        "\u003Cce\u003E             it a place where stealth counts for more than",
+        "\u003Cce\u003E            strength. Now to find out where the courier has",
+        "\u003Cce\u003E                           left that letter."
       ]
     },
     {
       "id": 1014,
       "lines": [
-        "<ce>       Thief! I'll teach you to steal from an honest messenger!"
+        "\u003Cce\u003E       Thief! I\u0027ll teach you to steal from an honest messenger!"
       ]
     },
     {
       "id": 1015,
       "lines": [
-        "<ce>            As the letter full of lies leaves your fingers,",
-        "<ce>                 you know that your quest is half done."
+        "\u003Cce\u003E            As the letter full of lies leaves your fingers,",
+        "\u003Cce\u003E                 you know that your quest is half done."
       ]
     },
     {
@@ -225,357 +1235,21 @@
     {
       "id": 1022,
       "lines": [
-        "<ce>  You were caught and you know it.",
-        "<ce>  Get out of my sight, %ra."
+        "\u003Cce\u003E  You were caught and you know it.",
+        "\u003Cce\u003E  Get out of my sight, %ra."
       ]
     },
     {
       "id": 1030,
       "lines": [
-        "<ce>                      _qgiver_ is a real weasel."
+        "\u003Cce\u003E                      _qgiver_ is a real weasel."
       ]
     },
     {
       "id": 1031,
       "lines": [
-        "<ce>                      _qgiver_ seems nice enough,",
-        "<ce>                  but I wouldn't play cards with %g2."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 200,
-      "lines": [
-        "Item _letter3a_ letter used 1012"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 201,
-      "lines": [
-        "Item _falseletter1_ letter used 1011"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 202,
-      "lines": [
-        "Item _gold_ gold"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 203,
-      "lines": [
-        "Item _treasure_ trinket"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 204,
-      "lines": [
-        "Item _falseletter2_ letter used 1016"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 205,
-      "lines": [
-        "Item _falseletter3_ letter used 1017"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 206,
-      "lines": [
-        "Item _falseletter4_ letter used 1018"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 207,
-      "lines": [
-        "Item _letter4a_ letter used 1019"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 208,
-      "lines": [
-        "Item _letter5_ letter used 1020"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 209,
-      "lines": [
-        "Item _letter6_ letter used 1021"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 211,
-      "lines": [
-        "Person _qgiver_ face 1 group Questor anyInfo 1030 rumors 1031"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 212,
-      "lines": [
-        "Person _npc1_ face 4 group Local_4.0 male remote"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 213,
-      "lines": [
-        "Person _npc2_ face 4 group Local_3.0 male remote"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 214,
-      "lines": [
-        "Person _npc3_ face 2 group Group_6.0 female remote"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 216,
-      "lines": [
-        "Place _inn_ remote tavern"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 218,
-      "lines": [
-        "Clock _traveltime_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 220,
-      "lines": [
-        "Foe _ranger_ is Ranger"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 221,
-      "lines": [
-        "Foe _spellsword_ is Spellsword"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 222,
-      "lines": [
-        "Foe _knight_ is Knight"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 223,
-      "lines": [
-        "Foe _monk_ is Monk"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 226,
-      "lines": [
-        "place item _treasure_ at _inn_ "
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 227,
-      "lines": [
-        "start timer _traveltime_ ",
-        "log 1010 step 0 ",
-        "pick one of _letter1_ _letter2_ _letter3_ _letter4_ ",
-        "pc at _inn_ set _S.00_ saying 1013 "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 232,
-      "lines": [
-        "variable _S.00_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 233,
-      "lines": [
-        "_questdone_ task:",
-        "when _S.02_ and _S.03_ and not _traveltime_ and not _S.04_ ",
-        "give pc _gold_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 238,
-      "lines": [
-        "_badend_ task:",
-        "when _S.02_ and _S.04_",
-        "say 1022",
-        "end quest"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 244,
-      "lines": [
-        "_S.02_ task:",
-        "toting _letter6_ and _qgiver_ clicked ",
-        "toting _letter4a_ and _qgiver_ clicked ",
-        "toting _letter3a_ and _qgiver_ clicked ",
-        "toting _letter5_ and _qgiver_ clicked "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 250,
-      "lines": [
-        "_S.03_ task:",
-        "dropped _falseletter3_ at _inn_ saying 1015 ",
-        "dropped _falseletter1_ at _inn_ saying 1015 ",
-        "dropped _falseletter4_ at _inn_ saying 1015 ",
-        "dropped _falseletter2_ at _inn_ saying 1015 ",
-        "    clear _S.15_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 257,
-      "lines": [
-        "_S.04_ task:",
-        "clicked item _treasure_ ",
-        "pick one of _S.11_ _S.12_ _S.13_ _S.14_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 261,
-      "lines": [
-        "_traveltime_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 264,
-      "lines": [
-        "_S.06_ task:",
-        "injured _spellsword_ ",
-        "injured _knight_ ",
-        "injured _monk_ ",
-        "injured _ranger_ ",
-        "say 1014 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 271,
-      "lines": [
-        "_letter1_ task:",
-        "place item _letter3a_ at _inn_ ",
-        "get item _falseletter1_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 275,
-      "lines": [
-        "_letter2_ task:",
-        "place item _letter4a_ at _inn_ ",
-        "get item _falseletter2_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 279,
-      "lines": [
-        "_letter3_ task:",
-        "place item _letter5_ at _inn_ ",
-        "get item _falseletter3_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 283,
-      "lines": [
-        "_letter4_ task:",
-        "place item _letter6_ at _inn_ ",
-        "get item _falseletter4_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 287,
-      "lines": [
-        "_S.11_ task:",
-        "create foe _knight_ every 1 minutes 1 times with 100% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 290,
-      "lines": [
-        "_S.12_ task:",
-        "create foe _monk_ every 1 minutes 1 times with 100% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 293,
-      "lines": [
-        "_S.13_ task:",
-        "create foe _spellsword_ every 1 minutes 1 times with 100% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 296,
-      "lines": [
-        "_S.14_ task:",
-        "create foe _ranger_ every 1 minutes 1 times with 100% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 300,
-      "lines": [
-        "_S.15_ task:",
-        "clicked item _falseletter4_ ",
-        "clicked item _falseletter1_ ",
-        "clicked item _falseletter2_ ",
-        "clicked item _falseletter3_ ",
-        "clear _S.03_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 307,
-      "lines": [
-        "_qgclicked_ task:",
-        "clicked npc _qgiver_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 310,
-      "lines": [
-        "_clearclick_ task:",
-        "when _qgclicked_ and not _S.02_",
-        "say 1003",
-        "clear _clearclick_ _qgclicked_"
+        "\u003Cce\u003E                      _qgiver_ seems nice enough,",
+        "\u003Cce\u003E                  but I wouldn\u0027t play cards with %g2."
       ]
     }
   ]

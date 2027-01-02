@@ -1,7 +1,318 @@
 {
+  "format": "worlds-quest.v1",
   "name": "P0B01L02",
   "displayName": "The Vampire Relic",
   "sourceFile": "P0B01L02.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "vamprelic",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_vamprelic_",
+      "target": "religious",
+      "parameters": [
+        "anyInfo",
+        "1013",
+        "used",
+        "1015"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1015",
+        "anyInfoMessage": "1013"
+      }
+    },
+    {
+      "name": "letter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "QuestorOffer"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "QuestorOffer"
+      }
+    },
+    {
+      "name": "vampire",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_vampire_",
+      "target": "vampire_clan",
+      "parameters": [
+        "factiontype",
+        "remote",
+        "anyInfo",
+        "1011",
+        "rumors",
+        "1010"
+      ],
+      "person": {
+        "factionType": "Vampire_Clan",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "itemdung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_itemdung_",
+      "target": "magery",
+      "placeScope": "remote",
+      "sites": [
+        "magery"
+      ]
+    },
+    {
+      "name": "mages",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mages_",
+      "target": "mage",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "battlemage",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_battlemage_",
+      "target": "battle_mage",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 2,
+      "maxRange": 5,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Vampire Relic\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "vamprelic"
+          ]
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "vampire"
+          ],
+          "step": -5
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "readletter",
+        "s.06",
+        "vampclicked",
+        "pchasitem"
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "letter"
+          ],
+          "messageId": 1030,
+          "step": 1
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "vampclicked",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "vamprelic",
+            "vampire"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "nothing"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "vampire"
+          ],
+          "step": 5
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "pchasitem",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "vamprelic"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "mages"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 120,
+            "maximumGroups": 2,
+            "chance": 25,
+            "send": false
+          }
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "battlemage"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 60,
+            "maximumGroups": 4,
+            "chance": 25,
+            "send": false
+          }
+        }
+      ],
+      "needs": "clicked-item(vamprelic)"
+    },
+    {
+      "name": "readletter",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "letter"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1020,
+          "step": 0
+        }
+      ],
+      "needs": "item-used(letter)"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "inventory-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "have-item",
+          "symbol": "letter"
+        }
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "needs": "have-item(letter)"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
@@ -22,8 +333,8 @@
         "    I am looking forward to making your acquaintance",
         " less formally, %pcf. Do not fail to come.",
         " ",
-        "<ce>                               In Death,",
-        "<ce>                           _vampire_ of %vam"
+        "\u003Cce\u003E                               In Death,",
+        "\u003Cce\u003E                           _vampire_ of %vam"
       ]
     },
     {
@@ -41,29 +352,29 @@
     {
       "id": 1004,
       "lines": [
-        "<ce>                  Pleased to meet you at last, %pcf.",
-        "<ce>                      I, of course, am _vampire_.",
-        "<ce>                            %vam tribe will",
-        "<ce>                       take proper possession of",
-        "<ce>                       the _vamprelic_. Don't get",
-        "<ce>                     any silly ideas about getting",
-        "<ce>                     paid for this. It is an honor",
-        "<ce>                          just to serve %vam."
+        "\u003Cce\u003E                  Pleased to meet you at last, %pcf.",
+        "\u003Cce\u003E                      I, of course, am _vampire_.",
+        "\u003Cce\u003E                            %vam tribe will",
+        "\u003Cce\u003E                       take proper possession of",
+        "\u003Cce\u003E                       the _vamprelic_. Don\u0027t get",
+        "\u003Cce\u003E                     any silly ideas about getting",
+        "\u003Cce\u003E                     paid for this. It is an honor",
+        "\u003Cce\u003E                          just to serve %vam."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "The Mages Guild is getting rid of a lot of its old useless junk, I hear.",
-        "<--->",
-        "I hear there's a dump where all the Mages Guilds are sending their old stuff."
+        "\u003C---\u003E",
+        "I hear there\u0027s a dump where all the Mages Guilds are sending their old stuff."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "With all the security at the Mages Guild, there's something worth stealing.",
-        "<--->",
+        "With all the security at the Mages Guild, there\u0027s something worth stealing.",
+        "\u003C---\u003E",
         "They sent that load of old dusty junk out of the Mages Guild at last."
       ]
     },
@@ -71,7 +382,7 @@
       "id": 1007,
       "lines": [
         "The three stars of Locanda glowed last night. That stands for unholy alliances.",
-        "<--->",
+        "\u003C---\u003E",
         "The Mages Guild is perplexed about that burglary. Who would want that thing?"
       ]
     },
@@ -84,19 +395,19 @@
     {
       "id": 1009,
       "lines": [
-        "<ce>                       %pcf, now is not the time",
-        "<ce>                   to test the limits of my patience.",
-        "<ce>                    My letter expressly asked you to",
-        "<ce>                         bring the _vamprelic_,",
-        "<ce>                      but where is it? A very poor",
-        "<ce>                       showing, %pcf.  Very poor."
+        "\u003Cce\u003E                       %pcf, now is not the time",
+        "\u003Cce\u003E                   to test the limits of my patience.",
+        "\u003Cce\u003E                    My letter expressly asked you to",
+        "\u003Cce\u003E                         bring the _vamprelic_,",
+        "\u003Cce\u003E                      but where is it? A very poor",
+        "\u003Cce\u003E                       showing, %pcf.  Very poor."
       ]
     },
     {
       "id": 1010,
       "lines": [
         "A sinister-looking character by that name is %di of here in __vampire_.",
-        "<--->",
+        "\u003C---\u003E",
         "An odd =vampire_ named _vampire_ is staying at __vampire_, %di of here."
       ]
     },
@@ -104,7 +415,7 @@
       "id": 1011,
       "lines": [
         "_vampire_ is a member of %vam tribe, a mentor to its youthlings.",
-        "<--->",
+        "\u003C---\u003E",
         "_vampire_ is a fairly young member of %vam, but proud and strong too."
       ]
     },
@@ -112,16 +423,16 @@
       "id": 1013,
       "lines": [
         "Just a _vamprelic_. Not a very pretty sight.",
-        "<--->",
+        "\u003C---\u003E",
         "A weird-looking _vamprelic_."
       ]
     },
     {
       "id": 1015,
       "lines": [
-        "From what I hear, it's a _vamprelic_ of the elder circle of %vam.",
-        "<--->",
-        "It's a _vamprelic_ used in certain secret rituals of %vam masters."
+        "From what I hear, it\u0027s a _vamprelic_ of the elder circle of %vam.",
+        "\u003C---\u003E",
+        "It\u0027s a _vamprelic_ used in certain secret rituals of %vam masters."
       ]
     },
     {
@@ -139,138 +450,10 @@
     {
       "id": 1030,
       "lines": [
-        "<ce>                   A rolled parchment on the ground",
-        "<ce>                     catches your eye.  As you take",
-        "<ce>                   a closer look, you are astonished",
-        "<ce>                  to see that it is addressed to you."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 125,
-      "lines": [
-        "Item _vamprelic_ religious anyInfo 1013 used 1015"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 126,
-      "lines": [
-        "Item _letter_ letter used QuestorOffer"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 128,
-      "lines": [
-        "Person _vampire_ factiontype Vampire_Clan remote anyInfo 1011 rumors 1010"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 130,
-      "lines": [
-        "Place _itemdung_ remote magery"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 132,
-      "lines": [
-        "Clock _1stparton_ 00:00 0 flag 1 range 2 5"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 134,
-      "lines": [
-        "Foe _mages_ is Mage"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 135,
-      "lines": [
-        "Foe _battlemage_ is Battle_mage"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 138,
-      "lines": [
-        "place item _vamprelic_ at _itemdung_ "
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 139,
-      "lines": [
-        "_letter_ used do _readletter_ ",
-        "have _letter_ set _S.06_ ",
-        "give pc _letter_ notify 1030 "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 143,
-      "lines": [
-        "variable _pcgetsgold_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 144,
-      "lines": [
-        "_vampclicked_ task:",
-        "toting _vamprelic_ and _vampire_ clicked ",
-        "give pc nothing ",
-        "change repute with _vampire_ by +5 ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 150,
-      "lines": [
-        "_pchasitem_ task:",
-        "clicked item _vamprelic_ ",
-        "create foe _mages_ every 2 minutes 2 times with 25% success ",
-        "create foe _battlemage_ every 1 minutes 4 times with 25% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 155,
-      "lines": [
-        "_1stparton_ task:",
-        "make _vamprelic_ permanent ",
-        "change repute with _vampire_ by -5 ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 160,
-      "lines": [
-        "variable _clearclick_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 161,
-      "lines": [
-        "_readletter_ task:",
-        "log 1020 step 0 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 164,
-      "lines": [
-        "_S.06_ task:",
-        "start timer _1stparton_ "
+        "\u003Cce\u003E                   A rolled parchment on the ground",
+        "\u003Cce\u003E                     catches your eye.  As you take",
+        "\u003Cce\u003E                   a closer look, you are astonished",
+        "\u003Cce\u003E                  to see that it is addressed to you."
       ]
     }
   ]

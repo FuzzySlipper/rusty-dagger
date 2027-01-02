@@ -1,7 +1,294 @@
 {
+  "format": "worlds-quest.v1",
   "name": "P0A01L00",
   "displayName": "The Rite of Acceptance",
   "sourceFile": "P0A01L00.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_reward_",
+      "target": "ring",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "letter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "QuestorOffer"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "QuestorOffer"
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "vampire_clan",
+      "parameters": [
+        "factiontype",
+        "remote",
+        "anyInfo",
+        "1010",
+        "rumors",
+        "1011"
+      ],
+      "person": {
+        "factionType": "Vampire_Clan",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon0",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon0"
+      ]
+    },
+    {
+      "name": "monster",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster_",
+      "target": "vampire",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 2,
+      "maxRange": 5,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Rite of Acceptance\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "readletter",
+        "s.06",
+        "pcgetsgold",
+        "mondead"
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "letter"
+          ],
+          "messageId": 1020,
+          "step": 1
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "monster",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "questgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "mondead"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(questgiver) and step-logic"
+    },
+    {
+      "name": "mondead",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "monster",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1030
+        },
+        {
+          "kind": "create-npc",
+          "targets": [
+            "questgiver"
+          ]
+        }
+      ],
+      "needs": "killed-foe(monster)"
+    },
+    {
+      "name": "readletter",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "letter"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 1
+        },
+        {
+          "kind": "journal",
+          "messageId": 1015,
+          "step": 0
+        }
+      ],
+      "needs": "item-used(letter)"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "inventory-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "have-item",
+          "symbol": "letter"
+        }
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "needs": "have-item(letter)"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "questgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "mondead"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
@@ -29,7 +316,7 @@
         " %pcf. After that time, I will leave.",
         " I hope we do not miss one another.",
         " ",
-        "<ce>                              _questgiver_"
+        "\u003Cce\u003E                              _questgiver_"
       ]
     },
     {
@@ -47,37 +334,37 @@
     {
       "id": 1003,
       "lines": [
-        "<ce>                    Look, I don't want to be rude,",
-        "<ce>                     but I'm expecting someone, so",
-        "<ce>                            just shove off."
+        "\u003Cce\u003E                    Look, I don\u0027t want to be rude,",
+        "\u003Cce\u003E                     but I\u0027m expecting someone, so",
+        "\u003Cce\u003E                            just shove off."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                     Excellent, %pcf. You'll make",
-        "<ce>                 a fine member of %vam. Welcome to the",
-        "<ce>                  family.  I am known as _questgiver_.",
-        "<ce>                    %vam will continue to watch your",
-        "<ce>                 progress, and we may contact you from",
-        "<ce>                    time to time on family business.",
-        "<ce>                  Here is a ring that marks you as one",
-        "<ce>                                 of us."
+        "\u003Cce\u003E                     Excellent, %pcf. You\u0027ll make",
+        "\u003Cce\u003E                 a fine member of %vam. Welcome to the",
+        "\u003Cce\u003E                  family.  I am known as _questgiver_.",
+        "\u003Cce\u003E                    %vam will continue to watch your",
+        "\u003Cce\u003E                 progress, and we may contact you from",
+        "\u003Cce\u003E                    time to time on family business.",
+        "\u003Cce\u003E                  Here is a ring that marks you as one",
+        "\u003Cce\u003E                                 of us."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "They say ___mondung_ is inhabited again by someone or something.",
-        "<--->",
-        "There's some weird =questgiver_ over at __questgiver_."
+        "\u003C---\u003E",
+        "There\u0027s some weird =questgiver_ over at __questgiver_."
       ]
     },
     {
       "id": 1006,
       "lines": [
         "Thank %god that weird =questgiver_ left __questgiver_.",
-        "<--->",
+        "\u003C---\u003E",
         "It seems that ___mondung_ has been abandoned once again."
       ]
     },
@@ -85,7 +372,7 @@
       "id": 1007,
       "lines": [
         "Lots of people are wondering what could have possibly slain a _monster_.",
-        "<--->",
+        "\u003C---\u003E",
         "Wonder whether that _monster_ was killed by something much worse than it."
       ]
     },
@@ -111,7 +398,7 @@
       "id": 1011,
       "lines": [
         "That =questgiver_ is a mentor of the vampiric bloodline, %vam.",
-        "<--->",
+        "\u003C---\u003E",
         "_questgiver_ is a proud and capable member of %vam bloodline."
       ]
     },
@@ -120,9 +407,9 @@
       "lines": [
         "%qdt:",
         " I received a letter from",
-        " a member of my \"family.\"",
-        " I have been told to slay a \"member",
-        " of a lesser bloodline,\" presumably",
+        " a member of my \u0022family.\u0022",
+        " I have been told to slay a \u0022member",
+        " of a lesser bloodline,\u0022 presumably",
         " not one of %vam, in a",
         " place called ___mondung_.",
         " Then I am to go to ___questgiver_",
@@ -136,132 +423,15 @@
     {
       "id": 1020,
       "lines": [
-        "<ce>                     A gaunt, pale child hands you",
-        "<ce>                       a letter then darts away."
+        "\u003Cce\u003E                     A gaunt, pale child hands you",
+        "\u003Cce\u003E                       a letter then darts away."
       ]
     },
     {
       "id": 1030,
       "lines": [
-        "<ce>                      You have slain the vampire",
-        "<ce>                               =monster_."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 131,
-      "lines": [
-        "Item _reward_ ring"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 132,
-      "lines": [
-        "Item _letter_ letter used QuestorOffer"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 134,
-      "lines": [
-        "Person _questgiver_ factiontype Vampire_Clan remote anyInfo 1010 rumors 1011"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 136,
-      "lines": [
-        "Place _mondung_ remote dungeon0"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 138,
-      "lines": [
-        "Clock _1stparton_ 00:00 0 flag 1 range 2 5"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 140,
-      "lines": [
-        "Foe _monster_ is Vampire"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 143,
-      "lines": [
-        "_letter_ used do _readletter_ ",
-        "have _letter_ set _S.06_ ",
-        "give pc _letter_ notify 1020 ",
-        "place foe _monster_ at _mondung_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 148,
-      "lines": [
-        "_pcgetsgold_ task:",
-        "when _qgclicked_ and _mondead_ ",
-        "give pc _reward_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 153,
-      "lines": [
-        "_mondead_ task:",
-        "killed 1 _monster_ ",
-        "say 1030 ",
-        "create npc _questgiver_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 158,
-      "lines": [
-        "_qgclicked_ task:",
-        "clicked npc _questgiver_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 161,
-      "lines": [
-        "_1stparton_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 164,
-      "lines": [
-        "_clearclick_ task:",
-        "when _qgclicked_ and not _mondead_ ",
-        "say 1003",
-        "clear _qgclicked_ _clearclick_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 169,
-      "lines": [
-        "_readletter_ task:",
-        "reveal _mondung_ readmap",
-        "log 1015 step 0 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 173,
-      "lines": [
-        "_S.06_ task:",
-        "start timer _1stparton_ "
+        "\u003Cce\u003E                      You have slain the vampire",
+        "\u003Cce\u003E                               =monster_."
       ]
     }
   ]

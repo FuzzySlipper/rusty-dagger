@@ -197,7 +197,6 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
             PendingIdentify = PendingIdentify(),
             Tutorial = Tutorial(),
             Quests = State.Quests.Capture(),
-            WorldsQuests = State.WorldsQuests.Capture(),
             OfficeLedger = OfficeLedger(),
             WorldConditions = WorldConditions(),
             WordSpread = WordSpread(),
@@ -457,18 +456,7 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
         HashSet<long> ids = [];
         foreach (DaggerfallMerchantSave merchant in State.Merchants.Capture()) ids.Add(merchant.ProviderNpcId);
         foreach (DaggerfallServiceQueuedWork pending in State.Services.Capture().Pending) ids.Add(pending.Provider.NpcId);
-        DaggerfallQuestInstancesSave quests = State.Quests.Capture();
-        foreach (DaggerfallQuestWorkContact contact in quests.WorkPool.Contacts) ids.Add(contact.Npc);
-        if (quests.PendingOffer?.Quest.QuestorId is long offerGiver) ids.Add(offerGiver);
-        foreach (DaggerfallQuestInstanceSave instance in quests.Instances)
-        {
-            if (instance.QuestorId is long qid) ids.Add(qid);
-            foreach (DaggerfallQuestResourceState resource in instance.Resources)
-            {
-                if (resource.SelectedPerson?.QuestorId is long pqid) ids.Add(pqid);
-                foreach (long aid in resource.Binding.ActorIds) ids.Add(aid);
-            }
-        }
+        foreach (long id in State.Quests.ReferencedNpcIds()) ids.Add(id);
         return ids;
     }
 
@@ -1211,7 +1199,6 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
         _swimming.Restore(saved.Swimming);
         State.LevelUps.Restore(saved.LevelUp);
         State.Quests.Restore(saved.Quests);
-        if (saved.WorldsQuests is { } worldsQuests) State.WorldsQuests.Restore(worldsQuests);
 
         ApplyInventory(saved.Inventory, State.Inventory, State.Equipment, DaggerfallItemOwner.Player);
         _pack.RestoreLayout(saved.Pack);

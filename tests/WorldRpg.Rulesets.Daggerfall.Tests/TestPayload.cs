@@ -133,7 +133,7 @@ internal static class TestPayload
         return result;
     }
 
-    private static readonly SharedFixture<DaggerfallQuestAdmission> SharedQuestAdmission = new(() => DaggerfallQuestContent.Admit(Definitions.QuestSources, new DaggerfallQuestLanguage()));
+    private static readonly SharedFixture<DaggerfallQuestAdmission> SharedQuestAdmission = new(() => DaggerfallQuestContent.Admit(Definitions.QuestSources, DaggerfallWorldsQuestBinder.ValidateAndCheck));
 
     /// <summary>Whether each classic quest runs and which are withheld, as the ruleset admits them.</summary>
     internal static DaggerfallQuestAdmission QuestAdmission => SharedQuestAdmission.Value;

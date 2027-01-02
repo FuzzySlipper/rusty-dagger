@@ -1,54 +1,276 @@
 {
+  "format": "worlds-quest.v1",
   "name": "B0C00Y06",
   "displayName": "The Hunter",
   "sourceFile": "B0C00Y06.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "local",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_local_",
+      "target": "resident2",
+      "parameters": [
+        "face",
+        "207",
+        "group",
+        "female",
+        "local"
+      ],
+      "person": {
+        "group": "Resident2",
+        "face": 207,
+        "gender": "female",
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "dungeon",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_dungeon_",
+      "target": "dungeon13",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon13"
+      ]
+    },
+    {
+      "name": "monster",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster_",
+      "target": "giant",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "2dung",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": true,
+      "why": "The deadline for \u0027The Hunter\u0027 (2dung) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.01",
+        "success"
+      ],
+      "starts": [
+        "2dung"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "dungeon"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "monster",
+            "dungeon"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "monster",
+          "messageId": 1011,
+          "count": 1
+        }
+      ],
+      "needs": "killed-foe(monster)"
+    },
+    {
+      "name": "success",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.01"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "nothing"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "local"
+          ],
+          "step": 4
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.01"
+        }
+      ]
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                        I don't trust you, %pcn.",
-        "<ce>                      You are not a member of our",
-        "<ce>                    order. If you would like to earn",
-        "<ce>                   my trust, and maybe even a modicum",
-        "<ce>                   of respect, go kill the _monster_",
-        "<ce>                  raiding the farms. Are you up to it?"
+        "\u003Cce\u003E                        I don\u0027t trust you, %pcn.",
+        "\u003Cce\u003E                      You are not a member of our",
+        "\u003Cce\u003E                    order. If you would like to earn",
+        "\u003Cce\u003E                   my trust, and maybe even a modicum",
+        "\u003Cce\u003E                   of respect, go kill the _monster_",
+        "\u003Cce\u003E                  raiding the farms. Are you up to it?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                     I thought so. The heart of a",
-        "<ce>                    coward beats within your chest.",
-        "<ce>                     The sight of you makes me ill."
+        "\u003Cce\u003E                     I thought so. The heart of a",
+        "\u003Cce\u003E                    coward beats within your chest.",
+        "\u003Cce\u003E                     The sight of you makes me ill."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                  The _monster_ has made its lair in",
-        "<ce>                       ___dungeon_. Go there and",
-        "<ce>                      kill it. There may be other",
-        "<ce>                  _monster_s there, but I don't care.",
-        "<ce>                   I am only interested in one with a",
-        "<ce>                 large burn mark on its back. It's the",
-        "<ce>                one that has been raiding the peasants.",
-        "<ce>                         You have =2dung_ days."
+        "\u003Cce\u003E                  The _monster_ has made its lair in",
+        "\u003Cce\u003E                       ___dungeon_. Go there and",
+        "\u003Cce\u003E                      kill it. There may be other",
+        "\u003Cce\u003E                  _monster_s there, but I don\u0027t care.",
+        "\u003Cce\u003E                   I am only interested in one with a",
+        "\u003Cce\u003E                 large burn mark on its back. It\u0027s the",
+        "\u003Cce\u003E                one that has been raiding the peasants.",
+        "\u003Cce\u003E                         You have =2dung_ days."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                      Hmmph. You did better than",
-        "<ce>                     expected, %pcn. Maybe someday",
-        "<ce>                      you will even be worthy of a",
-        "<ce>                   membership in the knightly order."
+        "\u003Cce\u003E                      Hmmph. You did better than",
+        "\u003Cce\u003E                     expected, %pcn. Maybe someday",
+        "\u003Cce\u003E                      you will even be worthy of a",
+        "\u003Cce\u003E                   membership in the knightly order."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "That _monster_ is a real nuisance in ___qgiver_.",
-        "<--->",
+        "\u003C---\u003E",
         "Many wish the knights would do something about that _monster_."
       ]
     },
@@ -56,15 +278,15 @@
       "id": 1006,
       "lines": [
         "Thank %god, and not the knightly order, the _monster_ moved on.",
-        "<--->",
-        "It's only natural that the _monster_ moved. But it'll return."
+        "\u003C---\u003E",
+        "It\u0027s only natural that the _monster_ moved. But it\u0027ll return."
       ]
     },
     {
       "id": 1007,
       "lines": [
         "Everyone is thanking the knights for slaying that _monster_.",
-        "<--->",
+        "\u003C---\u003E",
         "No one expected the knightly order to do anything about the _monster_."
       ]
     },
@@ -78,7 +300,7 @@
       "id": 1009,
       "lines": [
         "_monster_ Lover, get outta here.",
-        "<--->",
+        "\u003C---\u003E",
         "You make me sick, _monster_ Lover."
       ]
     },
@@ -96,100 +318,9 @@
     {
       "id": 1011,
       "lines": [
-        "<ce>                        On its back is a large",
-        "<ce>                      scorched area. This must be",
-        "<ce>                       the one _qgiver_ spoke of."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "person",
-      "firstLine": 94,
-      "lines": [
-        "Person _qgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 95,
-      "lines": [
-        "Person _local_ face 207 group Resident2 female local"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 97,
-      "lines": [
-        "Place _dungeon_ remote dungeon13"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 99,
-      "lines": [
-        "Clock _2dung_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 101,
-      "lines": [
-        "Foe _monster_ is Giant"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 104,
-      "lines": [
-        "start timer _2dung_ ",
-        "reveal _dungeon_ ",
-        "log 1010 step 0 ",
-        "place foe _monster_ at _dungeon_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 109,
-      "lines": [
-        "_2dung_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 112,
-      "lines": [
-        "_S.01_ task:",
-        "killed 1 _monster_ saying 1011 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 115,
-      "lines": [
-        "_S.02_ task:",
-        "clicked npc _qgiver_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 118,
-      "lines": [
-        "_success_ task:",
-        "when _S.02_ and _S.01_ ",
-        "give pc nothing ",
-        "change repute with _local_ by +4 ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 124,
-      "lines": [
-        "_clearclick_ task:",
-        "when _S.02_ and not _S.01_ ",
-        "clear _S.02_ _clearclick_ "
+        "\u003Cce\u003E                        On its back is a large",
+        "\u003Cce\u003E                      scorched area. This must be",
+        "\u003Cce\u003E                       the one _qgiver_ spoke of."
       ]
     }
   ]

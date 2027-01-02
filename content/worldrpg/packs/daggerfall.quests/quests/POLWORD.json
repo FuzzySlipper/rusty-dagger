@@ -1,61 +1,280 @@
 {
+  "format": "worlds-quest.v1",
   "name": "POLWORD",
-  "displayName": "The Seat's Word",
+  "displayName": "The Seat\u0027s Word",
   "sourceFile": "POLWORD.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "letter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1011"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1011"
+      }
+    },
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "envoy",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_envoy_",
+      "target": "noble",
+      "parameters": [
+        "face",
+        "1",
+        "group",
+        "remote"
+      ],
+      "person": {
+        "group": "Noble",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "traveltime",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Seat\u0027s Word\u0027 (traveltime) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "delivered",
+        "paid"
+      ],
+      "starts": [
+        "traveltime"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "letter"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "delivered",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "letter",
+            "envoy"
+          ]
+        }
+      ],
+      "stops": [
+        "traveltime"
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1005
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "paid",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "delivered"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "delivered"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>      %pcf, I need a courier I can trust. A sealed letter",
-        "<ce>      must reach _envoy_ at __envoy_ in ___envoy_.",
-        "<ce>      It carries the word of _seat_ to the notables of",
-        "<ce>      _region_, where _rival_ would have them hear no",
-        "<ce>      voice but its own. Put it in _envoy_'s hand within",
-        "<ce>      =traveltime_ days and the _gold_ gold is yours, and",
-        "<ce>      _seat_ will count more friends in _region_.",
-        "<ce>",
-        "<ce>      Know this before you answer: this is a political",
-        "<ce>      errand, and those set against _seat_ will think",
-        "<ce>      the less of you for it: _against_.",
-        "<ce>                     Will you carry it?"
+        "\u003Cce\u003E      %pcf, I need a courier I can trust. A sealed letter",
+        "\u003Cce\u003E      must reach _envoy_ at __envoy_ in ___envoy_.",
+        "\u003Cce\u003E      It carries the word of _seat_ to the notables of",
+        "\u003Cce\u003E      _region_, where _rival_ would have them hear no",
+        "\u003Cce\u003E      voice but its own. Put it in _envoy_\u0027s hand within",
+        "\u003Cce\u003E      =traveltime_ days and the _gold_ gold is yours, and",
+        "\u003Cce\u003E      _seat_ will count more friends in _region_.",
+        "\u003Cce\u003E",
+        "\u003Cce\u003E      Know this before you answer: this is a political",
+        "\u003Cce\u003E      errand, and those set against _seat_ will think",
+        "\u003Cce\u003E      the less of you for it: _against_.",
+        "\u003Cce\u003E                     Will you carry it?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>      Then forget I spoke of it. Some letters are best",
-        "<ce>                  left in the drawer."
+        "\u003Cce\u003E      Then forget I spoke of it. Some letters are best",
+        "\u003Cce\u003E                  left in the drawer."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>      Here it is, sealed with the mark of _seat_. Into",
-        "<ce>      the hand of _envoy_ at __envoy_ in ___envoy_,",
-        "<ce>      and no other. You have =traveltime_ days. Come back",
-        "<ce>                 to me when it is done."
+        "\u003Cce\u003E      Here it is, sealed with the mark of _seat_. Into",
+        "\u003Cce\u003E      the hand of _envoy_ at __envoy_ in ___envoy_,",
+        "\u003Cce\u003E      and no other. You have =traveltime_ days. Come back",
+        "\u003Cce\u003E                 to me when it is done."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>      The letter, %pcf. _envoy_ is still waiting on it."
+        "\u003Cce\u003E      The letter, %pcf. _envoy_ is still waiting on it."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>      So _envoy_ has it. Word will go round _region_",
-        "<ce>      that _seat_ keeps its friends. Here is your _gold_",
-        "<ce>                gold, as I promised."
+        "\u003Cce\u003E      So _envoy_ has it. Word will go round _region_",
+        "\u003Cce\u003E      that _seat_ keeps its friends. Here is your _gold_",
+        "\u003Cce\u003E                gold, as I promised."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "<ce>      A letter? From _seat_. I will read it, and think on",
-        "<ce>      it. Tell them that _region_ has a long memory, for",
-        "<ce>                friends and for enemies."
+        "\u003Cce\u003E      A letter? From _seat_. I will read it, and think on",
+        "\u003Cce\u003E      it. Tell them that _region_ has a long memory, for",
+        "\u003Cce\u003E                friends and for enemies."
       ]
     },
     {
@@ -79,98 +298,6 @@
         " when _rival_ has had its day. Speak for us among",
         " your neighbours, and you will find us generous.",
         "                        In the name of _seat_"
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 10,
-      "lines": [
-        "Item _letter_ letter used 1011"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 12,
-      "lines": [
-        "Item _gold_ gold"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 14,
-      "lines": [
-        "Person _qgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 16,
-      "lines": [
-        "Person _envoy_ face 1 group Noble remote"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 18,
-      "lines": [
-        "Clock _traveltime_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 20,
-      "lines": [
-        "start timer _traveltime_",
-        "log 1010 step 0",
-        "get item _letter_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 24,
-      "lines": [
-        "_delivered_ task:",
-        "toting _letter_ and _envoy_ clicked",
-        "say 1005",
-        "stop timer _traveltime_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 29,
-      "lines": [
-        "_qgclicked_ task:",
-        "clicked npc _qgiver_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 32,
-      "lines": [
-        "_paid_ task:",
-        "when _qgclicked_ and _delivered_",
-        "give pc _gold_",
-        "end quest"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 37,
-      "lines": [
-        "_clearclick_ task:",
-        "when _qgclicked_ and not _delivered_",
-        "say 1003",
-        "clear _qgclicked_ _clearclick_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 42,
-      "lines": [
-        "_traveltime_ task:",
-        "end quest"
       ]
     }
   ]

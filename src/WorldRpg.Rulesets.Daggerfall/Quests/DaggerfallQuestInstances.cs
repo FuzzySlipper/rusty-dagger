@@ -1,11 +1,13 @@
+using System.Globalization;
 using System.Text.Json.Serialization;
-using WorldRpg.Kit;
 using Rusty.Engine;
+using RustyWorlds.Questing;
+using WorldRpg.Kit;
 using WorldRpg.Kit.World;
 using WorldRpg.Rulesets.Daggerfall.Content;
-using WorldRpg.Rulesets.Daggerfall.World;
-using WorldRpg.Rulesets.Daggerfall.Travel;
 using WorldRpg.Rulesets.Daggerfall.Modules.Loot;
+using WorldRpg.Rulesets.Daggerfall.Travel;
+using WorldRpg.Rulesets.Daggerfall.World;
 
 namespace WorldRpg.Rulesets.Daggerfall;
 
@@ -51,7 +53,6 @@ internal sealed record DaggerfallQuestResourceBinding(DaggerfallQuestResourceBin
         DaggerfallSiteRecord[] matches = [.. sites.Records.Where(site => site.MapId == mapId)];
         if (matches.Length != 1)
             throw new ArgumentException($"Quest building map {mapId} resolves to {matches.Length} admitted locations.");
-        // DFU reserves this key for the otherwise-zero first building in the first block.
         const int originBuildingKey = 1 << 24;
         if (buildingKey <= 0 || buildingKey > originBuildingKey)
             throw new ArgumentException($"Quest building map {mapId} has invalid building key {buildingKey}.");
@@ -141,14 +142,19 @@ internal sealed record DaggerfallQuestSymbolState(string Symbol, string Value);
 internal sealed record DaggerfallQuestInstanceSave(string InstanceId, string SourceFile, string DefinitionName,
     DaggerfallQuestLifecycle Lifecycle, string? Outcome, DaggerfallQuestResourceState[] Resources, DaggerfallQuestSymbolState[] Symbols)
 {
-    /// <summary>Source-order task trigger and operation state reconstructed from the normalized definition.</summary>
-    public DaggerfallQuestTaskState[] Tasks { get; init; } = [];
+    /// <summary>The live <see cref="RustyWorlds.Questing.Quest.Name"/> backing this instance while active.</summary>
+    public string? WorldsQuestName { get; init; }
+    /// <summary>Named stateful action/condition receipts (spawners, sounds, reward delivery, cast watchers, etc.).</summary>
+    [JsonRequired]
+    public DaggerfallQuestReceiptEntry[] Receipts { get; init; } = [];
+    /// <summary>Precomputed starting clock durations in game seconds (for <c>=clock_</c> macros and limit deadlines).</summary>
+    [JsonRequired]
+    public Dictionary<string, long> ClockDurationsSeconds { get; init; } = new(StringComparer.Ordinal);
+    /// <summary>Keys of multi-tick actions currently ticking (e.g. <c>wait:s.08:0</c> for periodic foe spawners or delayed courier delivery).</summary>
+    [JsonRequired]
+    public string[] OngoingActions { get; init; } = [];
     /// <summary>The retained end-quest message id; presentation delivery remains with its owning action.</summary>
     public int? TerminalMessageId { get; init; }
-    /// <summary>Admitted quest passes remaining before a requested end retires the runtime.</summary>
-    [JsonRequired]
-    public int PendingEndPasses { get; init; }
-    public DaggerfallQuestClockState[] Clocks { get; init; } = [];
     [JsonRequired]
     public DaggerfallQuestPlacementOperation[] Placements { get; init; } = [];
     /// <summary>The optional Daggerfall faction supplied by a quest giver; zero is the donor's unscoped value.</summary>
@@ -165,8 +171,9 @@ internal sealed record DaggerfallQuestInstanceSave(string InstanceId, string Sou
     public bool? Succeeded { get; init; }
     /// <summary>Absolute game seconds when a terminal instance entered its one-week tombstone retention period.</summary>
     public long? TombstoneAtSeconds { get; init; }
-    /// <summary>Absolute game seconds when the quest started, which dates a message read outside the journal (Quest.questStartTime).</summary>
+    /// <summary>Absolute game seconds when the quest started, which dates a message read outside the journal.</summary>
     public long StartedAtSeconds { get; init; }
+
     internal void ValidateShape()
     {
         if (string.IsNullOrWhiteSpace(InstanceId) || string.IsNullOrWhiteSpace(SourceFile) || string.IsNullOrWhiteSpace(DefinitionName))
@@ -178,18 +185,35 @@ internal sealed record DaggerfallQuestInstanceSave(string InstanceId, string Sou
             throw new ArgumentException($"Quest instance '{InstanceId}' has an incompatible lifecycle/outcome.");
         if (QuestorId is <= 0 || FactionId < 0 || (ParentInstanceId is not null && string.IsNullOrWhiteSpace(ParentInstanceId)))
             throw new ArgumentException($"Quest instance '{InstanceId}' has invalid faction or parent state.");
+        if (WorldsQuestName is not null && string.IsNullOrWhiteSpace(WorldsQuestName))
+            throw new ArgumentException($"Quest instance '{InstanceId}' has an invalid Rusty Worlds quest name.");
         ArgumentNullException.ThrowIfNull(Resources);
         ArgumentNullException.ThrowIfNull(Symbols);
-        ArgumentNullException.ThrowIfNull(Tasks);
-        ArgumentNullException.ThrowIfNull(Clocks);
-        if (PendingEndPasses is < 0 or > 2 || (PendingEndPasses > 0 && Lifecycle != DaggerfallQuestLifecycle.Active))
-            throw new ArgumentException($"Quest instance '{InstanceId}' has an incompatible pending end.");
-        if (TerminalMessageId is < 0 || (TerminalMessageId is not null && Lifecycle != DaggerfallQuestLifecycle.Ended && PendingEndPasses == 0))
-            throw new ArgumentException($"Quest instance '{InstanceId}' has an incompatible terminal message.");
-        if (FactionSettled && Lifecycle == DaggerfallQuestLifecycle.Active) throw new ArgumentException("An active quest cannot have settled its terminal faction reputation.");
+        ArgumentNullException.ThrowIfNull(Receipts);
+        ArgumentNullException.ThrowIfNull(ClockDurationsSeconds);
+        ArgumentNullException.ThrowIfNull(OngoingActions);
+        if (TerminalMessageId is < 0)
+            throw new ArgumentException($"Quest instance '{InstanceId}' has an invalid terminal message.");
+        if (FactionSettled && Lifecycle == DaggerfallQuestLifecycle.Active)
+            throw new ArgumentException("An active quest cannot have settled its terminal faction reputation.");
         if (Political is not null && (FactionId == 0 || QuestorId is null))
             throw new ArgumentException($"Political quest '{InstanceId}' needs the faction and questgiver it was offered by.");
         Political?.Validate();
+
+        HashSet<string> receiptKeys = new(StringComparer.Ordinal);
+        foreach (DaggerfallQuestReceiptEntry entry in Receipts)
+        {
+            ArgumentNullException.ThrowIfNull(entry);
+            ArgumentNullException.ThrowIfNull(entry.State);
+            if (string.IsNullOrWhiteSpace(entry.Key) || !receiptKeys.Add(entry.Key))
+                throw new ArgumentException($"Quest instance '{InstanceId}' has malformed or duplicate receipt key '{entry.Key}'.");
+        }
+        foreach ((string clockKey, long duration) in ClockDurationsSeconds)
+            if (string.IsNullOrWhiteSpace(clockKey) || duration < 0)
+                throw new ArgumentException($"Quest instance '{InstanceId}' has invalid clock duration for '{clockKey}'.");
+        if (OngoingActions.Any(string.IsNullOrWhiteSpace) || OngoingActions.Distinct(StringComparer.Ordinal).Count() != OngoingActions.Length)
+            throw new ArgumentException($"Quest instance '{InstanceId}' has malformed or duplicate ongoing action keys.");
+
         HashSet<string> resources = [];
         foreach (DaggerfallQuestResourceState resource in Resources)
         {
@@ -349,12 +373,12 @@ internal sealed record DaggerfallQuestInstanceSave(string InstanceId, string Sou
                     throw new ArgumentException($"Quest instance '{InstanceId}' resource '{resource.Symbol}' has an incompatible selected map/building identity.");
             }
         if (validateClockState)
-            ValidateClocks(DaggerfallQuestClockCompiler.Compile(definition));
-    }
-
-    private void ValidateClocks(IReadOnlyList<DaggerfallQuestClockDefinition> definitions)
-    {
-        DaggerfallQuestClockCompiler.ValidateSavedState(InstanceId, definitions, Clocks);
+        {
+            HashSet<string> knownLimits = new(definition.Worlds.Limits.Select(l => l.Name), StringComparer.Ordinal);
+            foreach (string clockKey in ClockDurationsSeconds.Keys)
+                if (!knownLimits.Contains(clockKey))
+                    throw new ArgumentException($"Quest instance '{InstanceId}' has duration for unknown limit '{clockKey}'.");
+        }
     }
 
     internal static string Canonical(string symbol, string owner)
@@ -388,6 +412,8 @@ internal sealed record DaggerfallQuestStartSave(string InstanceId, string Source
 
 internal sealed record DaggerfallQuestInstancesSave(DaggerfallQuestInstanceSave[] Instances)
 {
+    public QuestsState? WorldsState { get; init; }
+    public double PlaySeconds { get; init; }
     [JsonRequired] public DaggerfallQuestWorkPool WorkPool { get; init; } = DaggerfallQuestWorkPool.Empty;
     [JsonRequired] public string[] AcceptedOneTimeSources { get; init; } = [];
     [JsonRequired] public long OfferSequence { get; init; }
@@ -400,10 +426,13 @@ internal sealed record DaggerfallQuestInstancesSave(DaggerfallQuestInstanceSave[
     /// <summary>The bounded finished-quest history, oldest first.</summary>
     [JsonRequired]
     public DaggerfallFinishedQuestSave[] Finished { get; init; } = [];
+
     internal void Validate()
     {
         ArgumentNullException.ThrowIfNull(WorkPool); WorkPool.Validate();
         ArgumentNullException.ThrowIfNull(AcceptedOneTimeSources);
+        if (!double.IsFinite(PlaySeconds) || PlaySeconds < 0)
+            throw new ArgumentException("Saved quest play-seconds clock is invalid.");
         if (AcceptedOneTimeSources.Distinct(StringComparer.Ordinal).Count() != AcceptedOneTimeSources.Length)
             throw new ArgumentException("One-time quest history repeats a source.");
         ArgumentNullException.ThrowIfNull(Instances);
@@ -441,9 +470,7 @@ internal sealed record DaggerfallQuestInstancesSave(DaggerfallQuestInstanceSave[
         PendingOffer?.Quest.Validate(definitions);
 
         foreach (DaggerfallQuestInstanceSave instance in Instances)
-        {
             instance.Validate(definitions);
-        }
         foreach (DaggerfallQuestStartSave start in PendingStarts)
         {
             if (start.FactionId != 0 && !definitions.Factions.Factions.ContainsKey(start.FactionId))
@@ -487,8 +514,6 @@ internal sealed record DaggerfallQuestInstancesSave(DaggerfallQuestInstanceSave[
                                 || isCast;
                             if (!npcs.TryGetValue(actorId, out var npc))
                             {
-                                // Untouched canonical CastIndividuals remain sparse (zero ledger/NPC bytes) until
-                                // visited or relocated; Validate(definitions) already verified the exact cast ID.
                                 if (!isCast)
                                     throw new ArgumentException($"Quest Person '{resource.Symbol}' requires a registered NPC identity, not actor {actorId}.");
                             }
@@ -496,8 +521,6 @@ internal sealed record DaggerfallQuestInstancesSave(DaggerfallQuestInstanceSave[
                             {
                                 throw new ArgumentException($"Generated quest Person '{resource.Symbol}' requires a Questor NPC identity.");
                             }
-                            // Hidden/removed resources retain their identity and text. Their canonical
-                            // registry presence and allocator tombstone govern projection, not the binding.
                         }
                         if (!person && resource.RemovedFoeIds.Contains(actorId))
                         {
@@ -512,8 +535,6 @@ internal sealed record DaggerfallQuestInstancesSave(DaggerfallQuestInstanceSave[
                     {
                         ulong itemId = resource.Binding.UniqueItemIds[0];
                         DurableIdentityClassification identity = identities.Classify(new DurableIdentityReference(DurableIdentityKind.Item, itemId));
-                        // A consumed bound item retains its issued identity and selected text.
-                        // Only an allocator tombstone proves removal; unknown identities still reject.
                         if (identity is not (DurableIdentityClassification.Live or DurableIdentityClassification.Removed))
                             throw new ArgumentException($"Quest instance '{instance.InstanceId}' resource '{resource.Symbol}' refers to non-live unique item {itemId}.");
                         if (identity == DurableIdentityClassification.Live && resource.SelectedItem is not null)
@@ -545,8 +566,6 @@ internal sealed record DaggerfallQuestInstancesSave(DaggerfallQuestInstanceSave[
     {
         if (metadata.QuestId is null) return;
         var quest = Instances.SingleOrDefault(value => value.InstanceId == metadata.QuestId);
-        // World/actor/transferred items outlive the existing seven-day quest-runtime retirement.
-        // Their retained tag cannot authorize an action: actions require an active instance.
         if (quest is null) return;
         var resource = quest.Resources.SingleOrDefault(value => value.Symbol == DaggerfallQuestInstanceSave.Canonical(metadata.QuestItemSymbol!, "item provenance"))
             ?? throw new ArgumentException($"Item refers to unknown quest resource '{metadata.QuestItemSymbol}'.");
@@ -570,21 +589,21 @@ internal sealed record DaggerfallQuestInstancesSave(DaggerfallQuestInstanceSave[
 /// <summary>Mutable runtime representation of one quest; save DTOs are captured only at explicit boundaries.</summary>
 internal sealed class DaggerfallQuestRuntimeInstance
 {
-    internal Func<DaggerfallQuestRuntimeInstance, string?, long>? TravelClockSeconds { get; set; }
-    internal DaggerfallQuestRuntimeInstance(DaggerfallQuestInstanceSave saved, DaggerfallQuestTaskProgram program)
+    internal DaggerfallQuestRuntimeInstance(DaggerfallQuestInstanceSave saved)
     {
         ArgumentNullException.ThrowIfNull(saved);
-        ArgumentNullException.ThrowIfNull(program);
-        DaggerfallQuestTaskCompiler.ValidateState(program, saved.Tasks, saved.SourceFile);
         InstanceId = saved.InstanceId;
         SourceFile = saved.SourceFile;
         DefinitionName = saved.DefinitionName;
         Lifecycle = saved.Lifecycle;
         Outcome = saved.Outcome;
+        WorldsQuestName = saved.WorldsQuestName;
         Resources = CopyResources(saved.Resources);
         Symbols = [.. saved.Symbols];
+        Receipts = saved.Receipts.ToDictionary(e => e.Key, e => e.State.Copy(), StringComparer.Ordinal);
+        ClockDurationsSeconds = new Dictionary<string, long>(saved.ClockDurationsSeconds, StringComparer.Ordinal);
+        OngoingActions = [.. saved.OngoingActions];
         TerminalMessageId = saved.TerminalMessageId;
-        PendingEndPasses = saved.PendingEndPasses;
         FactionId = saved.FactionId;
         FactionSettled = saved.FactionSettled;
         QuestorId = saved.QuestorId;
@@ -593,8 +612,6 @@ internal sealed class DaggerfallQuestRuntimeInstance
         Succeeded = saved.Succeeded;
         TombstoneAtSeconds = saved.TombstoneAtSeconds;
         StartedAtSeconds = saved.StartedAtSeconds;
-        Tasks = saved.Tasks.Select(task => new DaggerfallQuestTaskRuntimeState(task)).ToArray();
-        Clocks = [.. saved.Clocks];
         Placements = [.. saved.Placements];
     }
 
@@ -603,11 +620,14 @@ internal sealed class DaggerfallQuestRuntimeInstance
     internal string DefinitionName { get; }
     internal DaggerfallQuestLifecycle Lifecycle { get; set; }
     internal string? Outcome { get; set; }
+    internal string? WorldsQuestName { get; set; }
     internal DaggerfallQuestResourceState[] Resources { get; set; }
     internal DaggerfallQuestPlacementOperation[] Placements { get; set; }
     internal DaggerfallQuestSymbolState[] Symbols { get; set; }
+    internal Dictionary<string, DaggerfallQuestTaskOperationState> Receipts { get; }
+    internal Dictionary<string, long> ClockDurationsSeconds { get; }
+    internal List<string> OngoingActions { get; }
     internal int? TerminalMessageId { get; set; }
-    internal int PendingEndPasses { get; set; }
     internal int FactionId { get; }
     internal bool FactionSettled { get; set; }
     internal long? QuestorId { get; }
@@ -616,42 +636,21 @@ internal sealed class DaggerfallQuestRuntimeInstance
     internal bool? Succeeded { get; set; }
     internal long? TombstoneAtSeconds { get; set; }
     internal long StartedAtSeconds { get; }
-    internal DaggerfallQuestTaskRuntimeState[] Tasks { get; }
-    internal DaggerfallQuestClockState[] Clocks { get; set; }
 
-    internal bool StartClock(string symbol)
-    {
-        int index = Array.FindIndex(Clocks, clock => clock.Symbol == symbol);
-        if (index < 0) return false;
-        DaggerfallQuestClockState clock = Clocks[index];
-        if (DaggerfallQuestClockCompiler.IsDestinationClock(symbol) && clock.StartingSeconds == 0)
-        {
-            long seconds = TravelClockSeconds?.Invoke(this, symbol[1..])
-                ?? throw new NotSupportedException($"Quest clock '{symbol}' has no admitted travel route calculator.");
-            if (seconds <= 0) throw new InvalidOperationException($"Quest clock '{symbol}' resolved a nonpositive destination duration.");
-            clock = clock with { StartingSeconds = seconds, RemainingSeconds = seconds };
-        }
-        if (!clock.Finished) Clocks[index] = clock with { Enabled = true };
-        return true;
-    }
+    internal DaggerfallQuestTaskOperationState GetReceipt(string key) =>
+        Receipts.TryGetValue(key, out DaggerfallQuestTaskOperationState? value) ? value : new(null, null);
 
-    internal bool StopClock(string symbol)
-    {
-        int index = Array.FindIndex(Clocks, clock => clock.Symbol == symbol);
-        if (index < 0) return false;
-        DaggerfallQuestClockState clock = Clocks[index];
-        if (!clock.Finished) Clocks[index] = clock with { Enabled = false };
-        return true;
-    }
+    internal void SetReceipt(string key, DaggerfallQuestTaskOperationState state) => Receipts[key] = state;
 
     internal DaggerfallQuestInstanceSave Capture() => new(InstanceId, SourceFile, DefinitionName, Lifecycle, Outcome,
         CopyResources(Resources),
         [.. Symbols])
     {
+        WorldsQuestName = WorldsQuestName,
+        Receipts = [.. Receipts.OrderBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => new DaggerfallQuestReceiptEntry(kv.Key, kv.Value.Copy()))],
+        ClockDurationsSeconds = new Dictionary<string, long>(ClockDurationsSeconds, StringComparer.Ordinal),
+        OngoingActions = [.. OngoingActions],
         TerminalMessageId = TerminalMessageId,
-        PendingEndPasses = PendingEndPasses,
-        Tasks = [.. Tasks.Select(task => task.Capture())],
-        Clocks = [.. Clocks],
         FactionId = FactionId,
         FactionSettled = FactionSettled,
         QuestorId = QuestorId,
@@ -678,24 +677,36 @@ internal sealed class DaggerfallQuestRuntimeInstance
     { ActorIds = [.. binding.ActorIds], UniqueItemIds = [.. binding.UniqueItemIds], Stacks = [.. binding.Stacks], Places = [.. binding.Places] };
 }
 
-/// <summary>Session-owned quest instances and immutable admitted task programs.</summary>
-internal sealed partial class DaggerfallQuestInstances : IDaggerfallQuestTaskLifecycle
+/// <summary>Session-owned quest instances powered directly by <see cref="RustyWorlds.Questing.Quests"/>.</summary>
+internal sealed partial class DaggerfallQuestInstances : IDaggerfallWorldsQuestActions
 {
     private readonly DaggerfallDefinitions _definitions;
     private readonly IRandomService _random;
     private readonly DaggerfallQuestRuntimeAdmission? _admission;
     private readonly DaggerfallDisabledQuestSelection? _disabledSelection;
-    private readonly IReadOnlyDictionary<string, DaggerfallQuestTaskProgram> _programs;
+    private readonly IReadOnlyDictionary<string, DaggerfallWorldsQuestDocument> _documentsBySource;
+    private readonly IReadOnlyDictionary<string, DaggerfallWorldsQuestDocument> _documentsByName;
+    private readonly QuestKind[] _worldsKinds;
+    private Quests _worldsQuests;
     private readonly Dictionary<string, DaggerfallQuestRuntimeInstance> _instances = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, DaggerfallQuestRuntimeInstance> _instancesByWorldsName = new(StringComparer.Ordinal);
     private readonly Dictionary<string, DaggerfallQuestStartSave> _pendingStarts = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _pendingEvents = new(StringComparer.Ordinal);
+    private DaggerfallQuestRuntimeInstance? _startingInstance;
+    private DaggerfallVariableStore? _activeVariables;
+    private DaggerfallCalendar _activeCalendar;
+    private double _activeElapsedSeconds;
+    private double _playSeconds;
     private DaggerfallQuestRuntime? _runtime;
     private DaggerfallQuestItems? _items;
+
     internal void BindItems(DaggerfallQuestItems items) => _items = items;
     internal bool HasItem(string instanceId, string symbol) => Items.Have(Active(instanceId), symbol);
     internal DaggerfallQuestItemResult GrantItem(string instanceId, string symbol) => Items.Get(Active(instanceId), symbol);
     internal DaggerfallQuestItemResult TakeItem(string instanceId, string symbol) => Items.Take(Active(instanceId), symbol);
     internal DaggerfallQuestItemResult MakeItemPermanent(string instanceId, string symbol) => Items.MakePermanent(Active(instanceId), symbol);
     internal int? ItemUsedMessage(string instanceId, string symbol) => ItemUsedMessage(Active(instanceId), symbol);
+
     /// <summary>Resolves retained source letter-use text for the item-use executor without publishing it.</summary>
     internal int? ItemUsedMessage(DaggerfallQuestRuntimeInstance instance, string symbol)
     {
@@ -704,13 +715,15 @@ internal sealed partial class DaggerfallQuestInstances : IDaggerfallQuestTaskLif
             ?? throw new ArgumentException($"Quest '{instance.SourceFile}' has no Item '{symbol}'.");
         return ResolveItemMessage(instance, declaration.Item?.UsedMessage);
     }
+
     private int? ResolveItemMessage(DaggerfallQuestRuntimeInstance instance, string? reference)
     {
         if (string.IsNullOrWhiteSpace(reference) || reference == "0") return null;
-        if (!Messages.TryResolveMessage(instance, int.TryParse(reference, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int direct) ? direct : null, reference, out int message, out var diagnostic))
+        if (!Messages.TryResolveMessage(instance, int.TryParse(reference, NumberStyles.None, CultureInfo.InvariantCulture, out int direct) ? direct : null, reference, out int message, out var diagnostic))
             throw new ArgumentException($"Quest item message in '{instance.SourceFile}': {diagnostic}");
         return message;
     }
+
     private Func<DaggerfallSiteId, long>? _travelMinutes;
     private Func<DaggerfallQuestRuntimeInstance, DaggerfallQuestMessageContext> _textContext = _ => DaggerfallQuestMessageContext.Empty;
     private Action<string, string>? _appendNote;
@@ -728,20 +741,64 @@ internal sealed partial class DaggerfallQuestInstances : IDaggerfallQuestTaskLif
         _admission = admission;
         _disabledSelection = disabledSelection;
         Messages = new DaggerfallQuestMessages(definitions, random) { ResourceNamed = RevealDialogueResource };
-        _programs = definitions.QuestSources.Quests.Values
+        _documentsBySource = definitions.QuestSources.Quests.Values
             .Where(source => source.Disposition == DaggerfallQuestDisposition.Compiled)
-            .ToDictionary(source => source.SourceFile, DaggerfallQuestTaskCompiler.Compile, StringComparer.Ordinal);
+            .ToDictionary(source => source.SourceFile, source => source.Worlds, StringComparer.Ordinal);
+        _documentsByName = _documentsBySource.Values
+            .ToDictionary(doc => doc.Name, StringComparer.Ordinal);
+        _worldsKinds = [.. _documentsBySource.Values.OrderBy(d => d.Name, StringComparer.Ordinal).Select(doc => DaggerfallWorldsQuestBinder.Bind(doc, this))];
+        _worldsQuests = new Quests(_worldsKinds, warn: message => System.Diagnostics.Trace.TraceWarning("RustyWorlds.Questing: " + message));
     }
 
+    internal Quests WorldsQuests => _worldsQuests;
     internal IReadOnlyCollection<DaggerfallQuestInstanceSave> All => _instances.Values.Select(instance => instance.Capture()).ToArray();
 
-    /// <summary>
-    /// Selects the source-backed ordinary work pool for one live quest-service faction. The
-    /// catalog's group, membership, rank/level and reputation columns remain the authority; a
-    /// dialogue contact cannot turn a disabled, diagnosed, or already-used source into an offer.
-    /// The day is part of the stable selection key so a changed calendar can select a different
-    /// admitted source without adding another mutable offer store.
-    /// </summary>
+    /// <summary>Every NPC durable ID currently referenced by active offers, work contacts, or quest instances without reading Rusty Worlds save state.</summary>
+    internal IEnumerable<long> ReferencedNpcIds()
+    {
+        foreach (DaggerfallQuestWorkContact contact in _workPool.Contacts) yield return contact.Npc;
+        if (PendingOffer?.Quest.QuestorId is long offerGiver) yield return offerGiver;
+        foreach (DaggerfallQuestRuntimeInstance instance in _instances.Values)
+        {
+            if (instance.QuestorId is long qid) yield return qid;
+            foreach (DaggerfallQuestResourceState resource in instance.Resources)
+            {
+                if (resource.SelectedPerson?.QuestorId is long pqid) yield return pqid;
+                foreach (long aid in resource.Binding.ActorIds) yield return aid;
+            }
+        }
+    }
+
+    private double CurrentNowHours => (_calendar?.Invoke().ToAbsoluteSeconds() ?? _activeCalendar.ToAbsoluteSeconds()) / 3600d;
+
+    private static string ReceiptKey(string stepName, string kind, int index) => $"{stepName}:{kind}:{index}";
+
+    private DaggerfallWorldsQuestDocument Document(string sourceFile)
+    {
+        _admission?.RequireRunnable(sourceFile);
+        return _documentsBySource.TryGetValue(sourceFile, out DaggerfallWorldsQuestDocument? doc)
+            ? doc : throw new ArgumentException($"Quest source '{sourceFile}' has no admitted Worlds quest document.");
+    }
+
+    private Quest? WorldsQuest(DaggerfallQuestRuntimeInstance instance) =>
+        instance.WorldsQuestName is string name ? _worldsQuests.Of(name) : null;
+
+    private DaggerfallQuestRuntimeInstance InstanceFor(Quest quest)
+    {
+        if (_instancesByWorldsName.TryGetValue(quest.Name, out DaggerfallQuestRuntimeInstance? found)) return found;
+        if (_startingInstance is not null && string.Equals(_startingInstance.DefinitionName, quest.Kind.Name, StringComparison.Ordinal))
+            return _startingInstance;
+        throw new InvalidOperationException($"RustyWorlds quest '{quest.Name}' ('{quest.Kind.Name}') has no matching Daggerfall quest runtime instance.");
+    }
+
+    private void EndWorldsQuest(Quest quest, string reason)
+    {
+        if (!quest.IsOpen) return;
+        quest.SetFact("__end", reason);
+        _worldsQuests.Tell(DaggerfallWorldsQuestEvents.WorldStateChanged);
+        _worldsQuests.Look(CurrentNowHours);
+    }
+
     internal bool HasOrdinaryWorkOffer(int factionId, bool playerIsMember, int playerLevel, int playerReputation, int playerRank,
         DaggerfallCharacterGender playerGender, int currentDay)
         => SelectOrdinaryWorkOffer(factionId, playerIsMember, playerLevel, playerReputation, playerRank, playerGender, currentDay) is not null;
@@ -750,9 +807,6 @@ internal sealed partial class DaggerfallQuestInstances : IDaggerfallQuestTaskLif
         DaggerfallCharacterGender playerGender, int currentDay)
     {
         var eligible = OrdinaryWorkPool(factionId, playerIsMember, playerLevel, playerReputation, playerRank, playerGender);
-
-        // The Engine's keyed draw keeps one day's offer stable across asks (the availability check and
-        // the offer itself agree) while the calendar, faction and standing remain real inputs.
         if (eligible.Length == 0) return null;
         int selected = checked((int)_random.DrawKeyed(new KeyedRngRequest(0, "daggerfall.quest.work-offer",
             $"day:{currentDay}:faction:{factionId}:level:{playerLevel}:rank:{playerRank}", 0, eligible.Length - 1)).Value);
@@ -792,14 +846,12 @@ internal sealed partial class DaggerfallQuestInstances : IDaggerfallQuestTaskLif
                 && source.Disposition == DaggerfallQuestDisposition.Compiled
                 && (_admission?.IsRunnable(source.SourceFile) ?? true)
                 && (_officeOfferEligible?.Invoke(source) ?? true)
-                && _programs[source.SourceFile].Tasks.All(task =>
-                    task.Operations.All(OfferActionSupported)))
+                && OfferDocumentSupported(source.Worlds))
             .Where(row => !_acceptedOneTimeSources.Contains(row.Name + ".txt"))
             .Where(row => !_instances.Values.Any(instance => instance.SourceFile == row.Name + ".txt"
                 && (instance.Lifecycle == DaggerfallQuestLifecycle.Active || row.OneTime))
                 && (!row.OneTime || !Messages.Journal.Any(entry => entry.SourceFile == row.Name + ".txt")))
             .OrderBy(row => row.Name, StringComparer.Ordinal)];
-
     }
 
     /// <summary>A live resource owned by an active quest may not be replaced by an artifact.</summary>
@@ -810,8 +862,6 @@ internal sealed partial class DaggerfallQuestInstances : IDaggerfallQuestTaskLif
     internal bool ClaimsBuilding(DaggerfallSiteId site, DaggerfallSiteBuildingSource building) =>
         _instances.Values.Any(instance => instance.Lifecycle == DaggerfallQuestLifecycle.Active
             && instance.Resources.Any(resource => DaggerfallQuestPlaceAllocator.Claims(resource, site, building)));
-    // DialogueVisible is the persisted donor availableForDialog fact: a hidden quest resource
-    // must not disclose its residence name through a door or map before the player learns of it.
     internal string? LearnedBuildingName(DaggerfallSiteId site, DaggerfallSiteBuildingSource building) =>
         DialogueResources().Where(value => value.Resource.Binding.Kind == DaggerfallQuestResourceBindingKind.Place
             && DaggerfallQuestPlaceAllocator.Claims(value.Resource, site, building))
@@ -819,57 +869,29 @@ internal sealed partial class DaggerfallQuestInstances : IDaggerfallQuestTaskLif
 
     internal DaggerfallQuestMessages Messages { get; }
 
-    /// <summary>Binds the one session's live player and elapsed-time owners after composition completes.</summary>
     private Action<DaggerfallQuestRuntimeInstance, DaggerfallQuestTaskOperation>? _diseaseAction;
     internal void BindDiseaseActions(Action<DaggerfallQuestRuntimeInstance, DaggerfallQuestTaskOperation> action) => _diseaseAction = action;
-    void IDaggerfallQuestTaskLifecycle.DiseaseAction(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation) =>
+    private void DiseaseAction(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation) =>
         (_diseaseAction ?? throw new NotSupportedException("No quest disease owner is composed."))(instance, operation);
     private Func<bool>? _cureVampirism;
     internal void BindVampirismCure(Func<bool> cure) => _cureVampirism = cure;
-    bool IDaggerfallQuestTaskLifecycle.CureVampirism() => (_cureVampirism ?? throw new NotSupportedException("No permanent vampire owner is composed."))();
+    private bool CureVampirism() => (_cureVampirism ?? throw new NotSupportedException("No permanent vampire owner is composed."))();
     private Func<bool>? _cureLycanthropy;
     internal void BindLycanthropyCure(Func<bool> cure) => _cureLycanthropy = cure;
-    bool IDaggerfallQuestTaskLifecycle.CureLycanthropy() => (_cureLycanthropy ?? throw new NotSupportedException("No permanent curse owner is composed."))();
+    private bool CureLycanthropy() => (_cureLycanthropy ?? throw new NotSupportedException("No permanent curse owner is composed."))();
 
     internal void BindRuntime(DaggerfallQuestRuntime runtime) => _runtime = runtime ?? throw new ArgumentNullException(nameof(runtime));
-    /// <summary>The session's calendar, which dates each quest as it starts.</summary>
-    private Func<World.DaggerfallCalendar>? _calendar;
-    internal void BindCalendar(Func<World.DaggerfallCalendar> calendar) => _calendar = calendar ?? throw new ArgumentNullException(nameof(calendar));
+    private Func<DaggerfallCalendar>? _calendar;
+    internal void BindCalendar(Func<DaggerfallCalendar> calendar) => _calendar = calendar ?? throw new ArgumentNullException(nameof(calendar));
     internal void BindTextContext(Func<DaggerfallQuestRuntimeInstance, DaggerfallQuestMessageContext> context) =>
         _textContext = context ?? throw new ArgumentNullException(nameof(context));
-
-    internal void BindPlaceAllocator(DaggerfallQuestPlaceAllocator allocator) =>
-        _placeAllocator = allocator ?? throw new ArgumentNullException(nameof(allocator));
-
-    internal void BindPersonAllocator(DaggerfallQuestPersonAllocator allocator) =>
-        _personAllocator = allocator ?? throw new ArgumentNullException(nameof(allocator));
-
-    internal void BindResourceAllocator(DaggerfallQuestResourceAllocator allocator) =>
-        _resourceAllocator = allocator ?? throw new ArgumentNullException(nameof(allocator));
-
+    internal void BindPlaceAllocator(DaggerfallQuestPlaceAllocator allocator) => _placeAllocator = allocator ?? throw new ArgumentNullException(nameof(allocator));
+    internal void BindPersonAllocator(DaggerfallQuestPersonAllocator allocator) => _personAllocator = allocator ?? throw new ArgumentNullException(nameof(allocator));
+    internal void BindResourceAllocator(DaggerfallQuestResourceAllocator allocator) => _resourceAllocator = allocator ?? throw new ArgumentNullException(nameof(allocator));
     internal void BindNotebook(Action<string, string> appendNote) => _appendNote = appendNote ?? throw new ArgumentNullException(nameof(appendNote));
-
-    /// <summary>The session supplies canonical item removal; quest state owns only terminal links.</summary>
-    internal void BindItemCleanup(Action<string> removeCarriedQuestItems) =>
-        _removeCarriedQuestItems = removeCarriedQuestItems ?? throw new ArgumentNullException(nameof(removeCarriedQuestItems));
-
-    /// <summary>
-    /// The session sends home the people a quest placed elsewhere once it ends: a quest placement holds a person only
-    /// while the quest lasts.
-    /// </summary>
-    internal void BindPlacementRelease(Action<IReadOnlyList<long>> returnPlacedPeople) =>
-        _returnPlacedPeople = returnPlacedPeople ?? throw new ArgumentNullException(nameof(returnPlacedPeople));
-
-    /// <summary>Uses the session's one route calculator for travel-derived quest deadlines.</summary>
-    internal void BindTravelMinutes(Func<DaggerfallSiteId, long> travelMinutes)
-    {
-        _travelMinutes = travelMinutes ?? throw new ArgumentNullException(nameof(travelMinutes));
-        foreach (DaggerfallQuestRuntimeInstance instance in _instances.Values)
-            instance.TravelClockSeconds = ResolveTravelClockSeconds;
-    }
-
-    private long ResolveTravelClockSeconds(DaggerfallQuestRuntimeInstance instance, string? destinationSymbol) =>
-        ResolveTravelClockSeconds(instance.Resources, destinationSymbol);
+    internal void BindItemCleanup(Action<string> removeCarriedQuestItems) => _removeCarriedQuestItems = removeCarriedQuestItems ?? throw new ArgumentNullException(nameof(removeCarriedQuestItems));
+    internal void BindPlacementRelease(Action<IReadOnlyList<long>> returnPlacedPeople) => _returnPlacedPeople = returnPlacedPeople ?? throw new ArgumentNullException(nameof(returnPlacedPeople));
+    internal void BindTravelMinutes(Func<DaggerfallSiteId, long> travelMinutes) => _travelMinutes = travelMinutes ?? throw new ArgumentNullException(nameof(travelMinutes));
 
     private long ResolveTravelClockSeconds(IReadOnlyList<DaggerfallQuestResourceState> resources, string? destinationSymbol)
     {
@@ -889,8 +911,6 @@ internal sealed partial class DaggerfallQuestInstances : IDaggerfallQuestTaskLif
             if (minutes < 0) throw new InvalidOperationException($"Travel-derived quest clock has a negative route to {site.Region}:{site.Index}.");
             totalMinutes = checked(totalMinutes + Math.Max(1440, minutes));
         }
-        // Clock.cs applies the 2.5 return multiplier once to the combined minute count. The
-        // _2place_ timer is one-way and samples its route only when its start action executes.
         long seconds = DaggerfallTravelPolicy.ToQuestSeconds(totalMinutes);
         return destinationSymbol is null ? DaggerfallTravelPolicy.ReturnTripSeconds(seconds) : seconds;
     }
@@ -905,7 +925,6 @@ internal sealed partial class DaggerfallQuestInstances : IDaggerfallQuestTaskLif
                 && delivery.InstanceId == pending.InstanceId && delivery.MessageId == pending.MessageId);
         return new(deliveries, ReadJournal(context, now), prompt) { EscortFaces = EscortFaces(), Offer = ReadOffer() };
     }
-
 
     /// <summary>Starts the bundle's new-game quests, each active under its own new-game instance.</summary>
     internal void StartNewGame(IEnumerable<string> sourceFiles)
@@ -925,7 +944,6 @@ internal sealed partial class DaggerfallQuestInstances : IDaggerfallQuestTaskLif
         return StartCore(instance);
     }
 
-    /// <summary>Starts a source-backed Daedric quest only after the caller supplies its published summon identity.</summary>
     internal DaggerfallQuestInstanceSave StartSummoned(string summoningIdentity, DaggerfallQuestInstanceSave instance)
     {
         ArgumentNullException.ThrowIfNull(instance);
@@ -957,11 +975,10 @@ internal sealed partial class DaggerfallQuestInstances : IDaggerfallQuestTaskLif
     internal (string Text, IReadOnlyList<string> Diagnostics) RenderPreparedOffer(DaggerfallQuestInstanceSave prepared, int message) =>
         RenderMessage(prepared, message, DaggerfallQuestMessageDelivery.Popup, 0);
 
-    /// <summary>One of a quest's messages as the delivery would show it now, with the quest's text context.</summary>
     internal (string Text, IReadOnlyList<string> Diagnostics) RenderMessage(DaggerfallQuestInstanceSave quest, int message,
         DaggerfallQuestMessageDelivery delivery, int variant)
     {
-        var instance = new DaggerfallQuestRuntimeInstance(quest, Program(quest.SourceFile));
+        var instance = new DaggerfallQuestRuntimeInstance(quest);
         return Messages.RenderDelivery(instance, new(instance.InstanceId, message, delivery, variant), _textContext(instance));
     }
 
@@ -1007,25 +1024,57 @@ internal sealed partial class DaggerfallQuestInstances : IDaggerfallQuestTaskLif
             instance = instance with { Resources = [.. resources] };
             instance.Validate(_definitions, validateClockState: false);
         }
-        if (instance.Tasks.Length != 0) throw new ArgumentException("A newly started quest instance cannot supply prior task state.", nameof(instance));
-        DaggerfallQuestTaskProgram program = Program(instance.SourceFile);
-        DaggerfallQuestClockDefinition[] clocks = DaggerfallQuestClockCompiler.Compile(_definitions.QuestSources.Resolve(instance.SourceFile));
-        DaggerfallQuestRuntimeInstance started = new(instance with { Tasks = DaggerfallQuestTaskCompiler.InitialState(program),
-            StartedAtSeconds = _calendar?.Invoke().ToAbsoluteSeconds() ?? instance.StartedAtSeconds, Clocks = [.. clocks.Select(clock =>
+        if (instance.WorldsQuestName is not null)
+            throw new ArgumentException("A newly started quest instance cannot supply a prior Rusty Worlds quest name.", nameof(instance));
+
+        DaggerfallWorldsQuestDocument doc = Document(instance.SourceFile);
+        Dictionary<string, long> durations = new(StringComparer.Ordinal);
+        foreach (WorldsQuestLimitSpec limit in doc.Limits)
         {
-            long duration = DaggerfallQuestClockCompiler.UsesTravelDuration(clock) ? ResolveTravelClockSeconds(instance.Resources, null)
-                : clock.MaximumSeconds == clock.MinimumSeconds ? clock.MinimumSeconds
-                : _random.DrawKeyed(new KeyedRngRequest(0, "daggerfall.quest.clock", $"{instance.InstanceId}:{clock.Symbol}", clock.MinimumSeconds, clock.MaximumSeconds)).Value;
-            return new DaggerfallQuestClockState(clock.Symbol, duration, duration, clock.Flag, clock.MinRange, clock.MaxRange, false, false);
-        })] }, program) { TravelClockSeconds = ResolveTravelClockSeconds };
-        InitializeWorldTriggers(started, program);
+            if (limit.IsDestinationClock) continue;
+            long duration = limit.UsesTravelDuration
+                ? ResolveTravelClockSeconds(instance.Resources, null)
+                : limit.MaximumSeconds == limit.MinimumSeconds
+                    ? limit.MinimumSeconds
+                    : _random.DrawKeyed(new KeyedRngRequest(0, "daggerfall.quest.clock", $"{instance.InstanceId}:{limit.Name}", limit.MinimumSeconds, limit.MaximumSeconds)).Value;
+            durations[limit.Name] = duration;
+        }
+
+        DaggerfallQuestRuntimeInstance started = new(instance with
+        {
+            StartedAtSeconds = _calendar?.Invoke().ToAbsoluteSeconds() ?? instance.StartedAtSeconds,
+            ClockDurationsSeconds = durations,
+        });
+        if (_worldRead is not null) InitializeWorldTriggers(started, doc);
         return started.Capture();
     }
 
     private DaggerfallQuestInstanceSave RegisterPrepared(DaggerfallQuestInstanceSave prepared)
     {
-        DaggerfallQuestRuntimeInstance started = new(prepared, Program(prepared.SourceFile)) { TravelClockSeconds = ResolveTravelClockSeconds };
-        if (!_instances.TryAdd(started.InstanceId, started)) throw new ArgumentException($"Quest instance '{started.InstanceId}' already exists.");
+        DaggerfallQuestRuntimeInstance started = new(prepared);
+        if (!_instances.TryAdd(started.InstanceId, started))
+            throw new ArgumentException($"Quest instance '{started.InstanceId}' already exists.");
+        DaggerfallWorldsQuestDocument doc = Document(started.SourceFile);
+        double nowHours = started.StartedAtSeconds / 3600d;
+        _startingInstance = started;
+        Quest? worldsQuest;
+        string? missing;
+        try
+        {
+            worldsQuest = _worldsQuests.TryTake(doc.Name, nowHours, out missing);
+        }
+        finally
+        {
+            _startingInstance = null;
+        }
+        if (worldsQuest is null)
+        {
+            _instances.Remove(started.InstanceId);
+            throw new InvalidOperationException($"RustyWorlds.Questing refused to start '{doc.Name}': missing part '{missing}'.");
+        }
+        started.WorldsQuestName = worldsQuest.Name;
+        _instancesByWorldsName[worldsQuest.Name] = started;
+
         if (_definitions.QuestSources.Catalog.Rows.Any(row => row.OneTime && started.SourceFile == row.Name + ".txt"))
             _acceptedOneTimeSources.Add(started.SourceFile);
         foreach (var resource in started.Resources.Where(value => value.SelectedPerson is { Home: not null, QuestorId: null, CastId: null, OfficeActorId: null }))
@@ -1039,83 +1088,602 @@ internal sealed partial class DaggerfallQuestInstances : IDaggerfallQuestTaskLif
     internal DaggerfallQuestInstanceSave Complete(string instanceId, string outcome) => Transition(instanceId, DaggerfallQuestLifecycle.Completed, outcome);
     internal DaggerfallQuestInstanceSave Fail(string instanceId, string outcome) => Transition(instanceId, DaggerfallQuestLifecycle.Failed, outcome);
 
-    /// <summary>Advances active quest task blocks once within the already-admitted session simulation step.</summary>
+    /// <summary>Advances active quests once within the already-admitted session simulation step.</summary>
     internal void Advance(DaggerfallVariableStore variables, DaggerfallCalendar calendar, double elapsedSeconds = 0)
     {
         ArgumentNullException.ThrowIfNull(variables);
+        _activeVariables = variables;
+        _activeCalendar = calendar;
+        _activeElapsedSeconds = elapsedSeconds;
+        if (elapsedSeconds > 0) _playSeconds += elapsedSeconds;
         long now = calendar.ToAbsoluteSeconds();
-        // A terminal parent disposes children before any queued start or child operation can advance this admitted step.
+        double nowHours = now / 3600d;
+
         TombstoneAndCleanup(now);
         AdmitPendingStarts();
         _taskPassDepth++;
         try
         {
-        foreach (DaggerfallQuestRuntimeInstance instance in _instances.Values.ToArray())
-            if (instance.Lifecycle == DaggerfallQuestLifecycle.Active)
+            foreach (DaggerfallQuestRuntimeInstance instance in _instances.Values.ToArray())
+                if (instance.Lifecycle == DaggerfallQuestLifecycle.Active)
+                    AdmitQueuedFoeSpells(instance);
+
+            if (_worldsQuests.NextPlayAt is double nextPlay && _playSeconds >= nextPlay)
+                _worldsQuests.SettlePlayAt(_playSeconds);
+            if (_worldsQuests.NextAt is double nextAt && nowHours >= nextAt)
+                _worldsQuests.SettleAt(nowHours);
+
+            _worldsQuests.Look(nowHours);
+            DrainAmbientAndPendingEvents(nowHours);
+
+            foreach (DaggerfallQuestRuntimeInstance instance in _instances.Values.ToArray())
             {
+                if (instance.Lifecycle != DaggerfallQuestLifecycle.Active) continue;
                 try
                 {
-                // A final prompt owns its answer before retirement. No separate clock or scheduler.
-                if (Messages.Pending?.InstanceId == instance.InstanceId) continue;
-                if (instance.PendingEndPasses > 0 && --instance.PendingEndPasses == 0)
-                {
-                    instance.Lifecycle = DaggerfallQuestLifecycle.Ended;
-                    instance.Outcome = "end quest";
-                    instance.Succeeded ??= false;
-                    continue;
-                }
-                AdmitQueuedFoeSpells(instance);
-                DaggerfallQuestTaskRunner.Advance(instance, Program(instance.SourceFile), variables, calendar, Messages, this, elapsedSeconds);
-                AdmitQueuedFoeItems(instance);
+                    if (Messages.Pending?.InstanceId == instance.InstanceId) continue;
+                    TickOngoingActions(instance);
+                    AdmitQueuedFoeItems(instance);
                 }
                 finally
                 {
-                    // Source resource PostTick expires unconsumed interaction facts after
-                    // this quest pass; failed payment cannot retain a click for a later debit.
+                    FinishTaskInteractions(instance);
                     instance.Resources = instance.Resources.Select(resource => resource with { HasPlayerClicked = false }).ToArray();
                 }
             }
+            DrainPendingEvents(nowHours);
+            SyncClosedWorldsQuests();
         }
         finally { _taskPassDepth--; }
         TombstoneAndCleanup(now);
     }
 
-    /// <summary>
-    /// How many quest task passes are running. A task can admit an interval of its own (training, a
-    /// cure), and that interval's clocks must not re-enter a task runner the outer pass is iterating.
-    /// </summary>
     private int _taskPassDepth;
 
-    /// <summary>Records a DOM prompt answer once, then starts its source-declared target task.</summary>
+    /// <summary>Records a DOM prompt answer once, releases the held quest, and advances its target branch.</summary>
     internal bool ChoosePrompt(DaggerfallVariableStore variables, string instanceId, int messageId, string promptId, int choiceId)
     {
         ArgumentNullException.ThrowIfNull(variables);
+        _activeVariables = variables;
         if (!_instances.TryGetValue(instanceId, out DaggerfallQuestRuntimeInstance? instance)
             || instance.Lifecycle != DaggerfallQuestLifecycle.Active) return false;
-        DaggerfallQuestTaskProgram program = Program(instance.SourceFile);
         return Messages.TryChoose(instanceId, messageId, promptId, choiceId,
-            (prompt, choice) => DaggerfallQuestTaskRunner.PrepareChoice(instance, program, variables, prompt, choice,
-                operation => Messages.ResolvePromptMessage(instance, operation)), out _, out _);
+            (prompt, choice) =>
+            {
+                ValidatePromptAndChoice(instance, Document(instance.SourceFile), prompt, choice);
+                return () =>
+                {
+                    if (WorldsQuest(instance) is { IsOpen: true } wq)
+                    {
+                        wq.SetFact("prompt:" + prompt.TaskSymbol, choice.Target);
+                        if (wq.IsHeld) _worldsQuests.Release(wq, CurrentNowHours);
+                        _pendingEvents.Add(DaggerfallWorldsQuestEvents.PromptAnswered);
+                        _pendingEvents.Add(DaggerfallWorldsQuestEvents.FactChanged);
+                    }
+                };
+            }, out _, out _);
     }
 
-    /// <summary>
-    /// Consumes elapsed calendar time once; clocks never own a timer or update loop. A deadline
-    /// reached inside a running task pass, or for a quest whose prompt is still unanswered, only
-    /// triggers its task, which then runs on the next ordinary quest pass.
-    /// </summary>
+    /// <summary>Consumes elapsed calendar time once through <see cref="Quests.SettleAt"/>.</summary>
     internal void AdvanceClocks(DaggerfallVariableStore variables, DaggerfallCalendar before, DaggerfallCalendar after)
     {
         ArgumentNullException.ThrowIfNull(variables);
+        _activeVariables = variables;
+        _activeCalendar = after;
+        _activeElapsedSeconds = 0;
         bool nested = _taskPassDepth > 0;
         _taskPassDepth++;
         try
         {
-            foreach (DaggerfallQuestRuntimeInstance instance in _instances.Values.ToArray())
-                DaggerfallQuestClockAdvancer.Advance(instance, Program(instance.SourceFile), variables, before, after, Messages, this,
-                    runTasks: !nested);
+            double afterHours = after.ToAbsoluteSeconds() / 3600d;
+            _worldsQuests.SettleAt(afterHours);
+            if (!nested)
+            {
+                DrainPendingEvents(afterHours);
+                SyncClosedWorldsQuests();
+            }
         }
         finally { _taskPassDepth--; }
+        if (!nested) TombstoneAndCleanup(after.ToAbsoluteSeconds());
     }
+
+    private void DrainAmbientAndPendingEvents(double nowHours)
+    {
+        if (_instances.Values.All(i => i.Lifecycle != DaggerfallQuestLifecycle.Active))
+        {
+            _pendingEvents.Clear();
+            return;
+        }
+        string[] ambient =
+        [
+            DaggerfallWorldsQuestEvents.WorldStateChanged,
+            DaggerfallWorldsQuestEvents.EnteredSite,
+            DaggerfallWorldsQuestEvents.HourChanged,
+            DaggerfallWorldsQuestEvents.InventoryChanged,
+            DaggerfallWorldsQuestEvents.KilledFoe,
+            DaggerfallWorldsQuestEvents.InjuredFoe,
+            DaggerfallWorldsQuestEvents.ReputeChanged,
+            DaggerfallWorldsQuestEvents.LevelChanged,
+            DaggerfallWorldsQuestEvents.GlobalChanged,
+            DaggerfallWorldsQuestEvents.FactChanged,
+            DaggerfallWorldsQuestEvents.StepCame,
+        ];
+        foreach (string ev in ambient) _pendingEvents.Add(ev);
+        DrainPendingEvents(nowHours);
+    }
+
+    private void DrainPendingEvents(double nowHours)
+    {
+        for (int pass = 0; pass < 8 && _pendingEvents.Count > 0; pass++)
+        {
+            string[] batch = [.. _pendingEvents];
+            _pendingEvents.Clear();
+            foreach (string ev in batch)
+                _worldsQuests.Tell(ev);
+            _worldsQuests.Look(nowHours);
+        }
+    }
+
+    private void SyncClosedWorldsQuests()
+    {
+        foreach (DaggerfallQuestRuntimeInstance instance in _instances.Values)
+        {
+            if (instance.Lifecycle != DaggerfallQuestLifecycle.Active) continue;
+            if (WorldsQuest(instance) is { IsOpen: false } wq)
+            {
+                instance.Lifecycle = DaggerfallQuestLifecycle.Ended;
+                instance.Outcome = wq.End ?? "end quest";
+                instance.Succeeded ??= false;
+            }
+        }
+    }
+
+    // ── IDaggerfallWorldsQuestActions ────────────────────────────────────────
+
+    IEnumerable<string> IDaggerfallWorldsQuestActions.ResolvePartCandidates(Quest quest, WorldsQuestPartSpec part)
+    {
+        DaggerfallQuestRuntimeInstance instance = InstanceFor(quest);
+        string fallback = $"{instance.InstanceId}:{part.Name}";
+        DaggerfallQuestResourceState? resource = instance.Resources.SingleOrDefault(
+            r => DaggerfallQuestInstanceSave.Canonical(r.Symbol, "part resource") == part.Name);
+        if (resource is null) return [fallback];
+        if (part.Kind == "place" && resource.Binding.Kind == DaggerfallQuestResourceBindingKind.Place && resource.Binding.Places.Length == 1)
+        {
+            DaggerfallSiteId site = resource.Binding.Places[0].Require();
+            string placeId = resource.Binding.Building is { } b
+                ? $"place:{site.Region}:{site.Index}:{b.BlockX}:{b.BlockY}:{b.Index}"
+                : $"place:{site.Region}:{site.Index}";
+            return part.Shared ? [placeId] : [placeId, fallback];
+        }
+        if (part.Kind == "person" && resource.Binding.Kind == DaggerfallQuestResourceBindingKind.Actor && resource.Binding.ActorIds.Length > 0)
+        {
+            string npcId = $"npc:{resource.Binding.ActorIds[0]}";
+            return part.Shared ? [npcId] : [npcId, fallback];
+        }
+        return [fallback];
+    }
+
+    double IDaggerfallWorldsQuestActions.ComputeLimitUntil(Quest quest, WorldsQuestLimitSpec limit)
+    {
+        DaggerfallQuestRuntimeInstance instance = InstanceFor(quest);
+        if (limit.Counts == "play-seconds")
+        {
+            long seconds = limit.MaximumSeconds == limit.MinimumSeconds
+                ? limit.MaximumSeconds
+                : _random.DrawKeyed(new KeyedRngRequest(0, "daggerfall.quest.clock", $"{instance.InstanceId}:{limit.Name}", limit.MinimumSeconds, limit.MaximumSeconds)).Value;
+            return _playSeconds + Math.Max(0, seconds);
+        }
+        if (!instance.ClockDurationsSeconds.TryGetValue(limit.Name, out long durationSeconds) || (limit.IsDestinationClock && durationSeconds == 0))
+        {
+            durationSeconds = limit.IsDestinationClock
+                ? ResolveTravelClockSeconds(instance.Resources, limit.Name[1..])
+                : limit.UsesTravelDuration
+                    ? ResolveTravelClockSeconds(instance.Resources, null)
+                    : limit.MaximumSeconds == limit.MinimumSeconds
+                        ? limit.MaximumSeconds
+                        : _random.DrawKeyed(new KeyedRngRequest(0, "daggerfall.quest.clock", $"{instance.InstanceId}:{limit.Name}", limit.MinimumSeconds, limit.MaximumSeconds)).Value;
+            instance.ClockDurationsSeconds[limit.Name] = durationSeconds;
+        }
+        return CurrentNowHours + (durationSeconds / 3600d);
+    }
+
+    bool IDaggerfallWorldsQuestActions.EvaluateCondition(Quest quest, WorldsQuestWaitSpec wait, WorldsQuestConditionSpec condition)
+    {
+        DaggerfallQuestRuntimeInstance instance = InstanceFor(quest);
+        if (Messages.Pending?.InstanceId == instance.InstanceId) return false;
+        int condIndex = 0;
+        for (int i = 0; i < wait.When.Count; i++)
+            if (ReferenceEquals(wait.When[i], condition)) { condIndex = i; break; }
+        DaggerfallQuestTaskOperation op = DaggerfallWorldsQuestOps.FromCondition(condition, condIndex);
+        string key = ReceiptKey(wait.Name, "cond", condIndex);
+        DaggerfallQuestReceiptHolder holder = new(wait.Name, instance.GetReceipt(key));
+        bool result;
+        try
+        {
+            result = op.Kind switch
+            {
+                DaggerfallQuestTaskOperationKind.ClickedNpc or DaggerfallQuestTaskOperationKind.ClickedFoe => EvaluateActorClickCondition(quest, instance, wait, op),
+                DaggerfallQuestTaskOperationKind.ClickedItem or DaggerfallQuestTaskOperationKind.TotingItem => CheckItemClick(instance, op),
+                DaggerfallQuestTaskOperationKind.ItemUsed => CheckItemUsed(instance, op),
+                DaggerfallQuestTaskOperationKind.DroppedAt => holder.Current.ItemDropped,
+                DaggerfallQuestTaskOperationKind.HaveItem => Items.Have(instance, op.Targets[0]),
+                DaggerfallQuestTaskOperationKind.InjuredFoe or DaggerfallQuestTaskOperationKind.KilledFoe => FoeTrigger(instance, op),
+                DaggerfallQuestTaskOperationKind.PcAt or DaggerfallQuestTaskOperationKind.PcAtAny => PlayerAt(instance, op),
+                DaggerfallQuestTaskOperationKind.WhenPcEnters or DaggerfallQuestTaskOperationKind.WhenPcExits => WorldTransition(op, holder),
+                DaggerfallQuestTaskOperationKind.DailyFrom => IsWithinDailyWindow(_activeCalendar, condition.MinMinute ?? 0, condition.MaxMinute ?? 0),
+                DaggerfallQuestTaskOperationKind.LevelCompleted => Runtime.IsLevelCompleted(condition.Count ?? 0),
+                DaggerfallQuestTaskOperationKind.WhenAttributeLevel => Runtime.IsAttributeAtLeast(condition.Symbol!, condition.Count ?? 0),
+                DaggerfallQuestTaskOperationKind.WhenSkillLevel => Runtime.IsSkillAtLeast(condition.Symbol!, condition.Count ?? 0),
+                DaggerfallQuestTaskOperationKind.ReputeExceeds or DaggerfallQuestTaskOperationKind.WhenRepute => SocialAction(instance, op),
+                DaggerfallQuestTaskOperationKind.WhenNpcAvailable => NpcAvailable(op, holder),
+                DaggerfallQuestTaskOperationKind.CastSpellDo or DaggerfallQuestTaskOperationKind.CastEffectDo => MagicAction(instance, op, holder),
+                DaggerfallQuestTaskOperationKind.Climate or DaggerfallQuestTaskOperationKind.Season or DaggerfallQuestTaskOperationKind.Weather => EnvironmentCondition(op, _activeCalendar),
+                _ => false,
+            };
+        }
+        catch (NotSupportedException error)
+        {
+            instance.SetReceipt(key, holder.Current with { UnavailableReason = error.Message });
+            return false;
+        }
+        if (holder.Current != instance.GetReceipt(key)) instance.SetReceipt(key, holder.Current);
+        return result;
+    }
+
+    private bool EvaluateActorClickCondition(Quest quest, DaggerfallQuestRuntimeInstance instance, WorldsQuestWaitSpec wait, DaggerfallQuestTaskOperation op)
+    {
+        DaggerfallQuestClickResult click = CheckActorClick(instance, op);
+        if (click.Otherwise is { } otherwise)
+        {
+            quest.SetFact("otherwise:" + wait.Name, otherwise);
+            _pendingEvents.Add(DaggerfallWorldsQuestEvents.FactChanged);
+            return false;
+        }
+        return click.Triggered;
+    }
+
+    void IDaggerfallWorldsQuestActions.OnWaitTriggered(Quest quest, WorldsQuestWaitSpec wait)
+    {
+        DaggerfallQuestRuntimeInstance instance = InstanceFor(quest);
+        if (wait.Closes is { Count: > 0 } closes) StopOngoingForSteps(instance, closes);
+        for (int i = 0; i < wait.When.Count; i++)
+        {
+            WorldsQuestConditionSpec cond = wait.When[i];
+            if (cond.Kind is "step-logic" or "fact-equals") continue;
+            DaggerfallQuestTaskOperation op = DaggerfallWorldsQuestOps.FromCondition(cond, i);
+            switch (op.Kind)
+            {
+                case DaggerfallQuestTaskOperationKind.ClickedNpc:
+                case DaggerfallQuestTaskOperationKind.ClickedFoe:
+                    if (ResolveInteractionMessage(instance, op) is { } clickMsg) Messages.Popup(instance, clickMsg);
+                    break;
+                case DaggerfallQuestTaskOperationKind.ClickedItem:
+                case DaggerfallQuestTaskOperationKind.TotingItem:
+                    CommitItemClick(instance, op);
+                    break;
+                case DaggerfallQuestTaskOperationKind.ItemUsed:
+                    CommitItemUsed(instance, op);
+                    break;
+                case DaggerfallQuestTaskOperationKind.DroppedAt:
+                    if (op.MessageId is > 0 and int dropMsg) Messages.Popup(instance, dropMsg);
+                    break;
+            }
+        }
+        _pendingEvents.Add(DaggerfallWorldsQuestEvents.StepCame);
+    }
+
+    void IDaggerfallWorldsQuestActions.ExecuteAction(Quest quest, string stepName, WorldsQuestActionSpec action)
+    {
+        DaggerfallQuestRuntimeInstance instance = InstanceFor(quest);
+        DaggerfallWorldsQuestDocument doc = Document(instance.SourceFile);
+        (string scope, int actionIndex) = LocateAction(doc, stepName, action);
+        if (scope == "limit")
+        {
+            WorldsQuestLimitSpec? lim = doc.Limits.FirstOrDefault(l => l.Name == stepName);
+            if (lim?.Closes is { Count: > 0 } closes) StopOngoingForSteps(instance, closes);
+        }
+        bool completed = RunSingleAction(quest, instance, stepName, scope, actionIndex, action);
+        string ongoingKey = $"{scope}:{stepName}:{actionIndex}";
+        if (!completed && !instance.OngoingActions.Contains(ongoingKey))
+            instance.OngoingActions.Add(ongoingKey);
+    }
+
+    bool IDaggerfallWorldsQuestActions.ReadGlobal(string globalName) =>
+        _activeVariables?.ReadGlobal(globalName) ?? false;
+
+    void IDaggerfallWorldsQuestActions.WriteGlobal(string globalName, bool value)
+    {
+        if (_activeVariables is null) return;
+        if (_activeVariables.WriteGlobal(globalName, value))
+            _pendingEvents.Add(DaggerfallWorldsQuestEvents.GlobalChanged);
+    }
+
+    void IDaggerfallWorldsQuestActions.OnQuestEnded(Quest quest, string endName)
+    {
+        DaggerfallQuestRuntimeInstance instance = InstanceFor(quest);
+        if (instance.Lifecycle != DaggerfallQuestLifecycle.Active) return;
+        instance.Lifecycle = DaggerfallQuestLifecycle.Ended;
+        instance.Outcome = endName;
+        instance.Succeeded ??= false;
+        instance.OngoingActions.Clear();
+    }
+
+    private bool RunSingleAction(Quest quest, DaggerfallQuestRuntimeInstance instance, string stepName, string scope, int actionIndex, WorldsQuestActionSpec action)
+    {
+        if (action.Kind == "notify-expired") return true;
+        if (action.Kind == "notify-step-came")
+        {
+            _pendingEvents.Add(DaggerfallWorldsQuestEvents.StepCame);
+            return true;
+        }
+        DaggerfallQuestTaskOperation op = DaggerfallWorldsQuestOps.FromAction(action, actionIndex);
+        string key = ReceiptKey(stepName, $"{scope}-act", actionIndex);
+        DaggerfallQuestReceiptHolder holder = new(stepName, instance.GetReceipt(key));
+        bool done = true;
+        try
+        {
+            switch (op.Kind)
+            {
+                case DaggerfallQuestTaskOperationKind.Say:
+                    if (op.MessageId is > 0 and int sayId) Messages.Popup(instance, sayId);
+                    break;
+                case DaggerfallQuestTaskOperationKind.Rumor:
+                    if (op.MessageId is > 0 and int rumorId) Messages.Rumor(instance, rumorId);
+                    break;
+                case DaggerfallQuestTaskOperationKind.Journal:
+                    if (op.MessageId is > 0 and int logId) Messages.Log(instance, logId, op.Step ?? 0, _activeCalendar.ToAbsoluteSeconds());
+                    break;
+                case DaggerfallQuestTaskOperationKind.RemoveJournal:
+                    Messages.RemoveLog(instance, op.Step ?? 0);
+                    break;
+                case DaggerfallQuestTaskOperationKind.JournalNote:
+                    if (op.MessageId is > 0 and int noteId)
+                    {
+                        var append = _appendNote ?? throw new InvalidOperationException("Quest journal notes require the session notebook owner.");
+                        append($"quest-note/{Uri.EscapeDataString(instance.InstanceId)}/{Uri.EscapeDataString(stepName)}/{actionIndex}",
+                            Messages.NoteText(instance, noteId, _textContext(instance)));
+                    }
+                    break;
+                case DaggerfallQuestTaskOperationKind.Prompt:
+                {
+                    int msgId = Messages.ResolvePromptMessage(instance, op);
+                    DaggerfallQuestPromptOption[] options = PromptChoices(op);
+                    if (Messages.Prompt(instance, msgId, options, stepName, actionIndex) && !quest.IsHeld)
+                        _worldsQuests.Hold(quest, "prompt:" + stepName, CurrentNowHours);
+                    break;
+                }
+                case DaggerfallQuestTaskOperationKind.PickOneOf:
+                {
+                    string target = holder.Current.PickedTarget ?? PickOneTarget(instance, stepName, actionIndex, op.Targets);
+                    holder.OperationState[0] = holder.Current with { PickedTarget = target };
+                    quest.SetFact("pick:" + stepName, target);
+                    _pendingEvents.Add(DaggerfallWorldsQuestEvents.FactChanged);
+                    break;
+                }
+                case DaggerfallQuestTaskOperationKind.StartQuest:
+                    ScheduleStart(ResolveSource(op.Targets.Single()), null, instance.FactionId,
+                        $"{instance.InstanceId}:start:{stepName}:{actionIndex}", instance.QuestorId);
+                    break;
+                case DaggerfallQuestTaskOperationKind.RunQuest:
+                {
+                    string? branch = RunChild(instance, stepName, op, actionIndex, holder);
+                    if (branch is null) done = false;
+                    else
+                    {
+                        quest.SetFact("run:" + stepName, branch);
+                        _pendingEvents.Add(DaggerfallWorldsQuestEvents.FactChanged);
+                    }
+                    break;
+                }
+                case DaggerfallQuestTaskOperationKind.GetItem:
+                    _ = Items.Get(instance, op.Targets[0]);
+                    _pendingEvents.Add(DaggerfallWorldsQuestEvents.InventoryChanged);
+                    break;
+                case DaggerfallQuestTaskOperationKind.TakeItem:
+                    _ = Items.Take(instance, op.Targets[0]);
+                    _pendingEvents.Add(DaggerfallWorldsQuestEvents.InventoryChanged);
+                    break;
+                case DaggerfallQuestTaskOperationKind.MakePermanent:
+                    _ = Items.MakePermanent(instance, op.Targets[0]);
+                    break;
+                case DaggerfallQuestTaskOperationKind.GiveItem:
+                    done = GiveItem(instance, op, holder, actionIndex);
+                    break;
+                case DaggerfallQuestTaskOperationKind.GivePc:
+                    done = GivePc(instance, op, holder, actionIndex, _activeCalendar, _activeElapsedSeconds);
+                    break;
+                case DaggerfallQuestTaskOperationKind.PayMoney:
+                {
+                    string? branch = holder.Current.PaymentBranch ?? PayMoney(op);
+                    if (branch is not null)
+                    {
+                        holder.OperationState[0] = holder.Current with { PaymentBranch = branch };
+                        quest.SetFact("pay:" + stepName, branch);
+                        _pendingEvents.Add(DaggerfallWorldsQuestEvents.FactChanged);
+                    }
+                    break;
+                }
+                case DaggerfallQuestTaskOperationKind.ReservePlace:
+                case DaggerfallQuestTaskOperationKind.PlaceFoe:
+                case DaggerfallQuestTaskOperationKind.PlaceItem:
+                case DaggerfallQuestTaskOperationKind.PlaceNpc:
+                    PlaceResource(instance, op, stepName, actionIndex);
+                    break;
+                case DaggerfallQuestTaskOperationKind.CreateNpc:
+                case DaggerfallQuestTaskOperationKind.HideNpc:
+                case DaggerfallQuestTaskOperationKind.RestoreNpc:
+                case DaggerfallQuestTaskOperationKind.DestroyNpc:
+                    NpcCommand(instance, op, stepName, actionIndex);
+                    break;
+                case DaggerfallQuestTaskOperationKind.AddQuestor:
+                case DaggerfallQuestTaskOperationKind.DropQuestor:
+                case DaggerfallQuestTaskOperationKind.AddFace:
+                case DaggerfallQuestTaskOperationKind.DropFace:
+                case DaggerfallQuestTaskOperationKind.MuteNpc:
+                    NpcOverlay(instance, op);
+                    break;
+                case DaggerfallQuestTaskOperationKind.KillFoe:
+                case DaggerfallQuestTaskOperationKind.RemoveFoe:
+                case DaggerfallQuestTaskOperationKind.DismissFoe:
+                    FoeCommand(instance, op);
+                    break;
+                case DaggerfallQuestTaskOperationKind.FoeTeam:
+                case DaggerfallQuestTaskOperationKind.FoeInfighting:
+                case DaggerfallQuestTaskOperationKind.FoeRestraint:
+                case DaggerfallQuestTaskOperationKind.Enemies:
+                    done = FoeRelation(instance, op);
+                    break;
+                case DaggerfallQuestTaskOperationKind.CreateFoe:
+                    SpawnFoes(instance, op, holder, actionIndex, _activeCalendar);
+                    done = op.FoeSpawn?.MaximumGroups is { } max && (holder.Current.FoeSpawn?.CompletedGroups ?? 0) >= max;
+                    break;
+                case DaggerfallQuestTaskOperationKind.SpawnCityGuards:
+                    done = SpawnGuards(instance, op, holder, actionIndex, _activeElapsedSeconds);
+                    break;
+                case DaggerfallQuestTaskOperationKind.AddDialog:
+                case DaggerfallQuestTaskOperationKind.DialogLink:
+                    DialogueLink(instance, op);
+                    break;
+                case DaggerfallQuestTaskOperationKind.RevealPlace:
+                case DaggerfallQuestTaskOperationKind.TeleportPlace:
+                case DaggerfallQuestTaskOperationKind.WorldUpdate:
+                    done = WorldAction(instance, op);
+                    break;
+                case DaggerfallQuestTaskOperationKind.ChangeRepute:
+                case DaggerfallQuestTaskOperationKind.LegalRepute:
+                case DaggerfallQuestTaskOperationKind.SetCrime:
+                case DaggerfallQuestTaskOperationKind.DeposeOffice:
+                case DaggerfallQuestTaskOperationKind.DeclareRegency:
+                case DaggerfallQuestTaskOperationKind.RestoreOffice:
+                    _ = SocialAction(instance, op);
+                    _pendingEvents.Add(DaggerfallWorldsQuestEvents.ReputeChanged);
+                    break;
+                case DaggerfallQuestTaskOperationKind.MakePcDiseased:
+                case DaggerfallQuestTaskOperationKind.CurePcDisease:
+                    DiseaseAction(instance, op);
+                    break;
+                case DaggerfallQuestTaskOperationKind.CureVampirism:
+                    _ = CureVampirism();
+                    break;
+                case DaggerfallQuestTaskOperationKind.CureLycanthropy:
+                    _ = CureLycanthropy();
+                    break;
+                case DaggerfallQuestTaskOperationKind.CastSpellOnFoe:
+                    done = MagicAction(instance, op, holder);
+                    break;
+                case DaggerfallQuestTaskOperationKind.PlaySound:
+                case DaggerfallQuestTaskOperationKind.PlaySong:
+                case DaggerfallQuestTaskOperationKind.PlayVideo:
+                    done = MediaAction(instance, op, holder, _activeCalendar);
+                    break;
+                case DaggerfallQuestTaskOperationKind.TrainPc:
+                    Runtime.Train(instance, op);
+                    break;
+                default:
+                    throw new NotSupportedException($"Unsupported quest action kind '{op.Kind}'.");
+            }
+        }
+        catch (NotSupportedException error)
+        {
+            holder.OperationState[0] = holder.Current with { UnavailableReason = error.Message };
+            done = true;
+        }
+        if (holder.Current != instance.GetReceipt(key)) instance.SetReceipt(key, holder.Current);
+        return done;
+    }
+
+    private void TickOngoingActions(DaggerfallQuestRuntimeInstance instance)
+    {
+        if (instance.OngoingActions.Count == 0 || WorldsQuest(instance) is not { IsOpen: true } wq) return;
+        DaggerfallWorldsQuestDocument doc = Document(instance.SourceFile);
+        foreach (string ongoingKey in instance.OngoingActions.ToArray())
+        {
+            string[] parts = ongoingKey.Split(':');
+            if (parts.Length != 3 || !int.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out int actionIndex))
+            {
+                instance.OngoingActions.Remove(ongoingKey);
+                continue;
+            }
+            string scope = parts[0];
+            string stepName = parts[1];
+            IReadOnlyList<WorldsQuestActionSpec>? list = scope == "limit"
+                ? doc.Limits.FirstOrDefault(l => l.Name == stepName)?.Actions
+                : doc.Waits.FirstOrDefault(w => w.Name == stepName)?.Actions;
+            if (list is null || actionIndex < 0 || actionIndex >= list.Count)
+            {
+                instance.OngoingActions.Remove(ongoingKey);
+                continue;
+            }
+            if (RunSingleAction(wq, instance, stepName, scope, actionIndex, list[actionIndex]))
+                instance.OngoingActions.Remove(ongoingKey);
+        }
+    }
+
+    private static void StopOngoingForSteps(DaggerfallQuestRuntimeInstance instance, IReadOnlyList<string> closedSteps)
+    {
+        if (instance.OngoingActions.Count == 0) return;
+        instance.OngoingActions.RemoveAll(key =>
+        {
+            string[] parts = key.Split(':');
+            return parts.Length == 3 && closedSteps.Contains(parts[1], StringComparer.Ordinal);
+        });
+    }
+
+    private static (string Scope, int Index) LocateAction(DaggerfallWorldsQuestDocument doc, string stepName, WorldsQuestActionSpec action)
+    {
+        WorldsQuestWaitSpec? wait = doc.Waits.FirstOrDefault(w => w.Name == stepName);
+        if (wait?.Actions is { } wa)
+        {
+            for (int i = 0; i < wa.Count; i++)
+                if (ReferenceEquals(wa[i], action)) return ("wait", i);
+        }
+        WorldsQuestLimitSpec? limit = doc.Limits.FirstOrDefault(l => l.Name == stepName);
+        if (limit?.Actions is { } la)
+        {
+            for (int i = 0; i < la.Count; i++)
+                if (ReferenceEquals(la[i], action)) return ("limit", i);
+        }
+        return ("wait", 0);
+    }
+
+    private static bool IsWithinDailyWindow(DaggerfallCalendar calendar, int minMinute, int maxMinute)
+    {
+        int minuteOfDay = (calendar.Hour * 60) + calendar.Minute;
+        return minMinute <= maxMinute
+            ? minuteOfDay >= minMinute && minuteOfDay <= maxMinute
+            : minuteOfDay >= minMinute || minuteOfDay <= maxMinute;
+    }
+
+    private static DaggerfallQuestPromptOption[] PromptChoices(DaggerfallQuestTaskOperation operation) =>
+        operation.PromptOptions ?? [new(3, "Yes", operation.Targets[0]), new(4, "No", operation.Targets[1])];
+
+    private string PickOneTarget(DaggerfallQuestRuntimeInstance instance, string stepName, int actionIndex, string[] targets)
+    {
+        int selected = checked((int)_random.DrawKeyed(new KeyedRngRequest(0, "daggerfall.quest.pick-one-of", $"{instance.InstanceId}:{stepName}:{actionIndex}", 0, targets.Length - 1)).Value);
+        return targets[selected];
+    }
+
+    private string? RunChild(DaggerfallQuestRuntimeInstance instance, string stepName,
+        DaggerfallQuestTaskOperation operation, int operationIndex, DaggerfallQuestReceiptHolder holder)
+    {
+        DaggerfallQuestTaskOperationState receipt = holder.Current;
+        string childId = receipt.ChildInstanceId ?? $"{instance.InstanceId}:run:{stepName}:{operationIndex}";
+        if (receipt.ChildInstanceId is null)
+        {
+            if (!TryResolveSource(operation.Targets[0], out string? source)) return operation.Targets[2];
+            if (WouldCreateCycle(instance.InstanceId, source!))
+                throw new ArgumentException($"Quest child action at line {operation.SourceLine} rejects a child cycle through '{source}'.");
+            ScheduleStart(source!, instance.InstanceId, instance.FactionId, childId, instance.QuestorId);
+            holder.OperationState[0] = receipt with { ChildInstanceId = childId };
+            return null;
+        }
+        if (_pendingStarts.ContainsKey(childId)) return null;
+        if (!_instances.TryGetValue(childId, out DaggerfallQuestRuntimeInstance? child)) return operation.Targets[2];
+        if (child.Lifecycle is DaggerfallQuestLifecycle.Active) return null;
+        return child.Succeeded == true ? operation.Targets[1] : operation.Targets[2];
+    }
+
+    // ── State mutations, persistence & cleanup ───────────────────────────────
 
     internal DaggerfallQuestInstanceSave SetResource(string instanceId, DaggerfallQuestResourceState resource)
     {
@@ -1146,6 +1714,8 @@ internal sealed partial class DaggerfallQuestInstances : IDaggerfallQuestTaskLif
 
     internal DaggerfallQuestInstancesSave Capture() => new([.. _instances.Values.OrderBy(value => value.InstanceId, StringComparer.Ordinal).Select(instance => instance.Capture())])
     {
+        WorldsState = _worldsQuests.Read(),
+        PlaySeconds = _playSeconds,
         Messages = Messages.Capture(),
         Finished = [.. _finished],
         OfferSequence = _offerSequence, PendingOffer = PendingOffer,
@@ -1163,40 +1733,57 @@ internal sealed partial class DaggerfallQuestInstances : IDaggerfallQuestTaskLif
             _admission?.RequireRunnable(start.SourceFile);
         saved.Validate(_definitions);
         if (saved.PendingOffer is { } offer) _admission?.RequireRunnable(offer.Quest.SourceFile);
-        PendingOffer = saved.PendingOffer; _offerSequence = saved.OfferSequence;
+        PendingOffer = saved.PendingOffer;
+        _offerSequence = saved.OfferSequence;
+        _playSeconds = saved.PlaySeconds;
         _workPool = saved.WorkPool with { Contacts = [.. saved.WorkPool.Contacts] };
-        _acceptedOneTimeSources.Clear(); _acceptedOneTimeSources.UnionWith(saved.AcceptedOneTimeSources);
+        _acceptedOneTimeSources.Clear();
+        _acceptedOneTimeSources.UnionWith(saved.AcceptedOneTimeSources);
+
+        _worldsQuests = new Quests(_worldsKinds, warn: message => System.Diagnostics.Trace.TraceWarning("RustyWorlds.Questing: " + message));
+        if (saved.WorldsState is { } worldsState)
+            _worldsQuests.Restore(worldsState);
+
         Dictionary<string, DaggerfallQuestRuntimeInstance> restored = new(StringComparer.Ordinal);
+        Dictionary<string, DaggerfallQuestRuntimeInstance> byWorldsName = new(StringComparer.Ordinal);
         foreach (DaggerfallQuestInstanceSave instance in saved.Instances)
         {
-            DaggerfallQuestTaskProgram program = Program(instance.SourceFile);
-            restored.Add(instance.InstanceId, new DaggerfallQuestRuntimeInstance(instance, program) { TravelClockSeconds = ResolveTravelClockSeconds });
+            DaggerfallQuestRuntimeInstance runtime = new(instance);
+            restored.Add(instance.InstanceId, runtime);
+            if (runtime.WorldsQuestName is string wname)
+            {
+                if (!byWorldsName.TryAdd(wname, runtime))
+                    throw new ArgumentException($"Saved quest '{instance.InstanceId}' duplicates Rusty Worlds quest name '{wname}'.");
+                if (runtime.Lifecycle == DaggerfallQuestLifecycle.Active && _worldsQuests.Of(wname) is null)
+                    throw new ArgumentException($"Saved active quest '{instance.InstanceId}' refers to missing Rusty Worlds quest '{wname}'.");
+            }
         }
         _instances.Clear();
         foreach ((string id, DaggerfallQuestRuntimeInstance instance) in restored) _instances.Add(id, instance);
+        _instancesByWorldsName.Clear();
+        foreach ((string wname, DaggerfallQuestRuntimeInstance instance) in byWorldsName) _instancesByWorldsName.Add(wname, instance);
         _pendingStarts.Clear();
         foreach (DaggerfallQuestStartSave start in saved.PendingStarts) _pendingStarts.Add(start.InstanceId, start);
+
         ValidateRelationships();
         foreach (DaggerfallQuestRuntimeInstance instance in _instances.Values)
-            ValidateOperationReceipts(instance, Program(instance.SourceFile));
+            ValidateOperationReceipts(instance, Document(instance.SourceFile));
         foreach (DaggerfallQuestChoiceSave choice in saved.Messages.Choices)
         {
             DaggerfallQuestRuntimeInstance instance = _instances.TryGetValue(choice.InstanceId, out DaggerfallQuestRuntimeInstance? runtime)
                 ? runtime : throw new ArgumentException($"Saved quest choice refers to missing instance '{choice.InstanceId}'.");
-            DaggerfallQuestTaskRunner.ValidateChoice(instance, Program(instance.SourceFile), choice,
-                operation => Messages.ResolvePromptMessage(instance, operation));
+            ValidatePromptChoice(instance, Document(instance.SourceFile), choice);
         }
         if (saved.Messages.Pending is { } pending)
         {
             DaggerfallQuestRuntimeInstance instance = _instances.TryGetValue(pending.InstanceId, out DaggerfallQuestRuntimeInstance? runtime)
                 ? runtime : throw new ArgumentException($"Saved quest prompt refers to missing instance '{pending.InstanceId}'.");
-            DaggerfallQuestTaskRunner.ValidatePrompt(instance, Program(instance.SourceFile), pending,
-                operation => Messages.ResolvePromptMessage(instance, operation));
+            ValidatePendingPrompt(instance, Document(instance.SourceFile), pending);
         }
         Messages.Restore(saved.Messages, _instances);
         RestoreFinished(saved.Finished);
         foreach (var instance in _instances.Values)
-            foreach (var reward in instance.Tasks.SelectMany(task => task.OperationState).Select(operation => operation.Reward).OfType<DaggerfallQuestRewardState>())
+            foreach (var reward in instance.Receipts.Values.Select(operation => operation.Reward).OfType<DaggerfallQuestRewardState>())
                 if (!reward.LootOpened && reward.GroundContainer is not null && !Messages.Deliveries.Any(delivery =>
                     delivery.InstanceId == instance.InstanceId && delivery.Id == reward.DeliveryId && delivery.MessageId == 1004
                     && delivery.Delivery == DaggerfallQuestMessageDelivery.Popup))
@@ -1210,8 +1797,10 @@ internal sealed partial class DaggerfallQuestInstances : IDaggerfallQuestTaskLif
         instance.Lifecycle = lifecycle;
         instance.Outcome = outcome;
         instance.Succeeded = lifecycle == DaggerfallQuestLifecycle.Completed;
-        instance.PendingEndPasses = 0;
         instance.TerminalMessageId = null;
+        instance.OngoingActions.Clear();
+        if (WorldsQuest(instance) is { IsOpen: true } wq)
+            EndWorldsQuest(wq, outcome);
         SettleFaction(instance);
         ClearWorldLinks(instance);
         ValidateRuntime(instance);
@@ -1220,9 +1809,6 @@ internal sealed partial class DaggerfallQuestInstances : IDaggerfallQuestTaskLif
 
     private void ClearWorldLinks(DaggerfallQuestRuntimeInstance instance)
     {
-        // Selected resource identities and text remain for journal/post-quest conversation.
-        // Visible actors continue under their canonical roster/registry lifetime, save the people this quest placed
-        // elsewhere, who go home unless another quest still under way places them.
         DropPlacements(instance, _ => true);
         Messages.RemoveDialogue(instance.InstanceId);
         long[] droppedEscorts = instance.Resources
@@ -1235,10 +1821,6 @@ internal sealed partial class DaggerfallQuestInstances : IDaggerfallQuestTaskLif
         _removeCarriedQuestItems?.Invoke(instance.InstanceId);
     }
 
-    /// <summary>
-    /// Drops <paramref name="instance"/>'s placements that <paramref name="dropped"/> picks, and sends home the people
-    /// those it had applied set somewhere, save those another placement of a quest under way still sets.
-    /// </summary>
     private void DropPlacements(DaggerfallQuestRuntimeInstance instance, Func<DaggerfallQuestPlacementOperation, bool> dropped)
     {
         long[] placed = [.. PlacedPeople(instance, instance.Placements.Where(dropped))];
@@ -1249,7 +1831,6 @@ internal sealed partial class DaggerfallQuestInstances : IDaggerfallQuestTaskLif
         if (released.Length > 0) _returnPlacedPeople?.Invoke(released);
     }
 
-    /// <summary>The people <paramref name="placements"/> of <paramref name="instance"/> set somewhere, those applied.</summary>
     private static IEnumerable<long> PlacedPeople(DaggerfallQuestRuntimeInstance instance, IEnumerable<DaggerfallQuestPlacementOperation> placements) => placements
         .Where(placement => placement.Applied is not null)
         .SelectMany(placement => instance.Resources.Where(resource => resource.Symbol == placement.ResourceSymbol))
@@ -1262,21 +1843,12 @@ internal sealed partial class DaggerfallQuestInstances : IDaggerfallQuestTaskLif
         return instance;
     }
 
-    private DaggerfallQuestTaskProgram Program(string sourceFile)
-    {
-        _admission?.RequireRunnable(sourceFile);
-        return _programs.TryGetValue(sourceFile, out DaggerfallQuestTaskProgram? program)
-            ? program : throw new ArgumentException($"Quest source '{sourceFile}' has no admitted task program.");
-    }
-
     private void ValidateRuntime(DaggerfallQuestRuntimeInstance instance)
     {
         DaggerfallQuestInstanceSave captured = instance.Capture();
         captured.Validate(_definitions);
-        DaggerfallQuestTaskCompiler.ValidateState(Program(instance.SourceFile), captured.Tasks, instance.SourceFile);
     }
 
-    /// <summary>Schedules a named child source under an existing parent using the same cycle and duplicate policy as run-quest.</summary>
     internal void ScheduleChild(string parentInstanceId, string sourceReference, int factionId, string childInstanceId)
     {
         if (!_instances.TryGetValue(parentInstanceId, out DaggerfallQuestRuntimeInstance? parent))
@@ -1287,64 +1859,8 @@ internal sealed partial class DaggerfallQuestInstances : IDaggerfallQuestTaskLif
         ScheduleStart(source, parent.InstanceId, factionId, childInstanceId, parent.QuestorId);
     }
 
-    string IDaggerfallQuestTaskLifecycle.Pick(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation, int operationIndex, DaggerfallQuestTaskRuntimeState state)
-    {
-        DaggerfallQuestTaskOperationState receipt = state.OperationState[operationIndex];
-        if (receipt.PickedTarget is { } persisted) return persisted;
-        int selected = checked((int)_random.DrawKeyed(new KeyedRngRequest(0, "daggerfall.quest.pick-one-of", $"{instance.InstanceId}:{operation.SourceLine}", 0, operation.Targets.Length - 1)).Value);
-        string target = operation.Targets[selected];
-        state.OperationState[operationIndex] = receipt with { PickedTarget = target };
-        return target;
-    }
-
-    bool IDaggerfallQuestTaskLifecycle.HaveItem(DaggerfallQuestRuntimeInstance instance, string symbol) => Items.Have(instance, symbol);
-    DaggerfallQuestItemResult IDaggerfallQuestTaskLifecycle.ItemAction(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation) => operation.Kind switch
-    {
-        DaggerfallQuestTaskOperationKind.GetItem => Items.Get(instance, operation.Targets[0]),
-        DaggerfallQuestTaskOperationKind.TakeItem => Items.Take(instance, operation.Targets[0]),
-        DaggerfallQuestTaskOperationKind.MakePermanent => Items.MakePermanent(instance, operation.Targets[0]),
-        _ => throw new ArgumentException("Not an item mutation."),
-    };
     private DaggerfallQuestItems Items => _items ?? throw new InvalidOperationException("Quest items require the session inventory owner.");
-
-    bool IDaggerfallQuestTaskLifecycle.IsLevelCompleted(int minimum) => Runtime.IsLevelCompleted(minimum);
-    bool IDaggerfallQuestTaskLifecycle.IsAttributeAtLeast(string attribute, int minimum) => Runtime.IsAttributeAtLeast(attribute, minimum);
-    bool IDaggerfallQuestTaskLifecycle.IsSkillAtLeast(string skill, int minimum) => Runtime.IsSkillAtLeast(skill, minimum);
-    void IDaggerfallQuestTaskLifecycle.Train(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation) => Runtime.Train(instance, operation);
-    void IDaggerfallQuestTaskLifecycle.JournalNote(DaggerfallQuestRuntimeInstance instance, int messageId, string task, int operationIndex)
-    {
-        var append = _appendNote ?? throw new InvalidOperationException("Quest journal notes require the session notebook owner.");
-        append($"quest-note/{Uri.EscapeDataString(instance.InstanceId)}/{Uri.EscapeDataString(task)}/{operationIndex}",
-            Messages.NoteText(instance, messageId, _textContext(instance)));
-    }
-
-    void IDaggerfallQuestTaskLifecycle.Schedule(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation) =>
-        ScheduleStart(ResolveSource(operation.Targets.Single()), null, instance.FactionId,
-            $"{instance.InstanceId}:start:{operation.SourceLine}", instance.QuestorId);
-
-
-    string? IDaggerfallQuestTaskLifecycle.RunChild(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskDefinition task,
-        DaggerfallQuestTaskOperation operation, int operationIndex, DaggerfallQuestTaskRuntimeState state)
-    {
-        DaggerfallQuestTaskOperationState receipt = state.OperationState[operationIndex];
-        string childId = receipt.ChildInstanceId ?? $"{instance.InstanceId}:run:{task.Symbol}:{operationIndex}";
-        if (receipt.ChildInstanceId is null)
-        {
-            if (!TryResolveSource(operation.Targets[0], out string? source)) return operation.Targets[2];
-            if (WouldCreateCycle(instance.InstanceId, source!))
-                throw new ArgumentException($"Quest child action at line {operation.SourceLine} rejects a child cycle through '{source}'.");
-            ScheduleStart(source!, instance.InstanceId, instance.FactionId, childId, instance.QuestorId);
-            state.OperationState[operationIndex] = receipt with { ChildInstanceId = childId };
-            return null;
-        }
-        if (_pendingStarts.ContainsKey(childId)) return null;
-        if (!_instances.TryGetValue(childId, out DaggerfallQuestRuntimeInstance? child))
-        {
-            return operation.Targets[2];
-        }
-        if (child.Lifecycle is DaggerfallQuestLifecycle.Active) return null;
-        return child.Succeeded == true ? operation.Targets[1] : operation.Targets[2];
-    }
+    private DaggerfallQuestRuntime Runtime => _runtime ?? throw new InvalidOperationException("Daggerfall quest runtime has not been bound to this session.");
 
     private void ScheduleStart(string sourceFile, string? parentInstanceId, int factionId, string instanceId, long? questorId)
     {
@@ -1377,8 +1893,10 @@ internal sealed partial class DaggerfallQuestInstances : IDaggerfallQuestTaskLif
             {
                 SettleFaction(instance);
                 if (Messages.RetainJournal(instance, _textContext)) RecordFinished(instance, now);
-                instance.PendingEndPasses = 0;
                 instance.TerminalMessageId = null;
+                instance.OngoingActions.Clear();
+                if (WorldsQuest(instance) is { IsOpen: true } wq)
+                    EndWorldsQuest(wq, instance.Outcome ?? "ended");
                 ClearWorldLinks(instance);
                 TerminateChildren(instance);
                 instance.Lifecycle = DaggerfallQuestLifecycle.Tombstoned;
@@ -1389,7 +1907,11 @@ internal sealed partial class DaggerfallQuestInstances : IDaggerfallQuestTaskLif
                 && now - instance.TombstoneAtSeconds!.Value > TombstoneRetentionSeconds)
             .Select(instance => instance.InstanceId)];
         foreach (string id in expired)
+        {
+            if (_instances.TryGetValue(id, out var removed) && removed.WorldsQuestName is string wname)
+                _instancesByWorldsName.Remove(wname);
             _instances.Remove(id);
+        }
         if (expired.Length > 0) Messages.RemoveInstances(new HashSet<string>(expired, StringComparer.Ordinal));
     }
 
@@ -1407,7 +1929,7 @@ internal sealed partial class DaggerfallQuestInstances : IDaggerfallQuestTaskLif
             source = RequireActiveOffer(direct).SourceFile;
             return true;
         }
-        DaggerfallQuestSourceDefinition? named = _definitions.QuestSources.Quests.Values.SingleOrDefault(source => source.Name.Equals(reference, StringComparison.OrdinalIgnoreCase));
+        DaggerfallQuestSourceDefinition? named = _definitions.QuestSources.Quests.Values.SingleOrDefault(s => s.Name.Equals(reference, StringComparison.OrdinalIgnoreCase));
         if (named is null)
         {
             source = null;
@@ -1441,8 +1963,9 @@ internal sealed partial class DaggerfallQuestInstances : IDaggerfallQuestTaskLif
             child.Lifecycle = DaggerfallQuestLifecycle.Failed;
             child.Outcome = $"Parent quest '{parent.InstanceId}' ended.";
             child.Succeeded = false;
-            child.PendingEndPasses = 0;
             child.TerminalMessageId = null;
+            child.OngoingActions.Clear();
+            if (WorldsQuest(child) is { IsOpen: true } wq) EndWorldsQuest(wq, child.Outcome);
             ClearWorldLinks(child);
         }
         foreach (string id in _pendingStarts.Values.Where(start => start.ParentInstanceId == parent.InstanceId).Select(start => start.InstanceId).ToArray())
@@ -1465,111 +1988,88 @@ internal sealed partial class DaggerfallQuestInstances : IDaggerfallQuestTaskLif
                 throw new ArgumentException($"Pending quest start '{start.InstanceId}' refers to missing parent '{start.ParentInstanceId}'.");
     }
 
-    private void ValidateOperationReceipts(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskProgram program)
+    private void ValidatePendingPrompt(DaggerfallQuestRuntimeInstance instance, DaggerfallWorldsQuestDocument doc, DaggerfallQuestPromptSave prompt)
     {
-        for (int taskIndex = 0; taskIndex < program.Tasks.Count; taskIndex++)
-        {
-            DaggerfallQuestTaskDefinition task = program.Tasks[taskIndex];
-            DaggerfallQuestTaskRuntimeState state = instance.Tasks[taskIndex];
-            for (int operationIndex = 0; operationIndex < task.Operations.Count; operationIndex++)
-            {
-                DaggerfallQuestTaskOperation operation = task.Operations[operationIndex];
-                DaggerfallQuestTaskOperationState receipt = state.OperationState[operationIndex];
-                if (receipt.UnavailableReason is { } reason && (string.IsNullOrWhiteSpace(reason)
-                    || operation.Kind is not (DaggerfallQuestTaskOperationKind.CastSpellDo or DaggerfallQuestTaskOperationKind.CastEffectDo or DaggerfallQuestTaskOperationKind.CastSpellOnFoe or DaggerfallQuestTaskOperationKind.Climate or DaggerfallQuestTaskOperationKind.Season or DaggerfallQuestTaskOperationKind.Weather or DaggerfallQuestTaskOperationKind.PlaySound or DaggerfallQuestTaskOperationKind.PlaySong or DaggerfallQuestTaskOperationKind.PlayVideo or DaggerfallQuestTaskOperationKind.MakePcDiseased or DaggerfallQuestTaskOperationKind.CurePcDisease or DaggerfallQuestTaskOperationKind.CureVampirism or DaggerfallQuestTaskOperationKind.CureLycanthropy or DaggerfallQuestTaskOperationKind.ChangeRepute or DaggerfallQuestTaskOperationKind.LegalRepute or DaggerfallQuestTaskOperationKind.SetCrime or DaggerfallQuestTaskOperationKind.ReputeExceeds or DaggerfallQuestTaskOperationKind.WhenRepute or DaggerfallQuestTaskOperationKind.WorldUpdate or DaggerfallQuestTaskOperationKind.AddDialog or DaggerfallQuestTaskOperationKind.DialogLink or DaggerfallQuestTaskOperationKind.TeleportPlace or DaggerfallQuestTaskOperationKind.RevealPlace or DaggerfallQuestTaskOperationKind.GiveItem or DaggerfallQuestTaskOperationKind.GivePc or DaggerfallQuestTaskOperationKind.SpawnCityGuards or DaggerfallQuestTaskOperationKind.CreateNpc or DaggerfallQuestTaskOperationKind.PcAt or DaggerfallQuestTaskOperationKind.PcAtAny or DaggerfallQuestTaskOperationKind.WhenPcEnters or DaggerfallQuestTaskOperationKind.WhenPcExits)))
-                    throw new ArgumentException("Quest unsupported world detail must identify its owning action.");
-                if (receipt.ObservedCastSequence is { } cast && (cast <= 0 || operation.Kind is not (DaggerfallQuestTaskOperationKind.CastSpellDo or DaggerfallQuestTaskOperationKind.CastEffectDo)))
-                    throw new ArgumentException("Quest cast observation must belong to a spell/effect watcher.");
-                if (receipt.FoeSpellIndex is { } spellIndex)
-                {
-                    var target = instance.Resources.SingleOrDefault(resource => resource.Symbol == operation.Targets.ElementAtOrDefault(1));
-                    if (operation.Kind != DaggerfallQuestTaskOperationKind.CastSpellOnFoe || target is null || spellIndex < 0 || spellIndex >= target.FoeSpells.Length
-                        || target.FoeSpells[spellIndex].SourceLine != operation.SourceLine)
-                        throw new ArgumentException("Quest spell queue reference does not match its source action.");
-                }
-                if (receipt.Sound is { } sound && (operation.Kind != DaggerfallQuestTaskOperationKind.PlaySound || sound.Played < 0 || sound.LastPlayedSecond < 0))
-                    throw new ArgumentException("Quest sound state must belong to a sound action and retain a valid count and calendar cursor.");
-                if (receipt.ItemDropped && operation.Kind != DaggerfallQuestTaskOperationKind.DroppedAt)
-                    throw new ArgumentException("Quest drop state must belong to a drop trigger.");
-                if (receipt.PaymentBranch is { } branch && (operation.Kind != DaggerfallQuestTaskOperationKind.PayMoney || !operation.Targets.Take(2).Contains(branch)))
-                    throw new ArgumentException("Quest payment result must name its paid or unpaid branch.");
-                if (receipt.ItemTransfer is { } transfer)
-                {
-                    var recipient = instance.Resources.SingleOrDefault(resource => resource.Symbol == transfer.Recipient);
-                    if (operation.Kind != DaggerfallQuestTaskOperationKind.GiveItem || transfer.Item != operation.Targets[0] || transfer.Recipient != operation.Targets[1]
-                        || recipient is null || transfer.Recipients is null || transfer.Recipients.Distinct().Count() != transfer.Recipients.Length
-                        || transfer.Recipients.Any(id => !recipient.Binding.ActorIds.Contains(id)) || (recipient.SelectedFoe is not null) != (transfer.Prototype is not null))
-                        throw new ArgumentException("Quest item transfer requires its selected actor recipient and admitted copies.");
-                    if (transfer.Prototype is { } prototype)
-                    {
-                        prototype.Metadata.Validate();
-                        _definitions.RequireItem(new(prototype.Item.Value));
-                        var item = instance.Resources.SingleOrDefault(resource => resource.Symbol == transfer.Item)?.SelectedItem;
-                        bool linked = prototype.Metadata.QuestId == instance.InstanceId && prototype.Metadata.QuestItemSymbol == transfer.Item;
-                        bool permanent = prototype.Metadata.QuestId is null && prototype.Metadata.QuestItemSymbol is null && item?.Metadata.QuestId is null;
-                        if (prototype.Quantity == 0 || item is null || prototype.Item != item.Item || !linked && !permanent)
-                            throw new ArgumentException("Queued quest foe item has invalid content or provenance.");
-                    }
-                }
-                if (receipt.Reward is { } reward && (operation.Kind != DaggerfallQuestTaskOperationKind.GivePc
-                    || !double.IsFinite(reward.DelaySeconds) || reward.DelaySeconds < 0 || reward.GroundContainer <= 0 || reward.DeliveryId == 0
-                    || reward.DeliveryId is not null && reward.GroundContainer is null && !reward.LootOpened))
-                    throw new ArgumentException("Quest reward state has an invalid delay or pending loot notification.");
-                if (receipt.GuardSpawn is { } guardSpawn)
-                {
-                    if (operation.Kind != DaggerfallQuestTaskOperationKind.SpawnCityGuards) throw new ArgumentException("Quest guard state requires its guard action.");
-                    guardSpawn.Validate();
-                    if (!_definitions.Locations.Records.Any(value => value.Id == guardSpawn.Location)
-                        || _placementNpcs is not null && guardSpawn.CandidateNpcs.Any(id => !_placementNpcs.All.Any(npc => npc.DurableId == id)))
-                        throw new ArgumentException("Quest guard request names an unavailable location or NPC candidate.");
-                }
-                if (receipt.FoeSpawn is { } spawn)
-                {
-                    if (operation.Kind != DaggerfallQuestTaskOperationKind.CreateFoe || spawn.Attempts < 0
-                        || spawn.LastAttemptSeconds is null && (spawn.Attempts != 0 || spawn.CompletedGroups != 0 || spawn.PendingRemaining != 0)
-                        || spawn.CompletedGroups < 0 || spawn.PendingRemaining < 0 || (spawn.PendingRemaining == 0) != (spawn.PendingProfile is null)
-                        || operation.FoeSpawn!.MaximumGroups is { } maximum && spawn.CompletedGroups > maximum
-                        || spawn.PendingRemaining > FoeResource(instance, operation).SelectedFoe!.Count)
-                        throw new ArgumentException("Quest foe spawn schedule does not match its source or pending group.");
-                    spawn.PendingProfile?.Validate();
-                }
-                if (receipt.NpcAvailability is { } availability && (operation.Kind != DaggerfallQuestTaskOperationKind.WhenNpcAvailable
-                    || availability.ActorId <= 0 || _placementNpcs is not null && !_placementNpcs.IsStatic(availability.ActorId)))
-                    throw new ArgumentException("Quest NPC availability requires its actual static NPC interaction.");
-                if (receipt.Location is { } location)
-                {
-                    if (operation.Kind is not (DaggerfallQuestTaskOperationKind.WhenPcEnters or DaggerfallQuestTaskOperationKind.WhenPcExits))
-                        throw new ArgumentException("Quest location state belongs only to an exterior transition trigger.");
-                    location.Validate();
-                }
-                if (operation.Kind == DaggerfallQuestTaskOperationKind.PickOneOf)
-                {
-                    if (receipt.ChildInstanceId is not null || receipt.PickedTarget is not null && !operation.Targets.Contains(receipt.PickedTarget, StringComparer.Ordinal))
-                        throw new ArgumentException($"Quest instance '{instance.InstanceId}' has an invalid pick-one-of receipt at line {operation.SourceLine}.");
-                    continue;
-                }
-                if (operation.Kind == DaggerfallQuestTaskOperationKind.RunQuest)
-                {
-                    if (receipt.PickedTarget is not null) throw new ArgumentException($"Quest instance '{instance.InstanceId}' has an invalid child receipt at line {operation.SourceLine}.");
-                    if (receipt.ChildInstanceId is { } childId)
-                    {
-                        string expectedChildId = $"{instance.InstanceId}:run:{task.Symbol}:{operationIndex}";
-                        if (!string.Equals(childId, expectedChildId, StringComparison.Ordinal))
-                            throw new ArgumentException($"Quest instance '{instance.InstanceId}' has an invalid child receipt at line {operation.SourceLine}.");
-                        if (!TryResolveSource(operation.Targets[0], out string? source)
-                            || !(_instances.TryGetValue(childId, out DaggerfallQuestRuntimeInstance? child) && child.ParentInstanceId == instance.InstanceId && child.SourceFile == source
-                                || _pendingStarts.TryGetValue(childId, out DaggerfallQuestStartSave? pending) && pending.ParentInstanceId == instance.InstanceId && pending.SourceFile == source
-                                || state.OperationCompleted[operationIndex]))
-                            throw new ArgumentException($"Quest instance '{instance.InstanceId}' has an invalid child receipt at line {operation.SourceLine}.");
-                    }
-                    continue;
-                }
-                if (receipt.PickedTarget is not null || receipt.ChildInstanceId is not null)
-                    throw new ArgumentException($"Quest instance '{instance.InstanceId}' has state for a non-persistent operation at line {operation.SourceLine}.");
-            }
-        }
+        DaggerfallQuestTaskOperation op = ResolvePromptOperation(doc, prompt.TaskSymbol, prompt.OperationIndex);
+        int expected = Messages.ResolvePromptMessage(instance, op);
+        if (prompt.MessageId != expected)
+            throw new ArgumentException($"Saved quest prompt message {prompt.MessageId} does not match source prompt {expected}.");
+        DaggerfallQuestPromptOption[] expectedOptions = PromptChoices(op);
+        if (!prompt.Options.SequenceEqual(expectedOptions))
+            throw new ArgumentException("Saved quest prompt choices do not match its source prompt.");
     }
 
-    private DaggerfallQuestRuntime Runtime => _runtime ?? throw new InvalidOperationException("Daggerfall quest runtime has not been bound to this session.");
+    private void ValidatePromptChoice(DaggerfallQuestRuntimeInstance instance, DaggerfallWorldsQuestDocument doc, DaggerfallQuestChoiceSave choice)
+    {
+        DaggerfallQuestTaskOperation op = ResolvePromptOperation(doc, choice.TaskSymbol, choice.OperationIndex);
+        int expected = Messages.ResolvePromptMessage(instance, op);
+        if (choice.MessageId != expected)
+            throw new ArgumentException($"Saved quest choice message {choice.MessageId} does not match source prompt {expected}.");
+        if (!PromptChoices(op).Any(o => o.Id == choice.ChoiceId && o.Target == choice.Target))
+            throw new ArgumentException("Saved quest choice does not match its source prompt options.");
+    }
 
+    private void ValidatePromptAndChoice(DaggerfallQuestRuntimeInstance instance, DaggerfallWorldsQuestDocument doc, DaggerfallQuestPromptSave prompt, DaggerfallQuestChoiceSave choice)
+    {
+        ValidatePendingPrompt(instance, doc, prompt);
+        if (!prompt.Options.Any(option => option.Id == choice.ChoiceId && option.Target == choice.Target))
+            throw new ArgumentException("Quest prompt choice target does not match its pending operation.");
+    }
+
+    private static DaggerfallQuestTaskOperation ResolvePromptOperation(DaggerfallWorldsQuestDocument doc, string stepName, int operationIndex)
+    {
+        WorldsQuestWaitSpec? wait = doc.Waits.FirstOrDefault(w => w.Name == stepName);
+        if (wait?.Actions is { } actions && operationIndex >= 0 && operationIndex < actions.Count && actions[operationIndex].Kind == "prompt")
+            return DaggerfallWorldsQuestOps.FromAction(actions[operationIndex], operationIndex);
+        throw new ArgumentException($"Quest '{doc.Name}' has no prompt action at '{stepName}' index {operationIndex}.");
+    }
+
+    private void ValidateOperationReceipts(DaggerfallQuestRuntimeInstance instance, DaggerfallWorldsQuestDocument doc)
+    {
+        foreach ((string key, DaggerfallQuestTaskOperationState receipt) in instance.Receipts)
+        {
+            if (receipt.ObservedCastSequence is <= 0)
+                throw new ArgumentException($"Quest receipt '{key}' has invalid observed cast sequence.");
+            if (receipt.Sound is { } sound && (sound.Played < 0 || sound.LastPlayedSecond < 0))
+                throw new ArgumentException($"Quest receipt '{key}' has invalid sound state.");
+            if (receipt.ItemTransfer is { } transfer)
+            {
+                var recipient = instance.Resources.SingleOrDefault(resource => resource.Symbol == transfer.Recipient);
+                if (recipient is null || transfer.Recipients is null || transfer.Recipients.Distinct().Count() != transfer.Recipients.Length
+                    || transfer.Recipients.Any(id => !recipient.Binding.ActorIds.Contains(id)) || (recipient.SelectedFoe is not null) != (transfer.Prototype is not null))
+                    throw new ArgumentException("Quest item transfer requires its selected actor recipient and admitted copies.");
+                if (transfer.Prototype is { } prototype)
+                {
+                    prototype.Metadata.Validate();
+                    _definitions.RequireItem(new(prototype.Item.Value));
+                    var item = instance.Resources.SingleOrDefault(resource => resource.Symbol == transfer.Item)?.SelectedItem;
+                    bool linked = prototype.Metadata.QuestId == instance.InstanceId && prototype.Metadata.QuestItemSymbol == transfer.Item;
+                    bool permanent = prototype.Metadata.QuestId is null && prototype.Metadata.QuestItemSymbol is null && item?.Metadata.QuestId is null;
+                    if (prototype.Quantity == 0 || item is null || prototype.Item != item.Item || !linked && !permanent)
+                        throw new ArgumentException("Queued quest foe item has invalid content or provenance.");
+                }
+            }
+            if (receipt.Reward is { } reward && (!double.IsFinite(reward.DelaySeconds) || reward.DelaySeconds < 0 || reward.GroundContainer <= 0 || reward.DeliveryId == 0
+                || reward.DeliveryId is not null && reward.GroundContainer is null && !reward.LootOpened))
+                throw new ArgumentException("Quest reward state has an invalid delay or pending loot notification.");
+            if (receipt.GuardSpawn is { } guardSpawn)
+            {
+                guardSpawn.Validate();
+                if (!_definitions.Locations.Records.Any(value => value.Id == guardSpawn.Location)
+                    || _placementNpcs is not null && guardSpawn.CandidateNpcs.Any(id => !_placementNpcs.All.Any(npc => npc.DurableId == id)))
+                    throw new ArgumentException("Quest guard request names an unavailable location or NPC candidate.");
+            }
+            if (receipt.FoeSpawn is { } spawn)
+            {
+                if (spawn.Attempts < 0
+                    || spawn.LastAttemptSeconds is null && (spawn.Attempts != 0 || spawn.CompletedGroups != 0 || spawn.PendingRemaining != 0)
+                    || spawn.CompletedGroups < 0 || spawn.PendingRemaining < 0 || (spawn.PendingRemaining == 0) != (spawn.PendingProfile is null))
+                    throw new ArgumentException("Quest foe spawn schedule does not match its source or pending group.");
+                spawn.PendingProfile?.Validate();
+            }
+            if (receipt.NpcAvailability is { } availability && (availability.ActorId <= 0 || _placementNpcs is not null && !_placementNpcs.IsStatic(availability.ActorId)))
+                throw new ArgumentException("Quest NPC availability requires its actual static NPC interaction.");
+            receipt.Location?.Validate();
+        }
+    }
 }

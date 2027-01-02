@@ -1,65 +1,322 @@
 {
+  "format": "worlds-quest.v1",
   "name": "L0B00Y01",
   "displayName": "No Escape",
   "sourceFile": "L0B00Y01.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "snitch",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_snitch_",
+      "target": "temple",
+      "parameters": [
+        "factiontype",
+        "local"
+      ],
+      "person": {
+        "factionType": "Temple",
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "target",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_target_",
+      "target": "assassin",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "queston",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027No Escape\u0027 (queston) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "reward",
+        "s.02",
+        "s.03"
+      ],
+      "starts": [
+        "queston"
+      ],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "location",
+            "mondung"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "target",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "reward",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.02"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "nothing"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "target",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1013
+        }
+      ],
+      "needs": "killed-foe(target)"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "snitch"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "location",
+            "mondung"
+          ]
+        },
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1012,
+          "step": 1
+        },
+        {
+          "kind": "say",
+          "messageId": 1011
+        }
+      ],
+      "needs": "clicked-npc(snitch)"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.02"
+        }
+      ]
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                       As you know, %pct, there",
-        "<ce>                     is no room for failure in the",
-        "<ce>                    Dark Brotherhood. Brothers who",
-        "<ce>                     fail us are targeted for an",
-        "<ce>                     accounting. You will find and",
-        "<ce>                        correct one such errant",
-        "<ce>                            former member.",
-        "                                     <--->",
-        "<ce>                    It is a solemn duty, and not an",
-        "<ce>                     entirely disagreeable one, to",
-        "<ce>                   account agents of the Brotherhood",
-        "<ce>                       who have failed us in an",
-        "<ce>                     assignment. You are, I trust,",
-        "<ce>                        free to take on such an",
-        "<ce>                              assignment?"
+        "\u003Cce\u003E                       As you know, %pct, there",
+        "\u003Cce\u003E                     is no room for failure in the",
+        "\u003Cce\u003E                    Dark Brotherhood. Brothers who",
+        "\u003Cce\u003E                     fail us are targeted for an",
+        "\u003Cce\u003E                     accounting. You will find and",
+        "\u003Cce\u003E                        correct one such errant",
+        "\u003Cce\u003E                            former member.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                    It is a solemn duty, and not an",
+        "\u003Cce\u003E                     entirely disagreeable one, to",
+        "\u003Cce\u003E                   account agents of the Brotherhood",
+        "\u003Cce\u003E                       who have failed us in an",
+        "\u003Cce\u003E                     assignment. You are, I trust,",
+        "\u003Cce\u003E                        free to take on such an",
+        "\u003Cce\u003E                              assignment?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                       Did I hear you correctly?",
-        "<ce>                          %pct, I am grieved",
-        "<ce>                      by your lack of cooperation",
-        "<ce>                          with your brothers."
+        "\u003Cce\u003E                       Did I hear you correctly?",
+        "\u003Cce\u003E                          %pct, I am grieved",
+        "\u003Cce\u003E                      by your lack of cooperation",
+        "\u003Cce\u003E                          with your brothers."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                           Very good, %pct.",
-        "<ce>                       =target_, having learned",
-        "<ce>                  something during %g3 tenure in the",
-        "<ce>                Brotherhood, has wisely hidden %g2self,",
-        "<ce>                  but we have a contact in __snitch_,",
-        "<ce>                 a miserable =snitch_ named _snitch_.",
-        "<ce>                    Talk to %g2 and get =target_'s",
-        "<ce>               location. I will expect the accounting to",
-        "<ce>                  be accomplished, and you to be back",
-        "<ce>                        here in =queston_ days."
+        "\u003Cce\u003E                           Very good, %pct.",
+        "\u003Cce\u003E                       =target_, having learned",
+        "\u003Cce\u003E                  something during %g3 tenure in the",
+        "\u003Cce\u003E                Brotherhood, has wisely hidden %g2self,",
+        "\u003Cce\u003E                  but we have a contact in __snitch_,",
+        "\u003Cce\u003E                 a miserable =snitch_ named _snitch_.",
+        "\u003Cce\u003E                    Talk to %g2 and get =target_\u0027s",
+        "\u003Cce\u003E               location. I will expect the accounting to",
+        "\u003Cce\u003E                  be accomplished, and you to be back",
+        "\u003Cce\u003E                        here in =queston_ days."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                           Well done, %pct.",
-        "<ce>                    A good lesson for all who might",
-        "<ce>                         fail the Brotherhood."
+        "\u003Cce\u003E                           Well done, %pct.",
+        "\u003Cce\u003E                    A good lesson for all who might",
+        "\u003Cce\u003E                         fail the Brotherhood."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "=target_ is at large somewhere in %reg, shaking like a willow, I wager.",
-        "<--->",
+        "\u003C---\u003E",
         "=target_ was a pretty decent assassin. Not good enough, it seems."
       ]
     },
@@ -67,7 +324,7 @@
       "id": 1006,
       "lines": [
         "Apparently you can beat the Brotherhood. Witness =target_, for example.",
-        "<--->",
+        "\u003C---\u003E",
         "=target_ is really thumbing %g3 nose at the Dark Brotherhood."
       ]
     },
@@ -75,7 +332,7 @@
       "id": 1007,
       "lines": [
         "=target_, they say %g failed the Brotherhood once. And that was %g3 reward.",
-        "<--->",
+        "\u003C---\u003E",
         "The Dark Brotherhood tolerates no failure. Look what happened to poor =target_."
       ]
     },
@@ -88,10 +345,10 @@
     {
       "id": 1009,
       "lines": [
-        "<ce>                 Let me understand this. I sent you to",
-        "<ce>                     account a _target_ who failed",
-        "<ce>                the Brotherhood and ... you failed. And",
-        "<ce>                 now, you want to chat. Unbelievable."
+        "\u003Cce\u003E                 Let me understand this. I sent you to",
+        "\u003Cce\u003E                     account a _target_ who failed",
+        "\u003Cce\u003E                the Brotherhood and ... you failed. And",
+        "\u003Cce\u003E                 now, you want to chat. Unbelievable."
       ]
     },
     {
@@ -109,13 +366,13 @@
     {
       "id": 1011,
       "lines": [
-        "<ce>                          %pcn? I'm _snitch_.",
-        "<ce>                 The fish you're after has slipped the",
-        "<ce>                 hook and is living a fancy life down",
-        "<ce>                         in ___mondung_. Just",
-        "<ce>                         watch yourself, %ra.",
-        "<ce>                      =target_ knows how to fight",
-        "<ce>                           and %g's scared."
+        "\u003Cce\u003E                          %pcn? I\u0027m _snitch_.",
+        "\u003Cce\u003E                 The fish you\u0027re after has slipped the",
+        "\u003Cce\u003E                 hook and is living a fancy life down",
+        "\u003Cce\u003E                         in ___mondung_. Just",
+        "\u003Cce\u003E                         watch yourself, %ra.",
+        "\u003Cce\u003E                      =target_ knows how to fight",
+        "\u003Cce\u003E                           and %g\u0027s scared."
       ]
     },
     {
@@ -129,111 +386,8 @@
     {
       "id": 1013,
       "lines": [
-        "<ce>                       You have slain =target_.",
-        "<ce>                   The Brotherhood will be pleased."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "person",
-      "firstLine": 125,
-      "lines": [
-        "Person _qgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 126,
-      "lines": [
-        "Person _snitch_ factiontype Temple local"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 128,
-      "lines": [
-        "Place _mondung_ remote dungeon"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 130,
-      "lines": [
-        "Clock _queston_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 132,
-      "lines": [
-        "Foe _target_ is Assassin"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 135,
-      "lines": [
-        "dialog link for location _mondung_ ",
-        "start timer _queston_ ",
-        "log 1010 step 0 ",
-        "place foe _target_ at _mondung_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 140,
-      "lines": [
-        "_queston_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 143,
-      "lines": [
-        "_reward_ task:",
-        "when _qgclicked_ and _S.02_ ",
-        "give pc nothing ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 148,
-      "lines": [
-        "_S.02_ task:",
-        "killed 1 _target_ ",
-        "say 1013 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 152,
-      "lines": [
-        "_S.03_ task:",
-        "clicked npc _snitch_ ",
-        "add dialog for location _mondung_ ",
-        "reveal _mondung_ ",
-        "log 1012 step 1 ",
-        "say 1011 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 159,
-      "lines": [
-        "_qgclicked_ task:",
-        "clicked npc _qgiver_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 162,
-      "lines": [
-        "_S.05_ task:",
-        "when _qgclicked_ and not _S.02_ ",
-        "clear _qgclicked_ _S.05_ "
+        "\u003Cce\u003E                       You have slain =target_.",
+        "\u003Cce\u003E                   The Brotherhood will be pleased."
       ]
     }
   ]

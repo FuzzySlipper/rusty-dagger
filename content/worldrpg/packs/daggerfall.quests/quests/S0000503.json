@@ -1,7 +1,1492 @@
 {
+  "format": "worlds-quest.v1",
   "name": "S0000503",
   "displayName": "Former Student Part III",
   "sourceFile": "S0000503.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "letter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter_",
+      "target": "letter",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "item",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_item_",
+      "target": "magic_item",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "map",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_map_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1030"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1030"
+      }
+    },
+    {
+      "name": "i.03",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_I.03_",
+      "target": "magic_item",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "i.04",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_I.04_",
+      "target": "magic_item",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "i.05",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_I.05_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "key",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_key_",
+      "target": "item",
+      "parameters": [
+        "class",
+        "10",
+        "subclass",
+        "11"
+      ],
+      "item": {
+        "artifact": false,
+        "class": 10,
+        "subclass": 11
+      }
+    },
+    {
+      "name": "rebel",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_rebel_",
+      "target": "baltham_greyman",
+      "parameters": [
+        "face",
+        "1",
+        "named"
+      ],
+      "person": {
+        "named": "Baltham_Greyman",
+        "face": 1,
+        "atHome": false
+      }
+    },
+    {
+      "name": "dummy",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_dummy_",
+      "target": "spellcaster",
+      "parameters": [
+        "face",
+        "249",
+        "group",
+        "remote"
+      ],
+      "person": {
+        "group": "Spellcaster",
+        "face": 249,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "tavern",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_tavern_",
+      "target": "tavern",
+      "placeScope": "remote",
+      "sites": [
+        "tavern"
+      ]
+    },
+    {
+      "name": "magesguild",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_magesguild_",
+      "target": "magery",
+      "placeScope": "remote",
+      "sites": [
+        "magery"
+      ]
+    },
+    {
+      "name": "itemdung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_itemdung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "keydung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_keydung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "l.05",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_L.05_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "guards",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_guards_",
+      "target": "mage",
+      "parameters": [
+        "is",
+        "3"
+      ],
+      "foe": {
+        "count": 3
+      }
+    },
+    {
+      "name": "guardian",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_guardian_",
+      "target": "battle_mage",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.03",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.03_",
+      "target": "mage",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "s.00",
+      "counts": "hours",
+      "minimumSeconds": 86400,
+      "maximumSeconds": 86400,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027s.00\u0027 for \u0027Former Student Part III\u0027 is due.",
+      "opens": [
+        "s.01"
+      ],
+      "starts": [
+        "s.02"
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "map",
+            "magesguild"
+          ]
+        },
+        {
+          "kind": "give-pc",
+          "targets": [
+            "letter"
+          ],
+          "messageId": 1070,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "name": "s.02",
+      "counts": "hours",
+      "minimumSeconds": 2592000,
+      "maximumSeconds": 2592000,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 1,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027s.02\u0027 for \u0027Former Student Part III\u0027 is due.",
+      "actions": [
+        {
+          "kind": "notify-step-came"
+        }
+      ]
+    },
+    {
+      "name": "s.10",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027s.10\u0027 for \u0027Former Student Part III\u0027 is due.",
+      "actions": [
+        {
+          "kind": "notify-step-came"
+        }
+      ]
+    },
+    {
+      "name": "s.11",
+      "counts": "hours",
+      "minimumSeconds": 60,
+      "maximumSeconds": 60,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027s.11\u0027 for \u0027Former Student Part III\u0027 is due.",
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1044
+        },
+        {
+          "kind": "foe-restraint",
+          "targets": [
+            "guards"
+          ],
+          "step": 1
+        }
+      ]
+    },
+    {
+      "name": "keytime",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 5,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027keytime\u0027 for \u0027Former Student Part III\u0027 is due.",
+      "starts": [
+        "s.21"
+      ],
+      "actions": [
+        {
+          "kind": "place-npc",
+          "targets": [
+            "rebel",
+            "tavern"
+          ]
+        },
+        {
+          "kind": "restore-npc",
+          "targets": [
+            "rebel"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "s.21",
+      "counts": "hours",
+      "minimumSeconds": 600000,
+      "maximumSeconds": 600000,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 1,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027s.21\u0027 for \u0027Former Student Part III\u0027 is due.",
+      "actions": [
+        {
+          "kind": "notify-step-came"
+        }
+      ]
+    },
+    {
+      "name": "s.31",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027s.31\u0027 for \u0027Former Student Part III\u0027 is due.",
+      "actions": [
+        {
+          "kind": "notify-step-came"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.04",
+        "s.16",
+        "readmap",
+        "s.03",
+        "s.05",
+        "s.06",
+        "s.12",
+        "house1",
+        "s.19",
+        "s.22",
+        "s.24",
+        "hitguardian",
+        "s.27",
+        "s.30",
+        "s.32",
+        "s.33",
+        "s.34",
+        "s.35"
+      ],
+      "starts": [
+        "s.00"
+      ],
+      "actions": [
+        {
+          "kind": "give-item",
+          "targets": [
+            "i.05",
+            "guardian"
+          ]
+        },
+        {
+          "kind": "give-item",
+          "targets": [
+            "i.04",
+            "guardian"
+          ]
+        },
+        {
+          "kind": "give-item",
+          "targets": [
+            "i.03",
+            "guardian"
+          ]
+        },
+        {
+          "kind": "give-item",
+          "targets": [
+            "item",
+            "guardian"
+          ]
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "guardian",
+            "itemdung"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "inventory-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "have-item",
+          "symbol": "letter"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "take-item",
+          "targets": [
+            "letter"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1020,
+          "step": 0
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "rebel",
+            "tavern"
+          ]
+        },
+        {
+          "kind": "restore-npc",
+          "targets": [
+            "rebel"
+          ]
+        }
+      ],
+      "needs": "have-item(letter)"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "rebel"
+        }
+      ],
+      "opens": [
+        "s.18"
+      ],
+      "needs": "clicked-npc(rebel)"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "magesguild"
+        }
+      ],
+      "needs": "pc-at(magesguild)"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "item"
+        }
+      ],
+      "needs": "clicked-item(item)"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.21"
+            },
+            {
+              "op": "and-not",
+              "step": "s.19"
+            }
+          ]
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.02"
+            },
+            {
+              "op": "and-not",
+              "step": "s.08"
+            }
+          ]
+        }
+      ],
+      "needs": "step-logic and step-logic"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.18",
+          "factValue": "s.08"
+        }
+      ],
+      "starts": [
+        "s.10"
+      ],
+      "stops": [
+        "s.02"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1021,
+          "step": 1
+        },
+        {
+          "kind": "say",
+          "messageId": 1042
+        },
+        {
+          "kind": "add-face",
+          "targets": [
+            "rebel",
+            "person"
+          ]
+        },
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "rebel"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "target",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.18",
+          "factValue": "target"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1041
+        },
+        {
+          "kind": "remove-journal",
+          "step": 0
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.12",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.32"
+            },
+            {
+              "op": "and-not",
+              "step": "s.04"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "spouse",
+        "s.14"
+      ],
+      "starts": [
+        "keytime"
+      ],
+      "stops": [
+        "s.10"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "spouse",
+            "s.14"
+          ],
+          "messageId": 1045
+        },
+        {
+          "kind": "drop-face",
+          "targets": [
+            "rebel",
+            "person"
+          ]
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "dummy"
+          ],
+          "step": -15
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "spouse",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.12",
+          "factValue": "spouse"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "key",
+            "keydung"
+          ]
+        },
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "keydung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1023,
+          "step": 2
+        },
+        {
+          "kind": "say",
+          "messageId": 1046
+        },
+        {
+          "kind": "restore-npc",
+          "targets": [
+            "rebel"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.14",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.12",
+          "factValue": "s.14"
+        }
+      ],
+      "closes": [
+        "s.03"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1022,
+          "step": 2
+        },
+        {
+          "kind": "say",
+          "messageId": 1047
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "house1",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "key"
+        }
+      ],
+      "closes": [
+        "s.03"
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1050
+        }
+      ],
+      "needs": "clicked-item(key)"
+    },
+    {
+      "name": "s.16",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "itemdung"
+        }
+      ],
+      "opens": [
+        "s.25"
+      ],
+      "needs": "pc-at(itemdung)"
+    },
+    {
+      "name": "s.18",
+      "atFirst": false,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.08",
+        "target"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "s.08",
+            "target"
+          ],
+          "messageId": 1040
+        }
+      ],
+      "needs": "Step \u0027s.18\u0027"
+    },
+    {
+      "name": "s.19",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.03"
+            },
+            {
+              "op": "and",
+              "step": "house1"
+            },
+            {
+              "op": "and",
+              "step": "spouse"
+            }
+          ]
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.14"
+            },
+            {
+              "op": "and",
+              "step": "s.03"
+            }
+          ]
+        }
+      ],
+      "starts": [
+        "s.31"
+      ],
+      "stops": [
+        "keytime"
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1051
+        },
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "rebel"
+          ]
+        },
+        {
+          "kind": "add-face",
+          "targets": [
+            "rebel",
+            "person"
+          ]
+        }
+      ],
+      "needs": "step-logic and step-logic"
+    },
+    {
+      "name": "s.22",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.31"
+            },
+            {
+              "op": "and-not",
+              "step": "s.30"
+            }
+          ]
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.10"
+            },
+            {
+              "op": "and-not",
+              "step": "s.12"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1071
+        }
+      ],
+      "needs": "step-logic and step-logic"
+    },
+    {
+      "name": "readmap",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "map"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "itemdung"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "item-used(map)"
+    },
+    {
+      "name": "s.24",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.16"
+            },
+            {
+              "op": "and-not",
+              "step": "s.25"
+            }
+          ]
+        }
+      ],
+      "closes": [
+        "s.24"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "l.05"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "say",
+          "messageId": 1052
+        },
+        {
+          "kind": "teleport-place",
+          "targets": [
+            "l.05"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.25",
+      "atFirst": false,
+      "on": [
+        "inventory-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "have-item",
+          "symbol": "key"
+        }
+      ],
+      "needs": "have-item(key)"
+    },
+    {
+      "name": "hitguardian",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "guardian"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1053
+        }
+      ],
+      "needs": "injured-foe(guardian)"
+    },
+    {
+      "name": "s.27",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "guardian",
+          "count": 1
+        }
+      ],
+      "needs": "killed-foe(guardian)"
+    },
+    {
+      "name": "s.28",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.30",
+          "factValue": "s.28"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "take-item",
+          "targets": [
+            "item"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1055
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.29",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.30",
+          "factValue": "s.29"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.03"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 0,
+            "maximumGroups": 1,
+            "chance": 100,
+            "send": false
+          }
+        },
+        {
+          "kind": "say",
+          "messageId": 1056
+        },
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "item"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.30",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.05"
+            },
+            {
+              "op": "and-not",
+              "step": "s.16"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "s.28",
+        "s.29"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "s.28",
+            "s.29"
+          ],
+          "messageId": 1054
+        },
+        {
+          "kind": "drop-face",
+          "targets": [
+            "rebel",
+            "person"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.32",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "map"
+        }
+      ],
+      "starts": [
+        "s.11"
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "guards"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 0,
+            "maximumGroups": 1,
+            "chance": 100,
+            "send": false
+          }
+        },
+        {
+          "kind": "say",
+          "messageId": 1043
+        }
+      ],
+      "needs": "clicked-item(map)"
+    },
+    {
+      "name": "s.33",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.06"
+            },
+            {
+              "op": "or",
+              "step": "s.22"
+            },
+            {
+              "op": "or",
+              "step": "s.31"
+            },
+            {
+              "op": "or",
+              "step": "s.28"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "i.05"
+          ]
+        },
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "i.04"
+          ]
+        },
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "i.03"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.34",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.19"
+            },
+            {
+              "op": "and",
+              "step": "s.14"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "key"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.35",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "f.03",
+          "count": 1
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "i.05"
+          ]
+        },
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "i.04"
+          ]
+        },
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "i.03"
+          ]
+        }
+      ],
+      "needs": "killed-foe(f.03)"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1020,
@@ -17,7 +1502,7 @@
       "lines": [
         "%qdt:",
         " I have agreed to help _rebel_",
-        " \"liberate\" a map to ___itemdung_",
+        " \u0022liberate\u0022 a map to ___itemdung_",
         " from the Mages Guild of __magesguild_."
       ]
     },
@@ -46,686 +1531,161 @@
     {
       "id": 1030,
       "lines": [
-        "<ce>                    A tattered map to ___itemdung_."
+        "\u003Cce\u003E                    A tattered map to ___itemdung_."
       ]
     },
     {
       "id": 1040,
       "lines": [
-        "<ce>               It was good of you to come.  I have a new",
-        "<ce>             project that I think you might be interested",
-        "<ce>               in.  It will involve a little raid on our",
-        "<ce>                 friends at the Mages Guild, however.",
-        "<ce>                           What do you say?"
+        "\u003Cce\u003E               It was good of you to come.  I have a new",
+        "\u003Cce\u003E             project that I think you might be interested",
+        "\u003Cce\u003E               in.  It will involve a little raid on our",
+        "\u003Cce\u003E                 friends at the Mages Guild, however.",
+        "\u003Cce\u003E                           What do you say?"
       ]
     },
     {
       "id": 1041,
       "lines": [
-        "<ce>                Have it your way.  I thought you and I",
-        "<ce>                       were friends, that's all."
+        "\u003Cce\u003E                Have it your way.  I thought you and I",
+        "\u003Cce\u003E                       were friends, that\u0027s all."
       ]
     },
     {
       "id": 1042,
       "lines": [
-        "<ce>             I knew you couldn't resist!  Here's the plan.",
-        "<ce>             For some time now, I have been searching for",
-        "<ce>                the location of ___itemdung_, reputedly",
-        "<ce>           the resting place of a hoard of magical objects,",
-        "<ce>              including one _item_ that I need for my own",
-        "<ce>              purposes -- another story for another time.",
-        "<ce>             The issue at hand is that I have learned that",
-        "<ce>               the Mages Guild of __magesguild_ has come",
-        "<ce>               into possession of a map to ___itemdung_.",
-        "<ce>           I still have a few friends in the Guild, despite",
-        "<ce>             the official ban against me... The Guild has",
-        "<ce>             no idea what they have, so it is up to us to",
-        "<ce>              liberate the map so that it can be used to",
-        "<ce>                          its full potential."
+        "\u003Cce\u003E             I knew you couldn\u0027t resist!  Here\u0027s the plan.",
+        "\u003Cce\u003E             For some time now, I have been searching for",
+        "\u003Cce\u003E                the location of ___itemdung_, reputedly",
+        "\u003Cce\u003E           the resting place of a hoard of magical objects,",
+        "\u003Cce\u003E              including one _item_ that I need for my own",
+        "\u003Cce\u003E              purposes -- another story for another time.",
+        "\u003Cce\u003E             The issue at hand is that I have learned that",
+        "\u003Cce\u003E               the Mages Guild of __magesguild_ has come",
+        "\u003Cce\u003E               into possession of a map to ___itemdung_.",
+        "\u003Cce\u003E           I still have a few friends in the Guild, despite",
+        "\u003Cce\u003E             the official ban against me... The Guild has",
+        "\u003Cce\u003E             no idea what they have, so it is up to us to",
+        "\u003Cce\u003E              liberate the map so that it can be used to",
+        "\u003Cce\u003E                          its full potential."
       ]
     },
     {
       "id": 1043,
       "lines": [
-        "<ce>                         Yes, this is the map!"
+        "\u003Cce\u003E                         Yes, this is the map!"
       ]
     },
     {
       "id": 1044,
       "lines": [
-        "<ce>                       _rebel_ raises his staff.",
-        "<ce>           \"Ladies, gentlemen, we really must be going now.\"",
-        "<ce>               A sphere of light bursts from the staff,",
-        "<ce>                     blinding you for an instant."
+        "\u003Cce\u003E                       _rebel_ raises his staff.",
+        "\u003Cce\u003E           \u0022Ladies, gentlemen, we really must be going now.\u0022",
+        "\u003Cce\u003E               A sphere of light bursts from the staff,",
+        "\u003Cce\u003E                     blinding you for an instant."
       ]
     },
     {
       "id": 1045,
       "lines": [
-        "<ce>           I think it would be best to separate for the time",
-        "<ce>           being, to let this hornet's nest calm down a bit.",
-        "<ce>           I have one more matter to attend to before we can",
-        "<ce>                   enter ___itemdung_ ... unless you",
-        "<ce>                    would like to handle it for me?"
+        "\u003Cce\u003E           I think it would be best to separate for the time",
+        "\u003Cce\u003E           being, to let this hornet\u0027s nest calm down a bit.",
+        "\u003Cce\u003E           I have one more matter to attend to before we can",
+        "\u003Cce\u003E                   enter ___itemdung_ ... unless you",
+        "\u003Cce\u003E                    would like to handle it for me?"
       ]
     },
     {
       "id": 1046,
       "lines": [
-        "<ce>          Very well.  ___itemdung_ cannot be entered without",
-        "<ce>          the key, a _key_ which I have learned is somewhere",
-        "<ce>           in ___keydung_.  Once you get the _key_, meet me",
-        "<ce>           in _tavern_ in __tavern_, say, in =keytime_ days."
+        "\u003Cce\u003E          Very well.  ___itemdung_ cannot be entered without",
+        "\u003Cce\u003E          the key, a _key_ which I have learned is somewhere",
+        "\u003Cce\u003E           in ___keydung_.  Once you get the _key_, meet me",
+        "\u003Cce\u003E           in _tavern_ in __tavern_, say, in =keytime_ days."
       ]
     },
     {
       "id": 1047,
       "lines": [
-        "<ce>            No matter.  I will need, say, =keytime_ days to",
-        "<ce>             take care of this business.  I will meet you",
-        "<ce>                    back in __tavern_, at _tavern_,",
-        "<ce>                    when I have acquired the key to",
-        "<ce>                       ___itemdung_.  Good luck!"
+        "\u003Cce\u003E            No matter.  I will need, say, =keytime_ days to",
+        "\u003Cce\u003E             take care of this business.  I will meet you",
+        "\u003Cce\u003E                    back in __tavern_, at _tavern_,",
+        "\u003Cce\u003E                    when I have acquired the key to",
+        "\u003Cce\u003E                       ___itemdung_.  Good luck!"
       ]
     },
     {
       "id": 1050,
       "lines": [
-        "<ce>           This must be the _key_, the key to ___itemdung_."
+        "\u003Cce\u003E           This must be the _key_, the key to ___itemdung_."
       ]
     },
     {
       "id": 1051,
       "lines": [
-        "<ce>          With this _key_ in our possession, we are ready to",
-        "<ce>               brave ___itemdung_.  Lead on, my friend!"
+        "\u003Cce\u003E          With this _key_ in our possession, we are ready to",
+        "\u003Cce\u003E               brave ___itemdung_.  Lead on, my friend!"
       ]
     },
     {
       "id": 1052,
       "lines": [
-        "<ce>                         A hollow voice booms,",
-        "<ce>                   \"Intruders are not welcome here!\""
+        "\u003Cce\u003E                         A hollow voice booms,",
+        "\u003Cce\u003E                   \u0022Intruders are not welcome here!\u0022"
       ]
     },
     {
       "id": 1053,
       "lines": [
-        "<ce>              You are too late, _rebel_!  It was a simple",
-        "<ce>              matter to follow you to ___itemdung_, once",
-        "<ce>              you had found the _key_ for me.  The _item_",
-        "<ce>                     is now mine, and mine alone!"
+        "\u003Cce\u003E              You are too late, _rebel_!  It was a simple",
+        "\u003Cce\u003E              matter to follow you to ___itemdung_, once",
+        "\u003Cce\u003E              you had found the _key_ for me.  The _item_",
+        "\u003Cce\u003E                     is now mine, and mine alone!"
       ]
     },
     {
       "id": 1054,
       "lines": [
-        "<ce>             \"Well, friend %pcf, an enjoyable little jaunt,",
-        "<ce>             eh?  I'll take the _item_ and be on my way.\"",
-        "<ce>                                    ",
-        "<ce>                  Do you give the _item_ to _rebel_?"
+        "\u003Cce\u003E             \u0022Well, friend %pcf, an enjoyable little jaunt,",
+        "\u003Cce\u003E             eh?  I\u0027ll take the _item_ and be on my way.\u0022",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                  Do you give the _item_ to _rebel_?"
       ]
     },
     {
       "id": 1055,
       "lines": [
-        "<ce>                           Until next time!"
+        "\u003Cce\u003E                           Until next time!"
       ]
     },
     {
       "id": 1056,
       "lines": [
-        "<ce>                     So, your true colors at last.",
-        "<ce>                   I only asked for one small thing,",
-        "<ce>                       yet your greed apparently",
-        "<ce>                           knows no bounds."
+        "\u003Cce\u003E                     So, your true colors at last.",
+        "\u003Cce\u003E                   I only asked for one small thing,",
+        "\u003Cce\u003E                       yet your greed apparently",
+        "\u003Cce\u003E                           knows no bounds."
       ]
     },
     {
       "id": 1070,
       "lines": [
-        "<ce>                   A shadow flits overhead.  A raven",
-        "<ce>                  circles, cawing out harshly before",
-        "<ce>                      disappearing into the west:",
-        "<ce>                                    ",
-        "<ce>                          \"No time!  No time!",
-        "<ce>                               _tavern_,",
-        "<ce>                               __tavern_",
-        "<ce>                             ____tavern_!\""
+        "\u003Cce\u003E                   A shadow flits overhead.  A raven",
+        "\u003Cce\u003E                  circles, cawing out harshly before",
+        "\u003Cce\u003E                      disappearing into the west:",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                          \u0022No time!  No time!",
+        "\u003Cce\u003E                               _tavern_,",
+        "\u003Cce\u003E                               __tavern_",
+        "\u003Cce\u003E                             ____tavern_!\u0022"
       ]
     },
     {
       "id": 1071,
       "lines": [
-        "<ce>                          %pcf, are you lost?",
-        "<ce>                         I'm afraid I'll have",
-        "<ce>                           to leave you now."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 162,
-      "lines": [
-        "Item _letter_ letter"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 163,
-      "lines": [
-        "Item _item_ magic_item"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 164,
-      "lines": [
-        "Item _map_ letter used 1030"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 165,
-      "lines": [
-        "Item _I.03_ magic_item"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 166,
-      "lines": [
-        "Item _I.04_ magic_item"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 167,
-      "lines": [
-        "Item _I.05_ gold"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 168,
-      "lines": [
-        "Item _key_ item class 10 subclass 11"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 170,
-      "lines": [
-        "Person _rebel_ face 1 named Baltham_Greyman"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 171,
-      "lines": [
-        "Person _dummy_ face 249 group Spellcaster remote"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 173,
-      "lines": [
-        "Place _tavern_ remote tavern"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 175,
-      "lines": [
-        "Place _magesguild_ remote magery"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 176,
-      "lines": [
-        "Place _itemdung_ remote dungeon"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 177,
-      "lines": [
-        "Place _keydung_ remote dungeon"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 178,
-      "lines": [
-        "Place _L.05_ remote dungeon"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 180,
-      "lines": [
-        "Clock _S.00_ 1.00:00"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 181,
-      "lines": [
-        "Clock _S.02_ 30.00:00 0 flag 1 range 0 1"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 182,
-      "lines": [
-        "Clock _S.10_ 00:00 0 flag 1 range 0 2"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 183,
-      "lines": [
-        "Clock _S.11_ 00:01"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 184,
-      "lines": [
-        "Clock _keytime_ 00:00 0 flag 1 range 0 5"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 185,
-      "lines": [
-        "Clock _S.21_ 6.22:40 0 flag 1 range 0 1"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 186,
-      "lines": [
-        "Clock _S.31_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 188,
-      "lines": [
-        "Foe _guards_ is 3 Mage"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 189,
-      "lines": [
-        "Foe _guardian_ is Battle_mage"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 190,
-      "lines": [
-        "Foe _F.03_ is Mage"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 193,
-      "lines": [
-        "start timer _S.00_ ",
-        "give item _I.05_ to _guardian_ ",
-        "give item _I.04_ to _guardian_ ",
-        "give item _I.03_ to _guardian_ ",
-        "give item _item_ to _guardian_ ",
-        "pc at _magesguild_ set _S.04_ ",
-        "pc at _itemdung_ set _S.16_ ",
-        "_map_ used do _readmap_ ",
-        "place foe _guardian_ at _itemdung_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 203,
-      "lines": [
-        "_S.00_ task:",
-        "place item _map_ at _magesguild_ ",
-        "start timer _S.02_ ",
-        "have _letter_ set _S.01_ ",
-        "give pc _letter_ notify 1070 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 209,
-      "lines": [
-        "_S.01_ task:",
-        "take _letter_ from pc ",
-        "log 1020 step 0 ",
-        "place npc _rebel_ at _tavern_ ",
-        "restore _rebel_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 215,
-      "lines": [
-        "variable _S.02_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 216,
-      "lines": [
-        "_S.03_ task:",
-        "clicked npc _rebel_ ",
-        "start task _S.18_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 220,
-      "lines": [
-        "variable _S.04_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 221,
-      "lines": [
-        "_S.05_ task:",
-        "clicked item _item_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 224,
-      "lines": [
-        "_S.06_ task:",
-        "when _S.21_ and not _S.19_ ",
-        "when _S.02_ and not _S.08_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 228,
-      "lines": [
-        "variable _S.07_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 229,
-      "lines": [
-        "_S.08_ task:",
-        "start timer _S.10_ ",
-        "log 1021 step 1 ",
-        "say 1042 ",
-        "add _rebel_ face ",
-        "hide npc _rebel_",
-        "stop timer _S.02_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 237,
-      "lines": [
-        "_target_ task:",
-        "say 1041 ",
-        "remove log step 0"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 242,
-      "lines": [
-        "variable _S.10_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 243,
-      "lines": [
-        "_S.11_ task:",
-        "say 1044 ",
-        "restrain foe _guards_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 247,
-      "lines": [
-        "_S.12_ task:",
-        "when _S.32_ and not _S.04_ ",
-        "start timer _keytime_ ",
-        "prompt 1045 yes _spouse_ no _S.14_ ",
-        "drop _rebel_ face ",
-        "change repute with _dummy_ by -15 ",
-        "stop timer _S.10_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 255,
-      "lines": [
-        "_spouse_ task:",
-        "place item _key_ at _keydung_ ",
-        "reveal _keydung_ ",
-        "log 1023 step 2 ",
-        "say 1046 ",
-        "restore _rebel_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 262,
-      "lines": [
-        "_S.14_ task:",
-        "log 1022 step 2 ",
-        "say 1047 ",
-        "clear _S.03_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 267,
-      "lines": [
-        "_house1_ task:",
-        "clicked item _key_ ",
-        "say 1050 ",
-        "clear _S.03_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 272,
-      "lines": [
-        "_S.16_ task:",
-        "have _key_ set _S.25_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 275,
-      "lines": [
-        "_keytime_ task:",
-        "start timer _S.21_ ",
-        "place npc _rebel_ at _tavern_",
-        "restore _rebel_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 280,
-      "lines": [
-        "_S.18_ task:",
-        "prompt 1040 yes _S.08_ no _target_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 283,
-      "lines": [
-        "_S.19_ task:",
-        "when _S.03_ and _house1_ and _spouse_ ",
-        "when _S.14_ and _S.03_ ",
-        "start timer _S.31_",
-        "stop timer _keytime_ ",
-        "say 1051 ",
-        "hide npc _rebel_ ",
-        "add _rebel_ face "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 294,
-      "lines": [
-        "variable _S.20_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 295,
-      "lines": [
-        "variable _S.21_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 296,
-      "lines": [
-        "_S.22_ task:",
-        "when _S.31_ and not _S.30_ ",
-        "when _S.10_ and not _S.12_ ",
-        "say 1071 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 301,
-      "lines": [
-        "_readmap_ task:",
-        "reveal _itemdung_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 304,
-      "lines": [
-        "_S.24_ task:",
-        "when _S.16_ and not _S.25_ ",
-        "reveal _L.05_ ",
-        "say 1052 ",
-        "teleport pc to _L.05_ ",
-        "unset _S.24_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 311,
-      "lines": [
-        "variable _S.25_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 312,
-      "lines": [
-        "_hitguardian_ task:",
-        "injured _guardian_ ",
-        "say 1053 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 316,
-      "lines": [
-        "_S.27_ task:",
-        "killed 1 _guardian_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 319,
-      "lines": [
-        "_S.28_ task:",
-        "take _item_ from pc ",
-        "say 1055 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 323,
-      "lines": [
-        "_S.29_ task:",
-        "create foe _F.03_ every 0 minutes 1 times with 100% success ",
-        "say 1056 ",
-        "make _item_ permanent "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 328,
-      "lines": [
-        "_S.30_ task:",
-        "when _S.05_ and not _S.16_ ",
-        "prompt 1054 yes _S.28_ no _S.29_ ",
-        "drop _rebel_ face "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 333,
-      "lines": [
-        "variable _S.31_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 334,
-      "lines": [
-        "_S.32_ task:",
-        "clicked item _map_ ",
-        "create foe _guards_ every 0 minutes 1 times with 100% success ",
-        "start timer _S.11_ ",
-        "say 1043 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 341,
-      "lines": [
-        "_S.33_ task:",
-        "when _S.06_ or _S.22_ or _S.31_ or _S.28_ ",
-        "make _I.05_ permanent ",
-        "make _I.04_ permanent ",
-        "make _I.03_ permanent ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 348,
-      "lines": [
-        "_S.34_ task:",
-        "when _S.19_ and _S.14_ ",
-        "get item _key_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 352,
-      "lines": [
-        "_S.35_ task:",
-        "killed _F.03_",
-        "make _I.05_ permanent ",
-        "make _I.04_ permanent ",
-        "make _I.03_ permanent ",
-        "end quest"
+        "\u003Cce\u003E                          %pcf, are you lost?",
+        "\u003Cce\u003E                         I\u0027m afraid I\u0027ll have",
+        "\u003Cce\u003E                           to leave you now."
       ]
     }
   ]

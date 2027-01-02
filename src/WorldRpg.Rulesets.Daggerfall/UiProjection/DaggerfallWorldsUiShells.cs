@@ -40,6 +40,10 @@ internal sealed class DaggerfallWorldsUiShells
     private readonly PlayerActorState _player;
     private readonly ISpatialService _spatial;
     private readonly Func<SpatialSession> _spatialSession;
+    private readonly DaggerfallQuestInstances? _quests;
+    private readonly DaggerfallQuestTextContext? _questTexts;
+    private readonly World.DaggerfallWorldTime? _time;
+    private readonly DaggerfallSocialJournalProjection? _socialJournal;
 
     private readonly JournalPage _journalPage = new();
     private readonly TalkPage _talkPage = new();
@@ -64,7 +68,11 @@ internal sealed class DaggerfallWorldsUiShells
         DaggerfallEncumbrancePolicy encumbrance,
         PlayerActorState player,
         ISpatialService spatial,
-        Func<SpatialSession> spatialSession)
+        Func<SpatialSession> spatialSession,
+        DaggerfallQuestInstances? quests = null,
+        DaggerfallQuestTextContext? questTexts = null,
+        World.DaggerfallWorldTime? time = null,
+        DaggerfallSocialJournalProjection? socialJournal = null)
     {
         _notebook = notebook ?? throw new ArgumentNullException(nameof(notebook));
         _activation = activation ?? throw new ArgumentNullException(nameof(activation));
@@ -77,8 +85,12 @@ internal sealed class DaggerfallWorldsUiShells
         _player = player ?? throw new ArgumentNullException(nameof(player));
         _spatial = spatial ?? throw new ArgumentNullException(nameof(spatial));
         _spatialSession = spatialSession ?? throw new ArgumentNullException(nameof(spatialSession));
+        _quests = quests;
+        _questTexts = questTexts;
+        _time = time;
+        _socialJournal = socialJournal;
 
-        _talkRules = new DaggerfallTalkRules(_activation, _dialogue);
+        _talkRules = new DaggerfallTalkRules(_activation, _dialogue, _quests);
         _talkView = new TalkView(_talkRules);
         _packPage = new PackPage(new DaggerfallPackWords(this));
     }
@@ -92,10 +104,11 @@ internal sealed class DaggerfallWorldsUiShells
     /// <summary>Rusty Worlds <see cref="Search"/> over the player's carried pack.</summary>
     internal Search PackSearch => EnsurePackSearch();
 
-    /// <summary>Opens the Worlds journal list (books and notes).</summary>
+    /// <summary>Opens the Worlds journal list (active quests, finished quests, relations, books, and notes).</summary>
     internal void OpenJournal()
     {
         _journalSaid = "";
+        SyncJournalEntries();
         _notebook.WorldsView.Open();
     }
 
@@ -104,6 +117,7 @@ internal sealed class DaggerfallWorldsUiShells
     {
         _journalSaid = "";
         _notebook.Open(bookId);
+        SyncJournalEntries();
         _notebook.WorldsView.Open();
         return _notebook.WorldsView.Open($"book:{bookId}");
     }
@@ -140,8 +154,55 @@ internal sealed class DaggerfallWorldsUiShells
     /// <summary>Writes the Worlds journal projection into <paramref name="values"/>, or null while closed.</summary>
     internal uint WriteJournal(UiValueBuilder values)
     {
+        if (_notebook.WorldsView.IsOpen) SyncJournalEntries();
         _notebook.WorldsView.Look();
         return _journalPage.Write(values, _notebook.WorldsView, _journalSaid, "Arrows: move · Enter: open · Esc: back");
+    }
+
+    private void SyncJournalEntries()
+    {
+        List<Text> entries = [];
+        if (_quests is not null && _questTexts is not null && _time is not null)
+        {
+            DaggerfallQuestJournalPresentation journal = _quests.ReadPresentation(_questTexts.For, _time.Calendar).Journal;
+            foreach (DaggerfallQuestJournalGroup group in journal.Active)
+            {
+                string body = string.Join("\n\n", group.Entries.Select(e => e.Text));
+                entries.Add(new Text($"quest-active:{group.InstanceId}", group.Title, body)
+                {
+                    By = group.Deadline ?? string.Empty,
+                    Under = "Active Quests",
+                });
+            }
+            foreach (DaggerfallFinishedQuestJournalGroup group in journal.Finished)
+            {
+                string body = string.Join("\n\n", group.Entries.Select(e => e.Text));
+                entries.Add(new Text($"quest-finished:{group.InstanceId}", group.Title, body)
+                {
+                    By = group.Status,
+                    Under = "Finished Quests",
+                });
+            }
+        }
+        if (_socialJournal?.Read() is { } social
+            && (social.Households.Count > 0 || social.Vouches.Count > 0 || social.Factions.Count > 0))
+        {
+            List<string> sections = [];
+            if (social.Households.Count > 0)
+                sections.Add("Households & Feuds\n" + string.Join("\n", social.Households.Select(h =>
+                    h.SettlementHint is { Length: > 0 } hint ? $"{h.Name} ({h.Tier}): {h.Status} — {hint}" : $"{h.Name} ({h.Tier}): {h.Status}")));
+            if (social.Vouches.Count > 0)
+                sections.Add("Introductions & Vouches\n" + string.Join("\n", social.Vouches.Select(v =>
+                    $"{v.TargetName} (via {v.VoucherName}): {v.Kind} — {v.Status}")));
+            if (social.Factions.Count > 0)
+                sections.Add("Standings\n" + string.Join("\n", social.Factions.Select(f =>
+                    string.IsNullOrEmpty(f.Detail) ? $"{f.Name}: {f.Standing}" : $"{f.Name}: {f.Standing} ({f.Detail})")));
+            entries.Add(new Text("social:relations", "Relations & Standings", string.Join("\n\n", sections))
+            {
+                Under = "Relations",
+            });
+        }
+        _notebook.SyncEntries(entries);
     }
 
     /// <summary>Writes the Worlds talk projection into <paramref name="values"/>, or null while closed.</summary>
@@ -277,7 +338,10 @@ internal sealed class DaggerfallWorldsUiShells
         return (load.CurrentKilograms, load.MaximumKilograms);
     }
 
-    private sealed class DaggerfallTalkRules(DaggerfallActivationPanel activation, Func<DaggerfallDialogueService?> dialogue) : ITalkViewRules
+    private sealed class DaggerfallTalkRules(
+        DaggerfallActivationPanel activation,
+        Func<DaggerfallDialogueService?> dialogue,
+        DaggerfallQuestInstances? quests) : ITalkViewRules
     {
         private readonly HashSet<string> _asked = new(StringComparer.Ordinal);
         private readonly List<(string TopicKey, DaggerfallDialogueTopicOption Option)> _indexed = [];
@@ -299,6 +363,11 @@ internal sealed class DaggerfallWorldsUiShells
             _indexed.Clear();
             DaggerfallDialogueView? current = activation.View.Dialogue;
             if (current is null) return;
+            if (quests?.ReadOffer() is not null)
+            {
+                into.Add(new TalkTopic("offer:accept", "Accept quest"));
+                into.Add(new TalkTopic("offer:decline", "Decline quest"));
+            }
             foreach (DaggerfallDialogueTopicOption option in current.Topics)
             {
                 string topicId = string.IsNullOrEmpty(option.Key) ? option.Id : $"{option.Id}:{option.Key}";
@@ -316,12 +385,19 @@ internal sealed class DaggerfallWorldsUiShells
             DaggerfallDialogueService? service = dialogue();
             if (current is null || service is null)
                 return new TalkReply("") { Ends = true, Refused = new Refusal(RefusalKind.Changed, "The conversation has ended.") };
+            if (topicId is "offer:accept" or "offer:decline" && quests?.ReadOffer() is { } offer)
+            {
+                string answer = quests.AnswerOffer(offer.Identity, accept: topicId == "offer:accept", providerAvailable: true);
+                return new TalkReply(answer);
+            }
             (string _, DaggerfallDialogueTopicOption option) = _indexed.FirstOrDefault(entry => entry.TopicKey == topicId);
             if (option is null)
                 return new TalkReply("") { Refused = new Refusal(RefusalKind.Changed, "That topic is no longer offered.") };
             _asked.Add(topicId);
             DaggerfallActivationOutcome outcome = service.Ask(current.Revision, option.Id, amount: null, option.Key);
-            string reply = activation.View.Dialogue?.Reply ?? outcome.Message;
+            string reply = quests?.ReadOffer() is { } pendingOffer
+                ? pendingOffer.Text
+                : activation.View.Dialogue?.Reply ?? outcome.Message;
             return new TalkReply(reply)
             {
                 Ends = activation.View.Dialogue is null,

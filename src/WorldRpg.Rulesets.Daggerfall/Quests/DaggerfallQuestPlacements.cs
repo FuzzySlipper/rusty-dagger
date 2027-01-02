@@ -110,9 +110,9 @@ internal sealed partial class DaggerfallQuestInstances
     internal void BindPlacementNpcs(DaggerfallNpcRegistry npcs)
     {
         _placementNpcs = npcs;
-        foreach (var instance in _instances.Values) ValidateOperationReceipts(instance, Program(instance.SourceFile));
+        foreach (var instance in _instances.Values) ValidateOperationReceipts(instance, Document(instance.SourceFile));
     }
-    void IDaggerfallQuestTaskLifecycle.PlaceResource(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation, string task, int operationIndex)
+    private void PlaceResource(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation, string stepName, int operationIndex)
     {
         if (operation.Kind == DaggerfallQuestTaskOperationKind.ReservePlace)
         {
@@ -143,7 +143,7 @@ internal sealed partial class DaggerfallQuestInstances
             System.Diagnostics.Trace.TraceWarning($"Quest placement at line {operation.SourceLine} retains individual Person '{symbol}' at its declared Home.");
             return;
         }
-        RequestPlacement(instance.InstanceId, $"task:{task}:{operationIndex}", symbol, operation.Targets[1], operation.MarkerIndex, operation.MarkerPreference, reapply: true);
+        RequestPlacement(instance.InstanceId, $"task:{stepName}:{operationIndex}", symbol, operation.Targets[1], operation.MarkerIndex, operation.MarkerPreference, reapply: true);
         if (resource.SelectedPerson is not null && resource.IsHidden) SetResource(instance.InstanceId, resource with { IsHidden = false });
     }
 

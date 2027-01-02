@@ -1,7 +1,363 @@
 {
+  "format": "worlds-quest.v1",
   "name": "P0B00L04",
   "displayName": "An Old Enemy",
   "sourceFile": "P0B00L04.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "letter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1010"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1010"
+      }
+    },
+    {
+      "name": "vamp",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_vamp_",
+      "target": "vampire_clan",
+      "parameters": [
+        "factiontype",
+        "local"
+      ],
+      "person": {
+        "factionType": "Vampire_Clan",
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "vampire",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_vampire_",
+      "target": "vampire",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "queston",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027An Old Enemy\u0027 (queston) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "readletter",
+        "s.08",
+        "vampclicked",
+        "s.07",
+        "s.01",
+        "persist.241",
+        "s.03",
+        "reward"
+      ],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "location",
+            "mondung",
+            "person",
+            "vamp"
+          ]
+        },
+        {
+          "kind": "give-pc",
+          "targets": [
+            "letter"
+          ],
+          "messageId": 1011,
+          "step": 1
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "vampire",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "vampclicked",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "vamp"
+        }
+      ],
+      "needs": "clicked-npc(vamp)"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "vampclicked"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1014,
+          "step": 1
+        },
+        {
+          "kind": "say",
+          "messageId": 1013
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "vampire",
+          "count": 1
+        }
+      ],
+      "closes": [
+        "persist.241"
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1016
+        }
+      ],
+      "needs": "killed-foe(vampire)"
+    },
+    {
+      "name": "persist.241",
+      "atFirst": false,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "closes": [
+        "vampclicked"
+      ],
+      "needs": "Step \u0027persist.241\u0027"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "vampire"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1015
+        }
+      ],
+      "needs": "injured-foe(vampire)"
+    },
+    {
+      "name": "reward",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "vampclicked"
+            },
+            {
+              "op": "and",
+              "step": "s.01"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "nothing"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "readletter",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "letter"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "person",
+            "vamp"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1012,
+          "step": 0
+        }
+      ],
+      "needs": "item-used(letter)"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "inventory-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "have-item",
+          "symbol": "letter"
+        }
+      ],
+      "starts": [
+        "queston"
+      ],
+      "needs": "have-item(letter)"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
@@ -24,55 +380,55 @@
     {
       "id": 1004,
       "lines": [
-        "<ce>                Is that a hint of sorrow on your brow,",
-        "<ce>                       %pcf? I quite understand.",
-        "<ce>                I have on more than one occasion had to",
-        "<ce>                slay an offspring of mine. You must try",
-        "<ce>                to rise above this mawkish mortal regard",
-        "<ce>                 for propagation. What you have had to",
-        "<ce>                  do is lamentable, but you must chill",
-        "<ce>                your blood to truly become one of %vam.",
-        "<ce>                 You have made a step toward that, for",
-        "<ce>                   which you deserve congratulations."
+        "\u003Cce\u003E                Is that a hint of sorrow on your brow,",
+        "\u003Cce\u003E                       %pcf? I quite understand.",
+        "\u003Cce\u003E                I have on more than one occasion had to",
+        "\u003Cce\u003E                slay an offspring of mine. You must try",
+        "\u003Cce\u003E                to rise above this mawkish mortal regard",
+        "\u003Cce\u003E                 for propagation. What you have had to",
+        "\u003Cce\u003E                  do is lamentable, but you must chill",
+        "\u003Cce\u003E                your blood to truly become one of %vam.",
+        "\u003Cce\u003E                 You have made a step toward that, for",
+        "\u003Cce\u003E                   which you deserve congratulations."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "The grave of =vampire_ must have been robbed. It's all ... torn up.",
-        "<--->",
-        "There's been a lot of activity around ___mondung_ lately. At night."
+        "The grave of =vampire_ must have been robbed. It\u0027s all ... torn up.",
+        "\u003C---\u003E",
+        "There\u0027s been a lot of activity around ___mondung_ lately. At night."
       ]
     },
     {
       "id": 1006,
       "lines": [
         "I got a boil the other day ... but it healed.",
-        "<--->",
+        "\u003C---\u003E",
         "I just had a three hour conversation about the weather.",
-        "<--->",
+        "\u003C---\u003E",
         "The weather is pretty usual for this time of year.",
-        "<--->",
+        "\u003C---\u003E",
         "It seems a trifle coolish in %cn for this time of year.",
-        "<--->",
+        "\u003C---\u003E",
         "It sure is a lot warmer today than this time last year.",
-        "<--->",
+        "\u003C---\u003E",
         "My great aunt is going to a specialist across the Bay.",
-        "<--->",
-        "It's always funny what time it gets dark around here.",
-        "<--->",
+        "\u003C---\u003E",
+        "It\u0027s always funny what time it gets dark around here.",
+        "\u003C---\u003E",
         "We should erect a war statue around here.",
-        "<--->",
-        "The kids these days with their magic. %oth, I don't know.",
-        "<--->",
+        "\u003C---\u003E",
+        "The kids these days with their magic. %oth, I don\u0027t know.",
+        "\u003C---\u003E",
         "I had the weirdest dream last night.",
-        "<--->",
+        "\u003C---\u003E",
         "I heard a great joke. %jok",
-        "<--->",
-        "%jok Actually, that's a joke.",
-        "<--->",
+        "\u003C---\u003E",
+        "%jok Actually, that\u0027s a joke.",
+        "\u003C---\u003E",
         "%jok Can you explain that to me?",
-        "<--->",
+        "\u003C---\u003E",
         "The legal system in %reg has its good points and bad ones."
       ]
     },
@@ -80,31 +436,31 @@
       "id": 1007,
       "lines": [
         "I got a boil the other day ... but it healed.",
-        "<--->",
+        "\u003C---\u003E",
         "I just had a three hour conversation about the weather.",
-        "<--->",
+        "\u003C---\u003E",
         "The weather is pretty usual for this time of year.",
-        "<--->",
+        "\u003C---\u003E",
         "It seems a trifle coolish in %cn for this time of year.",
-        "<--->",
+        "\u003C---\u003E",
         "It sure is a lot warmer today than this time last year.",
-        "<--->",
+        "\u003C---\u003E",
         "My great aunt is going to a specialist across the Bay.",
-        "<--->",
-        "It's always funny what time it gets dark around here.",
-        "<--->",
+        "\u003C---\u003E",
+        "It\u0027s always funny what time it gets dark around here.",
+        "\u003C---\u003E",
         "We should erect a war statue around here.",
-        "<--->",
-        "The kids these days with their magic. %oth, I don't know.",
-        "<--->",
+        "\u003C---\u003E",
+        "The kids these days with their magic. %oth, I don\u0027t know.",
+        "\u003C---\u003E",
         "I had the weirdest dream last night.",
-        "<--->",
+        "\u003C---\u003E",
         "I heard a great joke. %jok",
-        "<--->",
-        "%jok Actually, that's a joke.",
-        "<--->",
+        "\u003C---\u003E",
+        "%jok Actually, that\u0027s a joke.",
+        "\u003C---\u003E",
         "%jok Can you explain that to me?",
-        "<--->",
+        "\u003C---\u003E",
         "The legal system in %reg has its good points and bad ones."
       ]
     },
@@ -133,11 +489,11 @@
         " you met once, =vampire_?  Taut,",
         " succulent, slightly thin-blooded,",
         " but all in all, a memorable meal. Well,",
-        " %g's back from the grave now.",
+        " %g\u0027s back from the grave now.",
         " ",
         "      %vam have rather",
-        " mixed emotions about your progeny's",
-        " existence. Come see me and we'll discuss",
+        " mixed emotions about your progeny\u0027s",
+        " existence. Come see me and we\u0027ll discuss",
         " it.",
         " ",
         " ",
@@ -149,9 +505,9 @@
     {
       "id": 1011,
       "lines": [
-        "<ce>                    A pale young boy slips a letter",
-        "<ce>                     into your hand and disappears,",
-        "<ce>                            nimble as a rat."
+        "\u003Cce\u003E                    A pale young boy slips a letter",
+        "\u003Cce\u003E                     into your hand and disappears,",
+        "\u003Cce\u003E                            nimble as a rat."
       ]
     },
     {
@@ -167,24 +523,24 @@
     {
       "id": 1013,
       "lines": [
-        "<ce>              Ah, good evening to you, blood of my blood.",
-        "<ce>               We have a problem, you and I. One of your",
-        "<ce>               old meals has come back out of the grave.",
-        "<ce>                  =vampire_? I don't know if the name",
-        "<ce>                 means anything to you. In any case, we",
-        "<ce>                 have been watching %g2, as we watched",
-        "<ce>               you, to see if %g3 response to immortality",
-        "<ce>                      is worthy of %g3 bloodline.",
-        "<ce>               It has not been. With every drop of blood",
-        "<ce>                %g drinks, %g3 thirst increases tenfold.",
-        "<ce>               A mad, virgin vampire loose in the region",
-        "<ce>                 is a threat to all civilized vampiric",
-        "<ce>                      business. Go to ___mondung_",
-        "<ce>               and slay this troublesome child of yours.",
-        "<ce>                  It is unpleasant business, but it is",
-        "<ce>                   your responsibility. I will expect",
-        "<ce>                  to see you again in =queston_ nights",
-        "<ce>                   with the deed completed. Farewell."
+        "\u003Cce\u003E              Ah, good evening to you, blood of my blood.",
+        "\u003Cce\u003E               We have a problem, you and I. One of your",
+        "\u003Cce\u003E               old meals has come back out of the grave.",
+        "\u003Cce\u003E                  =vampire_? I don\u0027t know if the name",
+        "\u003Cce\u003E                 means anything to you. In any case, we",
+        "\u003Cce\u003E                 have been watching %g2, as we watched",
+        "\u003Cce\u003E               you, to see if %g3 response to immortality",
+        "\u003Cce\u003E                      is worthy of %g3 bloodline.",
+        "\u003Cce\u003E               It has not been. With every drop of blood",
+        "\u003Cce\u003E                %g drinks, %g3 thirst increases tenfold.",
+        "\u003Cce\u003E               A mad, virgin vampire loose in the region",
+        "\u003Cce\u003E                 is a threat to all civilized vampiric",
+        "\u003Cce\u003E                      business. Go to ___mondung_",
+        "\u003Cce\u003E               and slay this troublesome child of yours.",
+        "\u003Cce\u003E                  It is unpleasant business, but it is",
+        "\u003Cce\u003E                   your responsibility. I will expect",
+        "\u003Cce\u003E                  to see you again in =queston_ nights",
+        "\u003Cce\u003E                   with the deed completed. Farewell."
       ]
     },
     {
@@ -203,170 +559,28 @@
     {
       "id": 1015,
       "lines": [
-        "<ce>                     Better not spare that rod, my",
-        "<ce>                        parent. You'll spoil me.",
-        "                                     <--->",
-        "<ce>                     I know you. You were the last",
-        "<ce>                      face I saw, smeared with the",
-        "<ce>                    blood of my body. Come, my dear",
-        "<ce>                        creator, let us embrace.",
-        "                                     <--->",
-        "<ce>                      Your face is the face of my",
-        "<ce>                          nightmare, %pcn. You",
-        "<ce>                      are the one who cursed me to",
-        "<ce>                         this life, aren't you?"
+        "\u003Cce\u003E                     Better not spare that rod, my",
+        "\u003Cce\u003E                        parent. You\u0027ll spoil me.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                     I know you. You were the last",
+        "\u003Cce\u003E                      face I saw, smeared with the",
+        "\u003Cce\u003E                    blood of my body. Come, my dear",
+        "\u003Cce\u003E                        creator, let us embrace.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                      Your face is the face of my",
+        "\u003Cce\u003E                          nightmare, %pcn. You",
+        "\u003Cce\u003E                      are the one who cursed me to",
+        "\u003Cce\u003E                         this life, aren\u0027t you?"
       ]
     },
     {
       "id": 1016,
       "lines": [
-        "<ce>                            =vampire_ dies",
-        "<ce>                         at last a true death.",
-        "<ce>                        You must return to tell",
-        "<ce>                            _vamp_ that the",
-        "<ce>                             deed is done."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 210,
-      "lines": [
-        "Item _letter_ letter used 1010"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 212,
-      "lines": [
-        "Person _vamp_ factiontype Vampire_Clan local"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 214,
-      "lines": [
-        "Place _mondung_ remote dungeon"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 216,
-      "lines": [
-        "Clock _queston_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 217,
-      "lines": [
-        "Clock _S.05_ 00:00 0 flag 17 range 1 4"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 219,
-      "lines": [
-        "Foe _vampire_ is Vampire"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 222,
-      "lines": [
-        "dialog link for location _mondung_ person _vamp_ ",
-        "_letter_ used do _readletter_ ",
-        "have _letter_ set _S.08_ ",
-        "give pc _letter_ notify 1011 ",
-        "place foe _vampire_ at _mondung_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 228,
-      "lines": [
-        "_vampclicked_ task:",
-        "clicked npc _vamp_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 231,
-      "lines": [
-        "_S.07_ task:",
-        "when _vampclicked_ ",
-        "reveal _mondung_ ",
-        "log 1014 step 1 ",
-        "say 1013 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 237,
-      "lines": [
-        "_S.01_ task:",
-        "killed 1 _vampire_ ",
-        "say 1016 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 241,
-      "lines": [
-        "until _S.01_ performed:",
-        "clear _vampclicked_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 244,
-      "lines": [
-        "_queston_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 247,
-      "lines": [
-        "_S.03_ task:",
-        "injured _vampire_ ",
-        "say 1015 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 251,
-      "lines": [
-        "_reward_ task:",
-        "when _vampclicked_ and _S.01_ ",
-        "give pc nothing ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 256,
-      "lines": [
-        "variable _S.05_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 257,
-      "lines": [
-        "_readletter_ task:",
-        "add dialog for person _vamp_ ",
-        "log 1012 step 0 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 261,
-      "lines": [
-        "_S.08_ task:",
-        "start timer _queston_ "
+        "\u003Cce\u003E                            =vampire_ dies",
+        "\u003Cce\u003E                         at last a true death.",
+        "\u003Cce\u003E                        You must return to tell",
+        "\u003Cce\u003E                            _vamp_ that the",
+        "\u003Cce\u003E                             deed is done."
       ]
     }
   ]

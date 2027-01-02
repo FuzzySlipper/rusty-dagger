@@ -1,76 +1,1206 @@
 {
+  "format": "worlds-quest.v1",
   "name": "S0000002",
-  "displayName": "Prince Helseth's Blackmail",
+  "displayName": "Prince Helseth\u0027s Blackmail",
   "sourceFile": "S0000002.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "declined",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "letter39",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "letter39",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1010"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1010"
+      }
+    },
+    {
+      "name": "magicitem",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_magicitem_",
+      "target": "magic_item",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "letter41",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "letter41",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1024"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1024"
+      }
+    },
+    {
+      "name": "letter42",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "letter42",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1026"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1026"
+      }
+    },
+    {
+      "name": "letter43",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "letter43",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1040"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1040"
+      }
+    },
+    {
+      "name": "i.06",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_I.06_",
+      "target": "gold",
+      "parameters": [
+        "range",
+        "100",
+        "to",
+        "100"
+      ],
+      "item": {
+        "artifact": false,
+        "rangeLow": 100,
+        "rangeHigh": 100
+      }
+    },
+    {
+      "name": "helseth",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_helseth_",
+      "target": "prince_helseth",
+      "parameters": [
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "Prince_Helseth",
+        "atHome": true
+      }
+    },
+    {
+      "name": "castellian",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "Castellian",
+      "target": "lord_castellian",
+      "parameters": [
+        "face",
+        "1",
+        "named",
+        "anyInfo",
+        "1050"
+      ],
+      "person": {
+        "named": "Lord_Castellian",
+        "face": 1,
+        "atHome": false
+      }
+    },
+    {
+      "name": "eadwyre",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "Eadwyre",
+      "target": "king_eadwyre",
+      "parameters": [
+        "face",
+        "80",
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "King_Eadwyre",
+        "face": 80,
+        "atHome": true
+      }
+    },
+    {
+      "name": "castfort",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_castfort_",
+      "target": "house1",
+      "placeScope": "remote",
+      "sites": [
+        "house1"
+      ]
+    },
+    {
+      "name": "f.00",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.00_",
+      "target": "knight",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "battlemage",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_battlemage_",
+      "target": "battle_mage",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "s.00",
+      "counts": "hours",
+      "minimumSeconds": 86400,
+      "maximumSeconds": 86400,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 1,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027s.00\u0027 for \u0027Prince Helseth\u0027s Blackmail\u0027 is due.",
+      "actions": [
+        {
+          "kind": "reserve-place",
+          "targets": [
+            "castfort"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "castellian",
+            "castfort"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Prince Helseth\u0027s Blackmail\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "drop-questor",
+          "targets": [
+            "eadwyre"
+          ]
+        },
+        {
+          "kind": "drop-questor",
+          "targets": [
+            "helseth"
+          ]
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    },
+    {
+      "name": "s.15",
+      "counts": "hours",
+      "minimumSeconds": 259200,
+      "maximumSeconds": 604800,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Prince Helseth\u0027s Blackmail\u0027 (s.15) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "letter43"
+          ]
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "i.06"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1018
+        },
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "letter43"
+          ]
+        },
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "i.06"
+          ]
+        },
+        {
+          "kind": "drop-questor",
+          "targets": [
+            "eadwyre"
+          ]
+        },
+        {
+          "kind": "drop-questor",
+          "targets": [
+            "helseth"
+          ]
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "yes",
+        "no",
+        "s.13",
+        "s.24",
+        "s.02",
+        "s.03",
+        "s.04",
+        "s.05",
+        "s.06",
+        "s.08",
+        "s.12",
+        "s.14",
+        "s.17",
+        "s.18",
+        "s.19",
+        "s.20",
+        "s.22",
+        "s.23",
+        "s.25"
+      ],
+      "starts": [
+        "s.00"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1019,
+          "step": 0
+        },
+        {
+          "kind": "prompt",
+          "targets": [
+            "yes",
+            "no"
+          ],
+          "messageAlias": "QuestorOffer"
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "s.13",
+            "s.24"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "letter42",
+            "castellian"
+          ]
+        },
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "letter39",
+            "castellian"
+          ]
+        }
+      ],
+      "needs": "toting-item-clicked-npc and toting-item-clicked-npc"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "helseth"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.00"
+            }
+          ]
+        }
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "person",
+            "castellian"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1020,
+          "step": 1
+        },
+        {
+          "kind": "remove-journal",
+          "step": 0
+        },
+        {
+          "kind": "say",
+          "messageId": 1027
+        }
+      ],
+      "needs": "clicked-npc(helseth) and step-logic"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "letter41",
+            "helseth"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "magicitem"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "helseth"
+          ],
+          "step": 10
+        },
+        {
+          "kind": "drop-questor",
+          "targets": [
+            "eadwyre"
+          ]
+        },
+        {
+          "kind": "drop-questor",
+          "targets": [
+            "helseth"
+          ]
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "letter42",
+            "eadwyre"
+          ]
+        },
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "letter39",
+            "eadwyre"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1014
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "eadwyre"
+          ],
+          "step": 5
+        }
+      ],
+      "needs": "toting-item-clicked-npc and toting-item-clicked-npc"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "starts": [
+        "s.15"
+      ],
+      "needs": "Global link \u0027s.06\u0027"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "letter39"
+        },
+        {
+          "kind": "item-used",
+          "symbol": "letter42"
+        }
+      ],
+      "needs": "item-used(letter39) and item-used(letter42)"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "f.00",
+          "messageId": 1025
+        },
+        {
+          "kind": "injured-foe",
+          "symbol": "battlemage",
+          "messageId": 1025
+        }
+      ],
+      "needs": "injured-foe(f.00) and injured-foe(battlemage)"
+    },
+    {
+      "name": "yes",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:begin",
+          "factValue": "yes"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "castellian"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageAlias": "AcceptQuest"
+        },
+        {
+          "kind": "add-questor",
+          "targets": [
+            "helseth"
+          ]
+        },
+        {
+          "kind": "add-questor",
+          "targets": [
+            "eadwyre"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "no",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:begin",
+          "factValue": "no"
+        }
+      ],
+      "ends": "declined",
+      "actions": [
+        {
+          "kind": "say",
+          "messageAlias": "RefuseQuest"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.12",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.03"
+            },
+            {
+              "op": "and",
+              "step": "s.13"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "s.07"
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "letter39"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.13",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.13"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.14",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.03"
+            },
+            {
+              "op": "and",
+              "step": "s.24"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "s.07"
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "letter42"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.17",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.04"
+            },
+            {
+              "op": "and",
+              "step": "s.06"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1012
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.18",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.04"
+            },
+            {
+              "op": "and-not",
+              "step": "s.06"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1011
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.19",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.02"
+            },
+            {
+              "op": "and",
+              "step": "s.07"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.00"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 240,
+            "maximumGroups": 6,
+            "chance": 100,
+            "send": false
+          }
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "battlemage"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 420,
+            "maximumGroups": 2,
+            "chance": 100,
+            "send": false
+          }
+        },
+        {
+          "kind": "say",
+          "messageId": 1030
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "castellian"
+          ],
+          "step": -10
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.20",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.02"
+            },
+            {
+              "op": "and-not",
+              "step": "s.07"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "s.21"
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "letter41"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1028
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.21",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "letter41"
+        }
+      ],
+      "needs": "item-used(letter41)"
+    },
+    {
+      "name": "s.22",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.04"
+            },
+            {
+              "op": "and",
+              "step": "s.21"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1031
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "helseth"
+          ],
+          "step": -25
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.23",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.04"
+            },
+            {
+              "op": "and-not",
+              "step": "s.21"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "start-quest",
+          "targets": [
+            "S0000011"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.24",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.24"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.25",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.22"
+            },
+            {
+              "op": "or",
+              "step": "s.23"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "helseth",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.03"
+        }
+      ]
+    }
+  ],
+  "globals": [
+    {
+      "globalName": "ElysannaSatisfied",
+      "waitName": "s.06",
+      "globalKey": 25
+    }
+  ],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                    I need a courier, %pcf, but no",
-        "<ce>          common, jelly-armed, gas-headed pox of a mercenary",
-        "<ce>           will do. I have a letter of utmost importance to",
-        "<ce>             be delivered to a high dignitary who will be",
-        "<ce>            defended against unwelcome intrusion. In return",
-        "<ce>              for this, I will not only reward you with a",
-        "<ce>                _magicitem_, but also put in a positive",
-        "<ce>           word for you with the king and queen of Wayrest,",
-        "<ce>          and I will give you some information on the affair",
-        "<ce>         with Daggerfall I doubt you would receive elsewhere.",
-        "<ce>            Does this sound like an agreeable arrangement?"
+        "\u003Cce\u003E                    I need a courier, %pcf, but no",
+        "\u003Cce\u003E          common, jelly-armed, gas-headed pox of a mercenary",
+        "\u003Cce\u003E           will do. I have a letter of utmost importance to",
+        "\u003Cce\u003E             be delivered to a high dignitary who will be",
+        "\u003Cce\u003E            defended against unwelcome intrusion. In return",
+        "\u003Cce\u003E              for this, I will not only reward you with a",
+        "\u003Cce\u003E                _magicitem_, but also put in a positive",
+        "\u003Cce\u003E           word for you with the king and queen of Wayrest,",
+        "\u003Cce\u003E          and I will give you some information on the affair",
+        "\u003Cce\u003E         with Daggerfall I doubt you would receive elsewhere.",
+        "\u003Cce\u003E            Does this sound like an agreeable arrangement?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>               Dullard. Why did you let me waste my time",
-        "<ce>                        with the likes of you?"
+        "\u003Cce\u003E               Dullard. Why did you let me waste my time",
+        "\u003Cce\u003E                        with the likes of you?"
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>            Excellent. Meet me here this time tomorrow and",
-        "<ce>              I will give you the letter, and the name and",
-        "<ce>                      location of the recipient."
+        "\u003Cce\u003E            Excellent. Meet me here this time tomorrow and",
+        "\u003Cce\u003E              I will give you the letter, and the name and",
+        "\u003Cce\u003E                      location of the recipient."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>                The letter needs to be delivered, %pcf.",
-        "<ce>                        Do not fail me in this."
+        "\u003Cce\u003E                The letter needs to be delivered, %pcf.",
+        "\u003Cce\u003E                        Do not fail me in this."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                   Anyway, here is the _magicitem_ I",
-        "<ce>              promised. Never let it be said that Prince",
-        "<ce>                   Helseth is not a man of his bond.",
-        "<ce>                                    ",
-        "<ce>              Oh yes, I promised to tell you something of",
-        "<ce>               the situation in Daggerfall. I suspect my",
-        "<ce>            family has more to do with it than is commonly",
-        "<ce>             known. We sent advisors to urge King Lysandus",
-        "<ce>             and King Camaron to mend their differences on",
-        "<ce>               the eve of the Battle of Cryngaine Field.",
-        "<ce>            Lysandus was disgustingly loyal to the emperor,",
-        "<ce>             where Camaron was fighting for more autonomy.",
-        "<ce>            According to the advisors' report, they arrived",
-        "<ce>            too late because they were waylaid by the orcs",
-        "<ce>              of Gortwog en route. However, I have heard",
-        "<ce>              stories that at least some of our advisors",
-        "<ce>              arrived at Lysandus' tent and spoke to him",
-        "<ce>             briefly. At this time, I cannot say more. If",
-        "<ce>            I receive more information or if the situation",
-        "<ce>              progresses, I will certainly send you word."
+        "\u003Cce\u003E                   Anyway, here is the _magicitem_ I",
+        "\u003Cce\u003E              promised. Never let it be said that Prince",
+        "\u003Cce\u003E                   Helseth is not a man of his bond.",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E              Oh yes, I promised to tell you something of",
+        "\u003Cce\u003E               the situation in Daggerfall. I suspect my",
+        "\u003Cce\u003E            family has more to do with it than is commonly",
+        "\u003Cce\u003E             known. We sent advisors to urge King Lysandus",
+        "\u003Cce\u003E             and King Camaron to mend their differences on",
+        "\u003Cce\u003E               the eve of the Battle of Cryngaine Field.",
+        "\u003Cce\u003E            Lysandus was disgustingly loyal to the emperor,",
+        "\u003Cce\u003E             where Camaron was fighting for more autonomy.",
+        "\u003Cce\u003E            According to the advisors\u0027 report, they arrived",
+        "\u003Cce\u003E            too late because they were waylaid by the orcs",
+        "\u003Cce\u003E              of Gortwog en route. However, I have heard",
+        "\u003Cce\u003E              stories that at least some of our advisors",
+        "\u003Cce\u003E              arrived at Lysandus\u0027 tent and spoke to him",
+        "\u003Cce\u003E             briefly. At this time, I cannot say more. If",
+        "\u003Cce\u003E            I receive more information or if the situation",
+        "\u003Cce\u003E              progresses, I will certainly send you word."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "Lord Castellian is admitting no visitors while on holiday in __castfort_.",
-        "<--->",
+        "\u003C---\u003E",
         "The question of succession has been distracting Lord Castellian terribly."
       ]
     },
@@ -78,15 +1208,15 @@
       "id": 1006,
       "lines": [
         "Lord Castellian seems to be favoring Princess Elysana in the succession.",
-        "<--->",
+        "\u003C---\u003E",
         "The Elder Council seems inclined to uphold the venerable law of succession."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "Lord Castellian is constantly in Prince Helseth's company since his holiday.",
-        "<--->",
+        "Lord Castellian is constantly in Prince Helseth\u0027s company since his holiday.",
+        "\u003C---\u003E",
         "The Elder Council is talking earnestly about eliminating the law of succession."
       ]
     },
@@ -99,12 +1229,12 @@
     {
       "id": 1009,
       "lines": [
-        "<ce>                I had an important assignment for you,",
-        "<ce>                    %pcf, if you recall. Having to",
-        "<ce>               do with Lord Castellian? Well, now it is",
-        "<ce>                too late, and I am not the most patient",
-        "<ce>                    man in Tamriel. Pray, leave me",
-        "<ce>                       before I become brusque."
+        "\u003Cce\u003E                I had an important assignment for you,",
+        "\u003Cce\u003E                    %pcf, if you recall. Having to",
+        "\u003Cce\u003E               do with Lord Castellian? Well, now it is",
+        "\u003Cce\u003E                too late, and I am not the most patient",
+        "\u003Cce\u003E                    man in Tamriel. Pray, leave me",
+        "\u003Cce\u003E                       before I become brusque."
       ]
     },
     {
@@ -127,10 +1257,10 @@
         " response to a curious inquiry of mine, Lady",
         " Pasipha sent me several touching letters penned",
         " in your hand.",
-        "      \"Have you ever espied with delight a red berry",
+        "      \u0022Have you ever espied with delight a red berry",
         " half-drowned in cream? So I dreamed of you, my",
         " dearest love, pouring my soul into you, sweet,",
-        " for your touch, dear, my soul is quite forfeit.\"",
+        " for your touch, dear, my soul is quite forfeit.\u0022",
         "      While you and I know the innocence of your",
         " fondness for the lady, the more prurient minds at",
         " court, as you are aware, are inclined toward",
@@ -141,52 +1271,52 @@
         " your response at the soonest possible opportunity.",
         " I will await you at Castle Wayrest.",
         " ",
-        "<ce>                               Helseth,",
-        "<ce>                           Prince of Wayrest"
+        "\u003Cce\u003E                               Helseth,",
+        "\u003Cce\u003E                           Prince of Wayrest"
       ]
     },
     {
       "id": 1011,
       "lines": [
-        "<ce>                            Well done, %pcn.",
-        "<ce>            Your budding reputation appears to be deserved.",
-        "<ce>                 Lord Castellian is quite pliable now."
+        "\u003Cce\u003E                            Well done, %pcn.",
+        "\u003Cce\u003E            Your budding reputation appears to be deserved.",
+        "\u003Cce\u003E                 Lord Castellian is quite pliable now."
       ]
     },
     {
       "id": 1012,
       "lines": [
-        "<ce>             It is really too bad that you were not a bit",
-        "<ce>                   faster, %pcf. My sister Elysana is",
-        "<ce>             betrothed. Without her opposition, it was not",
-        "<ce>            truly necessary to deliver that letter to Lord",
-        "<ce>             Castellian. However, I'm sure I can turn this",
-        "<ce>                       to my advantage somehow."
+        "\u003Cce\u003E             It is really too bad that you were not a bit",
+        "\u003Cce\u003E                   faster, %pcf. My sister Elysana is",
+        "\u003Cce\u003E             betrothed. Without her opposition, it was not",
+        "\u003Cce\u003E            truly necessary to deliver that letter to Lord",
+        "\u003Cce\u003E             Castellian. However, I\u0027m sure I can turn this",
+        "\u003Cce\u003E                       to my advantage somehow."
       ]
     },
     {
       "id": 1014,
       "lines": [
-        "<ce>               Why that conniving, manipulative weasel.",
-        "<ce>                  You did well by bringing this to my",
-        "<ce>                      attention, %pcf. Thank you."
+        "\u003Cce\u003E               Why that conniving, manipulative weasel.",
+        "\u003Cce\u003E                  You did well by bringing this to my",
+        "\u003Cce\u003E                      attention, %pcf. Thank you."
       ]
     },
     {
       "id": 1017,
       "lines": [
-        "<ce>               A page wearing the colors and pale yellow",
-        "<ce>            rose of Wayrest appears silently at your side.",
-        "<ce>                He hands you a letter and disappears as",
-        "<ce>                        quietly as he arrived."
+        "\u003Cce\u003E               A page wearing the colors and pale yellow",
+        "\u003Cce\u003E            rose of Wayrest appears silently at your side.",
+        "\u003Cce\u003E                He hands you a letter and disappears as",
+        "\u003Cce\u003E                        quietly as he arrived."
       ]
     },
     {
       "id": 1018,
       "lines": [
-        "<ce>              A breathless courier shoves a leather pouch",
-        "<ce>            into your hands. A cautious examination reveals",
-        "<ce>                      a letter and a sum of gold."
+        "\u003Cce\u003E              A breathless courier shoves a leather pouch",
+        "\u003Cce\u003E            into your hands. A cautious examination reveals",
+        "\u003Cce\u003E                      a letter and a sum of gold."
       ]
     },
     {
@@ -219,15 +1349,15 @@
         " will meet with you very shortly at",
         " your convenience.",
         " ",
-        "<ce>                            Lord Castellian"
+        "\u003Cce\u003E                            Lord Castellian"
       ]
     },
     {
       "id": 1025,
       "lines": [
-        "<ce>                   Lord Castellian has ordered your",
-        "<ce>                    death. He wanted me to tell you",
-        "<ce>                        that you know too much."
+        "\u003Cce\u003E                   Lord Castellian has ordered your",
+        "\u003Cce\u003E                    death. He wanted me to tell you",
+        "\u003Cce\u003E                        that you know too much."
       ]
     },
     {
@@ -257,7 +1387,7 @@
         "      To be quite blunt, a person, who must",
         " remain anonymous, postulated to me that you",
         " were borrowing funds from the royal treasury",
-        " to support your sister's extravagance. Of",
+        " to support your sister\u0027s extravagance. Of",
         " course, I defended your honor, but copies of",
         " the Royal books were produced that seemed to",
         " support the allegation. I am thus uncertain",
@@ -267,63 +1397,63 @@
         " of your integrity as senior member of the",
         " Elder Council of Wayrest. I only wish for the",
         " matter of the financial records to be straightened",
-        " so if they are brought to Eadwyre's attention,",
+        " so if they are brought to Eadwyre\u0027s attention,",
         " they can be confidently defended.",
         " ",
         "      Please send a reply with this trusted",
         " courier. I would prefer to meet with you as",
         " soon as possible, of course.",
         " ",
-        "<ce>                           Very truly yours,",
+        "\u003Cce\u003E                           Very truly yours,",
         " ",
-        "<ce>                                Helseth"
+        "\u003Cce\u003E                                Helseth"
       ]
     },
     {
       "id": 1027,
       "lines": [
-        "<ce>                  Ah, hello again, %pcf. Here is the",
-        "<ce>           letter. It is to be given to Lord Castellian, the",
-        "<ce>            head of the elder council, who is currently at",
-        "<ce>                 his house _castfort_ in __castfort_.",
-        "<ce>             I need the letter delivered and you back here",
-        "<ce>             in no later than =1stparton_ days -- that is",
-        "<ce>               essential. Like I mentioned before, Lord",
-        "<ce>              Castellian values his privacy to an excess.",
-        "<ce>                Be prepared for some resistance at your",
-        "<ce>                  arrival in _castfort_. I would ask",
-        "<ce>             that you not read the letter as it is private",
-        "<ce>             correspondence. If word of its contents gets",
-        "<ce>                        out, I will blame you."
+        "\u003Cce\u003E                  Ah, hello again, %pcf. Here is the",
+        "\u003Cce\u003E           letter. It is to be given to Lord Castellian, the",
+        "\u003Cce\u003E            head of the elder council, who is currently at",
+        "\u003Cce\u003E                 his house _castfort_ in __castfort_.",
+        "\u003Cce\u003E             I need the letter delivered and you back here",
+        "\u003Cce\u003E             in no later than =1stparton_ days -- that is",
+        "\u003Cce\u003E               essential. Like I mentioned before, Lord",
+        "\u003Cce\u003E              Castellian values his privacy to an excess.",
+        "\u003Cce\u003E                Be prepared for some resistance at your",
+        "\u003Cce\u003E                  arrival in _castfort_. I would ask",
+        "\u003Cce\u003E             that you not read the letter as it is private",
+        "\u003Cce\u003E             correspondence. If word of its contents gets",
+        "\u003Cce\u003E                        out, I will blame you."
       ]
     },
     {
       "id": 1028,
       "lines": [
-        "<ce>               You wait while Lord Castellian reads the",
-        "<ce>               letter. His skin grows pale and his hand",
-        "<ce>                           begins to shake.",
-        "<ce>                                    ",
-        "<ce>                   \"I see. Please wait while I pen a",
-        "<ce>                     response to Prince Helseth.\"",
-        "<ce>                  It only takes him a minute to write",
-        "<ce>                the response, which he then hands you."
+        "\u003Cce\u003E               You wait while Lord Castellian reads the",
+        "\u003Cce\u003E               letter. His skin grows pale and his hand",
+        "\u003Cce\u003E                           begins to shake.",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                   \u0022I see. Please wait while I pen a",
+        "\u003Cce\u003E                     response to Prince Helseth.\u0022",
+        "\u003Cce\u003E                  It only takes him a minute to write",
+        "\u003Cce\u003E                the response, which he then hands you."
       ]
     },
     {
       "id": 1030,
       "lines": [
-        "<ce>                     This letter has been opened.",
-        "<ce>                      You exceed the bounds of a",
-        "<ce>                            courier, %pcn."
+        "\u003Cce\u003E                     This letter has been opened.",
+        "\u003Cce\u003E                      You exceed the bounds of a",
+        "\u003Cce\u003E                            courier, %pcn."
       ]
     },
     {
       "id": 1031,
       "lines": [
-        "<ce>                   So you like to read the missives",
-        "<ce>                   of your betters. Don't expect me",
-        "<ce>                   to trust you again anytime soon."
+        "\u003Cce\u003E                   So you like to read the missives",
+        "\u003Cce\u003E                   of your betters. Don\u0027t expect me",
+        "\u003Cce\u003E                   to trust you again anytime soon."
       ]
     },
     {
@@ -338,384 +1468,16 @@
         " have instructed the courier to give you 100 gold",
         " pieces for your time and effort so far.",
         " ",
-        "<ce>                                Helseth",
-        "<ce>                           Prince of Wayrest"
+        "\u003Cce\u003E                                Helseth",
+        "\u003Cce\u003E                           Prince of Wayrest"
       ]
     },
     {
       "id": 1050,
       "lines": [
-        "Lord Castellian is the most powerful of Wayrest's councilors.",
-        "<--->",
-        "I hear that Lord Castellian has the backing to block Prince Helseth's war plans."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 287,
-      "lines": [
-        "Item letter39 letter used 1010"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 288,
-      "lines": [
-        "Item _magicitem_ magic_item"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 289,
-      "lines": [
-        "Item letter41 letter used 1024"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 290,
-      "lines": [
-        "Item letter42 letter used 1026"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 291,
-      "lines": [
-        "Item letter43 letter used 1040"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 292,
-      "lines": [
-        "Item _I.06_ gold range 100 to 100"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 294,
-      "lines": [
-        "Person _helseth_ named Prince_Helseth atHome"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 295,
-      "lines": [
-        "Person Castellian face 1 named Lord_Castellian anyInfo 1050"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 296,
-      "lines": [
-        "Person Eadwyre face 80 named King_Eadwyre atHome"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 298,
-      "lines": [
-        "Place _castfort_ remote house1"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 300,
-      "lines": [
-        "Clock _S.00_ 1.00:00 0 flag 1 range 0 1"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 301,
-      "lines": [
-        "Clock _1stparton_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 302,
-      "lines": [
-        "Clock _S.15_ 3.00:00 7.00:00"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 304,
-      "lines": [
-        "Foe _F.00_ is Knight"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 305,
-      "lines": [
-        "Foe _battlemage_ is Battle_mage"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 308,
-      "lines": [
-        "start timer _S.00_ ",
-        "log 1019 step 0 ",
-        "prompt QuestorOffer yes yes no _no_ ",
-        "pick one of _S.13_ _S.24_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 313,
-      "lines": [
-        "_S.00_ task:",
-        "create npc at _castfort_ ",
-        "place npc Castellian at _castfort_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 317,
-      "lines": [
-        "_S.01_ task:",
-        "clicked npc _helseth_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 320,
-      "lines": [
-        "_S.02_ task:",
-        "toting letter42 and Castellian clicked ",
-        "toting letter39 and Castellian clicked "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 324,
-      "lines": [
-        "_S.03_ task:",
-        "when _S.01_ and _S.00_ ",
-        "add dialog for person Castellian ",
-        "start timer _1stparton_ ",
-        "log 1020 step 1 ",
-        "remove log step 0 ",
-        "say 1027 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 332,
-      "lines": [
-        "_S.04_ task:",
-        "toting letter41 and _helseth_ clicked ",
-        "give pc _magicitem_ ",
-        "change repute with _helseth_ by +10 ",
-        "drop Eadwyre as questor ",
-        "drop _helseth_ as questor "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 339,
-      "lines": [
-        "_S.05_ task:",
-        "toting letter42 and Eadwyre clicked ",
-        "toting letter39 and Eadwyre clicked ",
-        "say 1014 ",
-        "change repute with Eadwyre by +5 "
-      ]
-    },
-    {
-      "kind": "global",
-      "firstLine": 345,
-      "lines": [
-        "ElysannaSatisfied _S.06_",
-        "start timer _S.15_ "
-      ],
-      "global": 25
-    },
-    {
-      "kind": "variable",
-      "firstLine": 348,
-      "lines": [
-        "variable _S.07_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 349,
-      "lines": [
-        "_S.08_ task:",
-        "injured _F.00_ saying 1025 ",
-        "injured _battlemage_ saying 1025 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 353,
-      "lines": [
-        "_clearclick_ task:",
-        "when _S.01_ and not _S.03_ ",
-        "clear _S.01_ _clearclick_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 357,
-      "lines": [
-        "yes task:",
-        "dialog link for person Castellian ",
-        "say AcceptQuest ",
-        "add _helseth_ as questor ",
-        "add Eadwyre as questor "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 363,
-      "lines": [
-        "_no_ task:",
-        "say RefuseQuest ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 367,
-      "lines": [
-        "_S.12_ task:",
-        "when _S.03_ and _S.13_ ",
-        "letter39 used do _S.07_ ",
-        "get item letter39 "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 372,
-      "lines": [
-        "variable _S.13_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 373,
-      "lines": [
-        "_S.14_ task:",
-        "when _S.03_ and _S.24_ ",
-        "letter42 used do _S.07_ ",
-        "get item letter42 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 378,
-      "lines": [
-        "_S.15_ task:",
-        "get item letter43 ",
-        "get item _I.06_ ",
-        "say 1018 ",
-        "make letter43 permanent ",
-        "make _I.06_ permanent ",
-        "drop Eadwyre as questor ",
-        "drop _helseth_ as questor ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 388,
-      "lines": [
-        "_1stparton_ task:",
-        "drop Eadwyre as questor ",
-        "drop _helseth_ as questor ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 393,
-      "lines": [
-        "_S.17_ task:",
-        "when _S.04_ and _S.06_ ",
-        "say 1012 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 397,
-      "lines": [
-        "_S.18_ task:",
-        "when _S.04_ and not _S.06_ ",
-        "say 1011 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 401,
-      "lines": [
-        "_S.19_ task:",
-        "when _S.02_ and _S.07_ ",
-        "create foe _F.00_ every 4 minutes 6 times with 100% success ",
-        "create foe _battlemage_ every 7 minutes 2 times with 100% success ",
-        "say 1030 ",
-        "change repute with Castellian by -10 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 408,
-      "lines": [
-        "_S.20_ task:",
-        "when _S.02_ and not _S.07_ ",
-        "letter41 used do _S.21_ ",
-        "get item letter41 ",
-        "say 1028 "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 414,
-      "lines": [
-        "variable _S.21_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 415,
-      "lines": [
-        "_S.22_ task:",
-        "when _S.04_ and _S.21_ ",
-        "say 1031 ",
-        "change repute with _helseth_ by -25 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 420,
-      "lines": [
-        "_S.23_ task:",
-        "when _S.04_ and not _S.21_ ",
-        "start quest 11 11 "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 424,
-      "lines": [
-        "variable _S.24_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 425,
-      "lines": [
-        "_S.25_ task:",
-        "when _S.22_ or _S.23_ ",
-        "end quest "
+        "Lord Castellian is the most powerful of Wayrest\u0027s councilors.",
+        "\u003C---\u003E",
+        "I hear that Lord Castellian has the backing to block Prince Helseth\u0027s war plans."
       ]
     }
   ]

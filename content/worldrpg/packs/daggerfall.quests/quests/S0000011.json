@@ -1,88 +1,1078 @@
 {
+  "format": "worlds-quest.v1",
   "name": "S0000011",
-  "displayName": "Barenziah's Book",
+  "displayName": "Barenziah\u0027s Book",
   "sourceFile": "S0000011.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "declined",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_reward_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "chapter6",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "Chapter6",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1015"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1015"
+      }
+    },
+    {
+      "name": "letter40",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "letter40",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1016"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1016"
+      }
+    },
+    {
+      "name": "jewelry",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_jewelry_",
+      "target": "trinket",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "barenziah",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "Barenziah",
+      "target": "queen_barenziah",
+      "parameters": [
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "Queen_Barenziah",
+        "atHome": true
+      }
+    },
+    {
+      "name": "gortwog",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_gortwog_",
+      "target": "gortwog",
+      "parameters": [
+        "face",
+        "84",
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "Gortwog",
+        "face": 84,
+        "atHome": true
+      }
+    },
+    {
+      "name": "kingofworms3",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "KingOfWorms3",
+      "target": "king_of_worms",
+      "parameters": [
+        "face",
+        "100",
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "King_of_Worms",
+        "face": 100,
+        "atHome": true
+      }
+    },
+    {
+      "name": "orsinium",
+      "kind": "place",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_orsinium_",
+      "target": "orsiniumcastle4",
+      "placeScope": "permanent",
+      "sites": [
+        "orsiniumcastle4"
+      ]
+    },
+    {
+      "name": "scourgbarrow",
+      "kind": "place",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_scourgbarrow_",
+      "target": "scourgbarrow2",
+      "placeScope": "permanent",
+      "sites": [
+        "scourgbarrow2"
+      ]
+    }
+  ],
+  "limits": [
+    {
+      "name": "s.01",
+      "counts": "hours",
+      "minimumSeconds": 518460,
+      "maximumSeconds": 518460,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 1,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027s.01\u0027 for \u0027Barenziah\u0027s Book\u0027 is due.",
+      "actions": [
+        {
+          "kind": "notify-step-came"
+        }
+      ]
+    },
+    {
+      "name": "s.11",
+      "counts": "hours",
+      "minimumSeconds": 604800,
+      "maximumSeconds": 864000,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027s.11\u0027 for \u0027Barenziah\u0027s Book\u0027 is due.",
+      "starts": [
+        "s.18"
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "letter40"
+          ],
+          "messageId": 1017,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "name": "s.18",
+      "counts": "hours",
+      "minimumSeconds": 12960000,
+      "maximumSeconds": 12960000,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 1,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Barenziah\u0027s Book\u0027 (s.18) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.08",
+        "s.00",
+        "s.02",
+        "s.03",
+        "s.04",
+        "s.05",
+        "s.12",
+        "persist.398",
+        "s.15",
+        "s.14",
+        "s.17",
+        "s.20",
+        "s.21",
+        "s.22",
+        "s.23",
+        "s.24",
+        "s.25"
+      ],
+      "actions": [
+        {
+          "kind": "add-questor",
+          "targets": [
+            "barenziah"
+          ]
+        },
+        {
+          "kind": "add-questor",
+          "targets": [
+            "gortwog"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "chapter6",
+            "barenziah"
+          ]
+        }
+      ],
+      "opens": [
+        "s.19"
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1014
+        },
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "barenziah"
+          ],
+          "step": 10
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.00",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "barenziah"
+        }
+      ],
+      "needs": "clicked-npc(barenziah)"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "when-repute",
+          "targets": [
+            "queen_barenziah"
+          ],
+          "count": 15
+        }
+      ],
+      "needs": "when-repute"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.01"
+            },
+            {
+              "op": "and-not",
+              "step": "s.04"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "chapter6",
+            "scourgbarrow"
+          ],
+          "markerIndex": 5
+        },
+        {
+          "kind": "say",
+          "messageId": 1061
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "chapter6"
+        }
+      ],
+      "stops": [
+        "s.01"
+      ],
+      "needs": "clicked-item(chapter6)"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.08"
+            },
+            {
+              "op": "or",
+              "step": "s.15"
+            }
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "yes",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.12",
+          "factValue": "yes"
+        }
+      ],
+      "starts": [
+        "s.01"
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "chapter6",
+            "orsinium"
+          ],
+          "markerIndex": 2
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "orsinium",
+            "26",
+            "146892"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "say",
+          "messageAlias": "AcceptQuest"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "no",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.12",
+          "factValue": "no"
+        }
+      ],
+      "ends": "declined",
+      "actions": [
+        {
+          "kind": "say",
+          "messageAlias": "RefuseQuest"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.14",
+          "factValue": "s.09"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1060,
+          "step": 1
+        },
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "scourgbarrow",
+            "1",
+            "450958"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "say",
+          "messageId": 1052
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.14",
+          "factValue": "s.10"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1051
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.12",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.00"
+            },
+            {
+              "op": "and",
+              "step": "s.11"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "yes",
+        "no"
+      ],
+      "closes": [
+        "persist.398"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "yes",
+            "no"
+          ],
+          "messageAlias": "QuestorOffer"
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "persist.398",
+      "atFirst": false,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "closes": [
+        "s.00"
+      ],
+      "needs": "Step \u0027persist.398\u0027"
+    },
+    {
+      "name": "s.15",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "chapter6",
+            "gortwog"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "jewelry"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1054
+        },
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "jewelry"
+          ]
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "barenziah"
+          ],
+          "step": -20
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "gortwog"
+          ],
+          "step": 15
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.14",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "gortwog"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.03"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "s.09",
+        "s.10"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "s.09",
+            "s.10"
+          ],
+          "messageId": 1050
+        }
+      ],
+      "needs": "clicked-npc(gortwog) and step-logic"
+    },
+    {
+      "name": "s.17",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.03"
+            },
+            {
+              "op": "and",
+              "step": "s.05"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "change-repute",
+          "targets": [
+            "kingofworms3"
+          ],
+          "step": -20
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.19",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.19\u0027"
+    },
+    {
+      "name": "s.20",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.08"
+            },
+            {
+              "op": "or",
+              "step": "s.15"
+            },
+            {
+              "op": "or",
+              "step": "s.18"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "drop-questor",
+          "targets": [
+            "gortwog"
+          ]
+        },
+        {
+          "kind": "drop-questor",
+          "targets": [
+            "barenziah"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.21",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.08"
+            },
+            {
+              "op": "and",
+              "step": "s.03"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1020
+        },
+        {
+          "kind": "say",
+          "messageId": 1030
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.22",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.08"
+            },
+            {
+              "op": "and-not",
+              "step": "s.03"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1030
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.23",
+      "atFirst": false,
+      "on": [
+        "level-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "level-completed",
+          "count": 9
+        }
+      ],
+      "needs": "level-completed"
+    },
+    {
+      "name": "s.24",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.02"
+            },
+            {
+              "op": "and",
+              "step": "s.23"
+            }
+          ]
+        }
+      ],
+      "starts": [
+        "s.11"
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.25",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.15"
+            },
+            {
+              "op": "or",
+              "step": "s.21"
+            },
+            {
+              "op": "or",
+              "step": "s.22"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "gortwog",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.03"
+        }
+      ]
+    }
+  ],
+  "globals": [
+    {
+      "globalName": "BarenziahSatisfied",
+      "waitName": "s.19",
+      "globalKey": 28
+    }
+  ],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                Thank you for responding to my letter,",
-        "<ce>                      %pcf. It is very difficult",
-        "<ce>                for a queen of a powerful nation, and a",
-        "<ce>                queen whose home is far away, to trust",
-        "<ce>                any mercenary. That is why when my dear",
-        "<ce>                child Helseth told me about you, I was",
-        "<ce>                 so quick to write. There is a rather",
-        "<ce>                sensitive situation brewing, and I need",
-        "<ce>                  someone I can trust to correct some",
-        "<ce>              wayward revolutionaries. For _reward_ gold",
-        "<ce>                pieces, will you perform such a service",
-        "<ce>                    for me? I am prepared to reward",
-        "<ce>                    you with information, as well."
+        "\u003Cce\u003E                Thank you for responding to my letter,",
+        "\u003Cce\u003E                      %pcf. It is very difficult",
+        "\u003Cce\u003E                for a queen of a powerful nation, and a",
+        "\u003Cce\u003E                queen whose home is far away, to trust",
+        "\u003Cce\u003E                any mercenary. That is why when my dear",
+        "\u003Cce\u003E                child Helseth told me about you, I was",
+        "\u003Cce\u003E                 so quick to write. There is a rather",
+        "\u003Cce\u003E                sensitive situation brewing, and I need",
+        "\u003Cce\u003E                  someone I can trust to correct some",
+        "\u003Cce\u003E              wayward revolutionaries. For _reward_ gold",
+        "\u003Cce\u003E                pieces, will you perform such a service",
+        "\u003Cce\u003E                    for me? I am prepared to reward",
+        "\u003Cce\u003E                    you with information, as well."
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                 That is a pity, indeed. Prince Helseth",
-        "<ce>                is usually correct in his assessment of",
-        "<ce>                people, but it would appear that he is",
-        "<ce>                         wrong in this matter."
+        "\u003Cce\u003E                 That is a pity, indeed. Prince Helseth",
+        "\u003Cce\u003E                is usually correct in his assessment of",
+        "\u003Cce\u003E                people, but it would appear that he is",
+        "\u003Cce\u003E                         wrong in this matter."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>         I am glad to hear it. Some years ago, a disgruntled,",
-        "<ce>             and possibly deranged, scribe of mine wrote a",
-        "<ce>            biography of me which my worst enemy would call",
-        "<ce>            cruel and defamatory. Because the book was also",
-        "<ce>             excessively critical of the Empire and Septim",
-        "<ce>           Imperial family, it was widely suppressed and its",
-        "<ce>            author executed. Unfortunately, chapters of the",
-        "<ce>          book resurface from time to time. I have reason to",
-        "<ce>          believe one chapter of the book has been purchased",
-        "<ce>            by the orcs of Orsinium, who are attempting to",
-        "<ce>         publish it. I need it removed from their stronghold,",
-        "<ce>           also named Orsinium. Time is of the essence. I'm",
-        "<ce>         sure Gortwog will not wait long. Once the chapter is",
-        "<ce>           safe, we will talk further about your ambitions."
+        "\u003Cce\u003E         I am glad to hear it. Some years ago, a disgruntled,",
+        "\u003Cce\u003E             and possibly deranged, scribe of mine wrote a",
+        "\u003Cce\u003E            biography of me which my worst enemy would call",
+        "\u003Cce\u003E            cruel and defamatory. Because the book was also",
+        "\u003Cce\u003E             excessively critical of the Empire and Septim",
+        "\u003Cce\u003E           Imperial family, it was widely suppressed and its",
+        "\u003Cce\u003E            author executed. Unfortunately, chapters of the",
+        "\u003Cce\u003E          book resurface from time to time. I have reason to",
+        "\u003Cce\u003E          believe one chapter of the book has been purchased",
+        "\u003Cce\u003E            by the orcs of Orsinium, who are attempting to",
+        "\u003Cce\u003E         publish it. I need it removed from their stronghold,",
+        "\u003Cce\u003E           also named Orsinium. Time is of the essence. I\u0027m",
+        "\u003Cce\u003E         sure Gortwog will not wait long. Once the chapter is",
+        "\u003Cce\u003E           safe, we will talk further about your ambitions."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>                  I need that book chapter before we",
-        "<ce>                          talk, my dear %pcf."
+        "\u003Cce\u003E                  I need that book chapter before we",
+        "\u003Cce\u003E                          talk, my dear %pcf."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                         Very well done, %pcf."
+        "\u003Cce\u003E                         Very well done, %pcf."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "Queen Barenziah is supposedly in a bad mood. You can never tell, though.",
-        "<--->",
-        "A book's coming out with the real story about the former Queen of Mournhold."
+        "\u003C---\u003E",
+        "A book\u0027s coming out with the real story about the former Queen of Mournhold."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "The Necromancers supposedly have something they're blackmailing Barenziah with.",
-        "<--->",
-        "Queen Barenziah's men are searching for someone called the King of Worms."
+        "The Necromancers supposedly have something they\u0027re blackmailing Barenziah with.",
+        "\u003C---\u003E",
+        "Queen Barenziah\u0027s men are searching for someone called the King of Worms."
       ]
     },
     {
       "id": 1007,
       "lines": [
         "That book about Queen Barenziah apparently never made it as far as the presses.",
-        "<--->",
+        "\u003C---\u003E",
         "Queen Barenziah has been singing the praises of some %ra adventurer she hired."
       ]
     },
@@ -108,10 +1098,10 @@
     {
       "id": 1014,
       "lines": [
-        "<ce>                        Prince Helseth did not",
-        "<ce>                 exaggerate your virtues. Here is the",
-        "<ce>                   _reward_ gold pieces I promised.",
-        "<ce>                                    "
+        "\u003Cce\u003E                        Prince Helseth did not",
+        "\u003Cce\u003E                 exaggerate your virtues. Here is the",
+        "\u003Cce\u003E                   _reward_ gold pieces I promised.",
+        "\u003Cce\u003E                                    "
       ]
     },
     {
@@ -119,45 +1109,45 @@
       "lines": [
         "Chapter 6",
         " ",
-        " \"You dance on the edge of a volcano, child,\" Drelliane",
+        " \u0022You dance on the edge of a volcano, child,\u0022 Drelliane",
         " scolded, as Barenziah admired the emerald ring her lover",
         " had given her to celebrate their one-month anniversary.",
         " ",
-        " \"How so? We make one another happy. We harm no one.",
+        " \u0022How so? We make one another happy. We harm no one.",
         " Symmachus bade me to be discriminate and discreet. Who",
-        " better could I choose? And we've been most discreet. He",
-        " treats me as a daughter in public.\" Tiber Septim's",
+        " better could I choose? And we\u0027ve been most discreet. He",
+        " treats me as a daughter in public.\u0022 Tiber Septim\u0027s",
         " nightly visits were made through a secret passage.",
         " ",
-        " \"He slavers over you like a dog his dinner. Have you not",
-        " noticed the coolness of the Empress and her son toward you?\"",
+        " \u0022He slavers over you like a dog his dinner. Have you not",
+        " noticed the coolness of the Empress and her son toward you?\u0022",
         " ",
         " Barenziah shrugged. Even before she and Septim had",
-        " become lovers she'd had no more from his family than bare",
-        " civility. Threadbare civility. \"What's it matter? It is Tiber",
-        " who holds power.\"",
+        " become lovers she\u0027d had no more from his family than bare",
+        " civility. Threadbare civility. \u0022What\u0027s it matter? It is Tiber",
+        " who holds power.\u0022",
         " ",
-        " \"It is his son who holds the future. Do not hold his mother",
-        " up to public scorn, I beg you.\"",
+        " \u0022It is his son who holds the future. Do not hold his mother",
+        " up to public scorn, I beg you.\u0022",
         " ",
-        " \"Can I help it if that dry stick of a woman cannot hold her",
-        " husband's interest even in conversation at dinner?\"",
+        " \u0022Can I help it if that dry stick of a woman cannot hold her",
+        " husband\u0027s interest even in conversation at dinner?\u0022",
         " ",
-        " \"Have less to say in public. That is all I ask. She matters",
+        " \u0022Have less to say in public. That is all I ask. She matters",
         " little, save that her children love her, and you do not",
         " want them as enemies. Tiber Septim has not long to live. I",
-        " mean,\" Drelliane amended quickly, at Barenziah's scowl,",
-        " \"Humans are all short-lived. Temporary, as we elves say.",
+        " mean,\u0022 Drelliane amended quickly, at Barenziah\u0027s scowl,",
+        " \u0022Humans are all short-lived. Temporary, as we elves say.",
         " They come and go as the seasons do, but the families of the",
         " powerful live on for a time. You must be a family friend if",
         " you would see lasting profit from your relationship. Ah,",
         " how can I make you truly see, you who are so young, and",
         " human-bred as well! If you take care, you and Mournhold are",
-        " like to live to see the fall of Septim's dynasty, if indeed",
+        " like to live to see the fall of Septim\u0027s dynasty, if indeed",
         " he has founded one, as you have seen its rise. It is the way",
         " of human history. They ebb and flow like the tides. Their",
         " cities and even their empires bloom like spring flowers,",
-        " only to wither and die in the summer sun.\"",
+        " only to wither and die in the summer sun.\u0022",
         " ",
         " Barenziah just laughed. She knew that rumors abounded about",
         " her and Tiber Septim. She enjoyed the attention for all save",
@@ -167,68 +1157,68 @@
         " was happy for the first time she could remember, each day",
         " filled with joy and pleasure, and the nights yet better.",
         " ",
-        " \"What is wrong with me?\" Barenziah lamented. \"Look, not one",
-        " of my skirts fit. What's become of my waist? Am I getting",
-        " fat?\" Barenziah regarded her thin arms and legs and her",
+        " \u0022What is wrong with me?\u0022 Barenziah lamented. \u0022Look, not one",
+        " of my skirts fit. What\u0027s become of my waist? Am I getting",
+        " fat?\u0022 Barenziah regarded her thin arms and legs and her",
         " undeniably-thickened waist in the mirror with displeasure.",
         " ",
-        " Drelliane shrugged. \"You appear to be with child, young as",
+        " Drelliane shrugged. \u0022You appear to be with child, young as",
         " you are. Constant pairing with a human has brought you early",
         " to fertility. I see no choice but for you to speak with him",
         " about it. You are in his power. It would be best, I think,",
         " for you to go directly to Mournhold if he will agree, and",
-        " bear the child there.\"",
+        " bear the child there.\u0022",
         " ",
-        " \"Alone?\" Barenziah placed her hands on her swollen belly,",
+        " \u0022Alone?\u0022 Barenziah placed her hands on her swollen belly,",
         " tears forming in her eyes. Everything in her yearned to",
-        " share the fruit of her love with her lover. \"He'll ne'er",
-        " agree to that. He won't be parted from me now. You'll see.\"",
+        " share the fruit of her love with her lover. \u0022He\u0027ll ne\u0027er",
+        " agree to that. He won\u0027t be parted from me now. You\u0027ll see.\u0022",
         " ",
         " Drelliane shook her gray head. Although she said no more,",
         " a look of sympathy and sorrow had replaced her usual cool",
         " scorn. That night Barenziah told Tiber Septim of it when he",
         " came to her.",
         " ",
-        " \"With child?\" He looked shocked. Stunned. \"You're sure of",
-        " it? I was told elves do not bear so young.\"",
+        " \u0022With child?\u0022 He looked shocked. Stunned. \u0022You\u0027re sure of",
+        " it? I was told elves do not bear so young.\u0022",
         " ",
-        " Barenziah smiled uneasily, \"How can I be sure? I've never -- \"",
+        " Barenziah smiled uneasily, \u0022How can I be sure? I\u0027ve never -- \u0022",
         " ",
-        " \"I'll fetch my healer.\"",
+        " \u0022I\u0027ll fetch my healer.\u0022",
         " ",
         " The healer, a high elf of middle years, confirmed that",
         " Barenziah was indeed pregnant and that such a thing had",
         " never before been known to happen. It was a testimony to",
-        " His Excellency's potency, the healer said sycophantically.",
-        " Tiber Septim snarled at him. \"This must not be,\" he said.",
-        " \"Undo it.\" ",
+        " His Excellency\u0027s potency, the healer said sycophantically.",
+        " Tiber Septim snarled at him. \u0022This must not be,\u0022 he said.",
+        " \u0022Undo it.\u0022 ",
         " ",
-        " \"Sire,\" the healer gaped at him. \"I cannot--\"",
+        " \u0022Sire,\u0022 the healer gaped at him. \u0022I cannot--\u0022",
         " ",
-        " \"Of course you can,\" he snapped. \"I command you do so.\"",
+        " \u0022Of course you can,\u0022 he snapped. \u0022I command you do so.\u0022",
         " ",
         " Barenziah, wide-eyed with sudden terror, sat up in the bed.",
-        " \"No!\" she screamed. \"No! What are you saying?\"",
+        " \u0022No!\u0022 she screamed. \u0022No! What are you saying?\u0022",
         " ",
-        " \"My dear child,\" Tiber Septim sat down beside her with his",
-        " winning smile. \"I'm so sorry. Truly. But this cannot be.",
+        " \u0022My dear child,\u0022 Tiber Septim sat down beside her with his",
+        " winning smile. \u0022I\u0027m so sorry. Truly. But this cannot be.",
         " Your child could be a threat to my son and his sons. I will",
-        " put it no more plainly than that.\"",
+        " put it no more plainly than that.\u0022",
         " ",
-        " \"The child I bear is your child!\" she wailed.",
+        " \u0022The child I bear is your child!\u0022 she wailed.",
         " ",
-        " \"No. It's but a possibility, a might be, not yet gifted",
-        " with a soul or quickened into life. I will not have it so.\"",
+        " \u0022No. It\u0027s but a possibility, a might be, not yet gifted",
+        " with a soul or quickened into life. I will not have it so.\u0022",
         " He gave the healer another hard stare and the elf began to",
         " tremble.",
         " ",
-        " \"It is her child. Children are few among elves. No woman",
+        " \u0022It is her child. Children are few among elves. No woman",
         " conceives more than four and that is very rare. Two is the",
         " allotted number. Some bear none, some only one. If I take",
-        " this one from her, she may not conceive again.\"",
+        " this one from her, she may not conceive again.\u0022",
         " ",
-        " \"You told me she would not bear to me. I've little faith in",
-        " your prognostications.\"",
+        " \u0022You told me she would not bear to me. I\u0027ve little faith in",
+        " your prognostications.\u0022",
         " ",
         " Barenziah scrambled naked from her bed, and ran for the door,",
         " not knowing where she was going, only that she could not",
@@ -264,79 +1254,79 @@
         " ",
         " Yours,",
         " ",
-        "<ce>                               Barenziah",
-        "<ce>                    Queen of the Kingdom of Wayrest"
+        "\u003Cce\u003E                               Barenziah",
+        "\u003Cce\u003E                    Queen of the Kingdom of Wayrest"
       ]
     },
     {
       "id": 1017,
       "lines": [
-        "<ce>               A page wearing the colors and pale yellow",
-        "<ce>            rose of Wayrest appears silently at your side.",
-        "<ce>                He hands you a letter and disappears as",
-        "<ce>                        quietly as he arrived."
+        "\u003Cce\u003E               A page wearing the colors and pale yellow",
+        "\u003Cce\u003E            rose of Wayrest appears silently at your side.",
+        "\u003Cce\u003E                He hands you a letter and disappears as",
+        "\u003Cce\u003E                        quietly as he arrived."
       ]
     },
     {
       "id": 1020,
       "lines": [
-        "<ce>               Thank Boethiah you found it before those",
-        "<ce>               horrible orcs could retrieve it again. I",
-        "<ce>                heard all about them losing the chapter",
-        "<ce>                  to the King of Worms. %god, what a",
-        "<ce>                 crisis it would have been if they had",
-        "<ce>                published it. Here is _reward_ gold for",
-        "<ce>                            your services."
+        "\u003Cce\u003E               Thank Boethiah you found it before those",
+        "\u003Cce\u003E               horrible orcs could retrieve it again. I",
+        "\u003Cce\u003E                heard all about them losing the chapter",
+        "\u003Cce\u003E                  to the King of Worms. %god, what a",
+        "\u003Cce\u003E                 crisis it would have been if they had",
+        "\u003Cce\u003E                published it. Here is _reward_ gold for",
+        "\u003Cce\u003E                            your services."
       ]
     },
     {
       "id": 1030,
       "lines": [
-        "<ce>                      You may not know this, but",
-        "<ce>                not only is Gortwog the holder of that",
-        "<ce>               letter the Emperor lost some months ago,",
-        "<ce>               but he is also contending for an ancient",
-        "<ce>                relic called the Totem of Tiber Septim.",
-        "<ce>                If that cannibal gets his warted hands",
-        "<ce>                on the Totem, it could mean the end of",
-        "<ce>                Wayrest, and possibly all civilization",
-        "<ce>                on the Iliac Bay. We may need your able",
-        "<ce>                         services again, %pcf."
+        "\u003Cce\u003E                      You may not know this, but",
+        "\u003Cce\u003E                not only is Gortwog the holder of that",
+        "\u003Cce\u003E               letter the Emperor lost some months ago,",
+        "\u003Cce\u003E               but he is also contending for an ancient",
+        "\u003Cce\u003E                relic called the Totem of Tiber Septim.",
+        "\u003Cce\u003E                If that cannibal gets his warted hands",
+        "\u003Cce\u003E                on the Totem, it could mean the end of",
+        "\u003Cce\u003E                Wayrest, and possibly all civilization",
+        "\u003Cce\u003E                on the Iliac Bay. We may need your able",
+        "\u003Cce\u003E                         services again, %pcf."
       ]
     },
     {
       "id": 1050,
       "lines": [
-        "<ce>                      Hello, %pcn. It would seem",
-        "<ce>             that we have a mutual antagonist in the King",
-        "<ce>             of Worms. I am Gortwog, King of the Orcs and",
-        "<ce>             Lord of Orsinium. I am willing to give you a",
-        "<ce>                  _jewelry_ if you would retrieve the",
-        "<ce>            chapter of Barenziah's book from Scourg Barrow",
-        "<ce>            in the Dragontail Mountains, where the King and",
-        "<ce>                his Necromancers have taken it. Agreed?"
+        "\u003Cce\u003E                      Hello, %pcn. It would seem",
+        "\u003Cce\u003E             that we have a mutual antagonist in the King",
+        "\u003Cce\u003E             of Worms. I am Gortwog, King of the Orcs and",
+        "\u003Cce\u003E             Lord of Orsinium. I am willing to give you a",
+        "\u003Cce\u003E                  _jewelry_ if you would retrieve the",
+        "\u003Cce\u003E            chapter of Barenziah\u0027s book from Scourg Barrow",
+        "\u003Cce\u003E            in the Dragontail Mountains, where the King and",
+        "\u003Cce\u003E                his Necromancers have taken it. Agreed?"
       ]
     },
     {
       "id": 1051,
       "lines": [
-        "<ce>             What a shame. Ah well, we'll hire some other",
-        "<ce>                            mercenary, then."
+        "\u003Cce\u003E             What a shame. Ah well, we\u0027ll hire some other",
+        "\u003Cce\u003E                            mercenary, then."
       ]
     },
     {
       "id": 1052,
       "lines": [
-        "<ce>                     Very good. Off with you, then."
+        "\u003Cce\u003E                     Very good. Off with you, then."
       ]
     },
     {
       "id": 1054,
       "lines": [
-        "<ce>                        Here is your _jewelry_.",
-        "<ce>              Nevermind what I will do with this chapter.",
-        "<ce>            However, I would steer clear of Queen Barenziah",
-        "<ce>                      for a while if I were you."
+        "\u003Cce\u003E                        Here is your _jewelry_.",
+        "\u003Cce\u003E              Nevermind what I will do with this chapter.",
+        "\u003Cce\u003E            However, I would steer clear of Queen Barenziah",
+        "\u003Cce\u003E                      for a while if I were you."
       ]
     },
     {
@@ -347,7 +1337,7 @@
         " has hired me to continue the quest that",
         " the Queen of Wayrest began: finding the",
         " lost chapter of her biography. Rumor",
-        " has it that it is in the Necromancers'",
+        " has it that it is in the Necromancers\u0027",
         " stronghold, Scourg Barrow, in the",
         " Dragontail Mountains."
       ]
@@ -355,359 +1345,19 @@
     {
       "id": 1061,
       "lines": [
-        "<ce>           A misty shape forms in your mind. An orc shaman!",
-        "<ce>             It gives way to a regal orc, wearing a crown.",
+        "\u003Cce\u003E           A misty shape forms in your mind. An orc shaman!",
+        "\u003Cce\u003E             It gives way to a regal orc, wearing a crown.",
         " ",
-        " \"The book you are looking for is no longer in",
+        " \u0022The book you are looking for is no longer in",
         " Orsinium. The Necromancers have stolen it from us.",
         " If you are available, we are interested in pooling",
         " our resources against this mutual enemy.",
         " Please do not be so foolish as to assume that the",
         " orcs are your enemy, simply because we are orcs.",
         " If you are interested, come to me at Orsinium Hall",
-        " in Orsinium.\"",
+        " in Orsinium.\u0022",
         " ",
-        "<ce>          The face vanishes, leaving you with only a memory."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 324,
-      "lines": [
-        "Item _reward_ gold"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 325,
-      "lines": [
-        "Item Chapter6 letter used 1015"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 326,
-      "lines": [
-        "Item letter40 letter used 1016"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 327,
-      "lines": [
-        "Item _jewelry_ trinket"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 329,
-      "lines": [
-        "Person Barenziah named Queen_Barenziah atHome"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 330,
-      "lines": [
-        "Person _gortwog_ face 84 named Gortwog atHome"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 331,
-      "lines": [
-        "Person KingOfWorms3 face 100 named King_of_Worms atHome"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 333,
-      "lines": [
-        "Place _orsinium_ permanent OrsiniumCastle4"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 334,
-      "lines": [
-        "Place _scourgbarrow_ permanent ScourgBarrow2"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 336,
-      "lines": [
-        "Clock _S.01_ 6.00:01 0 flag 1 range 0 1"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 337,
-      "lines": [
-        "Clock _S.11_ 7.00:00 10.00:00"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 338,
-      "lines": [
-        "Clock _S.18_ 150.00:00 0 flag 1 range 0 1"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 342,
-      "lines": [
-        "add Barenziah as questor ",
-        "add _gortwog_ as questor "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 345,
-      "lines": [
-        "_S.08_ task:",
-        "toting Chapter6 and Barenziah clicked ",
-        "say 1014 ",
-        "give pc _reward_ ",
-        "start task _S.19_ ",
-        "change repute with Barenziah by +10 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 352,
-      "lines": [
-        "_S.00_ task:",
-        "clicked npc Barenziah "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 355,
-      "lines": [
-        "variable _S.01_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 356,
-      "lines": [
-        "_S.02_ task:",
-        "when repute with Queen_Barenziah is at least 15 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 359,
-      "lines": [
-        "_S.03_ task:",
-        "when _S.01_ and not _S.04_ ",
-        "place item Chapter6 at _scourgbarrow_ marker 5",
-        "say 1061 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 364,
-      "lines": [
-        "_S.04_ task:",
-        "clicked item Chapter6 ",
-        "stop timer _S.01_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 368,
-      "lines": [
-        "_S.05_ task:",
-        "when _S.08_ or _S.15_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 371,
-      "lines": [
-        "yes task:",
-        "place item Chapter6 at _orsinium_ marker 2",
-        "start timer _S.01_ ",
-        "log 1010 step 0 ",
-        "reveal _orsinium_ in province 26 at 146892 ",
-        "say AcceptQuest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 378,
-      "lines": [
-        "_no_ task:",
-        "say RefuseQuest ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 382,
-      "lines": [
-        "_S.09_ task:",
-        "log 1060 step 1 ",
-        "reveal _scourgbarrow_ in province 1 at 450958 ",
-        "say 1052 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 387,
-      "lines": [
-        "_S.10_ task:",
-        "say 1051 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 390,
-      "lines": [
-        "_S.11_ task:",
-        "start timer _S.18_ ",
-        "give pc letter40 notify 1017 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 394,
-      "lines": [
-        "_S.12_ task:",
-        "when _S.00_ and _S.11_ ",
-        "prompt QuestorOffer yes yes no _no_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 398,
-      "lines": [
-        "until _S.12_ performed:",
-        "clear _S.00_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 401,
-      "lines": [
-        "_S.15_ task:",
-        "toting Chapter6 and _gortwog_ clicked ",
-        "get item _jewelry_ ",
-        "say 1054 ",
-        "make _jewelry_ permanent ",
-        "change repute with Barenziah by -20 ",
-        "change repute with _gortwog_ by +15 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 409,
-      "lines": [
-        "_S.13_ task:",
-        "clicked npc _gortwog_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 412,
-      "lines": [
-        "_S.14_ task:",
-        "when _S.03_ and _S.13_ ",
-        "prompt 1050 yes _S.09_ no _S.10_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 416,
-      "lines": [
-        "_clearclick_ task:",
-        "when _S.13_ and not _S.03_ ",
-        "clear _S.13_ _clearclick_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 420,
-      "lines": [
-        "_S.17_ task:",
-        "when _S.03_ and _S.05_ ",
-        "change repute with KingOfWorms3 by -20 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 424,
-      "lines": [
-        "_S.18_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "global",
-      "firstLine": 427,
-      "lines": [
-        "BarenziahSatisfied _S.19_"
-      ],
-      "global": 28
-    },
-    {
-      "kind": "task",
-      "firstLine": 428,
-      "lines": [
-        "_S.20_ task:",
-        "when _S.08_ or _S.15_ or _S.18_ ",
-        "drop _gortwog_ as questor ",
-        "drop Barenziah as questor "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 433,
-      "lines": [
-        "_S.21_ task:",
-        "when _S.08_ and _S.03_ ",
-        "say 1020 ",
-        "say 1030 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 438,
-      "lines": [
-        "_S.22_ task:",
-        "when _S.08_ and not _S.03_ ",
-        "say 1030 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 442,
-      "lines": [
-        "_S.23_ task:",
-        "level 9 completed "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 445,
-      "lines": [
-        "_S.24_ task:",
-        "when _S.02_ and _S.23_ ",
-        "start timer _S.11_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 449,
-      "lines": [
-        "_S.25_ task:",
-        "when _S.15_ or _S.21_ or _S.22_ ",
-        "end quest "
+        "\u003Cce\u003E          The face vanishes, leaving you with only a memory."
       ]
     }
   ]

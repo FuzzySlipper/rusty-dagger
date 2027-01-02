@@ -1,104 +1,294 @@
 {
+  "format": "worlds-quest.v1",
   "name": "R0C10Y06",
   "displayName": "The Heirloom",
   "sourceFile": "R0C10Y06.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "item",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_item_",
+      "target": "trinket",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_reward_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "face",
+        "112",
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "face": 112,
+        "atHome": false
+      }
+    },
+    {
+      "name": "itemdung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_itemdung_",
+      "target": "dungeon1",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon1"
+      ]
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Heirloom\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "item"
+          ]
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "questgiver"
+          ],
+          "step": -5
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "pcgetsgold",
+        "pchasitem"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "itemdung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "item",
+            "questgiver"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "pchasitem",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "item",
+          "messageId": 1011
+        }
+      ],
+      "needs": "clicked-item(item)"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                I have a _item_ that's very precious to",
-        "<ce>              me. It's been handed down from generation to",
-        "<ce>                generation in my family. Knowing this, a",
-        "<ce>                small pack of orcish bandits have stolen",
-        "<ce>                it and are holding it for ransom. I have",
-        "<ce>                no intention of rewarding them for this",
-        "<ce>                 outrage. On the other hand, I will pay",
-        "<ce>              the full amount of the ransom, _reward_ gold",
-        "<ce>                 pieces to you if you would go to their",
-        "<ce>                   hideout and steal the _item_ back.",
-        "<ce>                               Will you?"
+        "\u003Cce\u003E                I have a _item_ that\u0027s very precious to",
+        "\u003Cce\u003E              me. It\u0027s been handed down from generation to",
+        "\u003Cce\u003E                generation in my family. Knowing this, a",
+        "\u003Cce\u003E                small pack of orcish bandits have stolen",
+        "\u003Cce\u003E                it and are holding it for ransom. I have",
+        "\u003Cce\u003E                no intention of rewarding them for this",
+        "\u003Cce\u003E                 outrage. On the other hand, I will pay",
+        "\u003Cce\u003E              the full amount of the ransom, _reward_ gold",
+        "\u003Cce\u003E                 pieces to you if you would go to their",
+        "\u003Cce\u003E                   hideout and steal the _item_ back.",
+        "\u003Cce\u003E                               Will you?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                      %oth! You will not do this",
-        "<ce>                  for me? Then I will have to pay the",
-        "<ce>                    ransom. You disappoint me, %pcf."
+        "\u003Cce\u003E                      %oth! You will not do this",
+        "\u003Cce\u003E                  for me? Then I will have to pay the",
+        "\u003Cce\u003E                    ransom. You disappoint me, %pcf."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                  Good. Now, I am given to understand",
-        "<ce>                  that the orcs' hideout is in the old ruin,",
-        "<ce>                      ___itemdung_. That's where,",
-        "<ce>                  I suppose, they're keeping my _item_",
-        "<ce>               as well. If you're not back in =1stparton_",
-        "<ce>                  days, I'll presume you haven't found",
-        "<ce>                 the _item_, and will give your reward",
-        "<ce>                money to the orcs as ransom. Don't fail",
-        "<ce>                      me on this, %pcf. Good luck."
+        "\u003Cce\u003E                  Good. Now, I am given to understand",
+        "\u003Cce\u003E                  that the orcs\u0027 hideout is in the old ruin,",
+        "\u003Cce\u003E                      ___itemdung_. That\u0027s where,",
+        "\u003Cce\u003E                  I suppose, they\u0027re keeping my _item_",
+        "\u003Cce\u003E               as well. If you\u0027re not back in =1stparton_",
+        "\u003Cce\u003E                  days, I\u0027ll presume you haven\u0027t found",
+        "\u003Cce\u003E                 the _item_, and will give your reward",
+        "\u003Cce\u003E                money to the orcs as ransom. Don\u0027t fail",
+        "\u003Cce\u003E                      me on this, %pcf. Good luck."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>                      I don't want to talk, %pcf.",
-        "<ce>                      I want my _item_. Go get it."
+        "\u003Cce\u003E                      I don\u0027t want to talk, %pcf.",
+        "\u003Cce\u003E                      I want my _item_. Go get it."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                 Somehow I knew you'd find my _item_,",
-        "<ce>                       %pcf. I will happily give",
-        "<ce>                   you the gold I was saving for the",
-        "<ce>                  _item_'s ransom. I cannot thank you",
-        "<ce>                                enough."
+        "\u003Cce\u003E                 Somehow I knew you\u0027d find my _item_,",
+        "\u003Cce\u003E                       %pcf. I will happily give",
+        "\u003Cce\u003E                   you the gold I was saving for the",
+        "\u003Cce\u003E                  _item_\u0027s ransom. I cannot thank you",
+        "\u003Cce\u003E                                enough."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "There's a bunch of orcs hanging out at ___itemdung_.",
-        "<--->",
-        "Those orcs at ___itemdung_ are figuring they'll get rich off _questgiver_."
+        "There\u0027s a bunch of orcs hanging out at ___itemdung_.",
+        "\u003C---\u003E",
+        "Those orcs at ___itemdung_ are figuring they\u0027ll get rich off _questgiver_."
       ]
     },
     {
       "id": 1006,
       "lines": [
         "The orcs at ___itemdung_ cleared out after _questgiver_ paid them off.",
-        "<--->",
+        "\u003C---\u003E",
         "_questgiver_ is apparently furious at some %ra adventurer."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "<ce>                 A bunch of orcs are complaining that",
-        "<ce>                 _questgiver_ stole a relic of theirs.",
-        "                                     <--->",
-        "<ce>               ___itemdung_ is apparently not as secure",
-        "<ce>                   a hiding spot as one might think."
+        "\u003Cce\u003E                 A bunch of orcs are complaining that",
+        "\u003Cce\u003E                 _questgiver_ stole a relic of theirs.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E               ___itemdung_ is apparently not as secure",
+        "\u003Cce\u003E                   a hiding spot as one might think."
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "<ce>           Hello again, my young friend. I haven't forgotten",
-        "<ce>                    about the orc affair, you know.",
-        "                                     <--->",
-        "I hope you haven't spent all my reward gold already, my friend."
+        "\u003Cce\u003E           Hello again, my young friend. I haven\u0027t forgotten",
+        "\u003Cce\u003E                    about the orc affair, you know.",
+        "                                     \u003C---\u003E",
+        "I hope you haven\u0027t spent all my reward gold already, my friend."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "<ce>                         Go to Oblivion, %pcf.",
-        "<ce>                   I haven't forgot about you failing",
-        "<ce>                         that mission of mine."
+        "\u003Cce\u003E                         Go to Oblivion, %pcf.",
+        "\u003Cce\u003E                   I haven\u0027t forgot about you failing",
+        "\u003Cce\u003E                         that mission of mine."
       ]
     },
     {
@@ -110,7 +300,7 @@
         " has sent me to ___itemdung_ to",
         " find an old family heirloom, a _item_",
         " stolen by a band of orcs. If I do not",
-        " have it back in _questgiver_'s",
+        " have it back in _questgiver_\u0027s",
         " hands in =1stparton_ days, %g will",
         " pay the ransom, and my reward gold",
         " will be gone."
@@ -120,108 +310,6 @@
       "id": 1011,
       "lines": [
         "You have found the _item_."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 112,
-      "lines": [
-        "Item _item_ trinket"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 113,
-      "lines": [
-        "Item _reward_ gold"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 115,
-      "lines": [
-        "Person _questgiver_ face 112 group Questor"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 117,
-      "lines": [
-        "Place _itemdung_ remote dungeon1"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 119,
-      "lines": [
-        "Clock _1stparton_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 123,
-      "lines": [
-        "place item _item_ at _itemdung_ "
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 124,
-      "lines": [
-        "start timer _1stparton_ ",
-        "reveal _itemdung_ ",
-        "log 1010 step 0 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 128,
-      "lines": [
-        "_pcgetsgold_ task:",
-        "toting _item_ and _questgiver_ clicked ",
-        "give pc _reward_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 133,
-      "lines": [
-        "variable _queston_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 134,
-      "lines": [
-        "_pchasitem_ task:",
-        "clicked item _item_ say 1011 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 137,
-      "lines": [
-        "_1stparton_ task:",
-        "make _item_ permanent ",
-        "change repute with _questgiver_ by -5 ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 142,
-      "lines": [
-        "variable _qgclicked_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 143,
-      "lines": [
-        "variable _clearclick_"
       ]
     }
   ]

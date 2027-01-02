@@ -1,83 +1,642 @@
 {
+  "format": "worlds-quest.v1",
   "name": "K0C00Y03",
   "displayName": "Smuggling",
   "sourceFile": "K0C00Y03.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "item",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_item_",
+      "target": "drug",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "letter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1011"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1011"
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "contact",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_contact_",
+      "target": "innkeeper",
+      "parameters": [
+        "face",
+        "1",
+        "group",
+        "remote"
+      ],
+      "person": {
+        "group": "Innkeeper",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "contact2",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_contact2_",
+      "target": "innkeeper",
+      "parameters": [
+        "group",
+        "remote"
+      ],
+      "person": {
+        "group": "Innkeeper",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "conhouse",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_conhouse_",
+      "target": "house2",
+      "placeScope": "remote",
+      "sites": [
+        "house2"
+      ]
+    },
+    {
+      "name": "guard",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_guard_",
+      "target": "knight",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "2letter",
+      "counts": "hours",
+      "minimumSeconds": 12000,
+      "maximumSeconds": 24000,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": true,
+      "why": "Timed milestone \u00272letter\u0027 for \u0027Smuggling\u0027 is due.",
+      "opens": [
+        "s.08"
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "letter"
+          ],
+          "messageId": 1012,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "name": "queston",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 2,
+      "maxRange": 5,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Smuggling\u0027 (queston) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "if-have-item",
+          "targets": [
+            "item"
+          ],
+          "thenActions": [
+            {
+              "kind": "say",
+              "messageId": 1017
+            },
+            {
+              "kind": "make-permanent",
+              "targets": [
+                "item"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "whip",
+        "s.02",
+        "s.05",
+        "reward",
+        "s.10",
+        "s.11"
+      ],
+      "starts": [
+        "queston"
+      ],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "contact"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "item"
+          ]
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "whip",
+            "s.02"
+          ]
+        },
+        {
+          "kind": "legal-repute",
+          "step": -10
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "contact",
+            "conhouse"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "whip",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "whip"
+        }
+      ],
+      "opens": [
+        "s.04"
+      ],
+      "starts": [
+        "2letter"
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.02"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "conhouse"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "contact"
+          ]
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "guard",
+            "conhouse"
+          ]
+        }
+      ],
+      "needs": "pc-at(conhouse)"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "guard"
+        }
+      ],
+      "opens": [
+        "deed",
+        "no"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "deed",
+            "no"
+          ],
+          "messageId": 1015
+        }
+      ],
+      "needs": "injured-foe(guard)"
+    },
+    {
+      "name": "deed",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.05",
+          "factValue": "deed"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "take-item",
+          "targets": [
+            "item"
+          ]
+        },
+        {
+          "kind": "give-item",
+          "targets": [
+            "item",
+            "guard"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1016
+        },
+        {
+          "kind": "foe-restraint",
+          "targets": [
+            "guard"
+          ],
+          "step": 1
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "letter"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1013,
+          "step": 1
+        }
+      ],
+      "needs": "item-used(letter)"
+    },
+    {
+      "name": "reward",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "item",
+            "contact"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "legal-repute",
+          "step": 10
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "item",
+            "contact2"
+          ]
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.11",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.10"
+            },
+            {
+              "op": "and",
+              "step": "whip"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1014
+        },
+        {
+          "kind": "legal-repute",
+          "step": 10
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "no",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.05",
+          "factValue": "no"
+        }
+      ],
+      "needs": "fact-equals"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                  You wouldn't have any problem doing",
-        "<ce>                 a bit of smuggling for me, would you,",
-        "<ce>                      %pcf? There's a possibility",
-        "<ce>                 of risk, but a certainty of profit for",
-        "<ce>                    both of us. Your share would be",
-        "<ce>                  _gold_ gold pieces. What do you say?",
-        "                                     <--->",
-        "<ce>                 Smuggling is a nasty word, isn't it?",
-        "<ce>                  I prefer to say I need some legally",
-        "<ce>                   ambiguous stuff brought to a place",
-        "<ce>                  where some elements will welcome it,",
-        "<ce>                   and others, the law specifically,",
-        "<ce>                         will not. Interested?"
+        "\u003Cce\u003E                  You wouldn\u0027t have any problem doing",
+        "\u003Cce\u003E                 a bit of smuggling for me, would you,",
+        "\u003Cce\u003E                      %pcf? There\u0027s a possibility",
+        "\u003Cce\u003E                 of risk, but a certainty of profit for",
+        "\u003Cce\u003E                    both of us. Your share would be",
+        "\u003Cce\u003E                  _gold_ gold pieces. What do you say?",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                 Smuggling is a nasty word, isn\u0027t it?",
+        "\u003Cce\u003E                  I prefer to say I need some legally",
+        "\u003Cce\u003E                   ambiguous stuff brought to a place",
+        "\u003Cce\u003E                  where some elements will welcome it,",
+        "\u003Cce\u003E                   and others, the law specifically,",
+        "\u003Cce\u003E                         will not. Interested?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                      We never met then. Remember",
-        "<ce>                              that, %pcf.",
-        "                                     <--->",
-        "<ce>                       In that case, I will deny",
-        "<ce>                           ever meeting you."
+        "\u003Cce\u003E                      We never met then. Remember",
+        "\u003Cce\u003E                              that, %pcf.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                       In that case, I will deny",
+        "\u003Cce\u003E                           ever meeting you."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                    Grand. Here's the scheme, %pcf.",
-        "<ce>                I have a little side business exporting",
-        "<ce>                         _item_ to __conhouse_,",
-        "<ce>                but my regular agents are being watched",
-        "<ce>                 by the %t's guard. If you can get the",
-        "<ce>                        _item_ into __conhouse_",
-        "<ce>                     to a place called _conhouse_,",
-        "<ce>                     my client _contact_ will give",
-        "<ce>                you the _gold_ gold pieces I mentioned.",
-        "<ce>                Don't talk to any lawmen while you have",
-        "<ce>                      the _item_ and don't fail to",
-        "<ce>                  get to _conhouse_ in =queston_ days,",
-        "<ce>                  or I'll make it my life business to",
-        "<ce>                    destroy your reputation with the",
-        "<ce>                 government, the underworld, and anyone",
-        "<ce>                 else I can think of. But I'm sure you",
-        "<ce>                  won't fail me. Good luck, my child.",
-        "<ce>                          Make _qgiver_ proud."
+        "\u003Cce\u003E                    Grand. Here\u0027s the scheme, %pcf.",
+        "\u003Cce\u003E                I have a little side business exporting",
+        "\u003Cce\u003E                         _item_ to __conhouse_,",
+        "\u003Cce\u003E                but my regular agents are being watched",
+        "\u003Cce\u003E                 by the %t\u0027s guard. If you can get the",
+        "\u003Cce\u003E                        _item_ into __conhouse_",
+        "\u003Cce\u003E                     to a place called _conhouse_,",
+        "\u003Cce\u003E                     my client _contact_ will give",
+        "\u003Cce\u003E                you the _gold_ gold pieces I mentioned.",
+        "\u003Cce\u003E                Don\u0027t talk to any lawmen while you have",
+        "\u003Cce\u003E                      the _item_ and don\u0027t fail to",
+        "\u003Cce\u003E                  get to _conhouse_ in =queston_ days,",
+        "\u003Cce\u003E                  or I\u0027ll make it my life business to",
+        "\u003Cce\u003E                    destroy your reputation with the",
+        "\u003Cce\u003E                 government, the underworld, and anyone",
+        "\u003Cce\u003E                 else I can think of. But I\u0027m sure you",
+        "\u003Cce\u003E                  won\u0027t fail me. Good luck, my child.",
+        "\u003Cce\u003E                          Make _qgiver_ proud."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                  Jolly nerve-wracking sitting here,",
-        "<ce>                       waiting for you, %pcf. Ah,",
-        "<ce>                     the _item_. Good quality this.",
-        "<ce>                  Here, here's the _gold_ gold pieces.",
-        "<ce>                      Good doing business with you",
-        "<ce>                             and _qgiver_."
+        "\u003Cce\u003E                  Jolly nerve-wracking sitting here,",
+        "\u003Cce\u003E                       waiting for you, %pcf. Ah,",
+        "\u003Cce\u003E                     the _item_. Good quality this.",
+        "\u003Cce\u003E                  Here, here\u0027s the _gold_ gold pieces.",
+        "\u003Cce\u003E                      Good doing business with you",
+        "\u003Cce\u003E                             and _qgiver_."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "The _item_ smuggling between ___qgiver_ and __conhouse_ is a %reg disgrace.",
-        "<--->",
+        "\u003C---\u003E",
         "The %t has vowed to do something about the _item_ smuggling spree."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "They'll never be able to end the _item_ smuggling in %reg. Too much demand.",
-        "<--->",
+        "They\u0027ll never be able to end the _item_ smuggling in %reg. Too much demand.",
+        "\u003C---\u003E",
         "%rt %rn has appointed _qgiver_ special enforcer in the war against smuggling."
       ]
     },
@@ -90,8 +649,8 @@
     {
       "id": 1009,
       "lines": [
-        "<ce>               Maybe you betrayed me, maybe you're just",
-        "<ce>                  a bad smuggler. Either way, sod off."
+        "\u003Cce\u003E               Maybe you betrayed me, maybe you\u0027re just",
+        "\u003Cce\u003E                  a bad smuggler. Either way, sod off."
       ]
     },
     {
@@ -104,7 +663,7 @@
         " The name of my contact there is",
         " _contact_ and %g will",
         " be waiting at _conhouse_",
-        " there. Naturally, I'll need to",
+        " there. Naturally, I\u0027ll need to",
         " watch out for the city guards",
         " in this enterprise. I have =queston_ days",
         " to get there."
@@ -130,8 +689,8 @@
     {
       "id": 1012,
       "lines": [
-        "<ce>                           A letter has been",
-        "<ce>                        slipped into your hands."
+        "\u003Cce\u003E                           A letter has been",
+        "\u003Cce\u003E                        slipped into your hands."
       ]
     },
     {
@@ -150,271 +709,47 @@
     {
       "id": 1014,
       "lines": [
-        "<ce>                   Ah, you received my letter. Good",
-        "<ce>                    thing for you. There was a nasty",
-        "<ce>                   situation brewing and I'd hate to",
-        "<ce>                     have you caught up in it. I'll",
-        "<ce>                          take that _item_ in",
-        "<ce>                    return for my services clearing",
-        "<ce>                      up your involvement in this",
-        "<ce>                       botched smuggling scheme.",
-        "<ce>                          No need to thank me."
+        "\u003Cce\u003E                   Ah, you received my letter. Good",
+        "\u003Cce\u003E                    thing for you. There was a nasty",
+        "\u003Cce\u003E                   situation brewing and I\u0027d hate to",
+        "\u003Cce\u003E                     have you caught up in it. I\u0027ll",
+        "\u003Cce\u003E                          take that _item_ in",
+        "\u003Cce\u003E                    return for my services clearing",
+        "\u003Cce\u003E                      up your involvement in this",
+        "\u003Cce\u003E                       botched smuggling scheme.",
+        "\u003Cce\u003E                          No need to thank me."
       ]
     },
     {
       "id": 1015,
       "lines": [
-        "<ce>                   Wait a minute, kid. We don't want",
-        "<ce>                       you. Just _qgiver_ and the",
-        "<ce>                      _item_. Hand it over and you",
-        "<ce>                       can get out of here, okay?",
-        "                                     <--->",
-        "<ce>                  Listen, kid, nothing personal. Just",
-        "<ce>                          gimme the _item_ and",
-        "<ce>                       I'll tell my boss you got",
-        "<ce>                              away. Deal?"
+        "\u003Cce\u003E                   Wait a minute, kid. We don\u0027t want",
+        "\u003Cce\u003E                       you. Just _qgiver_ and the",
+        "\u003Cce\u003E                      _item_. Hand it over and you",
+        "\u003Cce\u003E                       can get out of here, okay?",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                  Listen, kid, nothing personal. Just",
+        "\u003Cce\u003E                          gimme the _item_ and",
+        "\u003Cce\u003E                       I\u0027ll tell my boss you got",
+        "\u003Cce\u003E                              away. Deal?"
       ]
     },
     {
       "id": 1016,
       "lines": [
-        "<ce>                         Yer a smart kid. Now,",
-        "<ce>                            get outta here."
+        "\u003Cce\u003E                         Yer a smart kid. Now,",
+        "\u003Cce\u003E                            get outta here."
       ]
     },
     {
       "id": 1017,
       "lines": [
-        "<ce>                        _qgiver_ isn't going to",
-        "<ce>                    be happy about you holding on to",
-        "<ce>                        the _item_, but it's too",
-        "<ce>                      late to deliver it anywhere.",
-        "<ce>                       You might be able to sell",
-        "<ce>                            it somewhere ..."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 174,
-      "lines": [
-        "Item _gold_ gold"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 175,
-      "lines": [
-        "Item _item_ drug"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 176,
-      "lines": [
-        "Item _letter_ letter used 1011"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 178,
-      "lines": [
-        "Person _qgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 179,
-      "lines": [
-        "Person _contact_ face 1 group Innkeeper remote"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 180,
-      "lines": [
-        "Person _contact2_ group Innkeeper remote"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 182,
-      "lines": [
-        "Place _conhouse_ remote house2"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 184,
-      "lines": [
-        "Clock _2letter_ 03:20 06:40"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 185,
-      "lines": [
-        "Clock _queston_ 00:00 0 flag 1 range 2 5"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 187,
-      "lines": [
-        "Foe _guard_ is Knight"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 190,
-      "lines": [
-        "dialog link for person _contact_ ",
-        "start timer _queston_ ",
-        "log 1010 step 0 ",
-        "get item _item_ ",
-        "pick one of _whip_ _S.02_ ",
-        "legal repute -10",
-        "place npc _contact_ at _conhouse_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 199,
-      "lines": [
-        "variable _traveltime_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 200,
-      "lines": [
-        "_whip_ task:",
-        "pc at _conhouse_ set _S.04_ ",
-        "start timer _2letter_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 204,
-      "lines": [
-        "variable _S.02_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 205,
-      "lines": [
-        "variable _S.03_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 206,
-      "lines": [
-        "_S.04_ task:",
-        "hide npc _contact_ ",
-        "place foe _guard_ at _conhouse_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 210,
-      "lines": [
-        "_S.05_ task:",
-        "injured _guard_ ",
-        "prompt 1015 yes _deed_ no _no_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 214,
-      "lines": [
-        "_deed_ task:",
-        "take _item_ from pc",
-        "give item _item_ to _guard_ ",
-        "say 1016 ",
-        "restrain foe _guard_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 221,
-      "lines": [
-        "_2letter_ task:",
-        "_letter_ used do _S.08_ ",
-        "give pc _letter_ notify 1012 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 225,
-      "lines": [
-        "_S.08_ task:",
-        "log 1013 step 1 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 228,
-      "lines": [
-        "_reward_ task:",
-        "toting _item_ and _contact_ clicked ",
-        "give pc _gold_ ",
-        "legal repute +10",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 234,
-      "lines": [
-        "_S.10_ task:",
-        "toting _item_ and _contact2_ clicked "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 237,
-      "lines": [
-        "_S.11_ task:",
-        "when _S.10_ and _whip_ ",
-        "say 1014 ",
-        "legal repute +10",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 243,
-      "lines": [
-        "_S.12_ task:",
-        "when _queston_ and _S.14_ ",
-        "say 1017 ",
-        "make _item_ permanent "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 248,
-      "lines": [
-        "_queston_ task:",
-        "have _item_ set _S.14_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 252,
-      "lines": [
-        "variable _S.14_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 253,
-      "lines": [
-        "variable _no_"
+        "\u003Cce\u003E                        _qgiver_ isn\u0027t going to",
+        "\u003Cce\u003E                    be happy about you holding on to",
+        "\u003Cce\u003E                        the _item_, but it\u0027s too",
+        "\u003Cce\u003E                      late to deliver it anywhere.",
+        "\u003Cce\u003E                       You might be able to sell",
+        "\u003Cce\u003E                            it somewhere ..."
       ]
     }
   ]

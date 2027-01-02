@@ -1,88 +1,367 @@
 {
+  "format": "worlds-quest.v1",
   "name": "50C00Y00",
-  "displayName": "Peryite's Quest",
+  "displayName": "Peryite\u0027s Quest",
   "sourceFile": "50C00Y00.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "artifact",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_artifact_",
+      "target": "spell_breaker",
+      "parameters": [
+        "artifact",
+        "anyInfo",
+        "1013"
+      ],
+      "item": {
+        "artifact": true,
+        "anyInfoMessage": "1013"
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "peryite",
+      "parameters": [
+        "face",
+        "112",
+        "named",
+        "anyInfo",
+        "1012"
+      ],
+      "person": {
+        "named": "Peryite",
+        "face": 112,
+        "atHome": false
+      }
+    },
+    {
+      "name": "qgfriend",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgfriend_",
+      "target": "cleric",
+      "parameters": [
+        "group",
+        "female",
+        "remote",
+        "anyInfo",
+        "1011"
+      ],
+      "person": {
+        "group": "Cleric",
+        "gender": "female",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "dummyvamp",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_dummyvamp_",
+      "target": "vampire_clan",
+      "parameters": [
+        "face",
+        "1",
+        "factiontype",
+        "remote"
+      ],
+      "person": {
+        "factionType": "Vampire_Clan",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "monster",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster_",
+      "target": "ancient_vampire",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 1,
+      "maxRange": 5,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Peryite\u0027s Quest\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "pcgetsgold",
+        "mondead"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1015,
+          "step": 0
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "monster",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgfriend"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "mondead"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "artifact"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(qgfriend) and step-logic"
+    },
+    {
+      "name": "mondead",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "monster",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1014
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "dummyvamp"
+          ],
+          "step": -20
+        }
+      ],
+      "needs": "killed-foe(monster)"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgfriend",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "mondead"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                 You can't really have too much power,",
-        "<ce>                       can you, %pcf? You look a",
-        "<ce>                   lot like someone I used to know --",
-        "<ce>                  but that was back during your First",
-        "<ce>                 Era, so it couldn't very well be you,",
-        "<ce>                  could it? Now then, if you'd like, I",
-        "<ce>                  can give you a little shield of mine",
-        "<ce>                   called the Spell Breaker. It will",
-        "<ce>                 certainly give you the power you want,",
-        "<ce>                  but first, I need a little proof of",
-        "<ce>                   your seriousness. You are serious,",
-        "<ce>                              aren't you?"
+        "\u003Cce\u003E                 You can\u0027t really have too much power,",
+        "\u003Cce\u003E                       can you, %pcf? You look a",
+        "\u003Cce\u003E                   lot like someone I used to know --",
+        "\u003Cce\u003E                  but that was back during your First",
+        "\u003Cce\u003E                 Era, so it couldn\u0027t very well be you,",
+        "\u003Cce\u003E                  could it? Now then, if you\u0027d like, I",
+        "\u003Cce\u003E                  can give you a little shield of mine",
+        "\u003Cce\u003E                   called the Spell Breaker. It will",
+        "\u003Cce\u003E                 certainly give you the power you want,",
+        "\u003Cce\u003E                  but first, I need a little proof of",
+        "\u003Cce\u003E                   your seriousness. You are serious,",
+        "\u003Cce\u003E                              aren\u0027t you?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                   Changed your mind, eh? Don't feel",
-        "<ce>                    bad. It's a sign of maturity to",
-        "<ce>                    be brave enough to say no. Just",
-        "<ce>                     give me a call when you change",
-        "<ce>                      your mind. I know you will."
+        "\u003Cce\u003E                   Changed your mind, eh? Don\u0027t feel",
+        "\u003Cce\u003E                    bad. It\u0027s a sign of maturity to",
+        "\u003Cce\u003E                    be brave enough to say no. Just",
+        "\u003Cce\u003E                     give me a call when you change",
+        "\u003Cce\u003E                      your mind. I know you will."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                  Excellent. It's wonderful seeing a",
-        "<ce>                   %ra with clear objectives. So rare",
-        "<ce>                 in this day and age. Now then, there's",
-        "<ce>                 this _monster_, frankly a vampire, who",
-        "<ce>                 I know you'd hate. Thoroughly stupid,",
-        "<ce>                 unattractive, and mean-spirited sort.",
-        "<ce>                  He needs to go on a one-way trip to",
-        "<ce>                   you-know-where. Then, after you've",
-        "<ce>                taken care of that unpleasant business,",
-        "<ce>                    go visit my friend, _qgfriend_,",
-        "<ce>                         a charming =qgfriend_,",
-        "<ce>                    who will meet you at __qgfriend_",
-        "<ce>                     in ___qgfriend_. Now, I don't",
-        "<ce>                 want to rush you, but I can't ask %g2",
-        "<ce>                   to wait more than =1stparton_ days",
-        "<ce>                for you. And just getting to ___mondung_",
-        "<ce>                  may take a good while, so you ought",
-        "<ce>                 not dawdle along the way.  _qgfriend_",
-        "<ce>                  will be happy to show you the Spell",
-        "<ce>                  Breaker. Now, I've prattled on long",
-        "<ce>                     enough. It's been a pleasure."
+        "\u003Cce\u003E                  Excellent. It\u0027s wonderful seeing a",
+        "\u003Cce\u003E                   %ra with clear objectives. So rare",
+        "\u003Cce\u003E                 in this day and age. Now then, there\u0027s",
+        "\u003Cce\u003E                 this _monster_, frankly a vampire, who",
+        "\u003Cce\u003E                 I know you\u0027d hate. Thoroughly stupid,",
+        "\u003Cce\u003E                 unattractive, and mean-spirited sort.",
+        "\u003Cce\u003E                  He needs to go on a one-way trip to",
+        "\u003Cce\u003E                   you-know-where. Then, after you\u0027ve",
+        "\u003Cce\u003E                taken care of that unpleasant business,",
+        "\u003Cce\u003E                    go visit my friend, _qgfriend_,",
+        "\u003Cce\u003E                         a charming =qgfriend_,",
+        "\u003Cce\u003E                    who will meet you at __qgfriend_",
+        "\u003Cce\u003E                     in ___qgfriend_. Now, I don\u0027t",
+        "\u003Cce\u003E                 want to rush you, but I can\u0027t ask %g2",
+        "\u003Cce\u003E                   to wait more than =1stparton_ days",
+        "\u003Cce\u003E                for you. And just getting to ___mondung_",
+        "\u003Cce\u003E                  may take a good while, so you ought",
+        "\u003Cce\u003E                 not dawdle along the way.  _qgfriend_",
+        "\u003Cce\u003E                  will be happy to show you the Spell",
+        "\u003Cce\u003E                  Breaker. Now, I\u0027ve prattled on long",
+        "\u003Cce\u003E                     enough. It\u0027s been a pleasure."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>                       You must be looking for a",
-        "<ce>                         different =qgfriend_."
+        "\u003Cce\u003E                       You must be looking for a",
+        "\u003Cce\u003E                         different =qgfriend_."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                         There you are, %pct.",
-        "<ce>                            I'm _qgfriend_,",
-        "<ce>              I believe the Master wanted you to find me?",
-        "<ce>               The Master is very pleased with your work",
-        "<ce>                        on the dread _monster_,",
-        "<ce>               if you don't mind me saying so. The Master",
-        "<ce>               seems very fond of you in general. Here is",
-        "<ce>               the shield you wanted, the Spell Breaker.",
-        "<ce>                  Spellcasters will come to fear you.",
-        "<ce>                        I hope it pleases, %pct."
+        "\u003Cce\u003E                         There you are, %pct.",
+        "\u003Cce\u003E                            I\u0027m _qgfriend_,",
+        "\u003Cce\u003E              I believe the Master wanted you to find me?",
+        "\u003Cce\u003E               The Master is very pleased with your work",
+        "\u003Cce\u003E                        on the dread _monster_,",
+        "\u003Cce\u003E               if you don\u0027t mind me saying so. The Master",
+        "\u003Cce\u003E               seems very fond of you in general. Here is",
+        "\u003Cce\u003E               the shield you wanted, the Spell Breaker.",
+        "\u003Cce\u003E                  Spellcasters will come to fear you.",
+        "\u003Cce\u003E                        I hope it pleases, %pct."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "=monster_ of ___mondung_, they say, has made powerful enemies as well as friends.",
-        "<--->",
+        "\u003C---\u003E",
         "I met a very nice =qgfriend_ at __qgfriend_. Wonder why I never met %g2 before?"
       ]
     },
@@ -90,7 +369,7 @@
       "id": 1006,
       "lines": [
         "Old =monster_ moved up north. So I guess we know where plague will follow.",
-        "<--->",
+        "\u003C---\u003E",
         "I hear the Daedra themselves fear =monster_ and its power."
       ]
     },
@@ -98,7 +377,7 @@
       "id": 1007,
       "lines": [
         "=monster_ they say fancied itself more powerful than the Daedra themselves.",
-        "<--->",
+        "\u003C---\u003E",
         "=monster_ got its reward for boasting about its power over life and death."
       ]
     },
@@ -106,15 +385,15 @@
       "id": 1011,
       "lines": [
         "They say _qgfriend_ is a very pleasant and charming =qgfriend_, who is also a Daedra-worshipper.",
-        "<--->",
-        "_qgfriend_ is rumored to be Peryite's slave in %reg."
+        "\u003C---\u003E",
+        "_qgfriend_ is rumored to be Peryite\u0027s slave in %reg."
       ]
     },
     {
       "id": 1012,
       "lines": [
         "Peryite is the Daedra of Pestilence and Plague.",
-        "<--->",
+        "\u003C---\u003E",
         "Peryite is the most affable of the Daedra Princes with the worst reputation."
       ]
     },
@@ -122,15 +401,15 @@
       "id": 1013,
       "lines": [
         "The Spell Breaker is the ultimate defense against spells.",
-        "<--->",
+        "\u003C---\u003E",
         "Spell Breaker can dispel or even reflect spells back on offensive casters."
       ]
     },
     {
       "id": 1014,
       "lines": [
-        "<ce>                       You have slain =monster_.",
-        "<ce>                     Peryite's revenge is complete."
+        "\u003Cce\u003E                       You have slain =monster_.",
+        "\u003Cce\u003E                     Peryite\u0027s revenge is complete."
       ]
     },
     {
@@ -145,120 +424,6 @@
         " ___qgfriend_ to claim the famous",
         " Spell Breaker shield.  I have =1stparton_",
         " days for the whole journey."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 136,
-      "lines": [
-        "Item _artifact_ artifact Spell_Breaker anyInfo 1013"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 138,
-      "lines": [
-        "Person _questgiver_ face 112 named Peryite anyInfo 1012"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 139,
-      "lines": [
-        "Person _qgfriend_ group Cleric female remote anyInfo 1011"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 140,
-      "lines": [
-        "Person _dummyvamp_ face 1 factiontype Vampire_Clan remote"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 142,
-      "lines": [
-        "Place _mondung_ remote dungeon"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 144,
-      "lines": [
-        "Clock _1stparton_ 00:00 0 flag 1 range 1 5"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 146,
-      "lines": [
-        "Foe _monster_ is Ancient_vampire"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 149,
-      "lines": [
-        "start timer _1stparton_ ",
-        "reveal _mondung_ ",
-        "log 1015 step 0 ",
-        "place foe _monster_ at _mondung_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 154,
-      "lines": [
-        "_1stparton_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 157,
-      "lines": [
-        "variable _2ndparton_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 158,
-      "lines": [
-        "_pcgetsgold_ task:",
-        "when _npcclicked_ and _mondead_ ",
-        "give pc _artifact_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 164,
-      "lines": [
-        "_mondead_ task:",
-        "killed 1 _monster_ ",
-        "say 1014 ",
-        "change repute with _dummyvamp_ by -20 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 169,
-      "lines": [
-        "_npcclicked_ task:",
-        "clicked npc _qgfriend_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 172,
-      "lines": [
-        "_clearclick_ task:",
-        "when _npcclicked_ and not _mondead_",
-        "say 1003 ",
-        "clear _npcclicked_ _clearclick_ "
       ]
     }
   ]

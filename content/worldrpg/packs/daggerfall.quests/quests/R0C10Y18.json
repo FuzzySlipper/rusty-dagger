@@ -1,111 +1,602 @@
 {
+  "format": "worlds-quest.v1",
   "name": "R0C10Y18",
   "displayName": "An Item on Loan",
   "sourceFile": "R0C10Y18.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired",
+    "failed"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_reward_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "item1",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_item1_",
+      "target": "religious",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "item2",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_item2_",
+      "target": "gem",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "face",
+        "140",
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "face": 140,
+        "atHome": false
+      }
+    },
+    {
+      "name": "npc1",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_npc1_",
+      "target": "cleric",
+      "parameters": [
+        "group",
+        "remote"
+      ],
+      "person": {
+        "group": "Cleric",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "npc2",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_npc2_",
+      "target": "local_3.0",
+      "parameters": [
+        "face",
+        "254",
+        "group",
+        "female",
+        "remote"
+      ],
+      "person": {
+        "group": "Local_3.0",
+        "face": 254,
+        "gender": "female",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "dummythief",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_dummythief_",
+      "target": "the_thieves_guild",
+      "parameters": [
+        "faction",
+        "remote"
+      ],
+      "person": {
+        "faction": "The_Thieves_Guild",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "thief",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_thief_",
+      "target": "rogue",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 1,
+      "maxRange": 4,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u00271stparton\u0027 for \u0027An Item on Loan\u0027 is due.",
+      "actions": [
+        {
+          "kind": "notify-step-came"
+        }
+      ]
+    },
+    {
+      "name": "2ndparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 1,
+      "maxRange": 4,
+      "usesTravelDuration": true,
+      "isDestinationClock": true,
+      "why": "The deadline for \u0027An Item on Loan\u0027 (2ndparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "item2"
+          ]
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "questgiver"
+          ],
+          "step": -20
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "pcgetsgold",
+        "s.03",
+        "queston",
+        "s.11"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1015,
+          "step": 0
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "item1"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "item2",
+            "npc2"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "dummythief"
+          ],
+          "step": -20
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "item1",
+            "npc1"
+          ]
+        }
+      ],
+      "starts": [
+        "2ndparton"
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "thief"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 60,
+            "maximumGroups": 5,
+            "chance": 20,
+            "send": false
+          }
+        },
+        {
+          "kind": "journal",
+          "messageId": 1016,
+          "step": 1
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "item2"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1010
+        },
+        {
+          "kind": "create-npc",
+          "targets": [
+            "npc2"
+          ]
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "queston",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "1stparton"
+            },
+            {
+              "op": "and-not",
+              "step": "s.03"
+            }
+          ]
+        }
+      ],
+      "ends": "failed",
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "item1"
+          ]
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "questgiver"
+          ],
+          "step": -20
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "yes",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.11",
+          "factValue": "yes"
+        }
+      ],
+      "opens": [
+        "s.10"
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "no",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.11",
+          "factValue": "no"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "inventory-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "have-item",
+          "symbol": "item2"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "give-item",
+          "targets": [
+            "item2",
+            "thief"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1021
+        },
+        {
+          "kind": "foe-restraint",
+          "targets": [
+            "thief"
+          ],
+          "step": 1
+        }
+      ],
+      "needs": "have-item(item2)"
+    },
+    {
+      "name": "s.11",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "thief"
+        }
+      ],
+      "opens": [
+        "yes",
+        "no"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "yes",
+            "no"
+          ],
+          "messageId": 1020
+        }
+      ],
+      "needs": "injured-foe(thief)"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                 Are you free for a few days to do me",
-        "<ce>                   a little favor, %pcf? I just need",
-        "<ce>                  something I borrowed brought back to",
-        "<ce>                 its owner. Nothing too strenuous, and",
-        "<ce>                 you'll be _reward_ gold pieces richer.",
-        "<ce>                         A tempting offer, eh?"
+        "\u003Cce\u003E                 Are you free for a few days to do me",
+        "\u003Cce\u003E                   a little favor, %pcf? I just need",
+        "\u003Cce\u003E                  something I borrowed brought back to",
+        "\u003Cce\u003E                 its owner. Nothing too strenuous, and",
+        "\u003Cce\u003E                 you\u0027ll be _reward_ gold pieces richer.",
+        "\u003Cce\u003E                         A tempting offer, eh?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                      That's too bad. Well, I'll",
-        "<ce>                      just hire someone else then."
+        "\u003Cce\u003E                      That\u0027s too bad. Well, I\u0027ll",
+        "\u003Cce\u003E                      just hire someone else then."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                    %oth, that's the spirit! I have",
-        "<ce>                  this _item1_ I borrowed from my good",
-        "<ce>                             friend _npc1_,",
-        "<ce>                          a priest in __npc1_",
-        "<ce>                           of ___npc1_. It's",
-        "<ce>                   somewhat of a rush to get it back",
-        "<ce>                        to %g2 -- %g needs it in",
-        "<ce>                     =1stparton_ days. So please do",
-        "<ce>                    hurry. Thank you for this, %pcf."
+        "\u003Cce\u003E                    %oth, that\u0027s the spirit! I have",
+        "\u003Cce\u003E                  this _item1_ I borrowed from my good",
+        "\u003Cce\u003E                             friend _npc1_,",
+        "\u003Cce\u003E                          a priest in __npc1_",
+        "\u003Cce\u003E                           of ___npc1_. It\u0027s",
+        "\u003Cce\u003E                   somewhat of a rush to get it back",
+        "\u003Cce\u003E                        to %g2 -- %g needs it in",
+        "\u003Cce\u003E                     =1stparton_ days. So please do",
+        "\u003Cce\u003E                    hurry. Thank you for this, %pcf."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>                     Didn't I say to hurry, %pcf?"
+        "\u003Cce\u003E                     Didn\u0027t I say to hurry, %pcf?"
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                      Ah, good. The _item2_ is as",
-        "<ce>                    exquisite as I'd been told. Fine",
-        "<ce>                    work, %pcf. Here's your _reward_",
-        "<ce>                    gold for your speed and silence."
+        "\u003Cce\u003E                      Ah, good. The _item2_ is as",
+        "\u003Cce\u003E                    exquisite as I\u0027d been told. Fine",
+        "\u003Cce\u003E                    work, %pcf. Here\u0027s your _reward_",
+        "\u003Cce\u003E                    gold for your speed and silence."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "There's been lots of traffic to and from __npc1_. Wonder what's going on.",
-        "<--->",
-        "_npc1_ has been looking for %g3 _item1_, but I didn't even know %g liked those things."
+        "There\u0027s been lots of traffic to and from __npc1_. Wonder what\u0027s going on.",
+        "\u003C---\u003E",
+        "_npc1_ has been looking for %g3 _item1_, but I didn\u0027t even know %g liked those things."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "I wonder how long __npc1_ has been used as a smuggling station. It's a scandal.",
-        "<--->",
-        "They were smuggling gems in _item1_s. It seems so obvious now, don't you think?"
+        "I wonder how long __npc1_ has been used as a smuggling station. It\u0027s a scandal.",
+        "\u003C---\u003E",
+        "They were smuggling gems in _item1_s. It seems so obvious now, don\u0027t you think?"
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "Funny. I know there was a shipment of _item1_s to __npc1_ but they didn't seem right.",
-        "<--->",
+        "Funny. I know there was a shipment of _item1_s to __npc1_ but they didn\u0027t seem right.",
+        "\u003C---\u003E",
         "___npc2_ is said to be a hotbed of _item2_ smuggling. Must be well-disguised."
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "Look who's back. You understand I couldn't tell you about the gem, don't you?",
-        "<--->",
-        "Well, if it isn't %pcf. Great job with that gem smuggling business, my friend."
+        "Look who\u0027s back. You understand I couldn\u0027t tell you about the gem, don\u0027t you?",
+        "\u003C---\u003E",
+        "Well, if it isn\u0027t %pcf. Great job with that gem smuggling business, my friend."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "<ce>                      That was no small quest you",
-        "<ce>                          failed, %pcf. Maybe",
-        "<ce>                       I can forgive you in time.",
-        "<ce>                                 Maybe."
+        "\u003Cce\u003E                      That was no small quest you",
+        "\u003Cce\u003E                          failed, %pcf. Maybe",
+        "\u003Cce\u003E                       I can forgive you in time.",
+        "\u003Cce\u003E                                 Maybe."
       ]
     },
     {
       "id": 1010,
       "lines": [
-        "<ce>                Oh good, my _item1_'s back. Thank you,",
-        "<ce>                      %pcf. But there seems to be",
-        "<ce>                       something stuck in it. Oh,",
-        "<ce>                   I see ... this stone. Would you be",
-        "<ce>                 good enough to bring this pebble over",
-        "<ce>                           to _questgiver_'s",
-        "<ce>                        friend, _npc2_, over at",
-        "<ce>                          __npc2_ in ___npc2_?",
-        "<ce>                  I believe %g has your gold, but you",
-        "<ce>                          better hurry. _npc2_",
-        "<ce>                   runs out of patience if %g has to",
-        "<ce>                   wait longer than =2ndparton_ days."
+        "\u003Cce\u003E                Oh good, my _item1_\u0027s back. Thank you,",
+        "\u003Cce\u003E                      %pcf. But there seems to be",
+        "\u003Cce\u003E                       something stuck in it. Oh,",
+        "\u003Cce\u003E                   I see ... this stone. Would you be",
+        "\u003Cce\u003E                 good enough to bring this pebble over",
+        "\u003Cce\u003E                           to _questgiver_\u0027s",
+        "\u003Cce\u003E                        friend, _npc2_, over at",
+        "\u003Cce\u003E                          __npc2_ in ___npc2_?",
+        "\u003Cce\u003E                  I believe %g has your gold, but you",
+        "\u003Cce\u003E                          better hurry. _npc2_",
+        "\u003Cce\u003E                   runs out of patience if %g has to",
+        "\u003Cce\u003E                   wait longer than =2ndparton_ days."
       ]
     },
     {
@@ -117,7 +608,7 @@
         " to bring a _item1_ to a priest in",
         " ___npc1_, a certain",
         " =npc1_ named _npc1_",
-        " I'll find in __npc1_ if I",
+        " I\u0027ll find in __npc1_ if I",
         " get there in =1stparton_ days or",
         " less."
       ]
@@ -138,212 +629,23 @@
     {
       "id": 1020,
       "lines": [
-        "<ce>                        Here in %reg, only the",
-        "<ce>                      Thieves Guild is allowed to",
-        "<ce>                     smuggle. I guess _questgiver_",
-        "<ce>                    thought %g was above the rules.",
-        "<ce>                     %G was wrong. You're going to",
-        "<ce>                       give me that _item2_, and",
-        "<ce>                     _questgiver_ is going to learn",
-        "<ce>                        not to cross the Thieves",
-        "<ce>                    Guild. Do it, or I'll kill you."
+        "\u003Cce\u003E                        Here in %reg, only the",
+        "\u003Cce\u003E                      Thieves Guild is allowed to",
+        "\u003Cce\u003E                     smuggle. I guess _questgiver_",
+        "\u003Cce\u003E                    thought %g was above the rules.",
+        "\u003Cce\u003E                     %G was wrong. You\u0027re going to",
+        "\u003Cce\u003E                       give me that _item2_, and",
+        "\u003Cce\u003E                     _questgiver_ is going to learn",
+        "\u003Cce\u003E                        not to cross the Thieves",
+        "\u003Cce\u003E                    Guild. Do it, or I\u0027ll kill you."
       ]
     },
     {
       "id": 1021,
       "lines": [
-        "<ce>                      You tell everyone you know",
-        "<ce>                      not to mess with the Thieves",
-        "<ce>                      Guild. Now get out of here."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 147,
-      "lines": [
-        "Item _reward_ gold"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 148,
-      "lines": [
-        "Item _item1_ religious"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 149,
-      "lines": [
-        "Item _item2_ gem"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 151,
-      "lines": [
-        "Person _questgiver_ face 140 group Questor"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 152,
-      "lines": [
-        "Person _npc1_ group Cleric remote"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 153,
-      "lines": [
-        "Person _npc2_ face 254 group Local_3.0 female remote"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 154,
-      "lines": [
-        "Person _dummythief_ faction The_Thieves_Guild remote"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 157,
-      "lines": [
-        "Clock _1stparton_ 00:00 0 flag 1 range 1 4"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 158,
-      "lines": [
-        "Clock _2ndparton_ 00:00 0 flag 1 range 1 4"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 160,
-      "lines": [
-        "Foe _thief_ is Rogue"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 163,
-      "lines": [
-        "start timer _1stparton_ ",
-        "log 1015 step 0 ",
-        "get item _item1_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 167,
-      "lines": [
-        "_pcgetsgold_ task:",
-        "toting _item2_ and _npc2_ clicked ",
-        "give pc _reward_ ",
-        "change repute with _dummythief_ by -20 ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 173,
-      "lines": [
-        "variable _pchasitem1_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 174,
-      "lines": [
-        "variable _pchasitem2_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 175,
-      "lines": [
-        "_S.03_ task:",
-        "toting _item1_ and _npc1_ clicked ",
-        "create foe _thief_ every 1 minutes 5 times with 20% success ",
-        "start timer _2ndparton_ ",
-        "log 1016 step 1 ",
-        "get item _item2_ ",
-        "say 1010 ",
-        "create npc _npc2_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 184,
-      "lines": [
-        "variable _S.04_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 185,
-      "lines": [
-        "_queston_ task:",
-        "when _1stparton_ and not _S.03_ ",
-        "make _item1_ permanent ",
-        "change repute with _questgiver_ by -20 ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 191,
-      "lines": [
-        "variable _1stparton_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 192,
-      "lines": [
-        "_2ndparton_ task:",
-        "make _item2_ permanent ",
-        "change repute with _questgiver_ by -20 ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 197,
-      "lines": [
-        "yes task:",
-        "have _item2_ set _S.10_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 200,
-      "lines": [
-        "variable _no_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 201,
-      "lines": [
-        "_S.10_ task:",
-        "give item _item2_ to _thief_",
-        "say 1021 ",
-        "restrain foe _thief_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 207,
-      "lines": [
-        "_S.11_ task:",
-        "injured _thief_ ",
-        "prompt 1020 yes yes no _no_ "
+        "\u003Cce\u003E                      You tell everyone you know",
+        "\u003Cce\u003E                      not to mess with the Thieves",
+        "\u003Cce\u003E                      Guild. Now get out of here."
       ]
     }
   ]

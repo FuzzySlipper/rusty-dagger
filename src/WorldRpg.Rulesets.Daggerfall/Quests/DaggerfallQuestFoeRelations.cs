@@ -23,26 +23,6 @@ internal static class DaggerfallFoeTeams
     internal static string Name(int team) => team >= 0 && team < Names.Length ? Names[team] : "team." + team.ToString(System.Globalization.CultureInfo.InvariantCulture);
 }
 
-internal static partial class DaggerfallQuestTaskCompiler
-{
-    private static readonly System.Text.RegularExpressions.Regex FoeRelation = Header(@"^(?:change\s+foe\s+(?<foe>[a-zA-Z0-9_.-]+)\s+(?:(?<team>team)\s+(?<value>\w+)|(?<infighting>infighting)\s+(?<value>true|false))|(?<restrain>restrain|unrestrain)\s+foe\s+(?<foe>[a-zA-Z0-9_.-]+)|enemies\s+(?<enemies>makehostile|clear))$");
-    private static DaggerfallQuestTaskOperation? CompileFoeRelations(string line, int sourceLine)
-    {
-        if (FoeRelation.Match(line) is not { Success: true } match) return null;
-        var kind = match.Groups["team"].Success ? DaggerfallQuestTaskOperationKind.FoeTeam
-            : match.Groups["infighting"].Success ? DaggerfallQuestTaskOperationKind.FoeInfighting
-            : match.Groups["restrain"].Success ? DaggerfallQuestTaskOperationKind.FoeRestraint : DaggerfallQuestTaskOperationKind.Enemies;
-        int value = kind switch
-        {
-            DaggerfallQuestTaskOperationKind.FoeTeam => DaggerfallFoeTeams.Parse(match.Groups["value"].Value),
-            DaggerfallQuestTaskOperationKind.FoeInfighting => bool.Parse(match.Groups["value"].Value) ? 1 : 0,
-            DaggerfallQuestTaskOperationKind.FoeRestraint => match.Groups["restrain"].Value.Equals("restrain", StringComparison.OrdinalIgnoreCase) ? 1 : 0,
-            _ => match.Groups["enemies"].Value.Equals("clear", StringComparison.OrdinalIgnoreCase) ? 1 : 0,
-        };
-        return new(kind, sourceLine, line, kind == DaggerfallQuestTaskOperationKind.Enemies ? [] : [Canonical(match.Groups["foe"].Value)], [], null, Step: value);
-    }
-}
-
 internal sealed partial class DaggerfallQuestInstances
 {
     private Action<bool>? _allEnemies;
@@ -74,7 +54,7 @@ internal sealed partial class DaggerfallQuestInstances
     internal bool AllowsFoeInfighting(long actorId) => FoeRelationsFor(actorId)?.Infighting ?? !IsQuestFoe(actorId);
     internal string? FoeTeamOverride(long actorId) => FoeRelationsFor(actorId)?.Team is { } team ? DaggerfallFoeTeams.Name(team) : null;
     internal string? FoeTeam(long actorId, string? original) => FoeTeamOverride(actorId) ?? original;
-    bool IDaggerfallQuestTaskLifecycle.FoeRelation(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation)
+    private bool FoeRelation(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation)
     {
         if (operation.Kind == DaggerfallQuestTaskOperationKind.Enemies)
         {

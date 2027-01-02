@@ -1,7 +1,901 @@
 {
+  "format": "worlds-quest.v1",
   "name": "S0000006",
   "displayName": "Elysana's Robe",
   "sourceFile": "S0000006.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "declined",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "i.00",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_I.00_",
+      "target": "formal_cloak",
+      "parameters": [
+        "anyInfo",
+        "QuestorPostsuccess",
+        "used",
+        "QuestorPostfailure"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "QuestorPostfailure",
+        "anyInfoMessage": "QuestorPostsuccess"
+      }
+    },
+    {
+      "name": "jewelry",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_jewelry_",
+      "target": "trinket",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "i.04",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_I.04_",
+      "target": "dead_body",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "elysana",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_elysana_",
+      "target": "princess_elysana",
+      "parameters": [
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "Princess_Elysana",
+        "atHome": true
+      }
+    },
+    {
+      "name": "castellian",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "Castellian",
+      "target": "lord_castellian",
+      "parameters": [
+        "face",
+        "1",
+        "named",
+        "anyInfo",
+        "1030"
+      ],
+      "person": {
+        "named": "Lord_Castellian",
+        "face": 1,
+        "atHome": false
+      }
+    },
+    {
+      "name": "casfort",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_casfort_",
+      "target": "house1",
+      "placeScope": "remote",
+      "sites": [
+        "house1"
+      ]
+    },
+    {
+      "name": "f.00",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.00_",
+      "target": "daedra_seducer",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.01",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.01_",
+      "target": "knight",
+      "parameters": [
+        "is",
+        "2"
+      ],
+      "foe": {
+        "count": 2
+      }
+    },
+    {
+      "name": "f.02",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.02_",
+      "target": "spellsword",
+      "parameters": [
+        "is",
+        "2"
+      ],
+      "foe": {
+        "count": 2
+      }
+    },
+    {
+      "name": "f.03",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.03_",
+      "target": "daedra_seducer",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.04",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.04_",
+      "target": "daedroth",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.05",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.05_",
+      "target": "daedroth",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "s.04",
+      "counts": "hours",
+      "minimumSeconds": 14400,
+      "maximumSeconds": 14400,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone 's.04' for 'Elysana's Robe' is due.",
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.02"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 3180,
+            "maximumGroups": 20,
+            "chance": 15,
+            "send": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "queston",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for 'Elysana's Robe' (queston) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "drop-questor",
+          "targets": [
+            "elysana"
+          ]
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "yes",
+        "no",
+        "deadbody",
+        "pcgetsgold",
+        "s.03",
+        "s.06",
+        "s.10",
+        "s.13",
+        "greklith",
+        "s.15",
+        "s.17",
+        "s.18",
+        "s.19",
+        "s.20",
+        "s.21"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "yes",
+            "no"
+          ],
+          "messageAlias": "QuestorOffer"
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "elysana"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.03"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "s.07"
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "jewelry"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "elysana"
+          ],
+          "step": 10
+        },
+        {
+          "kind": "drop-questor",
+          "targets": [
+            "elysana"
+          ]
+        }
+      ],
+      "needs": "clicked-npc(elysana) and step-logic"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "i.00"
+        }
+      ],
+      "needs": "item-used(i.00)"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "i.00",
+            "castellian"
+          ],
+          "messageId": 1022
+        }
+      ],
+      "opens": [
+        "s.12"
+      ],
+      "starts": [
+        "s.04"
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "i.04",
+            "casfort"
+          ]
+        },
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "castellian"
+          ]
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "deadbody",
+      "atFirst": false,
+      "on": [
+        "inventory-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "have-item",
+          "symbol": "i.04"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "take-item",
+          "targets": [
+            "i.04"
+          ]
+        }
+      ],
+      "needs": "have-item(i.04)"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link 's.06'"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "ends": "completed",
+      "needs": "Global link 's.07'"
+    },
+    {
+      "name": "yes",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:begin",
+          "factValue": "yes"
+        }
+      ],
+      "opens": [
+        "s.02"
+      ],
+      "starts": [
+        "queston"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "i.00"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageAlias": "AcceptQuest"
+        },
+        {
+          "kind": "add-questor",
+          "targets": [
+            "elysana"
+          ]
+        },
+        {
+          "kind": "reserve-place",
+          "targets": [
+            "casfort"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "castellian",
+            "casfort"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "no",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:begin",
+          "factValue": "no"
+        }
+      ],
+      "ends": "declined",
+      "actions": [
+        {
+          "kind": "say",
+          "messageAlias": "RefuseQuest"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "f.03",
+          "messageId": 1020
+        },
+        {
+          "kind": "injured-foe",
+          "symbol": "f.04"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1020
+        }
+      ],
+      "needs": "injured-foe(f.03) and injured-foe(f.04)"
+    },
+    {
+      "name": "s.12",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "casfort"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.01"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 120,
+            "maximumGroups": 4,
+            "chance": 50,
+            "send": false
+          }
+        }
+      ],
+      "needs": "pc-at(casfort)"
+    },
+    {
+      "name": "s.13",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "f.00"
+        },
+        {
+          "kind": "injured-foe",
+          "symbol": "f.05"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1023
+        },
+        {
+          "kind": "foe-restraint",
+          "targets": [
+            "f.00"
+          ],
+          "step": 1
+        }
+      ],
+      "needs": "injured-foe(f.00) and injured-foe(f.05)"
+    },
+    {
+      "name": "greklith",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "f.01",
+          "messageId": 1021
+        },
+        {
+          "kind": "injured-foe",
+          "symbol": "f.02",
+          "messageId": 1021
+        }
+      ],
+      "needs": "injured-foe(f.01) and injured-foe(f.02)"
+    },
+    {
+      "name": "s.15",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "f.03",
+          "count": 3
+        }
+      ],
+      "needs": "killed-foe(f.03)"
+    },
+    {
+      "name": "s.17",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link 's.17'"
+    },
+    {
+      "name": "s.18",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when-not",
+              "step": "s.17"
+            },
+            {
+              "op": "and",
+              "step": "s.02"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.03"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 60,
+            "maximumGroups": 3,
+            "chance": 20,
+            "send": false
+          }
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.19",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.17"
+            },
+            {
+              "op": "and",
+              "step": "s.02"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.04"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 60,
+            "maximumGroups": 3,
+            "chance": 20,
+            "send": false
+          }
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.20",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when-not",
+              "step": "s.17"
+            },
+            {
+              "op": "and",
+              "step": "s.12"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.00"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 60,
+            "maximumGroups": 3,
+            "chance": 50,
+            "send": false
+          }
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.21",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.17"
+            },
+            {
+              "op": "and",
+              "step": "s.12"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.05"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 60,
+            "maximumGroups": 32768,
+            "chance": 100,
+            "send": false
+          }
+        }
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "elysana",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.03"
+        }
+      ]
+    }
+  ],
+  "globals": [
+    {
+      "globalName": "UnknownElysanna",
+      "waitName": "s.06",
+      "globalKey": 21
+    },
+    {
+      "globalName": "ElysannaSatisfied",
+      "waitName": "s.07",
+      "globalKey": 25
+    },
+    {
+      "globalName": "UnknownHelseth",
+      "waitName": "s.17",
+      "globalKey": 42
+    }
+  ],
   "messages": [
     {
       "id": 1000,
@@ -174,333 +1068,6 @@
         "They say that Princess Elysana has little love for Lord Castellian.",
         "<--->",
         "Lord Castellian makes no secret of his desire to wed Princess Elysana."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 148,
-      "lines": [
-        "Item _I.00_ Formal_cloak anyInfo QuestorPostsuccess used QuestorPostfailure"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 149,
-      "lines": [
-        "Item _jewelry_ trinket"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 150,
-      "lines": [
-        "Item _I.04_ dead_body"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 152,
-      "lines": [
-        "Person _elysana_ named Princess_Elysana atHome"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 153,
-      "lines": [
-        "Person Castellian face 1 named Lord_Castellian anyInfo 1030"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 155,
-      "lines": [
-        "Place _casfort_ remote house1"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 157,
-      "lines": [
-        "Clock _S.04_ 04:00 01:40"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 158,
-      "lines": [
-        "Clock _queston_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 159,
-      "lines": [
-        "Clock _S.16_ 1.00:00 0 flag 1 range 0 1"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 161,
-      "lines": [
-        "Foe _F.00_ is Daedra_seducer"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 162,
-      "lines": [
-        "Foe _F.01_ is 2 Knight"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 163,
-      "lines": [
-        "Foe _F.02_ is 2 Spellsword"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 164,
-      "lines": [
-        "Foe _F.03_ is Daedra_seducer"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 165,
-      "lines": [
-        "Foe _F.04_ is Daedroth"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 166,
-      "lines": [
-        "Foe _F.05_ is Daedroth"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 169,
-      "lines": [
-        "prompt QuestorOffer yes yes no _no_ ",
-        "have _I.04_ set _deadbody_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 172,
-      "lines": [
-        "_pcgetsgold_ task:",
-        "when _S.01_ and _S.03_ ",
-        "give pc _jewelry_ ",
-        "start task _S.07_ ",
-        "change repute with _elysana_ by +10 ",
-        "drop _elysana_ as questor "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 179,
-      "lines": [
-        "_S.01_ task:",
-        "clicked npc _elysana_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 182,
-      "lines": [
-        "variable _S.02_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 183,
-      "lines": [
-        "_S.03_ task:",
-        "toting _I.00_ and Castellian clicked saying 1022 ",
-        "pc at _casfort_ set _S.12_ ",
-        "place item _I.04_ at _casfort_",
-        "start timer _S.04_ ",
-        "hide npc Castellian "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 190,
-      "lines": [
-        "_S.04_ task:",
-        "create foe _F.02_ every 53 minutes 20 times with 15% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 193,
-      "lines": [
-        "_queston_ task:",
-        "when _S.15_ and _S.02_ ",
-        "drop _elysana_ as questor ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 198,
-      "lines": [
-        "_deadbody_ task:",
-        "take _I.04_ from pc"
-      ]
-    },
-    {
-      "kind": "global",
-      "firstLine": 202,
-      "lines": [
-        "UnknownElysanna _S.06_"
-      ],
-      "global": 21
-    },
-    {
-      "kind": "global",
-      "firstLine": 203,
-      "lines": [
-        "ElysannaSatisfied _S.07_",
-        "end quest "
-      ],
-      "global": 25
-    },
-    {
-      "kind": "task",
-      "firstLine": 206,
-      "lines": [
-        "yes task:",
-        "_I.00_ used do _S.02_ ",
-        "start timer _queston_ ",
-        "log 1010 step 0 ",
-        "get item _I.00_ ",
-        "say AcceptQuest ",
-        "add _elysana_ as questor ",
-        "create npc at _casfort_ ",
-        "place npc Castellian at _casfort_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 216,
-      "lines": [
-        "_no_ task:",
-        "say RefuseQuest ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 220,
-      "lines": [
-        "_S.10_ task:",
-        "injured _F.03_ saying 1020 ",
-        "injured _F.04_ ",
-        "say 1020 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 225,
-      "lines": [
-        "_clearclick_ task:",
-        "when _S.01_ and not _S.03_ ",
-        "clear _S.01_ _clearclick_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 229,
-      "lines": [
-        "_S.12_ task:",
-        "create foe _F.01_ every 2 minutes 4 times with 50% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 232,
-      "lines": [
-        "_S.13_ task:",
-        "injured _F.00_ ",
-        "injured _F.05_ ",
-        "say 1023 ",
-        "restrain foe _F.00_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 238,
-      "lines": [
-        "_greklith_ task:",
-        "injured _F.01_ saying 1021 ",
-        "injured _F.02_ saying 1021 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 242,
-      "lines": [
-        "_S.15_ task:",
-        "killed 3 _F.03_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 245,
-      "lines": [
-        "variable _S.16_"
-      ]
-    },
-    {
-      "kind": "global",
-      "firstLine": 246,
-      "lines": [
-        "UnknownHelseth _S.17_"
-      ],
-      "global": 42
-    },
-    {
-      "kind": "task",
-      "firstLine": 247,
-      "lines": [
-        "_S.18_ task:",
-        "when not _S.17_ and _S.02_ ",
-        "create foe _F.03_ every 1 minutes 3 times with 20% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 251,
-      "lines": [
-        "_S.19_ task:",
-        "when _S.17_ and _S.02_ ",
-        "create foe _F.04_ every 1 minutes 3 times with 20% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 255,
-      "lines": [
-        "_S.20_ task:",
-        "when not _S.17_ and _S.12_ ",
-        "create foe _F.00_ every 1 minutes 3 times with 50% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 259,
-      "lines": [
-        "_S.21_ task:",
-        "when _S.17_ and _S.12_ ",
-        "create foe _F.05_ every 1 minutes 32768 times with 100% success "
       ]
     }
   ]

@@ -1,73 +1,637 @@
 {
+  "format": "worlds-quest.v1",
   "name": "O0B00Y01",
   "displayName": "Arms Supply",
   "sourceFile": "O0B00Y01.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_reward_",
+      "target": "gold",
+      "parameters": [
+        "range",
+        "25",
+        "to",
+        "75"
+      ],
+      "item": {
+        "artifact": false,
+        "rangeLow": 25,
+        "rangeHigh": 75
+      }
+    },
+    {
+      "name": "weapons",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_weapons_",
+      "target": "weapon",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "gems",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_gems_",
+      "target": "gem",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "face",
+        "72",
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "face": 72,
+        "atHome": false
+      }
+    },
+    {
+      "name": "contact",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_contact_",
+      "target": "group_5.0",
+      "parameters": [
+        "face",
+        "80",
+        "group",
+        "remote"
+      ],
+      "person": {
+        "group": "Group_5.0",
+        "face": 80,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "guards",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_guards_",
+      "target": "warrior",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.01",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.01_",
+      "target": "thief",
+      "parameters": [
+        "is",
+        "2"
+      ],
+      "foe": {
+        "count": 2
+      }
+    },
+    {
+      "name": "f.02",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.02_",
+      "target": "spellsword",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 18,
+      "minRange": 1,
+      "maxRange": 4,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Arms Supply\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "weapons"
+          ]
+        },
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "gems"
+          ]
+        },
+        {
+          "kind": "if-have-item",
+          "targets": [
+            "weapons"
+          ],
+          "thenActions": [
+            {
+              "kind": "change-repute",
+              "targets": [
+                "questgiver"
+              ],
+              "step": -10
+            }
+          ]
+        },
+        {
+          "kind": "if-have-item",
+          "targets": [
+            "gems"
+          ],
+          "thenActions": [
+            {
+              "kind": "change-repute",
+              "targets": [
+                "questgiver"
+              ],
+              "step": -20
+            }
+          ]
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "qgclicked",
+        "npcclicked",
+        "persist.171",
+        "s.06",
+        "s.09",
+        "greklith"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1030,
+          "step": 0
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "weapons"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "qgclicked",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "gems",
+            "questgiver"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "npcclicked",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "weapons",
+            "contact"
+          ]
+        }
+      ],
+      "closes": [
+        "persist.171"
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "gems"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1010
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "persist.171",
+      "atFirst": false,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "guards"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 9000,
+            "maximumGroups": 4,
+            "chance": 5,
+            "send": false
+          }
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.02"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 10740,
+            "maximumGroups": 4,
+            "chance": 5,
+            "send": false
+          }
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.01"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 9780,
+            "maximumGroups": 4,
+            "chance": 5,
+            "send": false
+          }
+        }
+      ],
+      "needs": "Step \u0027persist.171\u0027"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "f.01"
+        }
+      ],
+      "opens": [
+        "yes",
+        "no"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "yes",
+            "no"
+          ],
+          "messageId": 1022
+        }
+      ],
+      "needs": "injured-foe(f.01)"
+    },
+    {
+      "name": "yes",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.06",
+          "factValue": "yes"
+        },
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.09",
+          "factValue": "yes"
+        },
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:greklith",
+          "factValue": "yes"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "take-item",
+          "targets": [
+            "weapons"
+          ],
+          "messageId": 1023
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "questgiver"
+          ],
+          "step": -20
+        },
+        {
+          "kind": "foe-restraint",
+          "targets": [
+            "guards"
+          ],
+          "step": 1
+        },
+        {
+          "kind": "foe-restraint",
+          "targets": [
+            "f.02"
+          ],
+          "step": 1
+        },
+        {
+          "kind": "foe-restraint",
+          "targets": [
+            "f.01"
+          ],
+          "step": 1
+        }
+      ],
+      "needs": "fact-equals and fact-equals and fact-equals"
+    },
+    {
+      "name": "no",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.06",
+          "factValue": "no"
+        },
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.09",
+          "factValue": "no"
+        },
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:greklith",
+          "factValue": "no"
+        }
+      ],
+      "needs": "fact-equals and fact-equals and fact-equals"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "f.02"
+        }
+      ],
+      "opens": [
+        "yes",
+        "no"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "yes",
+            "no"
+          ],
+          "messageId": 1021
+        }
+      ],
+      "needs": "injured-foe(f.02)"
+    },
+    {
+      "name": "greklith",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "guards"
+        }
+      ],
+      "opens": [
+        "yes",
+        "no"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "yes",
+            "no"
+          ],
+          "messageId": 1020
+        }
+      ],
+      "needs": "injured-foe(guards)"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "questgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "qgclicked"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                    Awright, %pcf, this is a simple",
-        "<ce>                sort of assignment. One you should have",
-        "<ce>                  no trouble with. All you gotta do is",
-        "<ce>               bring this _weapons_ over to our agent in",
-        "<ce>                          ___contact_, get %g3",
-        "<ce>                   payment for it, and bring it back.",
-        "<ce>                    Think you can handle that, %pcf?"
+        "\u003Cce\u003E                    Awright, %pcf, this is a simple",
+        "\u003Cce\u003E                sort of assignment. One you should have",
+        "\u003Cce\u003E                  no trouble with. All you gotta do is",
+        "\u003Cce\u003E               bring this _weapons_ over to our agent in",
+        "\u003Cce\u003E                          ___contact_, get %g3",
+        "\u003Cce\u003E                   payment for it, and bring it back.",
+        "\u003Cce\u003E                    Think you can handle that, %pcf?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                   No? How much more simple you want",
-        "<ce>                   yer assignment to be? Stand still",
-        "<ce>                    while I slap you with eels? And",
-        "<ce>                   that might not be such a bad idea!",
-        "<ce>                          %oth, what a waste."
+        "\u003Cce\u003E                   No? How much more simple you want",
+        "\u003Cce\u003E                   yer assignment to be? Stand still",
+        "\u003Cce\u003E                    while I slap you with eels? And",
+        "\u003Cce\u003E                   that might not be such a bad idea!",
+        "\u003Cce\u003E                          %oth, what a waste."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                     Okay then, your contact is a",
-        "<ce>                            =contact_, about",
-        "<ce>                   what you'd expect. Supposed to be",
-        "<ce>                    hanging around a nook they call",
-        "<ce>                       __contact_ in ___contact_.",
-        "<ce>                           Now, _contact_ has",
-        "<ce>                    picked up some loot out there in",
-        "<ce>                         ___contact_ and wants",
-        "<ce>                   you to bring it back to us. If you",
-        "<ce>                  think you can handle all that, we'll",
-        "<ce>                expect you back here in =1stparton_ days",
-        "<ce>                  with no excuses. All right then. Go."
+        "\u003Cce\u003E                     Okay then, your contact is a",
+        "\u003Cce\u003E                            =contact_, about",
+        "\u003Cce\u003E                   what you\u0027d expect. Supposed to be",
+        "\u003Cce\u003E                    hanging around a nook they call",
+        "\u003Cce\u003E                       __contact_ in ___contact_.",
+        "\u003Cce\u003E                           Now, _contact_ has",
+        "\u003Cce\u003E                    picked up some loot out there in",
+        "\u003Cce\u003E                         ___contact_ and wants",
+        "\u003Cce\u003E                   you to bring it back to us. If you",
+        "\u003Cce\u003E                  think you can handle all that, we\u0027ll",
+        "\u003Cce\u003E                expect you back here in =1stparton_ days",
+        "\u003Cce\u003E                  with no excuses. All right then. Go."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>                    Yeah, you're back, but where's",
-        "<ce>                           _contact_'s loot?",
-        "<ce>                   You're not thinking about getting",
-        "<ce>                      smart on us, are you, %pcf?",
-        "<ce>                    'Cause if you are, think again."
+        "\u003Cce\u003E                    Yeah, you\u0027re back, but where\u0027s",
+        "\u003Cce\u003E                           _contact_\u0027s loot?",
+        "\u003Cce\u003E                   You\u0027re not thinking about getting",
+        "\u003Cce\u003E                      smart on us, are you, %pcf?",
+        "\u003Cce\u003E                    \u0027Cause if you are, think again."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                       Oh, that's a nice _gems_.",
-        "<ce>                           _contact_ gave you",
-        "<ce>                      that? %oth, %g must be doing",
-        "<ce>                        okay out in ___contact_.",
-        "<ce>                        Good going, %pcf. Here's",
-        "<ce>                    _reward_ gold for your trouble."
+        "\u003Cce\u003E                       Oh, that\u0027s a nice _gems_.",
+        "\u003Cce\u003E                           _contact_ gave you",
+        "\u003Cce\u003E                      that? %oth, %g must be doing",
+        "\u003Cce\u003E                        okay out in ___contact_.",
+        "\u003Cce\u003E                        Good going, %pcf. Here\u0027s",
+        "\u003Cce\u003E                    _reward_ gold for your trouble."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "The city guards are watching everyone with weapons like hawks these days.",
-        "<--->",
+        "\u003C---\u003E",
         "The %t is apparently scared of assassination. The guards are out in force."
       ]
     },
@@ -75,16 +639,16 @@
       "id": 1006,
       "lines": [
         "They arrested some =contact_. Apparently, %g was an arms dealer.",
-        "<--->",
-        "The Thieves Guild isn't so hot. One of them got arrested in __contact_."
+        "\u003C---\u003E",
+        "The Thieves Guild isn\u0027t so hot. One of them got arrested in __contact_."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "I hear they're smuggling _weapons_s in. That takes a lot of nerve.",
-        "<--->",
-        "The %t was paranoid about the Thieves Guild's smuggling, but %g's over it now."
+        "I hear they\u0027re smuggling _weapons_s in. That takes a lot of nerve.",
+        "\u003C---\u003E",
+        "The %t was paranoid about the Thieves Guild\u0027s smuggling, but %g\u0027s over it now."
       ]
     },
     {
@@ -96,53 +660,53 @@
     {
       "id": 1009,
       "lines": [
-        "<ce>               If you ain't got nothing from _contact_,",
-        "<ce>                  I ain't innerested in talking, %pcf."
+        "\u003Cce\u003E               If you ain\u0027t got nothing from _contact_,",
+        "\u003Cce\u003E                  I ain\u0027t innerested in talking, %pcf."
       ]
     },
     {
       "id": 1010,
       "lines": [
-        "<ce>                      Well done, %pcf. I couldn't",
-        "<ce>                  have made it here as easily carrying",
-        "<ce>                   that _weapons_. Here's a sample of",
-        "<ce>                  what I've stolen so far... a _gems_.",
-        "<ce>                   Bring it back to _questgiver_ and",
-        "<ce>                     let %g2 know I'm fine. Thanks",
-        "<ce>                      again, %pcf. See you later."
+        "\u003Cce\u003E                      Well done, %pcf. I couldn\u0027t",
+        "\u003Cce\u003E                  have made it here as easily carrying",
+        "\u003Cce\u003E                   that _weapons_. Here\u0027s a sample of",
+        "\u003Cce\u003E                  what I\u0027ve stolen so far... a _gems_.",
+        "\u003Cce\u003E                   Bring it back to _questgiver_ and",
+        "\u003Cce\u003E                     let %g2 know I\u0027m fine. Thanks",
+        "\u003Cce\u003E                      again, %pcf. See you later."
       ]
     },
     {
       "id": 1020,
       "lines": [
-        "<ce>                       Halt in the name of %nrn!",
-        "<ce>                        I know you are smuggling",
-        "<ce>                       weapons. Surrender or face",
-        "<ce>                           the consequences."
+        "\u003Cce\u003E                       Halt in the name of %nrn!",
+        "\u003Cce\u003E                        I know you are smuggling",
+        "\u003Cce\u003E                       weapons. Surrender or face",
+        "\u003Cce\u003E                           the consequences."
       ]
     },
     {
       "id": 1021,
       "lines": [
-        "<ce>                      I heard you were smuggling",
-        "<ce>                       _weapons_s for the Thieves",
-        "<ce>                       Guild. Give them to me and",
-        "<ce>                        I will spare your life."
+        "\u003Cce\u003E                      I heard you were smuggling",
+        "\u003Cce\u003E                       _weapons_s for the Thieves",
+        "\u003Cce\u003E                       Guild. Give them to me and",
+        "\u003Cce\u003E                        I will spare your life."
       ]
     },
     {
       "id": 1022,
       "lines": [
-        "<ce>                       We want those _weapons_s.",
-        "<ce>                         Turn them over and we",
-        "<ce>                      won't rough you up too bad."
+        "\u003Cce\u003E                       We want those _weapons_s.",
+        "\u003Cce\u003E                         Turn them over and we",
+        "\u003Cce\u003E                      won\u0027t rough you up too bad."
       ]
     },
     {
       "id": 1023,
       "lines": [
-        "<ce>                      Now get out of here before",
-        "<ce>                             you get hurt."
+        "\u003Cce\u003E                      Now get out of here before",
+        "\u003Cce\u003E                             you get hurt."
       ]
     },
     {
@@ -155,223 +719,6 @@
         " in __contact_ in ___contact_,",
         " who will then give me some loot to bring back.",
         " I have =1stparton_ days to complete the task."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 141,
-      "lines": [
-        "Item _reward_ gold range 25 to 75"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 142,
-      "lines": [
-        "Item _weapons_ weapon"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 143,
-      "lines": [
-        "Item _gems_ gem"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 145,
-      "lines": [
-        "Person _questgiver_ face 72 group Questor"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 146,
-      "lines": [
-        "Person _contact_ face 80 group Group_5.0 remote"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 149,
-      "lines": [
-        "Clock _1stparton_ 00:00 0 flag 18 range 1 4"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 151,
-      "lines": [
-        "Foe _guards_ is Warrior"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 152,
-      "lines": [
-        "Foe _F.01_ is 2 Thief"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 153,
-      "lines": [
-        "Foe _F.02_ is Spellsword"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 156,
-      "lines": [
-        "start timer _1stparton_ ",
-        "log 1030 step 0 ",
-        "get item _weapons_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 160,
-      "lines": [
-        "variable _pcgetsgold_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 161,
-      "lines": [
-        "_qgclicked_ task:",
-        "toting _gems_ and _questgiver_ clicked ",
-        "give pc _reward_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 166,
-      "lines": [
-        "_npcclicked_ task:",
-        "toting _weapons_ and _contact_ clicked ",
-        "get item _gems_ ",
-        "say 1010 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 171,
-      "lines": [
-        "until _npcclicked_ performed:",
-        "create foe _guards_ every 150 minutes 4 times with 5% success ",
-        "create foe _F.02_ every 179 minutes 4 times with 5% success ",
-        "create foe _F.01_ every 163 minutes 4 times with 5% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 176,
-      "lines": [
-        "_qgtalk_ task:",
-        "clicked npc _questgiver_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 179,
-      "lines": [
-        "_clearclick_ task:",
-        "when _qgtalk_ and not _qgclicked_",
-        "say 1003",
-        "clear _clearclick_ _qgtalk_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 185,
-      "lines": [
-        "_1stparton_ task:",
-        "make _weapons_ permanent ",
-        "make _gems_ permanent ",
-        "have _weapons_ set _S.11_ ",
-        "have _gems_ set _keptgems_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 192,
-      "lines": [
-        "variable _pchasitem1_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 193,
-      "lines": [
-        "variable _pchasitem2_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 194,
-      "lines": [
-        "_S.06_ task:",
-        "injured _F.01_ ",
-        "prompt 1022 yes _yes_ no _no_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 198,
-      "lines": [
-        "_yes_ task:",
-        "take _weapons_ from pc saying 1023 ",
-        "change repute with _questgiver_ by -20 ",
-        "restrain foe _guards_ ",
-        "restrain foe _F.02_ ",
-        "restrain foe _F.01_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 205,
-      "lines": [
-        "variable _no_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 206,
-      "lines": [
-        "_S.09_ task:",
-        "injured _F.02_ ",
-        "prompt 1021 yes _yes_ no _no_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 210,
-      "lines": [
-        "_greklith_ task:",
-        "injured _guards_ ",
-        "prompt 1020 yes _yes_ no _no_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 214,
-      "lines": [
-        "_S.11_ task:",
-        "change repute with _questgiver_ by -10 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 217,
-      "lines": [
-        "_keptgems_ task:",
-        "change repute with _questgiver_ by -20 "
       ]
     }
   ]

@@ -1,71 +1,638 @@
 {
+  "format": "worlds-quest.v1",
   "name": "K0C01Y00",
   "displayName": "To Assist the Fate",
   "sourceFile": "K0C01Y00.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "letter15",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter15_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1013"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1013"
+      }
+    },
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "gem",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_gem_",
+      "target": "gem",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "victim",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_victim_",
+      "target": "group_7.0",
+      "parameters": [
+        "face",
+        "1",
+        "group"
+      ],
+      "person": {
+        "group": "Group_7.0",
+        "face": 1,
+        "atHome": false
+      }
+    },
+    {
+      "name": "tg",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_tg_",
+      "target": "the_thieves_guild",
+      "parameters": [
+        "faction",
+        "local"
+      ],
+      "person": {
+        "faction": "The_Thieves_Guild",
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "mondung2",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung2_",
+      "target": "dungeon2",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon2"
+      ]
+    },
+    {
+      "name": "cousin",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_cousin_",
+      "target": "knight",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "queston1",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027To Assist the Fate\u0027 (queston1) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "if-have-item",
+          "targets": [
+            "gem"
+          ],
+          "thenActions": [
+            {
+              "kind": "make-permanent",
+              "targets": [
+                "gem"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    },
+    {
+      "name": "s.05",
+      "counts": "hours",
+      "minimumSeconds": 30000,
+      "maximumSeconds": 300000,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027s.05\u0027 for \u0027To Assist the Fate\u0027 is due.",
+      "opens": [
+        "s.06"
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "letter15"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1015
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.03",
+        "s.08",
+        "s.09",
+        "s.10",
+        "s.11",
+        "pcgetsgold",
+        "s.13",
+        "s.14"
+      ],
+      "starts": [
+        "queston1"
+      ],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "location",
+            "mondung",
+            "person",
+            "victim"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "tg"
+          ]
+        },
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung2"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "cousin",
+            "mondung2"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "victim",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "tg",
+            "s.03"
+          ],
+          "count": 10
+        }
+      ],
+      "starts": [
+        "s.05"
+      ],
+      "needs": "repute-exceeds"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "letter15"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 1
+        },
+        {
+          "kind": "journal",
+          "messageId": 1017,
+          "step": 2
+        }
+      ],
+      "needs": "item-used(letter15)"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "victim"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "victim"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1011
+        }
+      ],
+      "needs": "clicked-npc(victim)"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "cousin"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1018
+        }
+      ],
+      "needs": "injured-foe(cousin)"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "cousin",
+          "count": 1
+        }
+      ],
+      "opens": [
+        "victory"
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1019
+        }
+      ],
+      "needs": "killed-foe(cousin)"
+    },
+    {
+      "name": "victory",
+      "atFirst": false,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Step \u0027victory\u0027"
+    },
+    {
+      "name": "s.11",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "gem"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1020
+        }
+      ],
+      "needs": "clicked-item(gem)"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "victory"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic"
+    },
+    {
+      "name": "s.13",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "gem",
+            "qgiver"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.14",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.10"
+            },
+            {
+              "op": "or",
+              "step": "s.08"
+            }
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "victory"
+        }
+      ]
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>               Imagine the purity of my delight when my",
-        "<ce>               sniveling, cheating lover of the past two",
-        "<ce>               years was abducted and presumably killed.",
-        "<ce>               Then imagine my despair when I discovered",
-        "<ce>                 that the =victim_ was still among the",
-        "<ce>              living. Next, imagine my amusement when %g3",
-        "<ce>             kidnappers demanded a ransom. Finally, please",
-        "<ce>             imagine my annoyance when %g3 cousin actually",
-        "<ce>              agreed to pay the ransom. This cannot be. I",
-        "<ce>                 need someone to make certain that the",
-        "<ce>                   ransoming fails. Will you help me?"
+        "\u003Cce\u003E               Imagine the purity of my delight when my",
+        "\u003Cce\u003E               sniveling, cheating lover of the past two",
+        "\u003Cce\u003E               years was abducted and presumably killed.",
+        "\u003Cce\u003E               Then imagine my despair when I discovered",
+        "\u003Cce\u003E                 that the =victim_ was still among the",
+        "\u003Cce\u003E              living. Next, imagine my amusement when %g3",
+        "\u003Cce\u003E             kidnappers demanded a ransom. Finally, please",
+        "\u003Cce\u003E             imagine my annoyance when %g3 cousin actually",
+        "\u003Cce\u003E              agreed to pay the ransom. This cannot be. I",
+        "\u003Cce\u003E                 need someone to make certain that the",
+        "\u003Cce\u003E                   ransoming fails. Will you help me?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                        %oth, what an attitude.",
-        "<ce>                     Your selfish morality will get",
-        "<ce>                        you in trouble some day."
+        "\u003Cce\u003E                        %oth, what an attitude.",
+        "\u003Cce\u003E                     Your selfish morality will get",
+        "\u003Cce\u003E                        you in trouble some day."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                              %oth, %oth,",
-        "<ce>                               and %oth.",
-        "<ce>             The way I see it, there are three ways to stop",
-        "<ce>             this ransoming. One is to make sure that dear",
-        "<ce>                         _victim_ accidentally",
-        "<ce>           dies before the ransom date in =queston1_ days. Of",
-        "<ce>             course, I don't know where %g is, so that's a",
-        "<ce>            difficult one. The next option is to see to %g3",
-        "<ce>             cousin's accidental death within the same time",
-        "<ce>                      frame. Now, =cousin_, that's",
-        "<ce>                   the cousin, lives in ___mondung2_,",
-        "<ce>             which is a well-fended fortress. So there's a",
-        "<ce>            difficulty there. Finally, you could remove the",
-        "<ce>                      _gem_ from ___mondung2_ that",
-        "<ce>                     =cousin_ plans to use for the",
-        "<ce>              ransom. Whatever way you do it, be back here",
-        "<ce>            with the news in =queston1_ days or sooner, and",
-        "<ce>                     you'll be _gold_ gold richer.",
-        "<ce>                          Good luck, old %ra."
+        "\u003Cce\u003E                              %oth, %oth,",
+        "\u003Cce\u003E                               and %oth.",
+        "\u003Cce\u003E             The way I see it, there are three ways to stop",
+        "\u003Cce\u003E             this ransoming. One is to make sure that dear",
+        "\u003Cce\u003E                         _victim_ accidentally",
+        "\u003Cce\u003E           dies before the ransom date in =queston1_ days. Of",
+        "\u003Cce\u003E             course, I don\u0027t know where %g is, so that\u0027s a",
+        "\u003Cce\u003E            difficult one. The next option is to see to %g3",
+        "\u003Cce\u003E             cousin\u0027s accidental death within the same time",
+        "\u003Cce\u003E                      frame. Now, =cousin_, that\u0027s",
+        "\u003Cce\u003E                   the cousin, lives in ___mondung2_,",
+        "\u003Cce\u003E             which is a well-fended fortress. So there\u0027s a",
+        "\u003Cce\u003E            difficulty there. Finally, you could remove the",
+        "\u003Cce\u003E                      _gem_ from ___mondung2_ that",
+        "\u003Cce\u003E                     =cousin_ plans to use for the",
+        "\u003Cce\u003E              ransom. Whatever way you do it, be back here",
+        "\u003Cce\u003E            with the news in =queston1_ days or sooner, and",
+        "\u003Cce\u003E                     you\u0027ll be _gold_ gold richer.",
+        "\u003Cce\u003E                          Good luck, old %ra."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                        So, poor _victim_ won't",
-        "<ce>                 be coming home? Well done, my friend.",
-        "<ce>               Here's the _gold_ gold pieces I promised.",
-        "<ce>                        Best money I ever spent."
+        "\u003Cce\u003E                        So, poor _victim_ won\u0027t",
+        "\u003Cce\u003E                 be coming home? Well done, my friend.",
+        "\u003Cce\u003E               Here\u0027s the _gold_ gold pieces I promised.",
+        "\u003Cce\u003E                        Best money I ever spent."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "Poor _qgiver_. Grief is terrible. You know, %g looks ten years younger.",
-        "<--->",
-        "=cousin_ suspects that _qgiver_ doesn't really want _victim_ back."
+        "\u003C---\u003E",
+        "=cousin_ suspects that _qgiver_ doesn\u0027t really want _victim_ back."
       ]
     },
     {
@@ -78,23 +645,23 @@
       "id": 1007,
       "lines": [
         "It looks like _victim_ really never will come back to ___qgiver_.",
-        "<--->",
-        "_qgiver_ is now deeply in mourning for _victim_. It's very sad."
+        "\u003C---\u003E",
+        "_qgiver_ is now deeply in mourning for _victim_. It\u0027s very sad."
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "You saved me from that corpulent toad _victim_, %pcf. Don't think I forgot."
+        "You saved me from that corpulent toad _victim_, %pcf. Don\u0027t think I forgot."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "<ce>                I asked you to do one thing, and I gave",
-        "<ce>                you three ways to do it. And you failed.",
-        "<ce>                 Why should I talk to you, you pickled",
-        "<ce>                          vat of dung patties?"
+        "\u003Cce\u003E                I asked you to do one thing, and I gave",
+        "\u003Cce\u003E                you three ways to do it. And you failed.",
+        "\u003Cce\u003E                 Why should I talk to you, you pickled",
+        "\u003Cce\u003E                          vat of dung patties?"
       ]
     },
     {
@@ -103,12 +670,12 @@
         "%qdt:",
         " _qgiver_ of",
         " __qgiver_, ___qgiver_ has",
-        " sent me to prevent %g3 unloved lover's",
+        " sent me to prevent %g3 unloved lover\u0027s",
         " ransom. I can find and slay this",
         " _victim_, but I have",
         " no clue of where %g is. Or I can go to",
         " ___mondung2_, %g3",
-        " cousin, =cousin_'s",
+        " cousin, =cousin_\u0027s",
         " stronghold and either slay %g2 or steal",
         " the _gem_ %g was going to use for",
         " ransom. In any case, I need to have",
@@ -120,20 +687,20 @@
     {
       "id": 1011,
       "lines": [
-        "<ce>                        _victim_'s heart gives",
-        "<ce>                    out at the shock of seeing a %ra",
-        "<ce>                               mercenary.",
-        "                                     <--->",
-        "<ce>                         \"Come violent death,\"",
-        "<ce>                        _victim_ says, quaffing",
-        "<ce>                    a draught of poison. \"I will be",
-        "<ce>                       reunited with my true love",
-        "<ce>                            _qgiver_ in the",
-        "<ce>                              hereafter.\"",
-        "                                     <--->",
-        "<ce>                         \"Assassin! Assassin!\"",
-        "<ce>                          _victim_ expires of",
-        "<ce>                               hysteria."
+        "\u003Cce\u003E                        _victim_\u0027s heart gives",
+        "\u003Cce\u003E                    out at the shock of seeing a %ra",
+        "\u003Cce\u003E                               mercenary.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                         \u0022Come violent death,\u0022",
+        "\u003Cce\u003E                        _victim_ says, quaffing",
+        "\u003Cce\u003E                    a draught of poison. \u0022I will be",
+        "\u003Cce\u003E                       reunited with my true love",
+        "\u003Cce\u003E                            _qgiver_ in the",
+        "\u003Cce\u003E                              hereafter.\u0022",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                         \u0022Assassin! Assassin!\u0022",
+        "\u003Cce\u003E                          _victim_ expires of",
+        "\u003Cce\u003E                               hysteria."
       ]
     },
     {
@@ -144,19 +711,19 @@
         "     _victim_ is being held in",
         " ___mondung_. Do your worst.",
         " ",
-        "     We don't mind. The kidnappers are bloody",
+        "     We don\u0027t mind. The kidnappers are bloody",
         " freelancers.",
         " ",
         " ",
-        "<ce>                          The Thieves Guild"
+        "\u003Cce\u003E                          The Thieves Guild"
       ]
     },
     {
       "id": 1015,
       "lines": [
-        "<ce>                     A nondescript fellow slips a",
-        "<ce>                    note into your hand, winks, and",
-        "<ce>                                departs."
+        "\u003Cce\u003E                     A nondescript fellow slips a",
+        "\u003Cce\u003E                    note into your hand, winks, and",
+        "\u003Cce\u003E                                departs."
       ]
     },
     {
@@ -170,306 +737,37 @@
         " compunction in giving me their",
         " location: ___mondung_.",
         " If I want to put an end to the unloved",
-        " _victim_'s life, that's",
+        " _victim_\u0027s life, that\u0027s",
         " the place to do it."
       ]
     },
     {
       "id": 1018,
       "lines": [
-        "<ce>                       Why, you bloody, bollocky",
-        "<ce>                            %ra, that hurt!",
-        "                                     <--->",
-        "<ce>                        You probably think that",
-        "<ce>                           hurts, don't cha?"
+        "\u003Cce\u003E                       Why, you bloody, bollocky",
+        "\u003Cce\u003E                            %ra, that hurt!",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                        You probably think that",
+        "\u003Cce\u003E                           hurts, don\u0027t cha?"
       ]
     },
     {
       "id": 1019,
       "lines": [
-        "<ce>                        _victim_'s cousin, %g3",
-        "<ce>                 only hope, is launched into eternity.",
-        "                                     <--->",
-        "<ce>                           =cousin_ will not",
-        "<ce>                        be ransoming anyone now."
+        "\u003Cce\u003E                        _victim_\u0027s cousin, %g3",
+        "\u003Cce\u003E                 only hope, is launched into eternity.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                           =cousin_ will not",
+        "\u003Cce\u003E                        be ransoming anyone now."
       ]
     },
     {
       "id": 1020,
       "lines": [
-        "<ce>                          You have found the",
-        "<ce>                             _gem_ =cousin_",
-        "<ce>                       was going to use to ransom",
-        "<ce>                               _victim_."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 188,
-      "lines": [
-        "Item _letter15_ letter used 1013"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 189,
-      "lines": [
-        "Item _gold_ gold"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 190,
-      "lines": [
-        "Item _gem_ gem"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 192,
-      "lines": [
-        "Person _qgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 193,
-      "lines": [
-        "Person _victim_ face 1 group Group_7.0"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 194,
-      "lines": [
-        "Person _tg_ faction The_Thieves_Guild local"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 196,
-      "lines": [
-        "Place _mondung_ remote dungeon"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 197,
-      "lines": [
-        "Place _mondung2_ remote dungeon2"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 199,
-      "lines": [
-        "Clock _queston1_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 200,
-      "lines": [
-        "Clock _S.05_ 08:20 3.11:20"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 202,
-      "lines": [
-        "Foe _cousin_ is Knight"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 205,
-      "lines": [
-        "place item _gem_ at _mondung2_ "
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 206,
-      "lines": [
-        "dialog link for location _mondung_ person _victim_ ",
-        "dialog link for person _tg_ ",
-        "start timer _queston1_ ",
-        "reveal _mondung2_ ",
-        "log 1010 step 0 ",
-        "repute with _tg_ exceeds 10 do _S.03_ ",
-        "place foe _cousin_ at _mondung2_ ",
-        "place npc _victim_ at _mondung_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 215,
-      "lines": [
-        "_queston1_ task:",
-        "have _gem_ set _S.15_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 219,
-      "lines": [
-        "variable _queston2_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 220,
-      "lines": [
-        "variable _S.02_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 221,
-      "lines": [
-        "_S.03_ task:",
-        "start timer _S.05_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 224,
-      "lines": [
-        "variable _S.04_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 225,
-      "lines": [
-        "_S.05_ task:",
-        "_letter15_ used do _S.06_ ",
-        "get item _letter15_ ",
-        "say 1015 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 230,
-      "lines": [
-        "_S.06_ task:",
-        "reveal _mondung_ readmap",
-        "log 1017 step 2 "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 234,
-      "lines": [
-        "variable _S.07_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 235,
-      "lines": [
-        "_S.08_ task:",
-        "clicked npc _victim_ ",
-        "hide npc _victim_ ",
-        "say 1011 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 240,
-      "lines": [
-        "_S.09_ task:",
-        "injured _cousin_ ",
-        "say 1018 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 244,
-      "lines": [
-        "_S.10_ task:",
-        "killed 1 _cousin_ ",
-        "say 1019 ",
-        "start task _victory_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 249,
-      "lines": [
-        "variable _victory_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 250,
-      "lines": [
-        "_S.11_ task:",
-        "clicked item _gem_ ",
-        "say 1020 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 254,
-      "lines": [
-        "_qgclicked_ task:",
-        "clicked npc _qgiver_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 257,
-      "lines": [
-        "_pcgetsgold_ task:",
-        "when _qgclicked_ and _victory_ ",
-        "give pc _gold_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 262,
-      "lines": [
-        "_clearclick_ task:",
-        "when _qgclicked_ and not _victory_",
-        "clear _clearclick_ _qgclicked_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 266,
-      "lines": [
-        "_S.13_ task:",
-        "toting _gem_ and _qgiver_ clicked ",
-        "give pc _gold_",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 272,
-      "lines": [
-        "_S.14_ task:",
-        "when _S.10_ or _S.08_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 279,
-      "lines": [
-        "_S.15_ task:",
-        "make _gem_ permanent "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 282,
-      "lines": [
-        "variable _S.16_"
+        "\u003Cce\u003E                          You have found the",
+        "\u003Cce\u003E                             _gem_ =cousin_",
+        "\u003Cce\u003E                       was going to use to ransom",
+        "\u003Cce\u003E                               _victim_."
       ]
     }
   ]

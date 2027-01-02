@@ -1,22 +1,733 @@
 {
+  "format": "worlds-quest.v1",
   "name": "L0A01L00",
   "displayName": "The Acceptance Test",
   "sourceFile": "L0A01L00.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired",
+    "failed"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "letter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1020"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1020"
+      }
+    },
+    {
+      "name": "decanter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_decanter_",
+      "target": "decanter",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "poison",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_poison_",
+      "target": "snake_venom",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "parameters": [
+        "range",
+        "1",
+        "to",
+        "1"
+      ],
+      "item": {
+        "artifact": false,
+        "rangeLow": 1,
+        "rangeHigh": 1
+      }
+    },
+    {
+      "name": "darkbmember",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_darkbmember_",
+      "target": "the_dark_brotherhood",
+      "parameters": [
+        "faction",
+        "remote"
+      ],
+      "person": {
+        "faction": "The_Dark_Brotherhood",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "apothecary",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_apothecary_",
+      "target": "chemist",
+      "parameters": [
+        "face",
+        "144",
+        "group",
+        "remote"
+      ],
+      "person": {
+        "group": "Chemist",
+        "face": 144,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "npc",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_npc_",
+      "target": "resident1",
+      "parameters": [
+        "face",
+        "1",
+        "group",
+        "remote"
+      ],
+      "person": {
+        "group": "Resident1",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mansion",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mansion_",
+      "target": "house1",
+      "placeScope": "remote",
+      "sites": [
+        "house1"
+      ]
+    },
+    {
+      "name": "apo",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_apo_",
+      "target": "apothecary",
+      "placeScope": "remote",
+      "sites": [
+        "apothecary"
+      ]
+    },
+    {
+      "name": "f.00",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.00_",
+      "target": "assassin",
+      "parameters": [
+        "is",
+        "2"
+      ],
+      "foe": {
+        "count": 2
+      }
+    },
+    {
+      "name": "guards",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_guards_",
+      "target": "spellsword",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.02",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.02_",
+      "target": "nightblade",
+      "parameters": [
+        "is",
+        "2"
+      ],
+      "foe": {
+        "count": 2
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "traveltime",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 2,
+      "maxRange": 5,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Acceptance Test\u0027 (traveltime) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "change-repute",
+          "targets": [
+            "darkbmember"
+          ],
+          "step": -35
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    },
+    {
+      "name": "s.01",
+      "counts": "hours",
+      "minimumSeconds": 2592000,
+      "maximumSeconds": 2592000,
+      "flag": 1,
+      "minRange": 1,
+      "maxRange": 4,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027s.01\u0027 for \u0027The Acceptance Test\u0027 is due.",
+      "actions": [
+        {
+          "kind": "notify-step-came"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.02",
+        "s.03",
+        "s.04",
+        "s.05",
+        "s.06",
+        "s.07",
+        "s.09",
+        "s.11"
+      ],
+      "starts": [
+        "s.01"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1012,
+          "step": 0
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "letter"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1011
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "apothecary",
+            "apo"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "apothecary"
+        }
+      ],
+      "opens": [
+        "s.08"
+      ],
+      "starts": [
+        "traveltime"
+      ],
+      "stops": [
+        "s.01"
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "decanter",
+            "mansion"
+          ]
+        },
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "location",
+            "mansion",
+            "person",
+            "darkbmember"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 1
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "poison"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1015
+        }
+      ],
+      "needs": "clicked-npc(apothecary)"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "hasdecanter"
+            },
+            {
+              "op": "and",
+              "step": "haspoison"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "give-item",
+          "targets": [
+            "poison",
+            "f.00"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1019
+        },
+        {
+          "kind": "take-item",
+          "targets": [
+            "poison"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "hasdecanter",
+      "atFirst": false,
+      "on": [
+        "inventory-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "have-item",
+          "symbol": "decanter"
+        }
+      ],
+      "needs": "have-item(decanter)"
+    },
+    {
+      "name": "haspoison",
+      "atFirst": false,
+      "on": [
+        "inventory-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "have-item",
+          "symbol": "poison"
+        }
+      ],
+      "needs": "have-item(poison)"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "decanter"
+        }
+      ],
+      "opens": [
+        "hasdecanter",
+        "haspoison"
+      ],
+      "closes": [
+        "s.11"
+      ],
+      "needs": "clicked-item(decanter)"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "darkbmember"
+        }
+      ],
+      "needs": "clicked-npc(darkbmember)"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.11"
+            },
+            {
+              "op": "and",
+              "step": "s.05"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.01"
+            },
+            {
+              "op": "and-not",
+              "step": "s.02"
+            }
+          ]
+        }
+      ],
+      "ends": "failed",
+      "actions": [
+        {
+          "kind": "change-repute",
+          "targets": [
+            "darkbmember"
+          ],
+          "step": -25
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "mansion"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "guards"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 180,
+            "maximumGroups": 3,
+            "chance": 25,
+            "send": false
+          }
+        }
+      ],
+      "needs": "pc-at(mansion)"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when-not",
+              "step": "s.11"
+            },
+            {
+              "op": "and-not",
+              "step": "s.03"
+            },
+            {
+              "op": "and",
+              "step": "s.05"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.00"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 60,
+            "maximumGroups": 1,
+            "chance": 100,
+            "send": false
+          }
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.02"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 60,
+            "maximumGroups": 1,
+            "chance": 100,
+            "send": false
+          }
+        },
+        {
+          "kind": "say",
+          "messageId": 1014
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "darkbmember"
+          ],
+          "step": -50
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "darkbmember"
+          ],
+          "step": -100
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.11",
+      "atFirst": false,
+      "on": [
+        "dropped-item"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "dropped-at",
+          "targets": [
+            "decanter",
+            "mansion"
+          ]
+        }
+      ],
+      "closes": [
+        "s.04"
+      ],
+      "needs": "dropped-at"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1004,
       "lines": [
-        "<ce>                           Well done, %pcn.",
-        "<ce>                     _npc_ was stricken with sudden",
-        "<ce>              heart failure. Poor bastard. You have shown",
-        "<ce>               you can kill with care and not just with a",
-        "<ce>               bared blade. You are now a full member of",
-        "<ce>               the Dark Brotherhood. Anytime you enter a",
-        "<ce>               town, you will know if there are any guild",
-        "<ce>                  buildings there. It is customary for",
-        "<ce>               the novice to receive payment of a single",
-        "<ce>               gold coin for %pg3 first sanctioned death.",
-        "<ce>                             Here is yours."
+        "\u003Cce\u003E                           Well done, %pcn.",
+        "\u003Cce\u003E                     _npc_ was stricken with sudden",
+        "\u003Cce\u003E              heart failure. Poor bastard. You have shown",
+        "\u003Cce\u003E               you can kill with care and not just with a",
+        "\u003Cce\u003E               bared blade. You are now a full member of",
+        "\u003Cce\u003E               the Dark Brotherhood. Anytime you enter a",
+        "\u003Cce\u003E               town, you will know if there are any guild",
+        "\u003Cce\u003E                  buildings there. It is customary for",
+        "\u003Cce\u003E               the novice to receive payment of a single",
+        "\u003Cce\u003E               gold coin for %pg3 first sanctioned death.",
+        "\u003Cce\u003E                             Here is yours."
       ]
     },
     {
@@ -35,8 +746,8 @@
       "id": 1007,
       "lines": [
         "Poor _npc_. I guess %g made too many enemies. One too many.",
-        "<--->",
-        "The wine in _npc_'s decanter must've gone bad. Wine does that."
+        "\u003C---\u003E",
+        "The wine in _npc_\u0027s decanter must\u0027ve gone bad. Wine does that."
       ]
     },
     {
@@ -62,19 +773,19 @@
     {
       "id": 1011,
       "lines": [
-        "<ce>                     A young street urchin presses",
-        "<ce>                      a letter into your hand. As",
-        "<ce>                      you attempt to question him,",
-        "<ce>                     it becomes obvious that he is",
-        "<ce>                       both deaf and mute. With a",
-        "<ce>                      wave of frustration you send",
-        "<ce>                            him on his way.",
-        "                                     <--->",
-        "<ce>                      You feel a letter slip into",
-        "<ce>                      your hand and hear the sound",
-        "<ce>                     of footsteps scampering away.",
-        "<ce>                       There is no other sign of",
-        "<ce>                        the mysterious courier."
+        "\u003Cce\u003E                     A young street urchin presses",
+        "\u003Cce\u003E                      a letter into your hand. As",
+        "\u003Cce\u003E                      you attempt to question him,",
+        "\u003Cce\u003E                     it becomes obvious that he is",
+        "\u003Cce\u003E                       both deaf and mute. With a",
+        "\u003Cce\u003E                      wave of frustration you send",
+        "\u003Cce\u003E                            him on his way.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                      You feel a letter slip into",
+        "\u003Cce\u003E                      your hand and hear the sound",
+        "\u003Cce\u003E                     of footsteps scampering away.",
+        "\u003Cce\u003E                       There is no other sign of",
+        "\u003Cce\u003E                        the mysterious courier."
       ]
     },
     {
@@ -89,41 +800,41 @@
     {
       "id": 1014,
       "lines": [
-        "<ce>                        You have failed, %pcn.",
-        "<ce>                           _npc_ still lives.",
-        "<ce>                        It is a guild rule that",
-        "<ce>                        someone must die once a",
-        "<ce>                       contract is accepted. You",
-        "<ce>                     must take the place of _npc_."
+        "\u003Cce\u003E                        You have failed, %pcn.",
+        "\u003Cce\u003E                           _npc_ still lives.",
+        "\u003Cce\u003E                        It is a guild rule that",
+        "\u003Cce\u003E                        someone must die once a",
+        "\u003Cce\u003E                       contract is accepted. You",
+        "\u003Cce\u003E                     must take the place of _npc_."
       ]
     },
     {
       "id": 1015,
       "lines": [
-        "<ce>                         Ah, you must be %pcn.",
-        "<ce>              The Dark Brotherhood has been watching you.",
-        "<ce>               You have proven you can kill with a blade.",
-        "<ce>                The Brotherhood does not tolerate rogue",
-        "<ce>               assassins. You must either join us, or be",
-        "<ce>                 marked for death. The Brotherhood will",
-        "<ce>               initiate you as a full member if you take",
-        "<ce>                   this _poison_ and place it in the",
-        "<ce>                       wine decanter of _npc_ in",
-        "<ce>                        _mansion_ of __mansion_.",
-        "<ce>               You have =traveltime_ days to do this and",
-        "<ce>                       report to _darkbmember_ in",
-        "<ce>                     ___darkbmember_. The blessings",
-        "<ce>                       of Mephala upon you, %pcn."
+        "\u003Cce\u003E                         Ah, you must be %pcn.",
+        "\u003Cce\u003E              The Dark Brotherhood has been watching you.",
+        "\u003Cce\u003E               You have proven you can kill with a blade.",
+        "\u003Cce\u003E                The Brotherhood does not tolerate rogue",
+        "\u003Cce\u003E               assassins. You must either join us, or be",
+        "\u003Cce\u003E                 marked for death. The Brotherhood will",
+        "\u003Cce\u003E               initiate you as a full member if you take",
+        "\u003Cce\u003E                   this _poison_ and place it in the",
+        "\u003Cce\u003E                       wine decanter of _npc_ in",
+        "\u003Cce\u003E                        _mansion_ of __mansion_.",
+        "\u003Cce\u003E               You have =traveltime_ days to do this and",
+        "\u003Cce\u003E                       report to _darkbmember_ in",
+        "\u003Cce\u003E                     ___darkbmember_. The blessings",
+        "\u003Cce\u003E                       of Mephala upon you, %pcn."
       ]
     },
     {
       "id": 1019,
       "lines": [
-        "<ce>                        The _poison_ clouds the",
-        "<ce>                       wine but briefly. In a few",
-        "<ce>                        seconds the drink looks",
-        "<ce>                       normal again. Now all you",
-        "<ce>                       have to do is put it back."
+        "\u003Cce\u003E                        The _poison_ clouds the",
+        "\u003Cce\u003E                       wine but briefly. In a few",
+        "\u003Cce\u003E                        seconds the drink looks",
+        "\u003Cce\u003E                       normal again. Now all you",
+        "\u003Cce\u003E                       have to do is put it back."
       ]
     },
     {
@@ -139,251 +850,7 @@
         " who will give you further instructions.",
         " We give you =S.01_ days.",
         " ",
-        "<ce>                               A Brother"
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 140,
-      "lines": [
-        "Item _letter_ letter used 1020"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 141,
-      "lines": [
-        "Item _decanter_ decanter"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 142,
-      "lines": [
-        "Item _poison_ snake_venom"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 143,
-      "lines": [
-        "Item _gold_ gold range 1 to 1"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 145,
-      "lines": [
-        "Person _darkbmember_ faction The_Dark_Brotherhood remote"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 146,
-      "lines": [
-        "Person _apothecary_ face 144 group Chemist remote"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 147,
-      "lines": [
-        "Person _npc_ face 1 group Resident1 remote"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 149,
-      "lines": [
-        "Place _mansion_ remote house1"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 150,
-      "lines": [
-        "Place _apo_ remote apothecary"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 153,
-      "lines": [
-        "Clock _traveltime_ 0:00 0 flag 1 range 2 5"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 155,
-      "lines": [
-        "Clock _S.01_ 30.00:00 0 flag 1 range 1 4"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 157,
-      "lines": [
-        "Foe _F.00_ is 2 Assassin"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 158,
-      "lines": [
-        "Foe _guards_ is Spellsword"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 159,
-      "lines": [
-        "Foe _F.02_ is 2 Nightblade"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 162,
-      "lines": [
-        "start timer _S.01_ ",
-        "log 1012 step 0 ",
-        "get item _letter_ ",
-        "say 1011",
-        "place npc _apothecary_ at _apo_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 169,
-      "lines": [
-        "_traveltime_ task:",
-        "change repute with _darkbmember_ by -35 ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 173,
-      "lines": [
-        "variable _S.01_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 174,
-      "lines": [
-        "_S.02_ task:",
-        "clicked npc _apothecary_ ",
-        "pc at _mansion_ set _S.08_ ",
-        "place item _decanter_ at _mansion_ ",
-        "add dialog for location _mansion_ person _darkbmember_ ",
-        "start timer _traveltime_",
-        "    stop timer _S.01_",
-        "log 1010 step 1 ",
-        "get item _poison_ ",
-        "say 1015 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 185,
-      "lines": [
-        "_S.03_ task:",
-        "    when _hasDecanter_ and _hasPoison_",
-        "give item _poison_ to _F.00_ ",
-        "say 1019 ",
-        "take _poison_ from pc"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 192,
-      "lines": [
-        "variable _hasDecanter_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 193,
-      "lines": [
-        "variable _hasPoison_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 195,
-      "lines": [
-        "_S.04_ task:",
-        "clicked item _decanter_",
-        "    have _decanter_ set _hasDecanter_",
-        "    have _poison_ set _hasPoison_",
-        "clear _S.11_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 202,
-      "lines": [
-        "_S.05_ task:",
-        "clicked npc _darkbmember_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 205,
-      "lines": [
-        "_S.06_ task:",
-        "when _S.11_ and _S.05_ ",
-        "give pc _gold_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 212,
-      "lines": [
-        "_S.07_ task:",
-        "when _S.01_ and not _S.02_ ",
-        "change repute with _darkbmember_ by -25 ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 217,
-      "lines": [
-        "_S.08_ task:",
-        "create foe _guards_ every 3 minutes 3 times with 25% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 220,
-      "lines": [
-        "_S.09_ task:",
-        "when not _S.11_ and not _S.03_ and _S.05_ ",
-        "create foe _F.00_ every 1 minutes 1 times with 100% success ",
-        "create foe _F.02_ every 1 minutes 1 times with 100% success ",
-        "say 1014 ",
-        "change repute with _darkbmember_ by -50 ",
-        "change repute with _darkbmember_ by -100 "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 228,
-      "lines": [
-        "variable _S.10_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 229,
-      "lines": [
-        "_S.11_ task:",
-        "dropped _decanter_ at _mansion_ ",
-        "clear _S.04_"
+        "\u003Cce\u003E                               A Brother"
       ]
     }
   ]

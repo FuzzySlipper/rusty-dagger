@@ -1,105 +1,423 @@
 {
+  "format": "worlds-quest.v1",
   "name": "Q0C00Y03",
   "displayName": "Public Relation",
   "sourceFile": "Q0C00Y03.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "gem",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_gem_",
+      "target": "gem",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "child",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_child_",
+      "target": "children",
+      "parameters": [
+        "face",
+        "105",
+        "faction"
+      ],
+      "person": {
+        "faction": "Children",
+        "face": 105,
+        "atHome": false
+      }
+    },
+    {
+      "name": "daedra",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_daedra_",
+      "target": "daedra",
+      "parameters": [
+        "face",
+        "69",
+        "factiontype",
+        "male",
+        "remote"
+      ],
+      "person": {
+        "factionType": "Daedra",
+        "face": 69,
+        "gender": "male",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "home",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_home_",
+      "target": "house2",
+      "placeScope": "remote",
+      "sites": [
+        "house2"
+      ]
+    },
+    {
+      "name": "warrior",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_warrior_",
+      "target": "warrior",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "queston",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Public Relation\u0027 (queston) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.01",
+        "reward",
+        "s.05"
+      ],
+      "starts": [
+        "queston"
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "warrior"
+          ],
+          "messageId": 1012,
+          "foeSpawn": {
+            "intervalSeconds": 900,
+            "maximumGroups": 40,
+            "chance": 100,
+            "send": false
+          }
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "add-face",
+          "targets": [
+            "child",
+            "person"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "home"
+        }
+      ],
+      "opens": [
+        "s.07"
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1011
+        },
+        {
+          "kind": "drop-face",
+          "targets": [
+            "child",
+            "person"
+          ]
+        }
+      ],
+      "needs": "pc-at(home)"
+    },
+    {
+      "name": "reward",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.07"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gem"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "queston"
+            },
+            {
+              "op": "and-not",
+              "step": "s.07"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1013
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Step \u0027s.07\u0027"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.07"
+        }
+      ]
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                        The ==qgiver_ actually",
-        "<ce>                   could use thy assistance in a most",
-        "<ce>                  absurd and yet serious matter. Thou",
-        "<ce>                 hast no illusions that the witches of",
-        "<ce>                        %reg are despised. None",
-        "<ce>                  trust us for long, for our power and",
-        "<ce>                 solitude make us a difficult force to",
-        "<ce>                 manipulate. We have discovered a trap",
-        "<ce>                  that will soon be sprung on us, and",
-        "<ce>                  we need someone like thee to disable",
-        "<ce>                   it. Art thou interested in such a",
-        "<ce>                    quest, in exchange for a _gem_?"
+        "\u003Cce\u003E                        The ==qgiver_ actually",
+        "\u003Cce\u003E                   could use thy assistance in a most",
+        "\u003Cce\u003E                  absurd and yet serious matter. Thou",
+        "\u003Cce\u003E                 hast no illusions that the witches of",
+        "\u003Cce\u003E                        %reg are despised. None",
+        "\u003Cce\u003E                  trust us for long, for our power and",
+        "\u003Cce\u003E                 solitude make us a difficult force to",
+        "\u003Cce\u003E                 manipulate. We have discovered a trap",
+        "\u003Cce\u003E                  that will soon be sprung on us, and",
+        "\u003Cce\u003E                  we need someone like thee to disable",
+        "\u003Cce\u003E                   it. Art thou interested in such a",
+        "\u003Cce\u003E                    quest, in exchange for a _gem_?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                         Wilt thou not? %oth,",
-        "<ce>                        the ==qgiver_ is used to",
-        "<ce>                      the cowardice of our allies."
+        "\u003Cce\u003E                         Wilt thou not? %oth,",
+        "\u003Cce\u003E                        the ==qgiver_ is used to",
+        "\u003Cce\u003E                      the cowardice of our allies."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                   Thou wilt? Take then this child,",
-        "<ce>                        _child_ %g says %g3 name",
-        "<ce>                is. We found %g2 some days ago abandoned",
-        "<ce>               by %g3 people. Clearly, %g has been placed",
-        "<ce>               here so our enemies can prove that we are",
-        "<ce>               involved in -- what do you suppose? Human",
-        "<ce>                sacrifice? The corruption of innocents?",
-        "<ce>              Nothing so mundane as kidnapping I'd wager.",
-        "<ce>                       _child_ tells us that %g3",
-        "<ce>                   parents live at _home_ in __home_.",
-        "<ce>               Lead the child back, but beware. Our fine",
-        "<ce>                 enemies would rather murder the two of",
-        "<ce>                ye than allow the child to return home.",
-        "<ce>               Come back to us in =queston_ days or less",
-        "<ce>                        and we'll have thy _gem_",
-        "<ce>                          for thee. Good luck."
+        "\u003Cce\u003E                   Thou wilt? Take then this child,",
+        "\u003Cce\u003E                        _child_ %g says %g3 name",
+        "\u003Cce\u003E                is. We found %g2 some days ago abandoned",
+        "\u003Cce\u003E               by %g3 people. Clearly, %g has been placed",
+        "\u003Cce\u003E               here so our enemies can prove that we are",
+        "\u003Cce\u003E               involved in -- what do you suppose? Human",
+        "\u003Cce\u003E                sacrifice? The corruption of innocents?",
+        "\u003Cce\u003E              Nothing so mundane as kidnapping I\u0027d wager.",
+        "\u003Cce\u003E                       _child_ tells us that %g3",
+        "\u003Cce\u003E                   parents live at _home_ in __home_.",
+        "\u003Cce\u003E               Lead the child back, but beware. Our fine",
+        "\u003Cce\u003E                 enemies would rather murder the two of",
+        "\u003Cce\u003E                ye than allow the child to return home.",
+        "\u003Cce\u003E               Come back to us in =queston_ days or less",
+        "\u003Cce\u003E                        and we\u0027ll have thy _gem_",
+        "\u003Cce\u003E                          for thee. Good luck."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                        It is good that _child_",
-        "<ce>                   is home. Perhaps the kindness that",
-        "<ce>                          the ==qgiver_ showed",
-        "<ce>                  will dispel some of the myths of our",
-        "<ce>                 iniquity for the next generation. Here",
-        "<ce>                          is thy _gem_. Thanks",
-        "<ce>                           be to thee, %pcf."
+        "\u003Cce\u003E                        It is good that _child_",
+        "\u003Cce\u003E                   is home. Perhaps the kindness that",
+        "\u003Cce\u003E                          the ==qgiver_ showed",
+        "\u003Cce\u003E                  will dispel some of the myths of our",
+        "\u003Cce\u003E                 iniquity for the next generation. Here",
+        "\u003Cce\u003E                          is thy _gem_. Thanks",
+        "\u003Cce\u003E                           be to thee, %pcf."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "==qgiver_ are whispered to be much worse than kidnappers.",
-        "<--->",
-        "If that _child_ isn't found, ==qgiver_ will burn."
+        "\u003C---\u003E",
+        "If that _child_ isn\u0027t found, ==qgiver_ will burn."
       ]
     },
     {
       "id": 1006,
       "lines": [
         "==qgiver_, they say, kidnapped a =child_. Poor thing.",
-        "<--->",
-        "==qgiver_ can't disprove that they kidnapped a child."
+        "\u003C---\u003E",
+        "==qgiver_ can\u0027t disprove that they kidnapped a child."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "==qgiver_ didn't kidnap _child_ -- %g %g2self says they didn't.",
-        "<--->",
-        "If you can trust _child_'s word, %g was helped not hurt by ==qgiver_."
+        "==qgiver_ didn\u0027t kidnap _child_ -- %g %g2self says they didn\u0027t.",
+        "\u003C---\u003E",
+        "If you can trust _child_\u0027s word, %g was helped not hurt by ==qgiver_."
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "For thy kindness to _child_ and the ==qgiver_, I'm happy to talk with thee."
+        "For thy kindness to _child_ and the ==qgiver_, I\u0027m happy to talk with thee."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "<ce>                    We asked thou to escort little",
-        "<ce>                         _child_ to %g3 house,",
-        "<ce>                    but thou didst fail. 'Twasn't an",
-        "<ce>                idle request, nor are the recriminations",
-        "<ce>                         mild. Leave ==qgiver_",
-        "<ce>                            now, cursed %ra."
+        "\u003Cce\u003E                    We asked thou to escort little",
+        "\u003Cce\u003E                         _child_ to %g3 house,",
+        "\u003Cce\u003E                    but thou didst fail. \u0027Twasn\u0027t an",
+        "\u003Cce\u003E                idle request, nor are the recriminations",
+        "\u003Cce\u003E                         mild. Leave ==qgiver_",
+        "\u003Cce\u003E                            now, cursed %ra."
       ]
     },
     {
@@ -110,7 +428,7 @@
         " at the coven of =qgiver_ back home.",
         " _child_, the child,",
         " lives in _home_ in __home_.",
-        " The witches' enemies, I'm told, would",
+        " The witches\u0027 enemies, I\u0027m told, would",
         " sooner kill us than let the child",
         " return home safely. I should",
         " then return to ___qgiver_ for my",
@@ -120,167 +438,37 @@
     {
       "id": 1011,
       "lines": [
-        "<ce>                    \"This is where I live! This is",
-        "<ce>                           my home!\" _child_",
-        "<ce>                     gives you a kiss on the cheek,",
-        "<ce>                           \"Thank you, %pcf!\""
+        "\u003Cce\u003E                    \u0022This is where I live! This is",
+        "\u003Cce\u003E                           my home!\u0022 _child_",
+        "\u003Cce\u003E                     gives you a kiss on the cheek,",
+        "\u003Cce\u003E                           \u0022Thank you, %pcf!\u0022"
       ]
     },
     {
       "id": 1012,
       "lines": [
-        "<ce>                        \"Witch lover! Child of",
-        "<ce>                           _daedra_!\" a voice",
-        "<ce>                                shrieks.",
-        "                                     <--->",
-        "<ce>                       \"Suffer not the Child of",
-        "<ce>                      ==daedra_ and the ==qgiver_",
-        "<ce>                       to live!\" someone screams.",
-        "                                     <--->",
-        "<ce>                          \"%god strengthen my",
-        "<ce>                     hand against the pawn and the",
-        "<ce>                      child of the infernal ones,",
-        "<ce>                           the ==qgiver_!\" a",
-        "<ce>                              voice cries."
+        "\u003Cce\u003E                        \u0022Witch lover! Child of",
+        "\u003Cce\u003E                           _daedra_!\u0022 a voice",
+        "\u003Cce\u003E                                shrieks.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                       \u0022Suffer not the Child of",
+        "\u003Cce\u003E                      ==daedra_ and the ==qgiver_",
+        "\u003Cce\u003E                       to live!\u0022 someone screams.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                          \u0022%god strengthen my",
+        "\u003Cce\u003E                     hand against the pawn and the",
+        "\u003Cce\u003E                      child of the infernal ones,",
+        "\u003Cce\u003E                           the ==qgiver_!\u0022 a",
+        "\u003Cce\u003E                              voice cries."
       ]
     },
     {
       "id": 1013,
       "lines": [
-        "<ce>                     \"I'll go the rest of the way",
-        "<ce>                   myself,\" says the child, slipping",
-        "<ce>                       away and disappearing with",
-        "<ce>                          surprising agility."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 147,
-      "lines": [
-        "Item _gem_ gem"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 149,
-      "lines": [
-        "Person _qgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 150,
-      "lines": [
-        "Person _child_ face 105 faction Children"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 151,
-      "lines": [
-        "Person _daedra_ face 69 factiontype Daedra male remote"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 153,
-      "lines": [
-        "Place _home_ remote house2"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 155,
-      "lines": [
-        "Clock _queston_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 157,
-      "lines": [
-        "Foe _warrior_ is Warrior"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 160,
-      "lines": [
-        "create foe _warrior_ every 15 minutes 40 times with 100% success msg 1012 ",
-        "start timer _queston_ ",
-        "log 1010 step 0 ",
-        "pc at _home_ set _S.01_ ",
-        "add _child_ face "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 166,
-      "lines": [
-        "_queston_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 169,
-      "lines": [
-        "_S.01_ task:",
-        "say 1011 ",
-        "drop _child_ face",
-        "start task _S.07_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 175,
-      "lines": [
-        "_reward_ task:",
-        "when _S.03_ and _S.07_ ",
-        "give pc _gem_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 180,
-      "lines": [
-        "_S.03_ task:",
-        "clicked npc _qgiver_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 183,
-      "lines": [
-        "_S.04_ task:",
-        "when _S.03_ and not _S.07_ ",
-        "clear _S.03_ _S.04_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 187,
-      "lines": [
-        "_S.05_ task:",
-        "when _queston_ and not _S.07_ ",
-        "say 1013 "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 191,
-      "lines": [
-        "variable _S.06_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 192,
-      "lines": [
-        "variable _S.07_"
+        "\u003Cce\u003E                     \u0022I\u0027ll go the rest of the way",
+        "\u003Cce\u003E                   myself,\u0022 says the child, slipping",
+        "\u003Cce\u003E                       away and disappearing with",
+        "\u003Cce\u003E                          surprising agility."
       ]
     }
   ]

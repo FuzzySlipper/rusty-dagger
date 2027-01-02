@@ -48,7 +48,7 @@ public sealed class MarketClosedBundleTests
         Assert.NotSame(Assembled(exterior.ProfileKey), built);
         Assert.Equal(closed.Geometry.Spatial.Single(part => part.Id == "block/3/3"), built.Geometry.Spatial.Single(part => part.Id == "block/3/3"));
         Assert.Contains(built.Geometry.Meshes, mesh => mesh.ModelId == "41239");
-        QuestDiseaseTests.Advance(game);
+        game.Update(new Rusty.Engine.ProductUpdate(OuterUpdate(1), []));
         Assert.Same(built, game.Sites.Projection.Inputs);
         Assert.Equal(new DaggerfallWorldVariantSave(Charing.Region, Charing.Index, "closed"),
             Assert.Single(DaggerfallSavePayload.Read(game.CaptureSave()).WorldVariants));

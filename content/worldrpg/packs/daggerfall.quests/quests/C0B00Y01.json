@@ -1,90 +1,1215 @@
 {
+  "format": "worlds-quest.v1",
   "name": "C0B00Y01",
   "displayName": "The Heretic",
   "sourceFile": "C0B00Y01.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "letter7",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter7_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1011"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1011"
+      }
+    },
+    {
+      "name": "letter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1012"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1012"
+      }
+    },
+    {
+      "name": "letter8",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter8_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1014"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1014"
+      }
+    },
+    {
+      "name": "relartifact",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_relartifact_",
+      "target": "religious",
+      "parameters": [
+        "anyInfo",
+        "1022"
+      ],
+      "item": {
+        "artifact": false,
+        "anyInfoMessage": "1022"
+      }
+    },
+    {
+      "name": "letter9",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter9_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1021"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1021"
+      }
+    },
+    {
+      "name": "finger",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_finger_",
+      "target": "finger",
+      "parameters": [
+        "anyInfo",
+        "1027"
+      ],
+      "item": {
+        "artifact": false,
+        "anyInfoMessage": "1027"
+      }
+    },
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_reward_",
+      "target": "gem",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "contact",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_contact_",
+      "target": "local_3.0",
+      "parameters": [
+        "face",
+        "105",
+        "group"
+      ],
+      "person": {
+        "group": "Local_3.0",
+        "face": 105,
+        "atHome": false
+      }
+    },
+    {
+      "name": "priest",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_priest_",
+      "target": "group_5.0",
+      "parameters": [
+        "face",
+        "49",
+        "group"
+      ],
+      "person": {
+        "group": "Group_5.0",
+        "face": 49,
+        "atHome": false
+      }
+    },
+    {
+      "name": "prophet",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_prophet_",
+      "target": "local_4.0",
+      "parameters": [
+        "face",
+        "1",
+        "group",
+        "anyInfo",
+        "1038"
+      ],
+      "person": {
+        "group": "Local_4.0",
+        "face": 1,
+        "atHome": false
+      }
+    },
+    {
+      "name": "replace",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_replace_",
+      "target": "temple",
+      "parameters": [
+        "face",
+        "3",
+        "factiontype",
+        "female",
+        "anyInfo",
+        "1023"
+      ],
+      "person": {
+        "factionType": "Temple",
+        "face": 3,
+        "gender": "female",
+        "atHome": false
+      }
+    },
+    {
+      "name": "lover",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_lover_",
+      "target": "group_7.0",
+      "parameters": [
+        "face",
+        "104",
+        "group",
+        "remote",
+        "anyInfo",
+        "1017"
+      ],
+      "person": {
+        "group": "Group_7.0",
+        "face": 104,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon4",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon4"
+      ]
+    },
+    {
+      "name": "tavern",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_tavern_",
+      "target": "tavern",
+      "placeScope": "remote",
+      "sites": [
+        "tavern"
+      ]
+    },
+    {
+      "name": "prophouse",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_prophouse_",
+      "target": "tavern",
+      "placeScope": "remote",
+      "sites": [
+        "tavern"
+      ]
+    },
+    {
+      "name": "fighter",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_fighter_",
+      "target": "warrior",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "queston",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 1,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Heretic\u0027 (queston) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    },
+    {
+      "name": "s.04",
+      "counts": "hours",
+      "minimumSeconds": 180000,
+      "maximumSeconds": 1800000,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027s.04\u0027 for \u0027The Heretic\u0027 is due.",
+      "starts": [
+        "s.06"
+      ],
+      "actions": [
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "contact"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "replace",
+            "tavern"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "s.06",
+      "counts": "hours",
+      "minimumSeconds": 12000,
+      "maximumSeconds": 42000,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027s.06\u0027 for \u0027The Heretic\u0027 is due.",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "letter8"
+          ],
+          "messageId": 1015,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "name": "s.14",
+      "counts": "hours",
+      "minimumSeconds": 180000,
+      "maximumSeconds": 1800000,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027s.14\u0027 for \u0027The Heretic\u0027 is due.",
+      "starts": [
+        "s.16"
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "finger",
+            "mondung"
+          ]
+        },
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "priest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "s.16",
+      "counts": "hours",
+      "minimumSeconds": 18000,
+      "maximumSeconds": 42000,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027s.16\u0027 for \u0027The Heretic\u0027 is due.",
+      "opens": [
+        "s.16a"
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "letter"
+          ],
+          "messageId": 1015,
+          "step": 1
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "readletter",
+        "pcgetsgold",
+        "s.03",
+        "s.07",
+        "s.08",
+        "s.10",
+        "s.11",
+        "s.12",
+        "s.13",
+        "s.15",
+        "s.17",
+        "s.18",
+        "s.19",
+        "s.20",
+        "s.21"
+      ],
+      "starts": [
+        "s.04",
+        "s.14",
+        "queston"
+      ],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "location",
+            "prophouse",
+            "person",
+            "replace",
+            "item",
+            "relartifact"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "priest"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "lover"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "replace"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "item",
+            "finger"
+          ]
+        },
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "create-npc",
+          "targets": [
+            "lover"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "contact",
+            "tavern"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "prophet",
+            "prophouse"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "priest",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "letter9",
+            "qgiver"
+          ]
+        },
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "finger",
+            "qgiver"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc and toting-item-clicked-npc"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "contact"
+        }
+      ],
+      "stops": [
+        "s.06"
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "location",
+            "prophouse",
+            "person",
+            "lover"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1032,
+          "step": 1
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "letter7"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1013
+        }
+      ],
+      "needs": "clicked-npc(contact)"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "replace"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "person",
+            "lover",
+            "item",
+            "relartifact"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1034,
+          "step": 3
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "relartifact"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1016
+        }
+      ],
+      "needs": "clicked-npc(replace)"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "lover"
+        }
+      ],
+      "opens": [
+        "s.09"
+      ],
+      "needs": "clicked-npc(lover)"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "lover",
+            "s.09"
+          ],
+          "count": 5
+        }
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "letter9"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1019
+        }
+      ],
+      "needs": "repute-exceeds"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "relartifact",
+            "lover"
+          ]
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.11",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.10"
+            },
+            {
+              "op": "and-not",
+              "step": "s.09"
+            }
+          ]
+        }
+      ],
+      "closes": [
+        "s.08"
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "letter9"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1020
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.12",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.10"
+            },
+            {
+              "op": "and",
+              "step": "s.09"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1024
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.13",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.08"
+            },
+            {
+              "op": "and-not",
+              "step": "s.09"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1018
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.15",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "priest"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "person",
+            "lover"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1033,
+          "step": 2
+        },
+        {
+          "kind": "say",
+          "messageId": 1025
+        }
+      ],
+      "needs": "clicked-npc(priest)"
+    },
+    {
+      "name": "s.16a",
+      "atFirst": false,
+      "on": [
+        "inventory-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "have-item",
+          "symbol": "letter"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1036,
+          "step": 5
+        }
+      ],
+      "needs": "have-item(letter)"
+    },
+    {
+      "name": "s.17",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "finger"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "item",
+            "finger"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1037,
+          "step": 6
+        },
+        {
+          "kind": "say",
+          "messageId": 1026
+        }
+      ],
+      "needs": "clicked-item(finger)"
+    },
+    {
+      "name": "s.18",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "prophet"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1029
+        }
+      ],
+      "needs": "clicked-npc(prophet)"
+    },
+    {
+      "name": "s.19",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "finger",
+            "prophet"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1028
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.20",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "letter9",
+            "prophet"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "prophet"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1030
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "fighter",
+            "prophouse"
+          ]
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.21",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "relartifact",
+            "prophet"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1031
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "readletter",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "letter9"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1035,
+          "step": 4
+        }
+      ],
+      "needs": "item-used(letter9)"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                        %god be with you, %pct.",
-        "<ce>                   You may have heard of _prophet_.",
-        "<ce>                 If you have not yet, you will. We are",
-        "<ce>                  investigating %g3 claims that %g is",
-        "<ce>                    a prophet. We are not, I think,",
-        "<ce>                   censorious by nature, but we must",
-        "<ce>                     ever be alert to the presence",
-        "<ce>                  of heretical influences. Would you",
-        "<ce>                    be available to assist in this",
-        "<ce>                       important investigation?",
-        "                                     <--->",
-        "<ce>                  It falls upon us to investigate the",
-        "<ce>                       claims of _prophet_ that",
-        "<ce>                  %g has seen the face and heard the",
-        "<ce>                      words of %god. Perhaps you",
-        "<ce>                      have time to assist in this",
-        "<ce>                               inquiry?"
+        "\u003Cce\u003E                        %god be with you, %pct.",
+        "\u003Cce\u003E                   You may have heard of _prophet_.",
+        "\u003Cce\u003E                 If you have not yet, you will. We are",
+        "\u003Cce\u003E                  investigating %g3 claims that %g is",
+        "\u003Cce\u003E                    a prophet. We are not, I think,",
+        "\u003Cce\u003E                   censorious by nature, but we must",
+        "\u003Cce\u003E                     ever be alert to the presence",
+        "\u003Cce\u003E                  of heretical influences. Would you",
+        "\u003Cce\u003E                    be available to assist in this",
+        "\u003Cce\u003E                       important investigation?",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                  It falls upon us to investigate the",
+        "\u003Cce\u003E                       claims of _prophet_ that",
+        "\u003Cce\u003E                  %g has seen the face and heard the",
+        "\u003Cce\u003E                      words of %god. Perhaps you",
+        "\u003Cce\u003E                      have time to assist in this",
+        "\u003Cce\u003E                               inquiry?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                         That's a pity, %pct.",
-        "<ce>                   I hope you will find time in your",
-        "<ce>                     busy schedule for the temple",
-        "<ce>                          in the near future."
+        "\u003Cce\u003E                         That\u0027s a pity, %pct.",
+        "\u003Cce\u003E                   I hope you will find time in your",
+        "\u003Cce\u003E                     busy schedule for the temple",
+        "\u003Cce\u003E                          in the near future."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                 Good. We have already sent one of the",
-        "<ce>                        Temple, _priest_ to the",
-        "<ce>                    desacralized ___mondung_, where",
-        "<ce>                    _prophet_ asserts that %g first",
-        "<ce>                        witnessed the miracle.",
-        "<ce>                     If _priest_ needs assistance,",
-        "<ce>                I will send for you. In the meanwhile,",
-        "<ce>                 I want you to find some more-secular",
-        "<ce>                       information on _prophet_,",
-        "<ce>                   by asking around in %g3 hometown,",
-        "<ce>                          __tavern_. A loyal",
-        "<ce>                       cleric of ours, _contact_",
-        "<ce>                      will meet you in _tavern_.",
-        "<ce>                  I want to see evidence of the true",
-        "<ce>                          nature of _prophet_",
-        "<ce>                   in no more than =queston_ days. I",
-        "<ce>                  would leave immediately. May Great",
-        "<ce>                   %god bless your enterprise, %pct."
+        "\u003Cce\u003E                 Good. We have already sent one of the",
+        "\u003Cce\u003E                        Temple, _priest_ to the",
+        "\u003Cce\u003E                    desacralized ___mondung_, where",
+        "\u003Cce\u003E                    _prophet_ asserts that %g first",
+        "\u003Cce\u003E                        witnessed the miracle.",
+        "\u003Cce\u003E                     If _priest_ needs assistance,",
+        "\u003Cce\u003E                I will send for you. In the meanwhile,",
+        "\u003Cce\u003E                 I want you to find some more-secular",
+        "\u003Cce\u003E                       information on _prophet_,",
+        "\u003Cce\u003E                   by asking around in %g3 hometown,",
+        "\u003Cce\u003E                          __tavern_. A loyal",
+        "\u003Cce\u003E                       cleric of ours, _contact_",
+        "\u003Cce\u003E                      will meet you in _tavern_.",
+        "\u003Cce\u003E                  I want to see evidence of the true",
+        "\u003Cce\u003E                          nature of _prophet_",
+        "\u003Cce\u003E                   in no more than =queston_ days. I",
+        "\u003Cce\u003E                  would leave immediately. May Great",
+        "\u003Cce\u003E                   %god bless your enterprise, %pct."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                     Well done, %pct. I tremble to",
-        "<ce>                    think what _prophet_ might have",
-        "<ce>                   done to our temple had %g spread",
-        "<ce>                        %g3 profane word. %god",
-        "<ce>                    bless you and keep you, goodly",
-        "<ce>                       %ra. Here, a small token",
-        "<ce>                    of the esteem of your brethren."
+        "\u003Cce\u003E                     Well done, %pct. I tremble to",
+        "\u003Cce\u003E                    think what _prophet_ might have",
+        "\u003Cce\u003E                   done to our temple had %g spread",
+        "\u003Cce\u003E                        %g3 profane word. %god",
+        "\u003Cce\u003E                    bless you and keep you, goodly",
+        "\u003Cce\u003E                       %ra. Here, a small token",
+        "\u003Cce\u003E                    of the esteem of your brethren."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "Say what you want about _prophet_'s religion, but %g's a persuasive writer.",
-        "<--->",
+        "Say what you want about _prophet_\u0027s religion, but %g\u0027s a persuasive writer.",
+        "\u003C---\u003E",
         "__qgiver_ is real nervous about having a revolutionary like _prophet_ around.",
-        "<--->",
-        "I read about _prophet_'s miracle in %g3 tract. I must say, it's persuasive."
+        "\u003C---\u003E",
+        "I read about _prophet_\u0027s miracle in %g3 tract. I must say, it\u0027s persuasive."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "_prophet_'s gone on to preach %g3 evangelium to the heathen folk of Tamriel.",
-        "<--->",
-        "_prophet_'s left the Bay, but %g3 work is not yet complete."
+        "_prophet_\u0027s gone on to preach %g3 evangelium to the heathen folk of Tamriel.",
+        "\u003C---\u003E",
+        "_prophet_\u0027s left the Bay, but %g3 work is not yet complete."
       ]
     },
     {
@@ -96,7 +1221,7 @@
     {
       "id": 1008,
       "lines": [
-        "For what thou hast done for the faith, I'd be happy to help thee."
+        "For what thou hast done for the faith, I\u0027d be happy to help thee."
       ]
     },
     {
@@ -128,15 +1253,15 @@
         " still partly dreaming. Deep within the stinking",
         " recesses of the profaned temple, I was met with",
         " a great fire and from the flames I heard the",
-        " same voice speak: \"Welcome.\"",
-        "      \"Who art thou?\" I addressed the flame.",
-        "      \"I am what __qgiver_ doth",
+        " same voice speak: \u0022Welcome.\u0022",
+        "      \u0022Who art thou?\u0022 I addressed the flame.",
+        "      \u0022I am what __qgiver_ doth",
         " proclaim to worship, but with every act and",
         " thought defile my divinity. To thee I called",
         " so that a new __qgiver_ might be",
         " created, one led by truth and true insight,",
         " and understanding of my Being. The heathen",
-        " need insight, and you shall be it.\"",
+        " need insight, and you shall be it.\u0022",
         "      The God told me more that day, but while",
         " the wicked __qgiver_ continues",
         " their policy of quashing any who dare to",
@@ -163,32 +1288,32 @@
         " to me. All other assignments and investigations",
         " take lower priority.",
         " ",
-        "<ce>                               _qgiver_"
+        "\u003Cce\u003E                               _qgiver_"
       ]
     },
     {
       "id": 1013,
       "lines": [
-        "<ce>                 Ah hello, %pcf. Welcome to __tavern_.",
-        "<ce>              The whole town's in a buzz about that young",
-        "<ce>                     _prophet_. But %g isn't even",
-        "<ce>                   here -- %g's in __prophouse_ at a",
-        "<ce>                  tavern called _prophouse_, working",
-        "<ce>               on a new tract about what this mysterious",
-        "<ce>                     spirit of ___mondung_ had to",
-        "<ce>                 say about the moral disintegration of",
-        "<ce>                      __qgiver_. Here's a copy of",
-        "<ce>                the original tractate, so you know what",
-        "<ce>                      this _prophet_'s all about.",
-        "<ce>              Dangerous character from what I've seen so",
-        "<ce>                 far. I'm communicating with _lover_,",
-        "<ce>                   a =lover_ in ___lover_ with whom",
-        "<ce>                      _prophet_ had some kind of",
-        "<ce>                relationship. It wouldn't be a bad idea",
-        "<ce>                      for you to go to ___lover_",
-        "<ce>                   and see if you can't persuade %g2",
-        "<ce>                to talk to us. Hope all this is helpful",
-        "<ce>                          information, %pcf."
+        "\u003Cce\u003E                 Ah hello, %pcf. Welcome to __tavern_.",
+        "\u003Cce\u003E              The whole town\u0027s in a buzz about that young",
+        "\u003Cce\u003E                     _prophet_. But %g isn\u0027t even",
+        "\u003Cce\u003E                   here -- %g\u0027s in __prophouse_ at a",
+        "\u003Cce\u003E                  tavern called _prophouse_, working",
+        "\u003Cce\u003E               on a new tract about what this mysterious",
+        "\u003Cce\u003E                     spirit of ___mondung_ had to",
+        "\u003Cce\u003E                 say about the moral disintegration of",
+        "\u003Cce\u003E                      __qgiver_. Here\u0027s a copy of",
+        "\u003Cce\u003E                the original tractate, so you know what",
+        "\u003Cce\u003E                      this _prophet_\u0027s all about.",
+        "\u003Cce\u003E              Dangerous character from what I\u0027ve seen so",
+        "\u003Cce\u003E                 far. I\u0027m communicating with _lover_,",
+        "\u003Cce\u003E                   a =lover_ in ___lover_ with whom",
+        "\u003Cce\u003E                      _prophet_ had some kind of",
+        "\u003Cce\u003E                relationship. It wouldn\u0027t be a bad idea",
+        "\u003Cce\u003E                      for you to go to ___lover_",
+        "\u003Cce\u003E                   and see if you can\u0027t persuade %g2",
+        "\u003Cce\u003E                to talk to us. Hope all this is helpful",
+        "\u003Cce\u003E                          information, %pcf."
       ]
     },
     {
@@ -201,7 +1326,7 @@
         " Dear %pcn,",
         " ",
         " ",
-        "      There's been a horrible accident",
+        "      There\u0027s been a horrible accident",
         " here at _tavern_, involving",
         " _contact_. Please come here",
         " when you can.",
@@ -215,71 +1340,71 @@
     {
       "id": 1015,
       "lines": [
-        "<ce>                        A young lad hands you a",
-        "<ce>                       letter and scurries off."
+        "\u003Cce\u003E                        A young lad hands you a",
+        "\u003Cce\u003E                       letter and scurries off."
       ]
     },
     {
       "id": 1016,
       "lines": [
-        "<ce>                     %oth, %pcf, it was dreadful.",
-        "<ce>                    The tavernkeep found _contact_",
-        "<ce>                     in one of the rooms, %g3 body",
-        "<ce>                    defiled in the most horrifying",
-        "<ce>                     way, a grim parody of the old",
-        "<ce>                       __qgiver_ mortuary rites.",
-        "<ce>                         It was _prophet_, no",
-        "<ce>                    doubt. This relic was found in",
-        "<ce>                       _contact_'s chest cavity.",
-        "<ce>                            See if _lover_",
-        "<ce>                        in ___lover_ recognizes",
-        "<ce>                                  it."
+        "\u003Cce\u003E                     %oth, %pcf, it was dreadful.",
+        "\u003Cce\u003E                    The tavernkeep found _contact_",
+        "\u003Cce\u003E                     in one of the rooms, %g3 body",
+        "\u003Cce\u003E                    defiled in the most horrifying",
+        "\u003Cce\u003E                     way, a grim parody of the old",
+        "\u003Cce\u003E                       __qgiver_ mortuary rites.",
+        "\u003Cce\u003E                         It was _prophet_, no",
+        "\u003Cce\u003E                    doubt. This relic was found in",
+        "\u003Cce\u003E                       _contact_\u0027s chest cavity.",
+        "\u003Cce\u003E                            See if _lover_",
+        "\u003Cce\u003E                        in ___lover_ recognizes",
+        "\u003Cce\u003E                                  it."
       ]
     },
     {
       "id": 1017,
       "lines": [
         "_lover_ -- ah, poor =lover_. Well, %g keeps mostly to %g2self.",
-        "<--->",
+        "\u003C---\u003E",
         "_lover_ is a =lover_ in __lover_. They say %g mourns for %g3 lost love.",
-        "<--->",
-        "No matter what anyone tells you, _lover_'s lover is not dead. Mad, not dead.",
-        "<--->",
+        "\u003C---\u003E",
+        "No matter what anyone tells you, _lover_\u0027s lover is not dead. Mad, not dead.",
+        "\u003C---\u003E",
         "_lover_ is one of the tragedies in ___lover_. They say %g3 lover went mad."
       ]
     },
     {
       "id": 1018,
       "lines": [
-        "<ce>                 Whatever they say, I never knew that",
-        "<ce>                       _prophet_. Tell _contact_",
-        "<ce>                       %g has the wrong =lover_."
+        "\u003Cce\u003E                 Whatever they say, I never knew that",
+        "\u003Cce\u003E                       _prophet_. Tell _contact_",
+        "\u003Cce\u003E                       %g has the wrong =lover_."
       ]
     },
     {
       "id": 1019,
       "lines": [
-        "<ce>                      _prophet_ would kill me if",
-        "<ce>                   %g knew I was talking to you. But",
-        "<ce>                  I know that you couldn't be working",
-        "<ce>                   for %g2. Here's a letter %g wrote",
-        "<ce>                   to me about a month ago. I think",
-        "<ce>                        it explains everything."
+        "\u003Cce\u003E                      _prophet_ would kill me if",
+        "\u003Cce\u003E                   %g knew I was talking to you. But",
+        "\u003Cce\u003E                  I know that you couldn\u0027t be working",
+        "\u003Cce\u003E                   for %g2. Here\u0027s a letter %g wrote",
+        "\u003Cce\u003E                   to me about a month ago. I think",
+        "\u003Cce\u003E                        it explains everything."
       ]
     },
     {
       "id": 1020,
       "lines": [
-        "<ce>                      _relartifact_! %oth, that's",
-        "<ce>                      poor _prophet_'s property.",
-        "<ce>                     %oth, I knew %g was unstable,",
-        "<ce>                but I never thought %g'd really do it.",
-        "<ce>                      %oth, poor _contact_. If I",
-        "<ce>                  had helped %g2, %g'd still be alive",
-        "<ce>                  today. This won't make up for what",
-        "<ce>                 I've done by failing to act, but you",
-        "<ce>                will know what to do with this letter.",
-        "<ce>                         May %god forgive me."
+        "\u003Cce\u003E                      _relartifact_! %oth, that\u0027s",
+        "\u003Cce\u003E                      poor _prophet_\u0027s property.",
+        "\u003Cce\u003E                     %oth, I knew %g was unstable,",
+        "\u003Cce\u003E                but I never thought %g\u0027d really do it.",
+        "\u003Cce\u003E                      %oth, poor _contact_. If I",
+        "\u003Cce\u003E                  had helped %g2, %g\u0027d still be alive",
+        "\u003Cce\u003E                  today. This won\u0027t make up for what",
+        "\u003Cce\u003E                 I\u0027ve done by failing to act, but you",
+        "\u003Cce\u003E                will know what to do with this letter.",
+        "\u003Cce\u003E                         May %god forgive me."
       ]
     },
     {
@@ -314,7 +1439,7 @@
         " glory of the gods of the universe. Filthy",
         " =lover_, torment me no longer.",
         " ",
-        "<ce>                               _prophet_"
+        "\u003Cce\u003E                               _prophet_"
       ]
     },
     {
@@ -327,109 +1452,109 @@
       "id": 1023,
       "lines": [
         "_replace_ is that =replace_. Affiliated with __qgiver_ somehow.",
-        "<--->",
+        "\u003C---\u003E",
         "_replace_ was an old friend of _contact_ before the ... accident."
       ]
     },
     {
       "id": 1024,
       "lines": [
-        "<ce>                        Oh! That's _prophet_'s",
-        "<ce>                       _relartifact_! %oth, poor",
-        "<ce>                       _contact_. Why don't you",
-        "<ce>                    bring that letter I gave you to",
-        "<ce>                         someone at __qgiver_?",
-        "<ce>                  Surely, that is enough to discredit",
-        "<ce>                         _prophet_, isn't it?"
+        "\u003Cce\u003E                        Oh! That\u0027s _prophet_\u0027s",
+        "\u003Cce\u003E                       _relartifact_! %oth, poor",
+        "\u003Cce\u003E                       _contact_. Why don\u0027t you",
+        "\u003Cce\u003E                    bring that letter I gave you to",
+        "\u003Cce\u003E                         someone at __qgiver_?",
+        "\u003Cce\u003E                  Surely, that is enough to discredit",
+        "\u003Cce\u003E                         _prophet_, isn\u0027t it?"
       ]
     },
     {
       "id": 1025,
       "lines": [
-        "<ce>                       %pcf, I thought that you",
-        "<ce>                   were supposed to be investigating",
-        "<ce>                      the situation in __tavern_.",
-        "<ce>                     Well, as long as you're here,",
-        "<ce>                    I have something different for",
-        "<ce>                    you to do. I've found some torn",
-        "<ce>                   up letters, scraps really, about",
-        "<ce>                          a =lover_ somewhere",
-        "<ce>                          in ___lover_ by the",
-        "<ce>                        name of _lover_. See if",
-        "<ce>                   you can't find something on %g2.",
-        "<ce>                    I don't know if %g'll talk, but",
-        "<ce>                           it's worth a try."
+        "\u003Cce\u003E                       %pcf, I thought that you",
+        "\u003Cce\u003E                   were supposed to be investigating",
+        "\u003Cce\u003E                      the situation in __tavern_.",
+        "\u003Cce\u003E                     Well, as long as you\u0027re here,",
+        "\u003Cce\u003E                    I have something different for",
+        "\u003Cce\u003E                    you to do. I\u0027ve found some torn",
+        "\u003Cce\u003E                   up letters, scraps really, about",
+        "\u003Cce\u003E                          a =lover_ somewhere",
+        "\u003Cce\u003E                          in ___lover_ by the",
+        "\u003Cce\u003E                        name of _lover_. See if",
+        "\u003Cce\u003E                   you can\u0027t find something on %g2.",
+        "\u003Cce\u003E                    I don\u0027t know if %g\u0027ll talk, but",
+        "\u003Cce\u003E                           it\u0027s worth a try."
       ]
     },
     {
       "id": 1026,
       "lines": [
-        "<ce>                     You pick up a scrap of flesh,",
-        "<ce>               carefully, even ritualistically",
-        "<ce>                      stripped from a =priest_'s",
-        "<ce>                    hand. This was once a finger of",
-        "<ce>                               _priest_."
+        "\u003Cce\u003E                     You pick up a scrap of flesh,",
+        "\u003Cce\u003E               carefully, even ritualistically",
+        "\u003Cce\u003E                      stripped from a =priest_\u0027s",
+        "\u003Cce\u003E                    hand. This was once a finger of",
+        "\u003Cce\u003E                               _priest_."
       ]
     },
     {
       "id": 1027,
       "lines": [
         "Truly nauseating.",
-        "<--->",
+        "\u003C---\u003E",
         "A hacked-off finger.",
-        "<--->",
-        "A chunk of somebody's hand.",
-        "<--->",
+        "\u003C---\u003E",
+        "A chunk of somebody\u0027s hand.",
+        "\u003C---\u003E",
         "Extremely tasteless.",
-        "<--->",
+        "\u003C---\u003E",
         "Not bad with a little salt and honey.",
-        "<--->",
+        "\u003C---\u003E",
         "It looks like an old __qgiver_ ceremony. They used to do that to corpses.",
-        "<--->",
+        "\u003C---\u003E",
         "When in __qgiver_, _prophet_ used to dissect cadavers just that precisely.",
-        "<--->",
+        "\u003C---\u003E",
         "__qgiver_ abandoned that kind of funereal dissection, but _prophet_ espouses it."
       ]
     },
     {
       "id": 1028,
       "lines": [
-        "<ce>                        It was nice of _priest_",
-        "<ce>                  to give me a hand, don't you think?",
-        "                                     <--->",
-        "<ce>                   %oth, what was I supposed to do?",
-        "<ce>                        _priest_ threatened to",
-        "<ce>                         finger me, after all.",
-        "                                     <--->",
-        "<ce>                  What an amusing plaything you have,",
-        "<ce>                       %pcf. See how it points."
+        "\u003Cce\u003E                        It was nice of _priest_",
+        "\u003Cce\u003E                  to give me a hand, don\u0027t you think?",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                   %oth, what was I supposed to do?",
+        "\u003Cce\u003E                        _priest_ threatened to",
+        "\u003Cce\u003E                         finger me, after all.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                  What an amusing plaything you have,",
+        "\u003Cce\u003E                       %pcf. See how it points."
       ]
     },
     {
       "id": 1029,
       "lines": [
-        "<ce>                    How they come to persecute me.",
-        "<ce>                  Abandon your unholy abuse, hound of",
-        "<ce>                         __qgiver_. I am under",
-        "<ce>                   protection of my god ... and the",
-        "<ce>                              %t of %reg."
+        "\u003Cce\u003E                    How they come to persecute me.",
+        "\u003Cce\u003E                  Abandon your unholy abuse, hound of",
+        "\u003Cce\u003E                         __qgiver_. I am under",
+        "\u003Cce\u003E                   protection of my god ... and the",
+        "\u003Cce\u003E                              %t of %reg."
       ]
     },
     {
       "id": 1030,
       "lines": [
-        "<ce>                       _lover_! False creature,",
-        "<ce>                      deceiver! How %g will pay!",
-        "<ce>                            =fighter_, deal",
-        "<ce>                            with this %ra!"
+        "\u003Cce\u003E                       _lover_! False creature,",
+        "\u003Cce\u003E                      deceiver! How %g will pay!",
+        "\u003Cce\u003E                            =fighter_, deal",
+        "\u003Cce\u003E                            with this %ra!"
       ]
     },
     {
       "id": 1031,
       "lines": [
-        "<ce>                       Thank %god, I was afraid",
-        "<ce>                      I had lost that. Thank you,",
-        "<ce>                               good %ra."
+        "\u003Cce\u003E                       Thank %god, I was afraid",
+        "\u003Cce\u003E                      I had lost that. Thank you,",
+        "\u003Cce\u003E                               good %ra."
       ]
     },
     {
@@ -442,9 +1567,9 @@
         " but it might be a good idea to go",
         " visit a =lover_ named",
         " _lover_ in ___lover_.",
-        " _contact_ doesn't know the",
+        " _contact_ doesn\u0027t know the",
         " relationship between the two,",
-        " but it's worth investigating."
+        " but it\u0027s worth investigating."
       ]
     },
     {
@@ -514,413 +1639,10 @@
       "id": 1038,
       "lines": [
         "_prophet_ may be the greatest leader to come out of __tavern_.",
-        "<--->",
+        "\u003C---\u003E",
         "_prophet_ spends %g3 time in %g3 room in _prophouse_, writing.",
-        "<--->",
-        "_prophet_ hasn't ever gotten on well with __qgiver_. "
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 457,
-      "lines": [
-        "Item _letter7_ letter used 1011"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 458,
-      "lines": [
-        "Item _letter_ letter used 1012"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 459,
-      "lines": [
-        "Item _letter8_ letter used 1014"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 460,
-      "lines": [
-        "Item _relartifact_ religious anyInfo 1022"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 461,
-      "lines": [
-        "Item _letter9_ letter used 1021"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 462,
-      "lines": [
-        "Item _finger_ finger anyInfo 1027"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 463,
-      "lines": [
-        "Item _reward_ gem"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 466,
-      "lines": [
-        "Person _qgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 467,
-      "lines": [
-        "Person _contact_ face 105 group Local_3.0"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 468,
-      "lines": [
-        "Person _priest_ face 49 group Group_5.0"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 469,
-      "lines": [
-        "Person _prophet_ face 1 group Local_4.0 anyInfo 1038"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 471,
-      "lines": [
-        "Person _replace_ face 3 factiontype Temple female anyInfo 1023"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 472,
-      "lines": [
-        "Person _lover_ face 104 group Group_7.0 remote anyInfo 1017"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 474,
-      "lines": [
-        "Place _mondung_ remote dungeon4"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 475,
-      "lines": [
-        "Place _tavern_ remote tavern"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 476,
-      "lines": [
-        "Place _prophouse_ remote tavern"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 478,
-      "lines": [
-        "Clock _queston_ 00:00 flag 1 range 0 1"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 480,
-      "lines": [
-        "Clock _S.04_ 2.02:00 20.20:00"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 481,
-      "lines": [
-        "Clock _S.06_ 03:20 11:40"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 482,
-      "lines": [
-        "Clock _S.14_ 2.02:00 20.20:00"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 483,
-      "lines": [
-        "Clock _S.16_ 05:00 11:40"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 485,
-      "lines": [
-        "Foe _fighter_ is Warrior"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 488,
-      "lines": [
-        "dialog link for location _prophouse_ person _replace_ item _relartifact_ ",
-        "dialog link for person _priest_ ",
-        "dialog link for person _lover_ ",
-        "dialog link for person _replace_ ",
-        "dialog link for item _finger_ ",
-        "start timer _S.04_ ",
-        "start timer _S.14_ ",
-        "start timer _queston_ ",
-        "reveal _mondung_ ",
-        "log 1010 step 0 ",
-        "_letter9_ used do _readletter_ ",
-        "create npc _lover_ ",
-        "place npc _contact_ at _tavern_ ",
-        "place npc _prophet_ at _prophouse_ ",
-        "place npc _priest_ at _mondung_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 504,
-      "lines": [
-        "_queston_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 507,
-      "lines": [
-        "_pcgetsgold_ task:",
-        "toting _letter9_ and _qgiver_ clicked ",
-        "toting _finger_ and _qgiver_ clicked ",
-        "give pc _reward_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 513,
-      "lines": [
-        "variable _S.02_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 514,
-      "lines": [
-        "_S.03_ task:",
-        "clicked npc _contact_ ",
-        "add dialog for location _prophouse_ person _lover_ ",
-        "log 1032 step 1 ",
-        "get item _letter7_ ",
-        "say 1013 ",
-        "clear _S.06_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 522,
-      "lines": [
-        "_S.04_ task:",
-        "start timer _S.06_ ",
-        "hide npc _contact_ ",
-        "place npc _replace_ at _tavern_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 527,
-      "lines": [
-        "variable _S.05_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 528,
-      "lines": [
-        "_S.06_ task:",
-        "give pc _letter8_ notify 1015 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 531,
-      "lines": [
-        "_S.07_ task:",
-        "clicked npc _replace_ ",
-        "add dialog for person _lover_ item _relartifact_ ",
-        "log 1034 step 3 ",
-        "get item _relartifact_ ",
-        "say 1016 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 538,
-      "lines": [
-        "_S.08_ task:",
-        "clicked npc _lover_ ",
-        "repute with _lover_ exceeds 5 do _S.09_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 542,
-      "lines": [
-        "_S.09_ task:",
-        "get item _letter9_ ",
-        "say 1019 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 546,
-      "lines": [
-        "_S.10_ task:",
-        "toting _relartifact_ and _lover_ clicked "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 549,
-      "lines": [
-        "_S.11_ task:",
-        "when _S.10_ and not _S.09_ ",
-        "get item _letter9_ ",
-        "say 1020 ",
-        "clear _S.08_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 555,
-      "lines": [
-        "_S.12_ task:",
-        "when _S.10_ and _S.09_ ",
-        "say 1024 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 559,
-      "lines": [
-        "_S.13_ task:",
-        "when _S.08_ and not _S.09_ ",
-        "say 1018 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 563,
-      "lines": [
-        "_S.14_ task:",
-        "place item _finger_ at _mondung_ ",
-        "start timer _S.16_ ",
-        "hide npc _priest_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 568,
-      "lines": [
-        "_S.15_ task:",
-        "clicked npc _priest_ ",
-        "add dialog for person _lover_ ",
-        "log 1033 step 2 ",
-        "say 1025 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 574,
-      "lines": [
-        "_S.16_ task:",
-        "have _letter_ set _S.16a_",
-        "give pc _letter_ notify 1015 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 578,
-      "lines": [
-        "_S.16a_ task:",
-        "log 1036 step 5 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 582,
-      "lines": [
-        "_S.17_ task:",
-        "clicked item _finger_ ",
-        "add dialog for item _finger_ ",
-        "log 1037 step 6 ",
-        "say 1026 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 588,
-      "lines": [
-        "_S.18_ task:",
-        "clicked npc _prophet_ ",
-        "say 1029 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 592,
-      "lines": [
-        "_S.19_ task:",
-        "toting _finger_ and _prophet_ clicked ",
-        "say 1028 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 596,
-      "lines": [
-        "_S.20_ task:",
-        "toting _letter9_ and _prophet_ clicked ",
-        "hide npc _prophet_ ",
-        "say 1030 ",
-        "place foe _fighter_ at _prophouse_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 602,
-      "lines": [
-        "_S.21_ task:",
-        "toting _relartifact_ and _prophet_ clicked ",
-        "say 1031 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 606,
-      "lines": [
-        "_readletter_ task:",
-        "log 1035 step 4 "
+        "\u003C---\u003E",
+        "_prophet_ hasn\u0027t ever gotten on well with __qgiver_. "
       ]
     }
   ]

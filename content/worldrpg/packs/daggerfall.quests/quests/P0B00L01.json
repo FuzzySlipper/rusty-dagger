@@ -1,79 +1,481 @@
 {
+  "format": "worlds-quest.v1",
   "name": "P0B00L01",
-  "displayName": "The Vampire's Letter",
+  "displayName": "The Vampire\u0027s Letter",
   "sourceFile": "P0B00L01.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_reward_",
+      "target": "magic_item",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "letter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1013"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1013"
+      }
+    },
+    {
+      "name": "letter36",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "letter36",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1020"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1020"
+      }
+    },
+    {
+      "name": "vampire",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_vampire_",
+      "target": "vampire_clan",
+      "parameters": [
+        "factiontype",
+        "local",
+        "anyInfo",
+        "1011",
+        "rumors",
+        "1012"
+      ],
+      "person": {
+        "factionType": "Vampire_Clan",
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "pawn",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_pawn_",
+      "target": "group_5.0",
+      "parameters": [
+        "group",
+        "remote",
+        "anyInfo",
+        "1014",
+        "rumors",
+        "1015"
+      ],
+      "person": {
+        "group": "Group_5.0",
+        "scope": "remote",
+        "atHome": false
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 1,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Vampire\u0027s Letter\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.12",
+        "s.13",
+        "npcclicked",
+        "vampclicked",
+        "vampsecondclick",
+        "clearclick",
+        "s.11"
+      ],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "vampire"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "pawn"
+          ]
+        },
+        {
+          "kind": "give-pc",
+          "targets": [
+            "letter36"
+          ],
+          "messageId": 1021,
+          "step": 1
+        },
+        {
+          "kind": "create-npc",
+          "targets": [
+            "vampire"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "npcclicked",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "letter",
+            "pawn"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1010
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "vampire"
+          ],
+          "step": 5
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "vampclicked",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "letter36",
+            "vampire"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "person",
+            "pawn"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1025,
+          "step": 1
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "letter"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageAlias": "AcceptQuest"
+        },
+        {
+          "kind": "create-npc",
+          "targets": [
+            "pawn"
+          ]
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "vampsecondclick",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "vampire"
+        }
+      ],
+      "needs": "clicked-npc(vampire)"
+    },
+    {
+      "name": "clearclick",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "vampsecondclick"
+            },
+            {
+              "op": "and-not",
+              "step": "npcclicked"
+            }
+          ]
+        }
+      ],
+      "closes": [
+        "s.11",
+        "vampsecondclick",
+        "clearclick"
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.11",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "vampsecondclick"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.12",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "letter36"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "person",
+            "vampire"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1026,
+          "step": 0
+        }
+      ],
+      "needs": "item-used(letter36)"
+    },
+    {
+      "name": "s.13",
+      "atFirst": false,
+      "on": [
+        "inventory-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "have-item",
+          "symbol": "letter36"
+        }
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "needs": "have-item(letter36)"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                                Do you",
-        "<ce>                         have a few nights free",
-        "<ce>                               for %vam?"
+        "\u003Cce\u003E                                Do you",
+        "\u003Cce\u003E                         have a few nights free",
+        "\u003Cce\u003E                               for %vam?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                      No was not the answer I was",
-        "<ce>                     anticipating. Try to make some",
-        "<ce>                        time and effort for %vam",
-        "<ce>                       in the future, whelp. You",
-        "<ce>                          would not like being",
-        "<ce>                               abandoned."
+        "\u003Cce\u003E                      No was not the answer I was",
+        "\u003Cce\u003E                     anticipating. Try to make some",
+        "\u003Cce\u003E                        time and effort for %vam",
+        "\u003Cce\u003E                       in the future, whelp. You",
+        "\u003Cce\u003E                          would not like being",
+        "\u003Cce\u003E                               abandoned."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                      %pcf, I need you to deliver",
-        "<ce>                      a letter to an ally of %vam.",
-        "<ce>               _pawn_ will wait for you for no more than",
-        "<ce>                    =1stparton_ nights at __pawn_ in",
-        "<ce>                 ___pawn_. Do not miss the appointment.",
-        "<ce>           I will expect you back here in =1stparton_ nights.",
-        "<ce>                                Goodbye."
+        "\u003Cce\u003E                      %pcf, I need you to deliver",
+        "\u003Cce\u003E                      a letter to an ally of %vam.",
+        "\u003Cce\u003E               _pawn_ will wait for you for no more than",
+        "\u003Cce\u003E                    =1stparton_ nights at __pawn_ in",
+        "\u003Cce\u003E                 ___pawn_. Do not miss the appointment.",
+        "\u003Cce\u003E           I will expect you back here in =1stparton_ nights.",
+        "\u003Cce\u003E                                Goodbye."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>                         Until my letter is in",
-        "<ce>                            _pawn_'s sweaty",
-        "<ce>                       hands, I'm not interested",
-        "<ce>                           in talking, %pcf."
+        "\u003Cce\u003E                         Until my letter is in",
+        "\u003Cce\u003E                            _pawn_\u0027s sweaty",
+        "\u003Cce\u003E                       hands, I\u0027m not interested",
+        "\u003Cce\u003E                           in talking, %pcf."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                 Thank you for delivering that letter",
-        "<ce>                    so promptly, %pcf. It was rather",
-        "<ce>                   important. I have also been busy.",
-        "<ce>                      Take this _reward_ as a gift",
-        "<ce>                          for a job well done."
+        "\u003Cce\u003E                 Thank you for delivering that letter",
+        "\u003Cce\u003E                    so promptly, %pcf. It was rather",
+        "\u003Cce\u003E                   important. I have also been busy.",
+        "\u003Cce\u003E                      Take this _reward_ as a gift",
+        "\u003Cce\u003E                          for a job well done."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "That =pawn_ in __pawn_ is waiting for someone. Someone who's arriving at night.",
-        "<--->",
+        "That =pawn_ in __pawn_ is waiting for someone. Someone who\u0027s arriving at night.",
+        "\u003C---\u003E",
         "They say the %t is finally going to do something about the vampire menace."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "That nervous =pawn_ finally left __pawn_. Must've missed %g3 nighttime meeting.",
-        "<--->",
-        "That =vampire_ in __vampire_ was muttering about that %ra %g's always with."
+        "That nervous =pawn_ finally left __pawn_. Must\u0027ve missed %g3 nighttime meeting.",
+        "\u003C---\u003E",
+        "That =vampire_ in __vampire_ was muttering about that %ra %g\u0027s always with."
       ]
     },
     {
       "id": 1007,
       "lines": [
         "The %rt apparently changed %g3 mind about the existence of vampires in %reg.",
-        "<--->",
+        "\u003C---\u003E",
         "The %rt was going to put more guards out at night, but changed %g3 mind."
       ]
     },
@@ -86,28 +488,28 @@
     {
       "id": 1009,
       "lines": [
-        "<ce>                      When I sent you to _pawn_,",
-        "<ce>                   I expected you to go to %g2, %pcf.",
-        "<ce>                        Don't ... make me angry."
+        "\u003Cce\u003E                      When I sent you to _pawn_,",
+        "\u003Cce\u003E                   I expected you to go to %g2, %pcf.",
+        "\u003Cce\u003E                        Don\u0027t ... make me angry."
       ]
     },
     {
       "id": 1010,
       "lines": [
-        "<ce>                        Yes, my name is _pawn_.",
-        "<ce>                          Y-you must be %pcn.",
-        "<ce>                          Tell _vampire_ that",
-        "<ce>                   I'll take care of everything. Make",
-        "<ce>                   sure %g knows I'm loyal. Nothing's",
-        "<ce>                     changed. Thank you. I'll make",
-        "<ce>                        sure everything's fine."
+        "\u003Cce\u003E                        Yes, my name is _pawn_.",
+        "\u003Cce\u003E                          Y-you must be %pcn.",
+        "\u003Cce\u003E                          Tell _vampire_ that",
+        "\u003Cce\u003E                   I\u0027ll take care of everything. Make",
+        "\u003Cce\u003E                   sure %g knows I\u0027m loyal. Nothing\u0027s",
+        "\u003Cce\u003E                     changed. Thank you. I\u0027ll make",
+        "\u003Cce\u003E                        sure everything\u0027s fine."
       ]
     },
     {
       "id": 1011,
       "lines": [
         "_vampire_?  A very charming =vampire_ who stays at __vampire_, I believe.",
-        "<--->",
+        "\u003C---\u003E",
         "_vampire_ is that =vampire_ at __vampire_."
       ]
     },
@@ -115,7 +517,7 @@
       "id": 1012,
       "lines": [
         "_vampire_ is one of %vam vampires.",
-        "<--->",
+        "\u003C---\u003E",
         "_vampire_ is a mentor, a fairly young member of %vam bloodline."
       ]
     },
@@ -135,26 +537,26 @@
         " the usual plan. %vam are not",
         " amused that we must continually address",
         " this same potential problem.",
-        "   The %t's family has grown quite",
+        "   The %t\u0027s family has grown quite",
         " healthy incidentally. Not a coincidence.",
         " Or a situation without a remedy.",
         " ",
-        "<ce>                              -- _vampire_"
+        "\u003Cce\u003E                              -- _vampire_"
       ]
     },
     {
       "id": 1014,
       "lines": [
         "_pawn_ is a nervous =pawn_ at __pawn_, %di of here.",
-        "<--->",
-        "_pawn_ is the name of that =pawn_ I saw at __pawn_. That's to the %di."
+        "\u003C---\u003E",
+        "_pawn_ is the name of that =pawn_ I saw at __pawn_. That\u0027s to the %di."
       ]
     },
     {
       "id": 1015,
       "lines": [
         "_pawn_ is a pawn of %vam vampires, who operates out of __pawn_.",
-        "<--->",
+        "\u003C---\u003E",
         "That =pawn_ is an ally of %vam vampires -- %g lives at __pawn_."
       ]
     },
@@ -168,13 +570,13 @@
         " letter.",
         " ",
         " With dying breath,",
-        "<ce>                               _vampire_"
+        "\u003Cce\u003E                               _vampire_"
       ]
     },
     {
       "id": 1021,
       "lines": [
-        "<ce>                      You have received a letter."
+        "\u003Cce\u003E                      You have received a letter."
       ]
     },
     {
@@ -199,186 +601,6 @@
         " _vampire_ of ___vampire_",
         " has summoned me to __vampire_",
         " on %vam business."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 178,
-      "lines": [
-        "Item _reward_ magic_item"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 179,
-      "lines": [
-        "Item _letter_ letter used 1013"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 180,
-      "lines": [
-        "Item letter36 letter used 1020"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 182,
-      "lines": [
-        "Person _vampire_ factiontype Vampire_Clan local anyInfo 1011 rumors 1012"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 183,
-      "lines": [
-        "Person _pawn_ group Group_5.0 remote anyInfo 1014 rumors 1015"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 186,
-      "lines": [
-        "Clock _1stparton_ 00:00 0 flag 17 range 1 2"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 190,
-      "lines": [
-        "dialog link for person _vampire_ ",
-        "dialog link for person _pawn_ ",
-        "letter36 used do _S.12_ ",
-        "have letter36 set _S.13_ ",
-        "give pc letter36 notify 1021 ",
-        "create npc _vampire_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 197,
-      "lines": [
-        "variable _pcgetsgold_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 198,
-      "lines": [
-        "variable _queston_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 199,
-      "lines": [
-        "variable _S.02_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 200,
-      "lines": [
-        "variable _S.03_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 201,
-      "lines": [
-        "_npcclicked_ task:",
-        "toting _letter_ and _pawn_ clicked ",
-        "say 1010 ",
-        "change repute with _vampire_ by +5 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 206,
-      "lines": [
-        "_vampclicked_ task:",
-        "toting letter36 and _vampire_ clicked ",
-        "add dialog for person _pawn_ ",
-        "log 1025 step 1 ",
-        "get item _letter_ ",
-        "say AcceptQuest ",
-        "create npc _pawn_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 214,
-      "lines": [
-        "_1stparton_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 217,
-      "lines": [
-        "_vampsecondclick_ task:",
-        "clicked npc _vampire_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 220,
-      "lines": [
-        "variable _2ndparton_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 221,
-      "lines": [
-        "_clearclick_ task:",
-        "when _vampsecondclick_ and not _npcclicked_ ",
-        "clear _S.11_ _vampsecondclick_ _clearclick_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 225,
-      "lines": [
-        "variable _S.09_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 226,
-      "lines": [
-        "variable _S.10_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 227,
-      "lines": [
-        "_S.11_ task:",
-        "when _vampsecondclick_ ",
-        "give pc _reward_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 232,
-      "lines": [
-        "_S.12_ task:",
-        "add dialog for person _vampire_ ",
-        "log 1026 step 0 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 236,
-      "lines": [
-        "_S.13_ task:",
-        "start timer _1stparton_ "
       ]
     }
   ]

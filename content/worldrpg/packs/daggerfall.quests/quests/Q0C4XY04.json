@@ -1,74 +1,563 @@
 {
+  "format": "worlds-quest.v1",
   "name": "Q0C4XY04",
-  "displayName": "The Daedra's Heart",
+  "displayName": "The Daedra\u0027s Heart",
   "sourceFile": "Q0C4XY04.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_reward_",
+      "target": "malachite",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "heart",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_heart_",
+      "target": "daedra_heart",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "group",
+        "anyInfo",
+        "1011"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon8",
+      "placeScope": "remote",
+      "parameters": [
+        "anyInfo",
+        "1012"
+      ],
+      "sites": [
+        "dungeon8"
+      ]
+    },
+    {
+      "name": "seducer",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_seducer_",
+      "target": "daedra_seducer",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "daedroth",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_daedroth_",
+      "target": "daedroth",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "firedaedra",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_firedaedra_",
+      "target": "fire_daedra",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.03",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.03_",
+      "target": "frost_daedra",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Daedra\u0027s Heart\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "exitstarter",
+        "pcgetsgold",
+        "s.01",
+        "s.06",
+        "s.07",
+        "s.08",
+        "s.09",
+        "s.10",
+        "s.11"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1015,
+          "step": 0
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "heart",
+            "questgiver"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "heart",
+          "messageId": 1040
+        }
+      ],
+      "needs": "clicked-item(heart)"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "firedaedra"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "give-item",
+          "targets": [
+            "heart",
+            "firedaedra"
+          ]
+        }
+      ],
+      "needs": "injured-foe(firedaedra)"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "f.03"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "give-item",
+          "targets": [
+            "heart",
+            "f.03"
+          ]
+        }
+      ],
+      "needs": "injured-foe(f.03)"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "seducer"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "give-item",
+          "targets": [
+            "heart",
+            "seducer"
+          ]
+        }
+      ],
+      "needs": "injured-foe(seducer)"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "daedroth"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "give-item",
+          "targets": [
+            "heart",
+            "daedroth"
+          ]
+        }
+      ],
+      "needs": "injured-foe(daedroth)"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when-not",
+              "step": "s.11"
+            },
+            {
+              "op": "and",
+              "step": "exitstarter"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "seducer"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 900,
+            "maximumGroups": 7,
+            "chance": 10,
+            "send": false
+          }
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.03"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 1200,
+            "maximumGroups": 6,
+            "chance": 30,
+            "send": false
+          }
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "firedaedra"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 1080,
+            "maximumGroups": 5,
+            "chance": 25,
+            "send": false
+          }
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "daedroth"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 720,
+            "maximumGroups": 5,
+            "chance": 20,
+            "send": false
+          }
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.11",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.06"
+            },
+            {
+              "op": "or",
+              "step": "s.07"
+            },
+            {
+              "op": "or",
+              "step": "s.09"
+            },
+            {
+              "op": "or",
+              "step": "s.08"
+            }
+          ]
+        }
+      ],
+      "closes": [
+        "s.10"
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "exitstarter",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "mondung"
+        }
+      ],
+      "needs": "pc-at(mondung)"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                 ==questgiver_ must once again call on",
-        "<ce>                 thy kindness and might. We require a",
-        "<ce>                 heart of a daedra for our spellcraft",
-        "<ce>                    but the heart must be recently",
-        "<ce>                    plucked and by thou. Wilt thou",
-        "<ce>                     find and murder a daedra for",
-        "<ce>                           your dear aunts?"
+        "\u003Cce\u003E                 ==questgiver_ must once again call on",
+        "\u003Cce\u003E                 thy kindness and might. We require a",
+        "\u003Cce\u003E                 heart of a daedra for our spellcraft",
+        "\u003Cce\u003E                    but the heart must be recently",
+        "\u003Cce\u003E                    plucked and by thou. Wilt thou",
+        "\u003Cce\u003E                     find and murder a daedra for",
+        "\u003Cce\u003E                           your dear aunts?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                       No? Oh, sorrowful night."
+        "\u003Cce\u003E                       No? Oh, sorrowful night."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                    The Goddess smiles on us, %pcn,",
-        "<ce>                 for there is a dungeon near that has",
-        "<ce>                   a daedric infestation. Any daedra",
-        "<ce>                   heart will do but that of a Lord,",
-        "<ce>                   for theirs is putrid with worms.",
-        "<ce>                        Go thou to ___mondung_,",
-        "<ce>                           %pcn, slay for us",
-        "<ce>                   a daedra and bring it before the",
-        "<ce>                      sun sets =1stparton_ days."
+        "\u003Cce\u003E                    The Goddess smiles on us, %pcn,",
+        "\u003Cce\u003E                 for there is a dungeon near that has",
+        "\u003Cce\u003E                   a daedric infestation. Any daedra",
+        "\u003Cce\u003E                   heart will do but that of a Lord,",
+        "\u003Cce\u003E                   for theirs is putrid with worms.",
+        "\u003Cce\u003E                        Go thou to ___mondung_,",
+        "\u003Cce\u003E                           %pcn, slay for us",
+        "\u003Cce\u003E                   a daedra and bring it before the",
+        "\u003Cce\u003E                      sun sets =1stparton_ days."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>                           The heart, %pcn,",
-        "<ce>                           is in ___mondung_",
-        "<ce>                       in the breast of a daedra.",
-        "<ce>                         Look not for it here."
+        "\u003Cce\u003E                           The heart, %pcn,",
+        "\u003Cce\u003E                           is in ___mondung_",
+        "\u003Cce\u003E                       in the breast of a daedra.",
+        "\u003Cce\u003E                         Look not for it here."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                   Look, see how it still steams and",
-        "<ce>                            beats in %pcn's",
-        "<ce>                  bloody hand! Into the brackish soup",
-        "<ce>                  it goes, before it loses heat. Ah,",
-        "<ce>                         %pcn, take thee this",
-        "<ce>                       _reward_ for thy trouble.",
-        "<ce>                   Thou art good to us poor witches."
+        "\u003Cce\u003E                   Look, see how it still steams and",
+        "\u003Cce\u003E                            beats in %pcn\u0027s",
+        "\u003Cce\u003E                  bloody hand! Into the brackish soup",
+        "\u003Cce\u003E                  it goes, before it loses heat. Ah,",
+        "\u003Cce\u003E                         %pcn, take thee this",
+        "\u003Cce\u003E                       _reward_ for thy trouble.",
+        "\u003Cce\u003E                   Thou art good to us poor witches."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "The daedra of ___mondung_ must be up to something. What a congregation!",
-        "<--->",
+        "\u003C---\u003E",
         "%god has cursed us. Why else would the daedra have fallen on ___mondung_?"
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "Praise %god, the daedra have left ___mondung_. I couldn't sleep for nights!",
-        "<--->",
+        "Praise %god, the daedra have left ___mondung_. I couldn\u0027t sleep for nights!",
+        "\u003C---\u003E",
         "The daedra left ___mondung_ as mysteriously as they arrived. Good riddance I say."
       ]
     },
@@ -76,7 +565,7 @@
       "id": 1007,
       "lines": [
         "When the stars darken like last night, it is to mark the death of a daedra.",
-        "<--->",
+        "\u003C---\u003E",
         "Did you hear music in the woods last night? The witches must be celebrating."
       ]
     },
@@ -89,32 +578,32 @@
     {
       "id": 1009,
       "lines": [
-        "<ce>                   We had hoped for a heart for our",
-        "<ce>                       stew, %pcf. If thou wert",
-        "<ce>                  too busy, thou should have told us.",
-        "<ce>                    Plans were made that had to be",
-        "<ce>                    destroyed. Thou art our friend,",
-        "<ce>                       but still ... sad are we."
+        "\u003Cce\u003E                   We had hoped for a heart for our",
+        "\u003Cce\u003E                       stew, %pcf. If thou wert",
+        "\u003Cce\u003E                  too busy, thou should have told us.",
+        "\u003Cce\u003E                    Plans were made that had to be",
+        "\u003Cce\u003E                    destroyed. Thou art our friend,",
+        "\u003Cce\u003E                       but still ... sad are we."
       ]
     },
     {
       "id": 1011,
       "lines": [
         "_questgiver_ is a =questgiver_ and one of ==questgiver_.",
-        "<--->",
-        "She's one of the witches who makes her home in %reg."
+        "\u003C---\u003E",
+        "She\u0027s one of the witches who makes her home in %reg."
       ]
     },
     {
       "id": 1012,
       "lines": [
         "I heard that ___mondung_ is a vampire lair.",
-        "<--->",
+        "\u003C---\u003E",
         "The night folk live in ___mondung_. They never come out in the day.",
-        "<--->",
-        "___mondung_? Isn't that an orc stronghold?",
-        "<--->",
-        "Undead wander the halls of ___mondung_. I'd stay away from it."
+        "\u003C---\u003E",
+        "___mondung_? Isn\u0027t that an orc stronghold?",
+        "\u003C---\u003E",
+        "Undead wander the halls of ___mondung_. I\u0027d stay away from it."
       ]
     },
     {
@@ -133,194 +622,8 @@
     {
       "id": 1040,
       "lines": [
-        "<ce>                  You pluck a perfect heart from the",
-        "<ce>                        still-quivering corpse."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 120,
-      "lines": [
-        "Item _reward_ malachite"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 121,
-      "lines": [
-        "Item _heart_ daedra_heart"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 123,
-      "lines": [
-        "Person _questgiver_ group Questor anyInfo 1011"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 125,
-      "lines": [
-        "Place _mondung_ remote dungeon8 anyInfo 1012"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 127,
-      "lines": [
-        "Clock _1stparton_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 129,
-      "lines": [
-        "Foe _seducer_ is Daedra_seducer"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 130,
-      "lines": [
-        "Foe _daedroth_ is Daedroth"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 131,
-      "lines": [
-        "Foe _firedaedra_ is Fire_daedra"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 132,
-      "lines": [
-        "Foe _F.03_ is Frost_daedra"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 135,
-      "lines": [
-        "start timer _1stparton_ ",
-        "reveal _mondung_ ",
-        "log 1015 step 0 ",
-        "pc at _mondung_ set _exitstarter_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 140,
-      "lines": [
-        "_pcgetsgold_ task:",
-        "toting _heart_ and _questgiver_ clicked ",
-        "give pc _reward_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 145,
-      "lines": [
-        "_S.01_ task:",
-        "clicked item _heart_ say 1040 "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 148,
-      "lines": [
-        "variable _S.02_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 149,
-      "lines": [
-        "variable _qgclicked_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 150,
-      "lines": [
-        "variable _queston_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 151,
-      "lines": [
-        "_1stparton_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 154,
-      "lines": [
-        "_S.06_ task:",
-        "injured _firedaedra_ ",
-        "give item _heart_ to _firedaedra_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 158,
-      "lines": [
-        "_S.07_ task:",
-        "injured _F.03_ ",
-        "give item _heart_ to _F.03_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 162,
-      "lines": [
-        "_S.08_ task:",
-        "injured _seducer_ ",
-        "give item _heart_ to _seducer_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 166,
-      "lines": [
-        "_S.09_ task:",
-        "injured _daedroth_ ",
-        "give item _heart_ to _daedroth_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 170,
-      "lines": [
-        "_S.10_ task:",
-        "when not _S.11_ and _exitstarter_ ",
-        "create foe _seducer_ every 15 minutes 7 times with 10% success ",
-        "create foe _F.03_ every 20 minutes 6 times with 30% success ",
-        "create foe _firedaedra_ every 18 minutes 5 times with 25% success ",
-        "create foe _daedroth_ every 12 minutes 5 times with 20% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 177,
-      "lines": [
-        "_S.11_ task:",
-        "when _S.06_ or _S.07_ or _S.09_ or _S.08_ ",
-        "clear _S.10_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 181,
-      "lines": [
-        "variable _exitstarter_"
+        "\u003Cce\u003E                  You pluck a perfect heart from the",
+        "\u003Cce\u003E                        still-quivering corpse."
       ]
     }
   ]

@@ -1,61 +1,235 @@
 {
+  "format": "worlds-quest.v1",
   "name": "C0B20Y08",
   "displayName": "The Rite of Atonement",
   "sourceFile": "C0B20Y08.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "ingredient",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_ingredient_",
+      "target": "organs",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "dungeon",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_dungeon_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    }
+  ],
+  "limits": [
+    {
+      "name": "traveltime",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Rite of Atonement\u0027 (traveltime) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "questdone",
+        "s.02"
+      ],
+      "starts": [
+        "traveltime"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "dungeon"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "questdone",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "ingredient",
+            "qgiver"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "ingredient",
+          "messageId": 1011
+        }
+      ],
+      "needs": "clicked-item(ingredient)"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                They tell me that you are quite loyal to",
-        "<ce>                 the temple. I need you to perform a vital",
-        "<ce>                   task for us. %god has become angry",
-        "<ce>                 with us. You need not concern yourself",
-        "<ce>                  with why. Our only hope is to hold a",
-        "<ce>                rite of atonement. We need _ingredient_",
-        "<ce>                  for the ceremony. My sources tell me",
-        "<ce>                 that some can be found in ___dungeon_.",
-        "<ce>                        Will you bring it to us?"
+        "\u003Cce\u003E                They tell me that you are quite loyal to",
+        "\u003Cce\u003E                 the temple. I need you to perform a vital",
+        "\u003Cce\u003E                   task for us. %god has become angry",
+        "\u003Cce\u003E                 with us. You need not concern yourself",
+        "\u003Cce\u003E                  with why. Our only hope is to hold a",
+        "\u003Cce\u003E                rite of atonement. We need _ingredient_",
+        "\u003Cce\u003E                  for the ceremony. My sources tell me",
+        "\u003Cce\u003E                 that some can be found in ___dungeon_.",
+        "\u003Cce\u003E                        Will you bring it to us?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                      Your loyalty to the temple",
-        "<ce>                        is not what I thought it",
-        "<ce>                               was, %pcn."
+        "\u003Cce\u003E                      Your loyalty to the temple",
+        "\u003Cce\u003E                        is not what I thought it",
+        "\u003Cce\u003E                               was, %pcn."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                       The ceremony must be held",
-        "<ce>                     within =traveltime_ days. The",
-        "<ce>                         temple will reward you",
-        "<ce>                       with _gold_ gold for this.",
-        "<ce>                      Only untainted _ingredient_",
-        "<ce>                        will do. %god's blessing",
-        "<ce>                        is upon you so that you",
-        "<ce>                         will know it when you",
-        "<ce>                                find it."
+        "\u003Cce\u003E                       The ceremony must be held",
+        "\u003Cce\u003E                     within =traveltime_ days. The",
+        "\u003Cce\u003E                         temple will reward you",
+        "\u003Cce\u003E                       with _gold_ gold for this.",
+        "\u003Cce\u003E                      Only untainted _ingredient_",
+        "\u003Cce\u003E                        will do. %god\u0027s blessing",
+        "\u003Cce\u003E                        is upon you so that you",
+        "\u003Cce\u003E                         will know it when you",
+        "\u003Cce\u003E                                find it."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                      You have it? _ingredient_!",
-        "<ce>                         %god will be pacified.",
-        "<ce>                      You have done well. Here is",
-        "<ce>                              your reward."
+        "\u003Cce\u003E                      You have it? _ingredient_!",
+        "\u003Cce\u003E                         %god will be pacified.",
+        "\u003Cce\u003E                      You have done well. Here is",
+        "\u003Cce\u003E                              your reward."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "Things have been rather ... tense around __qgiver_ lately.",
-        "<--->",
+        "\u003C---\u003E",
         "There was supposedly an unauthorized orgy in __qgiver_.",
-        "<--->",
-        "Someone spoke %god's name backwards in a ceremony at __qgiver_."
+        "\u003C---\u003E",
+        "Someone spoke %god\u0027s name backwards in a ceremony at __qgiver_."
       ]
     },
     {
@@ -91,7 +265,7 @@
         " angered. %G needs untainted",
         " _ingredient_ from ___dungeon_",
         " for a rite of atonement. It",
-        " must be in _qgiver_'s",
+        " must be in _qgiver_\u0027s",
         " hands at __qgiver_",
         " within =traveltime_ days."
       ]
@@ -99,89 +273,10 @@
     {
       "id": 1011,
       "lines": [
-        "<ce>                      This is it! I can feel the",
-        "<ce>                      purity of the _ingredient_.",
-        "<ce>                         Now to get it back to",
-        "<ce>                               _qgiver_."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 99,
-      "lines": [
-        "Item _ingredient_ organs"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 100,
-      "lines": [
-        "Item _gold_ gold"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 102,
-      "lines": [
-        "Person _qgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 104,
-      "lines": [
-        "Place _dungeon_ remote dungeon"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 106,
-      "lines": [
-        "Clock _traveltime_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 110,
-      "lines": [
-        "place item _ingredient_ at _dungeon_ "
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 111,
-      "lines": [
-        "start timer _traveltime_ ",
-        "reveal _dungeon_ ",
-        "log 1010 step 0 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 115,
-      "lines": [
-        "_traveltime_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 118,
-      "lines": [
-        "_questdone_ task:",
-        "toting _ingredient_ and _qgiver_ clicked ",
-        "give pc _gold_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 123,
-      "lines": [
-        "_S.02_ task:",
-        "clicked item _ingredient_ say 1011 "
+        "\u003Cce\u003E                      This is it! I can feel the",
+        "\u003Cce\u003E                      purity of the _ingredient_.",
+        "\u003Cce\u003E                         Now to get it back to",
+        "\u003Cce\u003E                               _qgiver_."
       ]
     }
   ]

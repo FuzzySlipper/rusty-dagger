@@ -1,100 +1,837 @@
 {
+  "format": "worlds-quest.v1",
   "name": "N0B00Y09",
   "displayName": "Research Notes",
   "sourceFile": "N0B00Y09.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "research1",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "research1",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1015"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1015"
+      }
+    },
+    {
+      "name": "letter34",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "letter34",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1011"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1011"
+      }
+    },
+    {
+      "name": "letter35",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "letter35",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1012"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1012"
+      }
+    },
+    {
+      "name": "research2",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "research2",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1016"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1016"
+      }
+    },
+    {
+      "name": "dbgold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_dbgold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "db",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_db_",
+      "target": "the_dark_brotherhood",
+      "parameters": [
+        "face",
+        "78",
+        "faction",
+        "female",
+        "local"
+      ],
+      "person": {
+        "faction": "The_Dark_Brotherhood",
+        "face": 78,
+        "gender": "female",
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "scholar",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_scholar_",
+      "target": "temple",
+      "parameters": [
+        "factiontype",
+        "remote",
+        "anyInfo",
+        "1017"
+      ],
+      "person": {
+        "factionType": "Temple",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "hunter",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_hunter_",
+      "target": "orc_shaman",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "queston",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 1,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Research Notes\u0027 (queston) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    },
+    {
+      "name": "s.02",
+      "counts": "hours",
+      "minimumSeconds": 6000,
+      "maximumSeconds": 48000,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027s.02\u0027 for \u0027Research Notes\u0027 is due.",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "letter34"
+          ],
+          "messageId": 1022,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "name": "s.05",
+      "counts": "hours",
+      "minimumSeconds": 24000,
+      "maximumSeconds": 84000,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027s.05\u0027 for \u0027Research Notes\u0027 is due.",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "letter35"
+          ],
+          "messageId": 1022,
+          "step": 1
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "letter",
+        "s.04",
+        "s.00",
+        "s.15",
+        "s.16",
+        "persist.309",
+        "s.06",
+        "s.07",
+        "s.12",
+        "s.13",
+        "reward"
+      ],
+      "starts": [
+        "queston"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "letter",
+            "letter",
+            "s.04",
+            "s.04"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.00",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "db",
+            "s.00"
+          ],
+          "count": 10
+        }
+      ],
+      "closes": [
+        "letter",
+        "persist.309"
+      ],
+      "starts": [
+        "s.02"
+      ],
+      "needs": "repute-exceeds"
+    },
+    {
+      "name": "persist.309",
+      "atFirst": false,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "db"
+          ]
+        }
+      ],
+      "needs": "Step \u0027persist.309\u0027"
+    },
+    {
+      "name": "letter",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "letter"
+        }
+      ],
+      "starts": [
+        "s.05"
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.04"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "scholar"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "research1"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1013
+        }
+      ],
+      "needs": "clicked-npc(scholar)"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "research1",
+            "db"
+          ]
+        }
+      ],
+      "opens": [
+        "s.08",
+        "nononono"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "s.08",
+            "nononono"
+          ],
+          "messageId": 1014
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.07",
+          "factValue": "s.08"
+        }
+      ],
+      "opens": [
+        "s.10",
+        "s.11"
+      ],
+      "actions": [
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "s.10",
+            "s.11"
+          ]
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "db"
+          ],
+          "step": 10
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "nononono",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.07",
+          "factValue": "nononono"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "research1"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.08",
+          "factValue": "s.10"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "research2"
+          ]
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "dbgold"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1019
+        },
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "dbgold"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.11",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.08",
+          "factValue": "s.11"
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "dbgold"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1018
+        },
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "dbgold"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.12",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "research1",
+            "qgiver"
+          ]
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.13",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "research2",
+            "qgiver"
+          ]
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "reward",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.12"
+            },
+            {
+              "op": "or",
+              "step": "s.13"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.15",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "letter34"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "person",
+            "db"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1021,
+          "step": 1
+        }
+      ],
+      "needs": "item-used(letter34)"
+    },
+    {
+      "name": "s.16",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "letter35"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "person",
+            "db"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1020,
+          "step": 1
+        }
+      ],
+      "needs": "item-used(letter35)"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>           As the premier research institution in the Empire",
-        "<ce>            of Tamriel, the Mages Guild employs a number of",
-        "<ce>                mystics and scholars all over the land.",
-        "<ce>            If we can get a representative of the Guild over",
-        "<ce>            to a place within a reasonable distance of here,",
-        "<ce>                    the eminent scholar, _scholar_,",
-        "<ce>            has agreed to share %g3 research. Would you",
-        "<ce>                         be available for this?",
-        "                                     <--->",
-        "<ce>                     The Mages Guild of ___qgiver_",
-        "<ce>            has an exciting opportunity to benefit from the",
-        "<ce>              work of the renowned researcher and scholar,",
-        "<ce>                   _scholar_. %G has agreed to donate",
-        "<ce>              some of %g3 research to the Guild if we send",
-        "<ce>                 someone to ___scholar_ to pick it up.",
-        "<ce>                 Not surprisingly, %g fears Necromancer",
-        "<ce>             intervention. I take it that you're as excited",
-        "<ce>                 about this possibility as I am, %pct?"
+        "\u003Cce\u003E           As the premier research institution in the Empire",
+        "\u003Cce\u003E            of Tamriel, the Mages Guild employs a number of",
+        "\u003Cce\u003E                mystics and scholars all over the land.",
+        "\u003Cce\u003E            If we can get a representative of the Guild over",
+        "\u003Cce\u003E            to a place within a reasonable distance of here,",
+        "\u003Cce\u003E                    the eminent scholar, _scholar_,",
+        "\u003Cce\u003E            has agreed to share %g3 research. Would you",
+        "\u003Cce\u003E                         be available for this?",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                     The Mages Guild of ___qgiver_",
+        "\u003Cce\u003E            has an exciting opportunity to benefit from the",
+        "\u003Cce\u003E              work of the renowned researcher and scholar,",
+        "\u003Cce\u003E                   _scholar_. %G has agreed to donate",
+        "\u003Cce\u003E              some of %g3 research to the Guild if we send",
+        "\u003Cce\u003E                 someone to ___scholar_ to pick it up.",
+        "\u003Cce\u003E                 Not surprisingly, %g fears Necromancer",
+        "\u003Cce\u003E             intervention. I take it that you\u0027re as excited",
+        "\u003Cce\u003E                 about this possibility as I am, %pct?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                  That's rather disappointing, %pct.",
-        "<ce>             If I were in better condition, I'd jump at the",
-        "<ce>                  chance to meet the great _scholar_.",
-        "<ce>                    You're wasting your youth, %pct."
+        "\u003Cce\u003E                  That\u0027s rather disappointing, %pct.",
+        "\u003Cce\u003E             If I were in better condition, I\u0027d jump at the",
+        "\u003Cce\u003E                  chance to meet the great _scholar_.",
+        "\u003Cce\u003E                    You\u0027re wasting your youth, %pct."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                   Grand, just grand. Now, _scholar_",
-        "<ce>                  is staying in ___scholar_ in a place",
-        "<ce>                    called __scholar_ for just a few",
-        "<ce>              days. The danger is the Necromancers. Those",
-        "<ce>               reprobate spellslingers are interested in",
-        "<ce>                      getting to _scholar_ and %g3",
-        "<ce>            research. I will give you =queston_ days to get",
-        "<ce>                         to _scholar_ and back",
-        "<ce>                 before I send someone else. Good luck."
+        "\u003Cce\u003E                   Grand, just grand. Now, _scholar_",
+        "\u003Cce\u003E                  is staying in ___scholar_ in a place",
+        "\u003Cce\u003E                    called __scholar_ for just a few",
+        "\u003Cce\u003E              days. The danger is the Necromancers. Those",
+        "\u003Cce\u003E               reprobate spellslingers are interested in",
+        "\u003Cce\u003E                      getting to _scholar_ and %g3",
+        "\u003Cce\u003E            research. I will give you =queston_ days to get",
+        "\u003Cce\u003E                         to _scholar_ and back",
+        "\u003Cce\u003E                 before I send someone else. Good luck."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>              Oh, this is brilliant stuff. I guess those",
-        "<ce>               damned Necromancers were not too difficult",
-        "<ce>               to handle, at least, not for you. Spiffing",
-        "<ce>                               job, %pct."
+        "\u003Cce\u003E              Oh, this is brilliant stuff. I guess those",
+        "\u003Cce\u003E               damned Necromancers were not too difficult",
+        "\u003Cce\u003E               to handle, at least, not for you. Spiffing",
+        "\u003Cce\u003E                               job, %pct."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "Maybe that _scholar_ is a celebrity to scholar types, but %g's just a =scholar_.",
-        "<--->",
-        "It's an honor for ___scholar_ to host the renowned _scholar_'s visit to %reg."
+        "Maybe that _scholar_ is a celebrity to scholar types, but %g\u0027s just a =scholar_.",
+        "\u003C---\u003E",
+        "It\u0027s an honor for ___scholar_ to host the renowned _scholar_\u0027s visit to %reg."
       ]
     },
     {
       "id": 1006,
       "lines": [
         "The Necromancers will be the dominant magical power in Tamriel in a few years.",
-        "<--->",
+        "\u003C---\u003E",
         "The Mages Guild is unable to defend itself against the Necromancers."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "_scholar_'s research will help the Mages Guild in a number of ways.",
-        "<--->",
-        "The Necromancers didn't seem to get their hands on _scholar_ ... or did they?"
+        "_scholar_\u0027s research will help the Mages Guild in a number of ways.",
+        "\u003C---\u003E",
+        "The Necromancers didn\u0027t seem to get their hands on _scholar_ ... or did they?"
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "Well, if it isn't the %ra who brought us that manuscript. How are you?"
+        "Well, if it isn\u0027t the %ra who brought us that manuscript. How are you?"
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "<ce>                 As you haven't got the manuscript you",
-        "<ce>                 swore you would retrieve, I see little",
-        "<ce>                   point in conversing with you. Take",
-        "<ce>                        your business elsewhere."
+        "\u003Cce\u003E                 As you haven\u0027t got the manuscript you",
+        "\u003Cce\u003E                 swore you would retrieve, I see little",
+        "\u003Cce\u003E                   point in conversing with you. Take",
+        "\u003Cce\u003E                        your business elsewhere."
       ]
     },
     {
@@ -107,7 +844,7 @@
         " scholar, is staying at a place",
         " called __scholar_. I am",
         " to avoid the agents of the Necromancers,",
-        " get _scholar_'s research",
+        " get _scholar_\u0027s research",
         " from %g2 and return to the Mages Guild in",
         " no more than =queston_ days."
       ]
@@ -124,11 +861,11 @@
         " ",
         "     Well done, %pcf. _scholar_",
         " was characteristically pigheaded about giving",
-        " us %g3 research notes, but %g'd be pleased",
-        " as a pumpkin to give it to a \"representative\"",
+        " us %g3 research notes, but %g\u0027d be pleased",
+        " as a pumpkin to give it to a \u0022representative\u0022",
         " of the right-minded Mages Guild.",
         " ",
-        "     You'll have a lovely bit of gold waiting",
+        "     You\u0027ll have a lovely bit of gold waiting",
         " for you here in ___db_ when you",
         " get here with the notes.",
         " ",
@@ -149,7 +886,7 @@
         "     Do not make an enemy of the Dark Brotherhood.",
         " We can be great help to one another, but you could",
         " not wish for a worse enemy. When you have",
-        " _scholar_'s research paper, bring it to",
+        " _scholar_\u0027s research paper, bring it to",
         " me here at __db_ in ___db_.",
         " ",
         "     Fail not, or the wrath of Mephala, Queen of",
@@ -162,20 +899,20 @@
     {
       "id": 1013,
       "lines": [
-        "<ce>                  You're the %ra the Mages Guild sent",
-        "<ce>                over to protect my work, yes? Marvelous",
-        "<ce>                to meet you, my child. Here's the bally",
-        "<ce>                  thing. Good luck getting past those",
-        "<ce>                    infernal Necromancers with it. I",
-        "<ce>                          certainly couldn't."
+        "\u003Cce\u003E                  You\u0027re the %ra the Mages Guild sent",
+        "\u003Cce\u003E                over to protect my work, yes? Marvelous",
+        "\u003Cce\u003E                to meet you, my child. Here\u0027s the bally",
+        "\u003Cce\u003E                  thing. Good luck getting past those",
+        "\u003Cce\u003E                    infernal Necromancers with it. I",
+        "\u003Cce\u003E                          certainly couldn\u0027t."
       ]
     },
     {
       "id": 1014,
       "lines": [
-        "<ce>                        Do you give _scholar_'s",
-        "<ce>                          work to _db_ of the",
-        "<ce>                           Dark Brotherhood?"
+        "\u003Cce\u003E                        Do you give _scholar_\u0027s",
+        "\u003Cce\u003E                          work to _db_ of the",
+        "\u003Cce\u003E                           Dark Brotherhood?"
       ]
     },
     {
@@ -191,11 +928,11 @@
         " speaking, it is essential to remember that",
         " objectivity is indeed subjective) will",
         " always return to what Mornthaur called the",
-        " \"back medium.\" However, starting with a",
+        " \u0022back medium.\u0022 However, starting with a",
         " grid of complex numbers that more than covers",
         " the unit circle and three cube roots of one,",
         " we can backtrace, by uptracking the negative",
-        " \"half numbers,\" and create an infinite basin",
+        " \u0022half numbers,\u0022 and create an infinite basin",
         " with dual natures of blackness and whiteness.",
         " The rate of adiabatic cooling or warming in",
         " unsaturated air can thus be made directly",
@@ -220,7 +957,7 @@
         " an akmolith or ethmolith. There are thus five",
         " elements that must be contributed towards a",
         " universal confederation of what Galerion",
-        " Vanus called \"gray matter\" -- perception,",
+        " Vanus called \u0022gray matter\u0022 -- perception,",
         " evidence, essense, morality, and extraction."
       ]
     },
@@ -228,53 +965,53 @@
       "id": 1017,
       "lines": [
         "_scholar_ is only one of the most-respected scholars in Tamriel.",
-        "<--->",
+        "\u003C---\u003E",
         "_scholar_ is a =scholar_, a very well-respected scholar.",
-        "<--->",
+        "\u003C---\u003E",
         "_scholar_ is only going to be visiting %reg for a short time.",
-        "<--->",
+        "\u003C---\u003E",
         "One of the finest minds of the third era, so they say.",
-        "<--->",
-        "_scholar_ would definitely agree that %g's a genius.",
-        "<--->",
-        "_scholar_ is a typical intellectual: no idea of what's going on.",
-        "<--->",
-        "_scholar_'s very clever, but %g3 brains sometimes go to %g3 head.",
-        "<--->",
-        "Talk to _db_ over in ___db_ -- %g's been asking about _scholar_ too.",
-        "<--->",
+        "\u003C---\u003E",
+        "_scholar_ would definitely agree that %g\u0027s a genius.",
+        "\u003C---\u003E",
+        "_scholar_ is a typical intellectual: no idea of what\u0027s going on.",
+        "\u003C---\u003E",
+        "_scholar_\u0027s very clever, but %g3 brains sometimes go to %g3 head.",
+        "\u003C---\u003E",
+        "Talk to _db_ over in ___db_ -- %g\u0027s been asking about _scholar_ too.",
+        "\u003C---\u003E",
         "A =db_ in __db_ was asking about _scholar_ as well."
       ]
     },
     {
       "id": 1018,
       "lines": [
-        "<ce>                  What a thoughtful gift. I hope your",
-        "<ce>                Mages Guild pals aren't too upset about",
-        "<ce>                 losing it. What would they know about",
-        "<ce>                 practical application of dry research",
-        "<ce>               anyhow? Here, take _dbgold_ gold for your",
-        "<ce>                 trouble. Buy yourself something nice."
+        "\u003Cce\u003E                  What a thoughtful gift. I hope your",
+        "\u003Cce\u003E                Mages Guild pals aren\u0027t too upset about",
+        "\u003Cce\u003E                 losing it. What would they know about",
+        "\u003Cce\u003E                 practical application of dry research",
+        "\u003Cce\u003E               anyhow? Here, take _dbgold_ gold for your",
+        "\u003Cce\u003E                 trouble. Buy yourself something nice."
       ]
     },
     {
       "id": 1019,
       "lines": [
-        "<ce>                 How kind. The Dark Brotherhood would",
-        "<ce>               gratefully offer you _dbgold_ gold pieces",
-        "<ce>                for your service. In addition, here's a",
-        "<ce>                little something I whipped together that",
-        "<ce>                should keep you from getting in trouble",
-        "<ce>                      with _qgiver_ and the other",
-        "<ce>                 Mages Guild members. All research notes",
-        "<ce>                look alike anyhow. When they don't yield",
-        "<ce>                results, the Guild will just throw more",
-        "<ce>                assistants at it or give up the project",
-        "<ce>                  in embarrassment. The Mages Guild is",
-        "<ce>                  simply a tedious pack of researchers",
-        "<ce>                   who don't have to worry about gold",
-        "<ce>                  and thus are never happier than when",
-        "<ce>                     they are doing pointless work."
+        "\u003Cce\u003E                 How kind. The Dark Brotherhood would",
+        "\u003Cce\u003E               gratefully offer you _dbgold_ gold pieces",
+        "\u003Cce\u003E                for your service. In addition, here\u0027s a",
+        "\u003Cce\u003E                little something I whipped together that",
+        "\u003Cce\u003E                should keep you from getting in trouble",
+        "\u003Cce\u003E                      with _qgiver_ and the other",
+        "\u003Cce\u003E                 Mages Guild members. All research notes",
+        "\u003Cce\u003E                look alike anyhow. When they don\u0027t yield",
+        "\u003Cce\u003E                results, the Guild will just throw more",
+        "\u003Cce\u003E                assistants at it or give up the project",
+        "\u003Cce\u003E                  in embarrassment. The Mages Guild is",
+        "\u003Cce\u003E                  simply a tedious pack of researchers",
+        "\u003Cce\u003E                   who don\u0027t have to worry about gold",
+        "\u003Cce\u003E                  and thus are never happier than when",
+        "\u003Cce\u003E                     they are doing pointless work."
       ]
     },
     {
@@ -283,7 +1020,7 @@
         "%qdt:",
         " I received a threatening letter from",
         " _db_ of the Dark Brotherhood,",
-        " telling me to bring _scholar_'s",
+        " telling me to bring _scholar_\u0027s",
         " research paper to __db_ in",
         " ___db_ instead of the Mages Guild."
       ]
@@ -304,272 +1041,9 @@
     {
       "id": 1022,
       "lines": [
-        "<ce>                     A young lad with fierce eyes",
-        "<ce>                      hands you a letter and runs",
-        "<ce>                         away into the alleys."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 279,
-      "lines": [
-        "Item research1 letter used 1015"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 280,
-      "lines": [
-        "Item letter34 letter used 1011"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 281,
-      "lines": [
-        "Item letter35 letter used 1012"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 282,
-      "lines": [
-        "Item research2 letter used 1016"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 283,
-      "lines": [
-        "Item _dbgold_ gold"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 284,
-      "lines": [
-        "Item _gold_ gold"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 286,
-      "lines": [
-        "Person _qgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 287,
-      "lines": [
-        "Person _db_ face 78 faction The_Dark_Brotherhood female local"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 288,
-      "lines": [
-        "Person _scholar_ factiontype Temple remote anyInfo 1017"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 291,
-      "lines": [
-        "Clock _queston_ 00:00 0 flag 17 range 1 2"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 292,
-      "lines": [
-        "Clock _S.02_ 01:40 13:20"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 293,
-      "lines": [
-        "Clock _S.05_ 06:40 23:20"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 295,
-      "lines": [
-        "Foe _hunter_ is Orc_shaman"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 298,
-      "lines": [
-        "start timer _queston_ ",
-        "log 1010 step 0 ",
-        "pick one of _letter_ _letter_ _S.04_ _S.04_ ",
-        "repute with _db_ exceeds 10 do _S.00_ ",
-        "letter34 used do _S.15_ ",
-        "letter35 used do _S.16_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 305,
-      "lines": [
-        "_S.00_ task:",
-        "start timer _S.02_ ",
-        "clear _letter_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 309,
-      "lines": [
-        "until _S.00_ performed:",
-        "dialog link for person _db_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 312,
-      "lines": [
-        "_queston_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 315,
-      "lines": [
-        "_S.02_ task:",
-        "give pc letter34 notify 1022 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 318,
-      "lines": [
-        "_letter_ task:",
-        "start timer _S.05_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 321,
-      "lines": [
-        "variable _S.04_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 322,
-      "lines": [
-        "_S.05_ task:",
-        "give pc letter35 notify 1022 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 325,
-      "lines": [
-        "_S.06_ task:",
-        "clicked npc _scholar_ ",
-        "get item research1 ",
-        "say 1013 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 330,
-      "lines": [
-        "_S.07_ task:",
-        "toting research1 and _db_ clicked ",
-        "prompt 1014 yes _S.08_ no _nononono_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 334,
-      "lines": [
-        "_S.08_ task:",
-        "pick one of _S.10_ _S.11_ ",
-        "change repute with _db_ by +10 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 338,
-      "lines": [
-        "_nononono_ task:",
-        "get item research1 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 341,
-      "lines": [
-        "_S.10_ task:",
-        "get item research2 ",
-        "get item _dbgold_ ",
-        "say 1019 ",
-        "make _dbgold_ permanent "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 347,
-      "lines": [
-        "_S.11_ task:",
-        "get item _dbgold_ ",
-        "say 1018 ",
-        "make _dbgold_ permanent ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 353,
-      "lines": [
-        "_S.12_ task:",
-        "toting research1 and _qgiver_ clicked "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 356,
-      "lines": [
-        "_S.13_ task:",
-        "toting research2 and _qgiver_ clicked "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 359,
-      "lines": [
-        "_reward_ task:",
-        "when _S.12_ or _S.13_ ",
-        "give pc _gold_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 364,
-      "lines": [
-        "_S.15_ task:",
-        "add dialog for person _db_ ",
-        "log 1021 step 1 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 368,
-      "lines": [
-        "_S.16_ task:",
-        "add dialog for person _db_ ",
-        "log 1020 step 1 "
+        "\u003Cce\u003E                     A young lad with fierce eyes",
+        "\u003Cce\u003E                      hands you a letter and runs",
+        "\u003Cce\u003E                         away into the alleys."
       ]
     }
   ]

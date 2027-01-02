@@ -1,112 +1,498 @@
 {
+  "format": "worlds-quest.v1",
   "name": "P0B00L03",
   "displayName": "Territorial Battles",
   "sourceFile": "P0B00L03.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_reward_",
+      "target": "magic_item",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "vampproof",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_vampproof_",
+      "target": "boots",
+      "parameters": [
+        "anyInfo",
+        "1013"
+      ],
+      "item": {
+        "artifact": false,
+        "anyInfoMessage": "1013"
+      }
+    },
+    {
+      "name": "letter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1020"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1020"
+      }
+    },
+    {
+      "name": "vampire",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_vampire_",
+      "target": "vampire_clan",
+      "parameters": [
+        "face",
+        "40",
+        "factiontype",
+        "local",
+        "anyInfo",
+        "1011",
+        "rumors",
+        "1012"
+      ],
+      "person": {
+        "factionType": "Vampire_Clan",
+        "face": 40,
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "vampname",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_vampname_",
+      "target": "vampire_clan",
+      "parameters": [
+        "face",
+        "4",
+        "factiontype",
+        "male",
+        "remote"
+      ],
+      "person": {
+        "factionType": "Vampire_Clan",
+        "face": 4,
+        "gender": "male",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon8",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon8"
+      ]
+    },
+    {
+      "name": "vamprival",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_vamprival_",
+      "target": "ancient_vampire",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 2,
+      "maxRange": 5,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Territorial Battles\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "vampproof"
+          ]
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.10",
+        "readletter",
+        "s.12",
+        "falseaide0",
+        "s.02",
+        "vampclicked"
+      ],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "vampire",
+            "item",
+            "vampproof"
+          ]
+        },
+        {
+          "kind": "give-pc",
+          "targets": [
+            "letter"
+          ],
+          "messageId": 1021,
+          "step": 1
+        },
+        {
+          "kind": "create-npc",
+          "targets": [
+            "vampire"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "falseaide0",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "vampproof",
+            "vampire"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "vamprival",
+          "messageId": 1022,
+          "count": 1
+        }
+      ],
+      "needs": "killed-foe(vamprival)"
+    },
+    {
+      "name": "vampclicked",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "vampire"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1026,
+          "step": 1
+        }
+      ],
+      "needs": "clicked-npc(vampire)"
+    },
+    {
+      "name": "readletter",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "letter"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "person",
+            "vampire"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1025,
+          "step": 0
+        }
+      ],
+      "needs": "item-used(letter)"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "mondung"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "give-item",
+          "targets": [
+            "vampproof",
+            "vamprival"
+          ]
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "vamprival",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "pc-at(mondung)"
+    },
+    {
+      "name": "s.12",
+      "atFirst": false,
+      "on": [
+        "inventory-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "have-item",
+          "symbol": "letter"
+        }
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "needs": "have-item(letter)"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                       Might I interest you in a",
-        "<ce>                      dangerous assignment for the",
-        "<ce>                         greater glory of %vam?"
+        "\u003Cce\u003E                       Might I interest you in a",
+        "\u003Cce\u003E                      dangerous assignment for the",
+        "\u003Cce\u003E                         greater glory of %vam?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                  You want to leave it to another of",
-        "<ce>                     %vam and miss the honor? Very",
-        "<ce>                      well, but I admit that I am",
-        "<ce>                     disappointed by your docility."
+        "\u003Cce\u003E                  You want to leave it to another of",
+        "\u003Cce\u003E                     %vam and miss the honor? Very",
+        "\u003Cce\u003E                      well, but I admit that I am",
+        "\u003Cce\u003E                     disappointed by your docility."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                     You are beautifully obedient,",
-        "<ce>                       %pcf. A rival vampire has",
-        "<ce>                      moved into my territory. You",
-        "<ce>                    are going to kill it. You should",
-        "<ce>                     be careful, %pcf.  A vampiric",
-        "<ce>                     ancient, even one from a tribe",
-        "<ce>                     inferior to %vam, is no feeble",
-        "<ce>                    adversary. Do not go into battle",
-        "<ce>                    without preparation. This one is",
-        "<ce>                           called _vampname_,",
-        "<ce>                    and %g3 new sanctuary is called",
-        "<ce>                     ___mondung_. He is known to be",
-        "<ce>                    overly proud of his _vampproof_",
-        "<ce>                   made from the skin of his victims.",
-        "<ce>                    Bring them back with you. I will",
-        "<ce>                        expect you back here in",
-        "<ce>                =1stparton_ nights. Do not get yourself",
-        "<ce>                             killed, %pcf."
+        "\u003Cce\u003E                     You are beautifully obedient,",
+        "\u003Cce\u003E                       %pcf. A rival vampire has",
+        "\u003Cce\u003E                      moved into my territory. You",
+        "\u003Cce\u003E                    are going to kill it. You should",
+        "\u003Cce\u003E                     be careful, %pcf.  A vampiric",
+        "\u003Cce\u003E                     ancient, even one from a tribe",
+        "\u003Cce\u003E                     inferior to %vam, is no feeble",
+        "\u003Cce\u003E                    adversary. Do not go into battle",
+        "\u003Cce\u003E                    without preparation. This one is",
+        "\u003Cce\u003E                           called _vampname_,",
+        "\u003Cce\u003E                    and %g3 new sanctuary is called",
+        "\u003Cce\u003E                     ___mondung_. He is known to be",
+        "\u003Cce\u003E                    overly proud of his _vampproof_",
+        "\u003Cce\u003E                   made from the skin of his victims.",
+        "\u003Cce\u003E                    Bring them back with you. I will",
+        "\u003Cce\u003E                        expect you back here in",
+        "\u003Cce\u003E                =1stparton_ nights. Do not get yourself",
+        "\u003Cce\u003E                             killed, %pcf."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>                      Perhaps you were hoping for",
-        "<ce>                             _vampname_ to",
-        "<ce>                       commit suicide? Unlikely.",
-        "<ce>                        You must be the agent of",
-        "<ce>                               %g3 death."
+        "\u003Cce\u003E                      Perhaps you were hoping for",
+        "\u003Cce\u003E                             _vampname_ to",
+        "\u003Cce\u003E                       commit suicide? Unlikely.",
+        "\u003Cce\u003E                        You must be the agent of",
+        "\u003Cce\u003E                               %g3 death."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                     Welcome back, %pcf, my child.",
-        "<ce>                  Curious thing: I was actually quite",
-        "<ce>                    concerned about your well-being.",
-        "<ce>                  What an absurdity -- sentimentality",
-        "<ce>                 in a vampire of %vam! I bring you the",
-        "<ce>                     congratulations of %vam elders",
-        "<ce>                      who bade me to give you this",
-        "<ce>                       _reward_. Do not think of",
-        "<ce>                  it as anything so vulgar as pay. It",
-        "<ce>                   is simply a gift from your family."
+        "\u003Cce\u003E                     Welcome back, %pcf, my child.",
+        "\u003Cce\u003E                  Curious thing: I was actually quite",
+        "\u003Cce\u003E                    concerned about your well-being.",
+        "\u003Cce\u003E                  What an absurdity -- sentimentality",
+        "\u003Cce\u003E                 in a vampire of %vam! I bring you the",
+        "\u003Cce\u003E                     congratulations of %vam elders",
+        "\u003Cce\u003E                      who bade me to give you this",
+        "\u003Cce\u003E                       _reward_. Do not think of",
+        "\u003Cce\u003E                  it as anything so vulgar as pay. It",
+        "\u003Cce\u003E                   is simply a gift from your family."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "There's been a lot of activity at ___mondung_, but it's been abandoned for years.",
-        "<--->",
-        "That _vampname_ is an aristocrat. Says %g's cleaning up ___mondung_ and %reg."
+        "There\u0027s been a lot of activity at ___mondung_, but it\u0027s been abandoned for years.",
+        "\u003C---\u003E",
+        "That _vampname_ is an aristocrat. Says %g\u0027s cleaning up ___mondung_ and %reg."
       ]
     },
     {
       "id": 1006,
       "lines": [
         "_vampname_ finally moved out of ___mondung_, I hear. No place for an aristocrat.",
-        "<--->",
-        "Now that _vampname_ moved out of ___mondung_, %g's over at the palace a lot."
+        "\u003C---\u003E",
+        "Now that _vampname_ moved out of ___mondung_, %g\u0027s over at the palace a lot."
       ]
     },
     {
       "id": 1007,
       "lines": [
         "It turns out that nice _vampname_ was a vampire! I had no idea!",
-        "<--->",
+        "\u003C---\u003E",
         "Thank %god that wonderful %ra mercenary killed the vampire in ___mondung_."
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "Salutations, %pcf. I hope you're enjoying your new _reward_."
+        "Salutations, %pcf. I hope you\u0027re enjoying your new _reward_."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "<ce>                        _vampname_ still walks",
-        "<ce>                         the night, %pcf. This",
-        "<ce>                      assignment was handled in an",
-        "<ce>                      unacceptable manner. All of",
-        "<ce>                        %vam is ... disappointed",
-        "<ce>                                in you."
+        "\u003Cce\u003E                        _vampname_ still walks",
+        "\u003Cce\u003E                         the night, %pcf. This",
+        "\u003Cce\u003E                      assignment was handled in an",
+        "\u003Cce\u003E                      unacceptable manner. All of",
+        "\u003Cce\u003E                        %vam is ... disappointed",
+        "\u003Cce\u003E                                in you."
       ]
     },
     {
@@ -119,22 +505,22 @@
         " ___vampire_ soonest.",
         " ",
         " In death,",
-        "<ce>                               _vampire_"
+        "\u003Cce\u003E                               _vampire_"
       ]
     },
     {
       "id": 1011,
       "lines": [
-        "%G's a very nice and intelligent =vampire_ at __vampire_.",
-        "<--->",
-        "_vampire_ is that nice =vampire_ you'll find at __vampire_, %di of here."
+        "%G\u0027s a very nice and intelligent =vampire_ at __vampire_.",
+        "\u003C---\u003E",
+        "_vampire_ is that nice =vampire_ you\u0027ll find at __vampire_, %di of here."
       ]
     },
     {
       "id": 1012,
       "lines": [
         "_vampire_ is a vampire of %vam bloodline.",
-        "<--->",
+        "\u003C---\u003E",
         "_vampire_ is a young vampire of %vam who tutors even younger vampires."
       ]
     },
@@ -159,11 +545,11 @@
     {
       "id": 1022,
       "lines": [
-        "<ce>                     I have returned from the dead",
-        "<ce>                     once. I shall do so again. And",
-        "<ce>                     when I do I will hunt you and",
-        "<ce>                      _vampire_ down like the pale",
-        "<ce>                             worms you are!"
+        "\u003Cce\u003E                     I have returned from the dead",
+        "\u003Cce\u003E                     once. I shall do so again. And",
+        "\u003Cce\u003E                     when I do I will hunt you and",
+        "\u003Cce\u003E                      _vampire_ down like the pale",
+        "\u003Cce\u003E                             worms you are!"
       ]
     },
     {
@@ -187,168 +573,6 @@
         " very special _vampproof_ as proof of the",
         " kill and return back to __vampire_",
         " in =1stparton_ nights."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 165,
-      "lines": [
-        "Item _reward_ magic_item"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 166,
-      "lines": [
-        "Item _vampproof_ boots anyInfo 1013"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 167,
-      "lines": [
-        "Item _letter_ letter used 1020"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 169,
-      "lines": [
-        "Person _vampire_ face 40 factiontype Vampire_Clan local anyInfo 1011 rumors 1012"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 170,
-      "lines": [
-        "Person _vampname_ face 4 factiontype Vampire_Clan male remote"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 172,
-      "lines": [
-        "Place _mondung_ remote dungeon8"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 174,
-      "lines": [
-        "Clock _1stparton_ 00:00 0 flag 1 range 2 5"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 176,
-      "lines": [
-        "Foe _vamprival_ is Ancient_vampire"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 179,
-      "lines": [
-        "dialog link for person _vampire_ item _vampproof_ ",
-        "pc at _mondung_ set _S.10_ ",
-        "_letter_ used do _readletter_ ",
-        "have _letter_ set _S.12_ ",
-        "give pc _letter_ notify 1021 ",
-        "create npc _vampire_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 186,
-      "lines": [
-        "_falseAide0_ task:",
-        "toting _vampproof_ and _vampire_ clicked ",
-        "give pc _reward_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 192,
-      "lines": [
-        "variable _queston_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 193,
-      "lines": [
-        "_S.02_ task:",
-        "killed 1 _vamprival_ saying 1022 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 196,
-      "lines": [
-        "_vampclicked_ task:",
-        "clicked npc _vampire_ say AcceptQuest ",
-        "reveal _mondung_",
-        "log 1026 step 1 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 201,
-      "lines": [
-        "_1stparton_ task:",
-        "make _vampproof_ permanent ",
-        "end quest  "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 205,
-      "lines": [
-        "_S.06_ task:",
-        "when _S.07_ and not _vampclicked_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 208,
-      "lines": [
-        "variable _S.07_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 209,
-      "lines": [
-        "_readletter_ task:",
-        "add dialog for person _vampire_ ",
-        "log 1025 step 0 "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 213,
-      "lines": [
-        "variable _S.09_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 214,
-      "lines": [
-        "_S.10_ task:",
-        "give item _vampproof_ to _vamprival_ ",
-        "place foe _vamprival_ at _mondung_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 218,
-      "lines": [
-        "_S.12_ task:",
-        "start timer _1stparton_ "
       ]
     }
   ]

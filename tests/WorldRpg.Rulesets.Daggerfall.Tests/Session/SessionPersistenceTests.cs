@@ -208,7 +208,7 @@ public sealed class SessionPersistenceTests
             saved = DaggerfallSavePayload.Read(original.CaptureSave());
 
             Assert.Equal(3, saved.Quests.Instances.Length);
-            Assert.NotEmpty(saved.Quests.Instances.Single(instance => instance.InstanceId == "00B00Y00:1").Tasks);
+            Assert.NotNull(saved.Quests.Instances.Single(instance => instance.InstanceId == "00B00Y00:1").WorldsQuestName);
             Assert.Equal(DaggerfallQuestLifecycle.Completed, saved.Quests.Instances.Single(instance => instance.InstanceId == "00B00Y00:1").Lifecycle);
             Assert.Equal(DaggerfallQuestLifecycle.Failed, saved.Quests.Instances.Single(instance => instance.InstanceId == "00B00Y00:2").Lifecycle);
             Assert.Equal(DaggerfallQuestResourceBindingKind.Item, saved.Quests.Instances.Single(instance => instance.InstanceId == "00B00Y00:1").Resources.Single(resource => resource.Symbol == "_reward_").Binding.Kind);
@@ -233,10 +233,10 @@ public sealed class SessionPersistenceTests
         Assert.Equal("reward-delivered", resumed.State.Quests.All.Single(instance => instance.InstanceId == "00B00Y00:1").Outcome);
         Assert.Equal("deadline-expired", resumed.State.Quests.All.Single(instance => instance.InstanceId == "00B00Y00:2").Outcome);
         Assert.Equal(DaggerfallQuestLifecycle.Active, resumed.State.Quests.All.Single(instance => instance.InstanceId == "00B00Y00:3").Lifecycle);
-        DaggerfallQuestTaskState[] savedTaskState = saved.Quests.Instances.Single(instance => instance.InstanceId == "00B00Y00:3").Tasks;
-        DaggerfallQuestTaskState[] restoredTaskState = resumed.State.Quests.All.Single(instance => instance.InstanceId == "00B00Y00:3").Tasks;
-        Assert.Equal(savedTaskState.Select(task => (task.Symbol, task.Kind, task.IsSet, task.WasSet, task.IsDropped)), restoredTaskState.Select(task => (task.Symbol, task.Kind, task.IsSet, task.WasSet, task.IsDropped)));
-        Assert.Equal(savedTaskState.Select(task => task.OperationCompleted), restoredTaskState.Select(task => task.OperationCompleted), EqualityComparer<bool[]>.Create((left, right) => left!.SequenceEqual(right), value => value.Aggregate(0, (hash, bit) => HashCode.Combine(hash, bit))));
+        string? savedWorldsName = saved.Quests.Instances.Single(instance => instance.InstanceId == "00B00Y00:3").WorldsQuestName;
+        string? restoredWorldsName = resumed.State.Quests.All.Single(instance => instance.InstanceId == "00B00Y00:3").WorldsQuestName;
+        Assert.Equal(savedWorldsName, restoredWorldsName);
+        Assert.True(resumed.State.Quests.WorldsQuests.Of(restoredWorldsName!)!.IsOpen);
 
         DaggerfallQuestInstanceSave firstWithMissingDefinition = saved.Quests.Instances.Single(instance => instance.InstanceId == "00B00Y00:1") with { SourceFile = "missing.txt" };
         DaggerfallSavePayload missingDefinition = saved with

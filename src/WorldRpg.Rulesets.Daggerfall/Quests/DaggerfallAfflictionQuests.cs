@@ -35,7 +35,7 @@ internal sealed class DaggerfallAfflictionQuests(DaggerfallQuestInstances quests
 
     public void FailActive(string definitionPrefix, string reason)
     {
-        foreach (var quest in quests.Capture().Instances.Where(quest => quest.Lifecycle == DaggerfallQuestLifecycle.Active
+        foreach (var quest in quests.All.Where(quest => quest.Lifecycle == DaggerfallQuestLifecycle.Active
             && quest.DefinitionName.StartsWith(definitionPrefix, StringComparison.OrdinalIgnoreCase)))
             quests.Fail(quest.InstanceId, reason);
     }

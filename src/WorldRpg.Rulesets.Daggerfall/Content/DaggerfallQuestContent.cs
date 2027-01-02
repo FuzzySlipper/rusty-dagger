@@ -11,12 +11,9 @@ internal sealed record DaggerfallQuestPackFiles(string PackId, ReadOnlyMemory<by
 internal sealed record DaggerfallQuestRecordFile(string Path, ReadOnlyMemory<byte> Bytes);
 
 /// <summary>
-/// Reads the quests packs a bundle selects. A pack's payload may carry the quest catalog, the quest tables and
-/// corpora, and its <c>quests/</c> folder one record per quest; the catalog, the tables and each quest have one home
-/// among the selected packs, so a scenario pack adds quests and corpora beside the classic one. What a record's lines
-/// mean is decided here, at load: whether it may run, the resources it declares and, with the quest language,
-/// whether its program runs (<see cref="Admit"/>). Nothing about a record is computed elsewhere, so an edit to one
-/// is played as written.
+/// Reads the quests packs a bundle selects. A pack's payload carries the quest catalog, quest tables and corpora,
+/// and its <c>quests/</c> folder holds one native <c>worlds-quest.v1</c> record (<see cref="DaggerfallWorldsQuestDocument"/>)
+/// per quest.
 /// </summary>
 internal static class DaggerfallQuestContent
 {
@@ -40,7 +37,7 @@ internal static class DaggerfallQuestContent
         (string Pack, DaggerfallQuestCatalogDocument Value)? catalog = null;
         (string Pack, DaggerfallQuestTablesDocument Value)? tables = null;
         List<DaggerfallQuestCorpusDefinition> corpora = [];
-        List<(string Pack, string Path, DaggerfallQuestRecordDocument Record)> records = [];
+        List<(string Pack, string Path, DaggerfallWorldsQuestDocument Record)> records = [];
         foreach (DaggerfallQuestPackFiles pack in packs)
         {
             if (Parse(pack.Payload, DaggerfallQuestJson.Default.DaggerfallQuestPackDocument, $"Quests pack '{pack.PackId}' payload", diagnostics) is not { } payload) continue;
@@ -48,7 +45,7 @@ internal static class DaggerfallQuestContent
             if (payload.QuestTables is { } carried) tables = OneHome(tables, pack.PackId, carried, "questTables", diagnostics);
             corpora.AddRange(payload.QuestCorpora ?? []);
             foreach (DaggerfallQuestRecordFile file in pack.Records)
-                if (Parse(file.Bytes, DaggerfallQuestJson.Default.DaggerfallQuestRecordDocument, $"Quest record '{file.Path}'", diagnostics) is { } record)
+                if (Parse(file.Bytes, DaggerfallWorldsQuestJson.Default.DaggerfallWorldsQuestDocument, $"Quest record '{file.Path}'", diagnostics) is { } record)
                     records.Add((pack.PackId, file.Path, record));
         }
         if (catalog is null) diagnostics.Add("No selected quests pack carries questCatalog, which every quest offer reads.");
@@ -66,14 +63,14 @@ internal static class DaggerfallQuestContent
     }
 
     /// <summary>
-    /// Whether each record's program runs: a diagnosed record does not; a compiled one does when the quest language
-    /// supports every action and clock it states and no corpus withholds it. Withheld and summoned quests are selected
-    /// by their corpus categories.
+    /// Admits every loaded <c>worlds-quest.v1</c> quest using the supplied Worlds validator (<c>QuestKind.Check</c> + schema)
+    /// and classifies withheld/summoned quests by their corpus categories.
     /// </summary>
-    internal static DaggerfallQuestAdmission Admit(DaggerfallQuestSourceSet sources, IDaggerfallQuestLanguage language)
+    internal static DaggerfallQuestAdmission Admit(
+        DaggerfallQuestSourceSet sources,
+        Func<DaggerfallWorldsQuestDocument, IReadOnlyList<string>>? validateOne = null)
     {
         ArgumentNullException.ThrowIfNull(sources);
-        ArgumentNullException.ThrowIfNull(language);
         Dictionary<string, string> availability = sources.Corpora.SelectMany(corpus => corpus.Categories)
             .SelectMany(category => category.Names.Select(name => (name, category.Availability)))
             .ToDictionary(entry => entry.name, entry => entry.Availability, StringComparer.Ordinal);
@@ -82,11 +79,10 @@ internal static class DaggerfallQuestContent
         foreach (DaggerfallQuestSourceDefinition source in sources.Quests.Values.OrderBy(source => source.SourceFile, StringComparer.Ordinal))
         {
             List<DaggerfallQuestDiagnosticDefinition> diagnostics = [.. source.Diagnostics];
-            if (source.Disposition == DaggerfallQuestDisposition.Compiled)
+            if (source.Disposition == DaggerfallQuestDisposition.Compiled && validateOne is not null)
             {
-                diagnostics.AddRange(language.Assess(source));
-                try { language.CompileClocks(source); }
-                catch (ArgumentException exception) { diagnostics.Add(new(1, source.SourceFile, exception.Message)); }
+                foreach (string fault in validateOne(source.Worlds))
+                    diagnostics.Add(new(1, source.SourceFile, fault));
             }
             string offered = availability.GetValueOrDefault(source.Name, Named);
             if (offered == NotOffered) diagnostics.Add(new(1, source.SourceFile, "Disabled classic quest entries are not ordinary offers."));
@@ -107,7 +103,6 @@ internal static class DaggerfallQuestContent
         }
     }
 
-    /// <summary>A section one selected pack carries: a second would leave one of the two unread.</summary>
     private static (string Pack, T Value)? OneHome<T>((string Pack, T Value)? held, string pack, T value, string section, DaggerfallContentDiagnostics diagnostics)
     {
         if (held is { } earlier)
@@ -119,38 +114,37 @@ internal static class DaggerfallQuestContent
     }
 
     private static Dictionary<string, DaggerfallQuestSourceDefinition> ReadRecords(
-        List<(string Pack, string Path, DaggerfallQuestRecordDocument Record)> records, DaggerfallContentDiagnostics diagnostics)
+        List<(string Pack, string Path, DaggerfallWorldsQuestDocument Record)> records, DaggerfallContentDiagnostics diagnostics)
     {
         Dictionary<string, string> paths = new(StringComparer.Ordinal);
-        foreach ((string pack, string path, DaggerfallQuestRecordDocument record) in records)
+        foreach ((_, string path, DaggerfallWorldsQuestDocument record) in records)
         {
             string where = $"Quest record '{path}'";
+            if (!string.Equals(record.Format, DaggerfallWorldsQuestDocument.CurrentFormat, StringComparison.Ordinal))
+                diagnostics.Add($"{where} states unsupported format '{record.Format}' (expected '{DaggerfallWorldsQuestDocument.CurrentFormat}').");
             if (string.IsNullOrWhiteSpace(record.Name) || string.IsNullOrWhiteSpace(record.SourceFile))
                 diagnostics.Add($"{where} states no name or source file.");
             else if (!paths.TryAdd(record.SourceFile, path))
                 diagnostics.Add($"{where} and '{paths[record.SourceFile]}' are both '{record.SourceFile}'; a quest has one record.");
             if (record.Messages.GroupBy(message => message.Id).FirstOrDefault(group => group.Count() > 1) is { } repeated)
                 diagnostics.Add($"{where} states message {repeated.Key} more than once.");
-            // Each line label names one line: saved per-action state and headless tasks are keyed by it.
-            HashSet<int> labels = [];
-            foreach (DaggerfallQuestBlockDefinition block in record.Blocks)
-            {
-                if (string.IsNullOrWhiteSpace(block.Kind) || block.FirstLine <= 0 || block.Lines.Count == 0)
-                    diagnostics.Add($"{where} has a block with no kind, a first line below 1, or no lines.");
-                else if (Enumerable.Range(block.FirstLine, block.Lines.Count).FirstOrDefault(label => !labels.Add(label)) is > 0 and var shared)
-                    diagnostics.Add($"{where}'s {block.Kind} block at line {block.FirstLine} labels line {shared}, which another block labels too.");
-            }
+            if (record.Parts.GroupBy(part => part.Name, StringComparer.Ordinal).FirstOrDefault(group => group.Count() > 1) is { } dupPart)
+                diagnostics.Add($"{where} declares part '{dupPart.Key}' more than once.");
         }
 
-        // A name two records share resolves to neither: both are diagnosed and neither runs.
-        Dictionary<string, int> names = records.GroupBy(entry => entry.Record.Name, StringComparer.Ordinal).ToDictionary(group => group.Key, group => group.Count(), StringComparer.Ordinal);
+        Dictionary<string, int> names = records.GroupBy(entry => entry.Record.Name, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.Count(), StringComparer.Ordinal);
         Dictionary<string, DaggerfallQuestSourceDefinition> quests = new(StringComparer.Ordinal);
-        foreach ((_, _, DaggerfallQuestRecordDocument record) in records)
+        foreach ((_, _, DaggerfallWorldsQuestDocument record) in records)
         {
             bool shared = names[record.Name] > 1;
-            quests.TryAdd(record.SourceFile, new(record.Name, record.DisplayName ?? string.Empty, record.SourceFile,
+            quests.TryAdd(record.SourceFile, new(
+                record.Name,
+                record.DisplayName ?? string.Empty,
+                record.SourceFile,
                 shared ? DaggerfallQuestDisposition.Diagnosed : DaggerfallQuestDisposition.Compiled,
-                record.Messages, record.Blocks,
+                record.Messages,
+                record,
                 shared ? [new(1, record.SourceFile, $"Quest name '{record.Name}' resolves to {names[record.Name]} sources.")] : [],
                 record.FoeCurse));
         }
@@ -200,12 +194,6 @@ internal static class DaggerfallQuestContent
         }
     }
 
-    /// <summary>
-    /// A corpus says how its quests are offered, so each name it states must be a quest the packs carry, named once
-    /// across every corpus. A category of a catalog group names present rows of that group and activity in catalog
-    /// order, and the categories claiming one group together name every present row of it: no row is left out of
-    /// its group's offers by accident.
-    /// </summary>
     private static void CheckCorpora(List<DaggerfallQuestCorpusDefinition> corpora, DaggerfallQuestCatalog catalog,
         Dictionary<string, DaggerfallQuestSourceDefinition> quests, DaggerfallContentDiagnostics diagnostics)
     {
@@ -221,8 +209,6 @@ internal static class DaggerfallQuestContent
             {
                 string where = $"Quest corpus '{corpus.Id}' category '{category.Id}'";
                 if (!categoryIds.Add(category.Id)) diagnostics.Add($"{where} is stated twice.");
-                // The availability is what the offer paths act on, so one the ruleset cannot interpret would be
-                // offered or withheld by accident rather than by the corpus's statement.
                 if (category.Availability is not (Ordinary or NotOffered or SummonOnly or Named)
                     || (category.Availability == Named) != (category.CatalogGroup is null))
                     diagnostics.Add($"{where} states availability '{category.Availability}', which takes {(category.Availability == Named ? "no catalog group" : "a catalog group")}.");
@@ -296,15 +282,10 @@ internal sealed record DaggerfallQuestTablesDocument(IReadOnlyList<DaggerfallQue
 internal sealed record DaggerfallQuestActorItemTablesDocument(IReadOnlyList<DaggerfallQuestItemTableRow> Items,
     IReadOnlyList<DaggerfallQuestFactionTableRow> Factions, IReadOnlyList<DaggerfallQuestFoeTableRow> Foes);
 
-internal sealed record DaggerfallQuestRecordDocument(string Name, string SourceFile, IReadOnlyList<DaggerfallQuestMessageDefinition> Messages,
-    IReadOnlyList<DaggerfallQuestBlockDefinition> Blocks, string? DisplayName = null, string? FoeCurse = null);
-
 /// <summary>
-/// The quests pack's documents, read strictly: a member the reader does not know, or one it needs and finds missing,
-/// refuses the document, since a hand edit's misspelt field would otherwise be dropped without a word.
+/// The quests pack's payload documents, read strictly: an unknown or missing field refuses the pack.
 /// </summary>
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
     RespectNullableAnnotations = true, RespectRequiredConstructorParameters = true)]
 [JsonSerializable(typeof(DaggerfallQuestPackDocument))]
-[JsonSerializable(typeof(DaggerfallQuestRecordDocument))]
 internal partial class DaggerfallQuestJson : JsonSerializerContext;

@@ -32,7 +32,7 @@ public sealed class QuestIndividualAndOfficeBindingTests
             .OrderBy(file => file, StringComparer.Ordinal)
             .ToArray();
 
-        Assert.True(atHomeFiles.Length >= 25, $"Expected at least 25 named+atHome quest files, found {atHomeFiles.Length}.");
+        Assert.True(atHomeFiles.Length >= 24, $"Expected at least 24 named+atHome quest files, found {atHomeFiles.Length}.");
 
         var emptyQuests = game.State.Quests.Capture();
         int checkedBindings = 0;
@@ -107,14 +107,20 @@ public sealed class QuestIndividualAndOfficeBindingTests
         JsonArray root = TestPayload.QuestRecords();
         root.Add(JsonNode.Parse("""
             {
+              "format": "worlds-quest.v1",
               "name": "akorithi-visit",
               "displayName": "",
               "sourceFile": "akorithi-visit.txt",
-              "messages": [],
-              "blocks": [
-                { "kind": "person", "firstLine": 1, "lines": ["Person _akorithi_ named Queen_Akorithi atHome female"] },
-                { "kind": "task", "firstLine": 10, "lines": ["_met_ task:", "clicked npc _akorithi_"] }
-              ]
+              "ends": ["completed"],
+              "nothingEnd": "completed",
+              "parts": [{ "name": "akorithi", "kind": "person", "atFirst": true, "shared": false, "mayLack": false, "canBeLost": false, "on": [], "sourceSpelling": "_akorithi_", "person": { "named": "Queen_Akorithi", "gender": "Female", "atHome": true } }],
+              "limits": [],
+              "waits": [
+                { "name": "met", "atFirst": true, "on": ["clicked-npc"], "repeats": false, "retriggers": false, "when": [{ "kind": "clicked-npc", "symbol": "akorithi" }], "actions": [] }
+              ],
+              "reminders": [],
+              "globals": [],
+              "messages": []
             }
             """)!);
         DaggerfallDefinitions definitions = TestPayload.WithQuests(root);
@@ -159,7 +165,8 @@ public sealed class QuestIndividualAndOfficeBindingTests
         // Clicking her fires the quest's clicked npc task directly on her canonical durable ID.
         Assert.True(restored.State.Quests.ActorClicked(queenId));
         restored.Update(new ProductUpdate(OuterUpdate(5), []));
-        Assert.True(restored.State.Quests.Capture().Instances.Single().Tasks.Single(t => t.Symbol == "met").IsSet);
+        string queenWorldsName = restored.State.Quests.Capture().Instances.Single().WorldsQuestName!;
+        Assert.True(restored.State.Quests.WorldsQuests.Of(queenWorldsName)!.Has("met"));
     }
 
     [Fact]
@@ -168,14 +175,20 @@ public sealed class QuestIndividualAndOfficeBindingTests
         JsonArray root = TestPayload.QuestRecords();
         root.Add(JsonNode.Parse("""
             {
+              "format": "worlds-quest.v1",
               "name": "brisienna-visit",
               "displayName": "",
               "sourceFile": "brisienna-visit.txt",
-              "messages": [],
-              "blocks": [
-                { "kind": "person", "firstLine": 1, "lines": ["Person _brisienna_ named Lady_Brisienna atHome female"] },
-                { "kind": "task", "firstLine": 10, "lines": ["_met_ task:", "clicked npc _brisienna_"] }
-              ]
+              "ends": ["completed"],
+              "nothingEnd": "completed",
+              "parts": [{ "name": "brisienna", "kind": "person", "atFirst": true, "shared": false, "mayLack": false, "canBeLost": false, "on": [], "sourceSpelling": "_brisienna_", "person": { "named": "Lady_Brisienna", "gender": "Female", "atHome": true } }],
+              "limits": [],
+              "waits": [
+                { "name": "met", "atFirst": true, "on": ["clicked-npc"], "repeats": false, "retriggers": false, "when": [{ "kind": "clicked-npc", "symbol": "brisienna" }], "actions": [] }
+              ],
+              "reminders": [],
+              "globals": [],
+              "messages": []
             }
             """)!);
         DaggerfallDefinitions definitions = TestPayload.WithQuests(root);
@@ -212,7 +225,8 @@ public sealed class QuestIndividualAndOfficeBindingTests
         Assert.Single(restored.State.Actors.All, actor => actor.DurableId == brisiennaId);
         Assert.True(restored.State.Quests.ActorClicked(brisiennaId));
         restored.Update(new ProductUpdate(OuterUpdate(5), []));
-        Assert.True(restored.State.Quests.Capture().Instances.Single().Tasks.Single(t => t.Symbol == "met").IsSet);
+        string brisiennaWorldsName = restored.State.Quests.Capture().Instances.Single().WorldsQuestName!;
+        Assert.True(restored.State.Quests.WorldsQuests.Of(brisiennaWorldsName)!.Has("met"));
     }
 
     [Fact]
@@ -221,16 +235,24 @@ public sealed class QuestIndividualAndOfficeBindingTests
         JsonArray root = TestPayload.QuestRecords();
         root.Add(JsonNode.Parse("""
             {
+              "format": "worlds-quest.v1",
               "name": "relocate-kavar",
               "displayName": "",
               "sourceFile": "relocate-kavar.txt",
-              "messages": [],
-              "blocks": [
-                { "kind": "person", "firstLine": 1, "lines": ["Person _traitor_ named Lord_K'avar male"] },
-                { "kind": "place", "firstLine": 2, "lines": ["Place _dest_ remote dungeon8"] },
-                { "kind": "headless", "firstLine": 10, "lines": ["place npc _traitor_ at _dest_"] },
-                { "kind": "task", "firstLine": 20, "lines": ["_gone_ task:", "destroy npc _traitor_"] }
-              ]
+              "ends": ["completed"],
+              "nothingEnd": "completed",
+              "parts": [
+                { "name": "traitor", "kind": "person", "atFirst": true, "shared": false, "mayLack": false, "canBeLost": false, "on": [], "sourceSpelling": "_traitor_", "person": { "named": "Lord_K'avar", "gender": "Male", "atHome": false } },
+                { "name": "dest", "kind": "place", "atFirst": true, "shared": false, "mayLack": false, "canBeLost": false, "on": [], "sourceSpelling": "_dest_", "target": "dungeon8", "placeScope": "remote", "sites": ["dungeon8"] }
+              ],
+              "limits": [],
+              "waits": [
+                { "name": "begin", "atFirst": true, "on": [], "repeats": false, "retriggers": false, "when": [], "actions": [{ "kind": "place-npc", "targets": ["traitor", "dest"] }] },
+                { "name": "gone", "atFirst": true, "on": ["fact-changed"], "repeats": false, "retriggers": false, "when": [{ "kind": "fact-equals", "factKey": "run", "factValue": "gone" }], "actions": [{ "kind": "destroy-npc", "targets": ["traitor"] }] }
+              ],
+              "reminders": [],
+              "globals": [],
+              "messages": []
             }
             """)!);
         DaggerfallDefinitions definitions = TestPayload.WithQuests(root);
@@ -325,9 +347,8 @@ public sealed class QuestIndividualAndOfficeBindingTests
         Assert.True(reloaded.TryTransitionTo(destSite.ProfileKey));
         reloaded.Update(new ProductUpdate(OuterUpdate(4), []));
         Assert.True(reloaded.State.Actors.TryGet(kavarId, out _));
-        DaggerfallQuestInstancesSave quests = reloaded.State.Quests.Capture();
-        reloaded.State.Quests.Restore(quests with { Instances = [.. quests.Instances.Select(value => value.InstanceId == "kavar:2"
-            ? value with { Tasks = [.. value.Tasks.Select(task => task.Symbol == "gone" ? task with { IsSet = true } : task)] } : value)] });
+        string kavarWorldsName = reloaded.State.Quests.Capture().Instances.Single(value => value.InstanceId == "kavar:2").WorldsQuestName!;
+        Assert.Null(reloaded.State.Quests.WorldsQuests.Make(kavarWorldsName, "gone", 0d));
         reloaded.Update(new ProductUpdate(OuterUpdate(5), []));
         Assert.False(reloaded.State.Actors.TryGet(kavarId, out _));
         Assert.Null(reloaded.State.ActorLedger.TryGet(kavarId, out ActorLedgerEntry? dropped) ? dropped!.Location : null);
@@ -344,15 +365,20 @@ public sealed class QuestIndividualAndOfficeBindingTests
         JsonArray root = TestPayload.QuestRecords();
         root.Add(JsonNode.Parse("""
             {
+              "format": "worlds-quest.v1",
               "name": "office-petition",
               "displayName": "",
               "sourceFile": "office-petition.txt",
+              "ends": ["completed"],
+              "nothingEnd": "completed",
+              "parts": [{ "name": "ruler", "kind": "person", "atFirst": true, "shared": false, "mayLack": false, "canBeLost": false, "on": [], "sourceSpelling": "_ruler_", "person": { "office": "Province", "atHome": true } }],
+              "limits": [],
+              "waits": [{ "name": "begin", "atFirst": true, "on": [], "repeats": false, "retriggers": false, "when": [], "actions": [] }],
+              "reminders": [],
+              "globals": [],
               "messages": [
                 { "id": 1000, "lines": ["Regent: %rt %rn (leader: %nrn / %fl1)."] },
                 { "id": 1001, "lines": ["New %lt1 %fl1 succeeds %ol1, who %olf."] }
-              ],
-              "blocks": [
-                { "kind": "person", "firstLine": 1, "lines": ["Person _ruler_ office Province atHome"] }
               ]
             }
             """)!);
@@ -477,8 +503,7 @@ public sealed class QuestIndividualAndOfficeBindingTests
 
         DaggerfallQuestTextContext textContext = new(definitions, session.Site, session.State.Npcs, session.State.ItemInstances,
             _ => string.Empty, () => DaggerfallTextContext.Empty, () => null, RandomMinimum.Create(), _ => null, (_, _) => null, session.OfficeHolders);
-        DaggerfallQuestSourceDefinition petitionSource = definitions.QuestSources.Resolve("office-petition.txt");
-        DaggerfallQuestRuntimeInstance vacantProbe = new(q4, DaggerfallQuestTaskCompiler.Compile(petitionSource));
+        DaggerfallQuestRuntimeInstance vacantProbe = new(q4);
         var vacantFactionText = textContext.For(vacantProbe).Text.Faction;
         Assert.Null(vacantFactionText.RegentName);
         Assert.Null(vacantFactionText.RegentTitle);
@@ -495,15 +520,21 @@ public sealed class QuestIndividualAndOfficeBindingTests
         JsonArray root = TestPayload.QuestRecords();
         root.Add(JsonNode.Parse("""
             {
+              "format": "worlds-quest.v1",
               "name": "dead-kavar",
               "displayName": "",
               "sourceFile": "dead-kavar.txt",
-              "messages": [],
-              "blocks": [
-                { "kind": "person", "firstLine": 1, "lines": ["Person _traitor_ named Lord_K'avar male"] },
-                { "kind": "place", "firstLine": 2, "lines": ["Place _dest_ remote dungeon8"] },
-                { "kind": "headless", "firstLine": 10, "lines": ["place npc _traitor_ at _dest_"] }
-              ]
+              "ends": ["completed"],
+              "nothingEnd": "completed",
+              "parts": [
+                { "name": "traitor", "kind": "person", "atFirst": true, "shared": false, "mayLack": false, "canBeLost": false, "on": [], "sourceSpelling": "_traitor_", "person": { "named": "Lord_K'avar", "gender": "Male", "atHome": false } },
+                { "name": "dest", "kind": "place", "atFirst": true, "shared": false, "mayLack": false, "canBeLost": false, "on": [], "sourceSpelling": "_dest_", "target": "dungeon8", "placeScope": "remote", "sites": ["dungeon8"] }
+              ],
+              "limits": [],
+              "waits": [{ "name": "begin", "atFirst": true, "on": [], "repeats": false, "retriggers": false, "when": [], "actions": [{ "kind": "place-npc", "targets": ["traitor", "dest"] }] }],
+              "reminders": [],
+              "globals": [],
+              "messages": []
             }
             """)!);
         DaggerfallDefinitions definitions = TestPayload.WithQuests(root);

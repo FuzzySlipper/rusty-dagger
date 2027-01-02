@@ -1,62 +1,440 @@
 {
+  "format": "worlds-quest.v1",
   "name": "C0C00Y12",
   "displayName": "The Stolen Item",
   "sourceFile": "C0C00Y12.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "religitem",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_religitem_",
+      "target": "religious",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "thief",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_thief_",
+      "target": "the_thieves_guild",
+      "parameters": [
+        "face",
+        "229",
+        "faction",
+        "male",
+        "remote",
+        "anyInfo",
+        "1014",
+        "rumors",
+        "1013"
+      ],
+      "person": {
+        "faction": "The_Thieves_Guild",
+        "face": 229,
+        "gender": "male",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "decoy",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_decoy_",
+      "target": "local_3.1",
+      "parameters": [
+        "face",
+        "92",
+        "group",
+        "male",
+        "remote"
+      ],
+      "person": {
+        "group": "Local_3.1",
+        "face": 92,
+        "gender": "male",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "thiefplace",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_thiefplace_",
+      "target": "house2",
+      "placeScope": "remote",
+      "sites": [
+        "house2"
+      ]
+    },
+    {
+      "name": "burglar",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_burglar_",
+      "target": "burglar",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "rogue",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_rogue_",
+      "target": "rogue",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "traveltime",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Stolen Item\u0027 (traveltime) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "religitem"
+          ]
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.04",
+        "questdone",
+        "s.02",
+        "s.03",
+        "s.05"
+      ],
+      "starts": [
+        "traveltime"
+      ],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "decoy"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "thief",
+            "thiefplace"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "questdone",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "religitem",
+            "qgiver"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "nothing"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "rogue",
+          "messageId": 1012
+        },
+        {
+          "kind": "injured-foe",
+          "symbol": "burglar",
+          "messageId": 1012
+        }
+      ],
+      "needs": "injured-foe(rogue) and injured-foe(burglar)"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "thief"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "religitem"
+          ],
+          "messageId": 1011
+        },
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "thief"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1020
+        }
+      ],
+      "needs": "clicked-npc(thief)"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "thiefplace"
+        }
+      ],
+      "needs": "pc-at(thiefplace)"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.04"
+            },
+            {
+              "op": "and",
+              "step": "s.03"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "rogue"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 300,
+            "maximumGroups": 2,
+            "chance": 80,
+            "send": false
+          }
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "burglar"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 300,
+            "maximumGroups": 2,
+            "chance": 70,
+            "send": false
+          }
+        }
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                       Normally I would not give",
-        "<ce>                         work to someone not a",
-        "<ce>                          member of __qgiver_.",
-        "<ce>                      However, we are short-handed",
-        "<ce>                       right now. A brazen thief",
-        "<ce>                          stole a _religitem_",
-        "<ce>                       from the temple. A priest",
-        "<ce>                    got a good look at the criminal.",
-        "<ce>                    It was a common street thief, a",
-        "<ce>                         =thief_ named _thief_",
-        "<ce>                   who was in the temple on that day,",
-        "<ce>                         pretending to worship.",
-        "<ce>                  Track down this thief and return our",
-        "<ce>                     stolen _religitem_, and I will",
-        "<ce>                    speak well of you in the future."
+        "\u003Cce\u003E                       Normally I would not give",
+        "\u003Cce\u003E                         work to someone not a",
+        "\u003Cce\u003E                          member of __qgiver_.",
+        "\u003Cce\u003E                      However, we are short-handed",
+        "\u003Cce\u003E                       right now. A brazen thief",
+        "\u003Cce\u003E                          stole a _religitem_",
+        "\u003Cce\u003E                       from the temple. A priest",
+        "\u003Cce\u003E                    got a good look at the criminal.",
+        "\u003Cce\u003E                    It was a common street thief, a",
+        "\u003Cce\u003E                         =thief_ named _thief_",
+        "\u003Cce\u003E                   who was in the temple on that day,",
+        "\u003Cce\u003E                         pretending to worship.",
+        "\u003Cce\u003E                  Track down this thief and return our",
+        "\u003Cce\u003E                     stolen _religitem_, and I will",
+        "\u003Cce\u003E                    speak well of you in the future."
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                      I give you a chance and you",
-        "<ce>                      spit in my face. Don't come",
-        "<ce>                       looking to me for favors."
+        "\u003Cce\u003E                      I give you a chance and you",
+        "\u003Cce\u003E                      spit in my face. Don\u0027t come",
+        "\u003Cce\u003E                       looking to me for favors."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                        You need to get it back",
-        "<ce>                       within =traveltime_ days.",
-        "<ce>                       By then our knightly order",
-        "<ce>                        will be able to dispatch",
-        "<ce>                      a search party and you will",
-        "<ce>                         have lost your chance."
+        "\u003Cce\u003E                        You need to get it back",
+        "\u003Cce\u003E                       within =traveltime_ days.",
+        "\u003Cce\u003E                       By then our knightly order",
+        "\u003Cce\u003E                        will be able to dispatch",
+        "\u003Cce\u003E                      a search party and you will",
+        "\u003Cce\u003E                         have lost your chance."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                       All praises to you, %pcn.",
-        "<ce>                          The _religitem_ has",
-        "<ce>                      been restored to the temple.",
-        "<ce>                       You have earned the favor",
-        "<ce>                                of %god."
+        "\u003Cce\u003E                       All praises to you, %pcn.",
+        "\u003Cce\u003E                          The _religitem_ has",
+        "\u003Cce\u003E                      been restored to the temple.",
+        "\u003Cce\u003E                       You have earned the favor",
+        "\u003Cce\u003E                                of %god."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "<ce>     _thief_ is holed up in _thiefplace_ in __thiefplace_.  A good",
-        "<ce>                     place to hide from __qgiver_."
+        "\u003Cce\u003E     _thief_ is holed up in _thiefplace_ in __thiefplace_.  A good",
+        "\u003Cce\u003E                     place to hide from __qgiver_."
       ]
     },
     {
@@ -74,7 +452,7 @@
     {
       "id": 1008,
       "lines": [
-        "Don't think that I forgot who brought us our _religitem_ already, %pcf."
+        "Don\u0027t think that I forgot who brought us our _religitem_ already, %pcf."
       ]
     },
     {
@@ -98,179 +476,54 @@
     {
       "id": 1011,
       "lines": [
-        "<ce>                       %oth!  The temple hired a",
-        "<ce>                       bounty hunter just to get",
-        "<ce>                   back their worthless _religitem_?",
-        "<ce>                       %oth, it sure ain't worth",
-        "<ce>                      dying over.  Here, take it.",
-        "<ce>                      Now, we'll see if you think",
-        "<ce>                        it's worth dying over...",
-        "<ce>                       Help!!  This %ra is making",
-        "<ce>                           off with our loot!"
+        "\u003Cce\u003E                       %oth!  The temple hired a",
+        "\u003Cce\u003E                       bounty hunter just to get",
+        "\u003Cce\u003E                   back their worthless _religitem_?",
+        "\u003Cce\u003E                       %oth, it sure ain\u0027t worth",
+        "\u003Cce\u003E                      dying over.  Here, take it.",
+        "\u003Cce\u003E                      Now, we\u0027ll see if you think",
+        "\u003Cce\u003E                        it\u0027s worth dying over...",
+        "\u003Cce\u003E                       Help!!  This %ra is making",
+        "\u003Cce\u003E                           off with our loot!"
       ]
     },
     {
       "id": 1012,
       "lines": [
-        "<ce>                      Intruder! Raise the alarm!",
-        "<ce>                      There is an intruder in the",
-        "<ce>                               building!"
+        "\u003Cce\u003E                      Intruder! Raise the alarm!",
+        "\u003Cce\u003E                      There is an intruder in the",
+        "\u003Cce\u003E                               building!"
       ]
     },
     {
       "id": 1013,
       "lines": [
-        "<ce>      _thief_... The name sounds familiar, but I can't place it.",
-        "<ce>     I'm thinking maybe someone I ran into in __thiefplace_?  Sorry",
-        "<ce>                        I can't be more helpful.",
-        "                                     <--->",
-        "<ce>          A =decoy_?  Sure, I know %g2.  Lives in ___decoy_.",
-        "                                     <--->",
-        "<ce>   If you're talking about a =thief_, %g sounds like a little weasel",
-        "<ce>          from __thiefplace_ who tried to pick my pocket once."
+        "\u003Cce\u003E      _thief_... The name sounds familiar, but I can\u0027t place it.",
+        "\u003Cce\u003E     I\u0027m thinking maybe someone I ran into in __thiefplace_?  Sorry",
+        "\u003Cce\u003E                        I can\u0027t be more helpful.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E          A =decoy_?  Sure, I know %g2.  Lives in ___decoy_.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E   If you\u0027re talking about a =thief_, %g sounds like a little weasel",
+        "\u003Cce\u003E          from __thiefplace_ who tried to pick my pocket once."
       ]
     },
     {
       "id": 1014,
       "lines": [
-        "<ce>  Sure, I know that squirrelly little sneak.  Check out _thiefplace_",
+        "\u003Cce\u003E  Sure, I know that squirrelly little sneak.  Check out _thiefplace_",
         " in __thiefplace_.",
-        "<ce>                                   ",
-        "<ce> _thief_?  Yeah, %g's \"laying low\" over at _thiefplace_ in __thiefplace_.",
-        "<ce> Not keeping too low a profile though, since you and I know where %g is!"
+        "\u003Cce\u003E                                   ",
+        "\u003Cce\u003E _thief_?  Yeah, %g\u0027s \u0022laying low\u0022 over at _thiefplace_ in __thiefplace_.",
+        "\u003Cce\u003E Not keeping too low a profile though, since you and I know where %g is!"
       ]
     },
     {
       "id": 1020,
       "lines": [
-        "<ce>                  _thief_ tosses you the _religitem_,",
-        "<ce>                    then vanishes into the shadows.",
-        "<ce>                        Now to make your escape!"
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 136,
-      "lines": [
-        "Item _religitem_ religious"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 138,
-      "lines": [
-        "Person _qgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 139,
-      "lines": [
-        "Person _thief_ face 229 faction The_Thieves_Guild male remote anyInfo 1014 rumors 1013"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 140,
-      "lines": [
-        "Person _decoy_ face 92 group Local_3.1 male remote"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 142,
-      "lines": [
-        "Place _thiefplace_ remote house2"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 144,
-      "lines": [
-        "Clock _traveltime_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 146,
-      "lines": [
-        "Foe _burglar_ is Burglar"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 147,
-      "lines": [
-        "Foe _rogue_ is Rogue"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 150,
-      "lines": [
-        "dialog link for person _decoy_ ",
-        "start timer _traveltime_ ",
-        "log 1010 step 0 ",
-        "pc at _thiefplace_ set _S.04_ ",
-        "place npc _thief_ at _thiefplace_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 156,
-      "lines": [
-        "_traveltime_ task:",
-        "make _religitem_ permanent ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 160,
-      "lines": [
-        "_questdone_ task:",
-        "toting _religitem_ and _qgiver_ clicked ",
-        "give pc nothing ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 165,
-      "lines": [
-        "_S.02_ task:",
-        "injured _rogue_ saying 1012 ",
-        "injured _burglar_ saying 1012 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 169,
-      "lines": [
-        "_S.03_ task:",
-        "clicked npc _thief_ ",
-        "get item _religitem_ saying 1011",
-        "hide npc _thief_ ",
-        "say 1020"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 176,
-      "lines": [
-        "variable _S.04_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 177,
-      "lines": [
-        "_S.05_ task:",
-        "when _S.04_ and _S.03_ ",
-        "create foe _rogue_ every 5 minutes 2 times with 80% success ",
-        "create foe _burglar_ every 5 minutes 2 times with 70% success "
+        "\u003Cce\u003E                  _thief_ tosses you the _religitem_,",
+        "\u003Cce\u003E                    then vanishes into the shadows.",
+        "\u003Cce\u003E                        Now to make your escape!"
       ]
     }
   ]

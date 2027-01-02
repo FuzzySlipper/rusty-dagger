@@ -1,7 +1,689 @@
 {
+  "format": "worlds-quest.v1",
   "name": "P0B00L06",
   "displayName": "Deadly Knowledge",
   "sourceFile": "P0B00L06.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired",
+    "failed"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "letter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1010"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1010"
+      }
+    },
+    {
+      "name": "letter37",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "letter37",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1013"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1013"
+      }
+    },
+    {
+      "name": "research1",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "research1",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1020"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1020"
+      }
+    },
+    {
+      "name": "mggold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_mggold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "vamp",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_vamp_",
+      "target": "vampire_clan",
+      "parameters": [
+        "factiontype",
+        "local"
+      ],
+      "person": {
+        "factionType": "Vampire_Clan",
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mg",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_mg_",
+      "target": "the_mages_guild",
+      "parameters": [
+        "faction",
+        "local"
+      ],
+      "person": {
+        "faction": "The_Mages_Guild",
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mage",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_mage_",
+      "target": "group_5.1",
+      "parameters": [
+        "face",
+        "1",
+        "group",
+        "remote"
+      ],
+      "person": {
+        "group": "Group_5.1",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon9",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon9"
+      ]
+    },
+    {
+      "name": "sorceror",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_sorceror_",
+      "target": "sorceror",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "queston",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Deadly Knowledge\u0027 (queston) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "change-repute",
+          "targets": [
+            "vamp"
+          ],
+          "step": -10
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    },
+    {
+      "name": "2ndparton",
+      "counts": "hours",
+      "minimumSeconds": 600,
+      "maximumSeconds": 1800,
+      "flag": 9,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": true,
+      "why": "Timed milestone \u00272ndparton\u0027 for \u0027Deadly Knowledge\u0027 is due.",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "letter37"
+          ],
+          "messageId": 1014,
+          "step": 1
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.04",
+        "s.14",
+        "readletter",
+        "s.15",
+        "vampclicked",
+        "s.05",
+        "contact",
+        "s.08",
+        "s.11",
+        "s.12"
+      ],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "vamp"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "location",
+            "mondung",
+            "person",
+            "mg"
+          ]
+        },
+        {
+          "kind": "give-item",
+          "targets": [
+            "research1",
+            "sorceror"
+          ]
+        },
+        {
+          "kind": "give-pc",
+          "targets": [
+            "letter"
+          ],
+          "messageId": 1023,
+          "step": 1
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "sorceror",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "vampclicked",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "vamp"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1021,
+          "step": 2
+        },
+        {
+          "kind": "say",
+          "messageId": 1012
+        }
+      ],
+      "needs": "clicked-npc(vamp)"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "mg",
+            "s.04"
+          ],
+          "count": 15
+        }
+      ],
+      "starts": [
+        "2ndparton"
+      ],
+      "needs": "repute-exceeds"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "mg"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1019,
+          "step": 3
+        },
+        {
+          "kind": "say",
+          "messageId": 1015
+        }
+      ],
+      "needs": "clicked-npc(mg)"
+    },
+    {
+      "name": "contact",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "sorceror"
+        }
+      ],
+      "needs": "injured-foe(sorceror)"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "contact"
+            },
+            {
+              "op": "and",
+              "step": "s.05"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "s.09",
+        "s.10"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "s.09",
+            "s.10"
+          ],
+          "messageId": 1017
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.08",
+          "factValue": "s.09"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "research1"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1018
+        },
+        {
+          "kind": "foe-restraint",
+          "targets": [
+            "sorceror"
+          ],
+          "step": 1
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "prompt-answered",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.08",
+          "factValue": "s.10"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "contact"
+            },
+            {
+              "op": "and-not",
+              "step": "s.05"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1016
+        }
+      ],
+      "needs": "fact-equals and step-logic"
+    },
+    {
+      "name": "s.11",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "research1",
+            "mg"
+          ]
+        }
+      ],
+      "ends": "failed",
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "mggold"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1022
+        },
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "mggold"
+          ]
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "vamp"
+          ],
+          "step": -20
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "mg"
+          ],
+          "step": 10
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.12",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "research1",
+            "vamp"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "nothing"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "readletter",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "letter"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "person",
+            "vamp"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1011,
+          "step": 0
+        }
+      ],
+      "needs": "item-used(letter)"
+    },
+    {
+      "name": "s.14",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "letter37"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "person",
+            "mg"
+          ]
+        }
+      ],
+      "needs": "item-used(letter37)"
+    },
+    {
+      "name": "s.15",
+      "atFirst": false,
+      "on": [
+        "inventory-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "have-item",
+          "symbol": "letter"
+        }
+      ],
+      "starts": [
+        "queston"
+      ],
+      "needs": "have-item(letter)"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
@@ -30,35 +712,35 @@
     {
       "id": 1004,
       "lines": [
-        "<ce>                     Lovely. Did you read this? Of",
-        "<ce>                  course you did. What rot. There was",
-        "<ce>                   another mage who had similar views",
-        "<ce>                    of the vampiric tribes, I cannot",
-        "<ce>                   recall his name. You've done well,",
-        "<ce>                      young one. Very well indeed."
+        "\u003Cce\u003E                     Lovely. Did you read this? Of",
+        "\u003Cce\u003E                  course you did. What rot. There was",
+        "\u003Cce\u003E                   another mage who had similar views",
+        "\u003Cce\u003E                    of the vampiric tribes, I cannot",
+        "\u003Cce\u003E                   recall his name. You\u0027ve done well,",
+        "\u003Cce\u003E                      young one. Very well indeed."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "_mage_ is involved in terrifically important work down in ___mondung_.",
-        "<--->",
+        "\u003C---\u003E",
         "___mondung_ is a grim place, but good for _mage_ to get %g3 work done in peace."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "=mage_'s work on vampires apparently has reached the Mages Guild's attention.",
-        "<--->",
-        "The Archmagister of the Mages Guild himself is studying _mage_'s work."
+        "=mage_\u0027s work on vampires apparently has reached the Mages Guild\u0027s attention.",
+        "\u003C---\u003E",
+        "The Archmagister of the Mages Guild himself is studying _mage_\u0027s work."
       ]
     },
     {
       "id": 1007,
       "lines": [
         "Tamriel may never know just what poor _mage_ had been working so hard on.",
-        "<--->",
+        "\u003C---\u003E",
         "_mage_ was murdered, they say because %g was working on a charm against daedra."
       ]
     },
@@ -117,23 +799,23 @@
     {
       "id": 1012,
       "lines": [
-        "<ce>               Good evening, kin. The fools at the Mages",
-        "<ce>               Guild have blindly stumbled on a few bare",
-        "<ce>               facts in their aimless dissections. It is",
-        "<ce>               unlikely that they will get anywhere, but",
-        "<ce>               the mage who is leading the research is at",
-        "<ce>              least wise enough to hide. That, in itself,",
-        "<ce>                is enough for our concern. Of course, it",
-        "<ce>                     is pointless to hide from %vam",
-        "<ce>                        anywhere in %reg. _mage_",
-        "<ce>                    is in ___mondung_, a laboratory",
-        "<ce>               of sorts. I want you to get the notes for",
-        "<ce>                this research and bring them back to me.",
-        "<ce>                      _mage_, I understand, keeps",
-        "<ce>              the notes on %g3 person under the laughable",
-        "<ce>                misconception that they are safe there.",
-        "<ce>                Go point out the error in %g3 thinking,",
-        "<ce>                                 %pcf."
+        "\u003Cce\u003E               Good evening, kin. The fools at the Mages",
+        "\u003Cce\u003E               Guild have blindly stumbled on a few bare",
+        "\u003Cce\u003E               facts in their aimless dissections. It is",
+        "\u003Cce\u003E               unlikely that they will get anywhere, but",
+        "\u003Cce\u003E               the mage who is leading the research is at",
+        "\u003Cce\u003E              least wise enough to hide. That, in itself,",
+        "\u003Cce\u003E                is enough for our concern. Of course, it",
+        "\u003Cce\u003E                     is pointless to hide from %vam",
+        "\u003Cce\u003E                        anywhere in %reg. _mage_",
+        "\u003Cce\u003E                    is in ___mondung_, a laboratory",
+        "\u003Cce\u003E               of sorts. I want you to get the notes for",
+        "\u003Cce\u003E                this research and bring them back to me.",
+        "\u003Cce\u003E                      _mage_, I understand, keeps",
+        "\u003Cce\u003E              the notes on %g3 person under the laughable",
+        "\u003Cce\u003E                misconception that they are safe there.",
+        "\u003Cce\u003E                Go point out the error in %g3 thinking,",
+        "\u003Cce\u003E                                 %pcf."
       ]
     },
     {
@@ -163,55 +845,55 @@
     {
       "id": 1014,
       "lines": [
-        "<ce>                    A courier dressed in deep blue",
-        "<ce>                   robes hands you a letter and, with",
-        "<ce>                           a bow, disappears."
+        "\u003Cce\u003E                    A courier dressed in deep blue",
+        "\u003Cce\u003E                   robes hands you a letter and, with",
+        "\u003Cce\u003E                           a bow, disappears."
       ]
     },
     {
       "id": 1015,
       "lines": [
-        "<ce>                      Oh, oh, %oth, %pcn, is it?",
-        "<ce>                   I, ah, understand that you are the",
-        "<ce>                 right one for this, being sufficiently",
-        "<ce>                 mettlesome, thewy, in short, puissant",
-        "<ce>                            to aid _mage_, a",
-        "<ce>                  sorcerer who fears that %g3 research",
-        "<ce>                  has attracted the, ah, inquisitorial",
-        "<ce>                attention of a local tribe of vampires.",
-        "<ce>                  Too much work had made the poor old",
-        "<ce>                 sorcerer, well, oversensitive. If you",
-        "<ce>                   would just pop on over to %g3 lab,",
-        "<ce>                       ___mondung_, and get these",
-        "<ce>                 precious notes, I would be very, very,",
-        "<ce>                  ah, beholden. Just watch out for old",
-        "<ce>                         _mage_ -- %g's a mite,",
-        "<ce>                      ah, agitated, I understand."
+        "\u003Cce\u003E                      Oh, oh, %oth, %pcn, is it?",
+        "\u003Cce\u003E                   I, ah, understand that you are the",
+        "\u003Cce\u003E                 right one for this, being sufficiently",
+        "\u003Cce\u003E                 mettlesome, thewy, in short, puissant",
+        "\u003Cce\u003E                            to aid _mage_, a",
+        "\u003Cce\u003E                  sorcerer who fears that %g3 research",
+        "\u003Cce\u003E                  has attracted the, ah, inquisitorial",
+        "\u003Cce\u003E                attention of a local tribe of vampires.",
+        "\u003Cce\u003E                  Too much work had made the poor old",
+        "\u003Cce\u003E                 sorcerer, well, oversensitive. If you",
+        "\u003Cce\u003E                   would just pop on over to %g3 lab,",
+        "\u003Cce\u003E                       ___mondung_, and get these",
+        "\u003Cce\u003E                 precious notes, I would be very, very,",
+        "\u003Cce\u003E                  ah, beholden. Just watch out for old",
+        "\u003Cce\u003E                         _mage_ -- %g\u0027s a mite,",
+        "\u003Cce\u003E                      ah, agitated, I understand."
       ]
     },
     {
       "id": 1016,
       "lines": [
-        "<ce>                       %oth! My precious notes!",
-        "<ce>                        Away, bloodsucker! Away!"
+        "\u003Cce\u003E                       %oth! My precious notes!",
+        "\u003Cce\u003E                        Away, bloodsucker! Away!"
       ]
     },
     {
       "id": 1017,
       "lines": [
-        "<ce>                      Wait a minute! Are you the",
-        "<ce>                           %ra I was supposed",
-        "<ce>                         to give the notes to?"
+        "\u003Cce\u003E                      Wait a minute! Are you the",
+        "\u003Cce\u003E                           %ra I was supposed",
+        "\u003Cce\u003E                         to give the notes to?"
       ]
     },
     {
       "id": 1018,
       "lines": [
-        "<ce>                      My sincere apologies, %pcn.",
-        "<ce>                  I've been very nervous lately. Here",
-        "<ce>                   are the notes. Be careful, though.",
-        "<ce>                           Trust no one. %vam",
-        "<ce>                       vampires could be anyone."
+        "\u003Cce\u003E                      My sincere apologies, %pcn.",
+        "\u003Cce\u003E                  I\u0027ve been very nervous lately. Here",
+        "\u003Cce\u003E                   are the notes. Be careful, though.",
+        "\u003Cce\u003E                           Trust no one. %vam",
+        "\u003Cce\u003E                       vampires could be anyone."
       ]
     },
     {
@@ -221,7 +903,7 @@
         " _mg_ of",
         " __mg_ in ___mg_",
         " wants me to go to ___mondung_",
-        " to take _mage_'s",
+        " to take _mage_\u0027s",
         " work out of %g3 hands and bring it",
         " safely to ___mg_.",
         " Even though _mage_",
@@ -257,9 +939,9 @@
         " influence of %vam or perhaps",
         " more than under the influence? Run the",
         " standard test (pend that patent) and see",
-        " what's what. Need Nymph Hair, holy symbol,",
+        " what\u0027s what. Need Nymph Hair, holy symbol,",
         " et cetera, et cetera, fresh this time for",
-        " %god's sake. Talk to _mg_",
+        " %god\u0027s sake. Talk to _mg_",
         " about increasing funding. Going nowhere."
       ]
     },
@@ -281,258 +963,18 @@
     {
       "id": 1022,
       "lines": [
-        "<ce>                      Is this what _mage_ wanted",
-        "<ce>                  to protect? The meandering drivel of",
-        "<ce>                   a madman. Still, not your fault I",
-        "<ce>                  suppose. Here's _mggold_ gold pieces",
-        "<ce>                    for your propitious conveyance."
+        "\u003Cce\u003E                      Is this what _mage_ wanted",
+        "\u003Cce\u003E                  to protect? The meandering drivel of",
+        "\u003Cce\u003E                   a madman. Still, not your fault I",
+        "\u003Cce\u003E                  suppose. Here\u0027s _mggold_ gold pieces",
+        "\u003Cce\u003E                    for your propitious conveyance."
       ]
     },
     {
       "id": 1023,
       "lines": [
-        "<ce>                     A pale young boy hands you a",
-        "<ce>                  letter and scampers away like a rat."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 262,
-      "lines": [
-        "Item _letter_ letter used 1010"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 263,
-      "lines": [
-        "Item letter37 letter used 1013"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 264,
-      "lines": [
-        "Item research1 letter used 1020"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 265,
-      "lines": [
-        "Item _mggold_ gold"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 267,
-      "lines": [
-        "Person _vamp_ factiontype Vampire_Clan local"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 268,
-      "lines": [
-        "Person _mg_ faction The_Mages_Guild local"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 269,
-      "lines": [
-        "Person _mage_ face 1 group Group_5.1 remote"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 271,
-      "lines": [
-        "Place _mondung_ remote dungeon9"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 273,
-      "lines": [
-        "Clock _queston_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 274,
-      "lines": [
-        "Clock _2ndparton_ 00:10 00:30 flag 9 range 0 0"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 276,
-      "lines": [
-        "Foe _sorceror_ is Sorceror"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 279,
-      "lines": [
-        "dialog link for person _vamp_ ",
-        "dialog link for location _mondung_ person _mg_ ",
-        "repute with _mg_ exceeds 15 do _S.04_ ",
-        "give item research1 to _sorceror_ ",
-        "letter37 used do _S.14_ ",
-        "_letter_ used do _readletter_ ",
-        "have _letter_ set _S.15_ ",
-        "give pc _letter_ notify 1023 ",
-        "place foe _sorceror_ at _mondung_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 289,
-      "lines": [
-        "_queston_ task:",
-        "change repute with _vamp_ by -10 ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 293,
-      "lines": [
-        "_vampclicked_ task:",
-        "clicked npc _vamp_ ",
-        "reveal _mondung_ ",
-        "log 1021 step 2 ",
-        "say 1012 "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 299,
-      "lines": [
-        "variable _S.02_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 300,
-      "lines": [
-        "_2ndparton_ task:",
-        "give pc letter37 notify 1014 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 303,
-      "lines": [
-        "_S.04_ task:",
-        "start timer _2ndparton_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 306,
-      "lines": [
-        "_S.05_ task:",
-        "clicked npc _mg_ ",
-        "reveal _mondung_ ",
-        "log 1019 step 3 ",
-        "say 1015 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 312,
-      "lines": [
-        "_contact_ task:",
-        "injured _sorceror_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 315,
-      "lines": [
-        "variable _S.07_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 316,
-      "lines": [
-        "_S.08_ task:",
-        "when _contact_ and _S.05_ ",
-        "prompt 1017 yes _S.09_ no _S.10_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 320,
-      "lines": [
-        "_S.09_ task:",
-        "get item research1 ",
-        "say 1018 ",
-        "restrain foe _sorceror_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 325,
-      "lines": [
-        "_S.10_ task:",
-        "when _contact_ and not _S.05_ ",
-        "say 1016 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 329,
-      "lines": [
-        "_S.11_ task:",
-        "toting research1 and _mg_ clicked ",
-        "get item _mggold_ ",
-        "say 1022 ",
-        "make _mggold_ permanent ",
-        "change repute with _vamp_ by -20 ",
-        "change repute with _mg_ by +10 ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 338,
-      "lines": [
-        "_S.12_ task:",
-        "toting research1 and _vamp_ clicked ",
-        "give pc nothing ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 343,
-      "lines": [
-        "_readletter_ task:",
-        "add dialog for person _vamp_ ",
-        "log 1011 step 0 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 347,
-      "lines": [
-        "_S.14_ task:",
-        "add dialog for person _mg_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 350,
-      "lines": [
-        "_S.15_ task:",
-        "start timer _queston_ "
+        "\u003Cce\u003E                     A pale young boy hands you a",
+        "\u003Cce\u003E                  letter and scampers away like a rat."
       ]
     }
   ]

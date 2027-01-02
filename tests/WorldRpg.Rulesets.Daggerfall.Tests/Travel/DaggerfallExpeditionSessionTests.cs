@@ -467,8 +467,7 @@ public sealed class DaggerfallExpeditionSessionTests
         fixture.Go(fixture.Step2);
         fixture.Step();
         DaggerfallQuestInstanceSave quest = Assert.Single(fixture.Session.State.Quests.All);
-        var source = DeadlineDefinitions.Value.QuestSources.Quests[quest.SourceFile];
-        fixture.Session.State.Quests.Messages.Popup(new DaggerfallQuestRuntimeInstance(quest, DaggerfallQuestTaskCompiler.Compile(source)), 10);
+        fixture.Session.State.Quests.Messages.Popup(new DaggerfallQuestRuntimeInstance(quest), 10);
         long held = fixture.Now;
         (double, double) position = fixture.Session.Expedition.Position;
         double fatigue = fixture.Session.State.Actors.Player.Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Fatigue.Value)).Current;
@@ -504,7 +503,8 @@ public sealed class DaggerfallExpeditionSessionTests
         fixture.Session.State.Quests.Start(new("travel-deadline", "travel-deadline.txt", "travel-deadline",
             DaggerfallQuestLifecycle.Active, null, [], []));
         fixture.Session.State.Quests.Advance(fixture.Session.State.Variables, DaggerfallCalendar.Start);
-        Assert.True(Assert.Single(Assert.Single(fixture.Session.State.Quests.All).Clocks).Enabled);
+        string worldsName = Assert.Single(fixture.Session.State.Quests.All).WorldsQuestName!;
+        Assert.Contains("deadline", fixture.Session.State.Quests.WorldsQuests.Of(worldsName)!.Limits);
         fixture.Open();
         fixture.Submit(new { action = "expedition-mode", mode = "camp" });
         fixture.Submit(new { action = "expedition-speed", speed = 3 });
@@ -540,10 +540,11 @@ public sealed class DaggerfallExpeditionSessionTests
     {
         JsonArray root = TestPayload.QuestRecords();
         root.Add(JsonNode.Parse("""
-            {"name":"travel-deadline","displayName":"Travel deadline","sourceFile":"travel-deadline.txt","messages":[{"id":10,"lines":["The deadline expired during travel."]}],
-            "blocks":[{"kind":"clock","firstLine":2,"lines":["clock _deadline_ 1"],"global":null},
-            {"kind":"task","firstLine":3,"lines":["_deadline_ task:","log 10 step 1","end quest"],"global":null},
-            {"kind":"headless","firstLine":6,"lines":["start timer _deadline_"],"global":null}]}
+            {"format":"worlds-quest.v1","name":"travel-deadline","displayName":"Travel deadline","sourceFile":"travel-deadline.txt",
+            "ends":["expired"],"nothingEnd":"expired","parts":[],
+            "limits":[{"name":"deadline","counts":"hours","minimumSeconds":86400,"maximumSeconds":86400,"flag":0,"minRange":0,"maxRange":0,"usesTravelDuration":false,"isDestinationClock":false,"why":"Travel deadline expired.","ends":"expired","actions":[{"kind":"journal","messageId":10,"step":1}]}],
+            "waits":[{"name":"begin","atFirst":true,"on":[],"repeats":false,"retriggers":false,"when":[],"starts":["deadline"],"actions":[]}],
+            "reminders":[],"globals":[],"messages":[{"id":10,"lines":["The deadline expired during travel."]}]}
             """));
         return TestPayload.WithQuests(root);
     });

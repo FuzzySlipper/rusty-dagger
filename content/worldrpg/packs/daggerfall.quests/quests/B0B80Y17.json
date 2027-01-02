@@ -1,48 +1,346 @@
 {
+  "format": "worlds-quest.v1",
   "name": "B0B80Y17",
   "displayName": "The Army of Undead",
   "sourceFile": "B0B80Y17.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "local",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_local_",
+      "target": "resident2",
+      "parameters": [
+        "face",
+        "1",
+        "group",
+        "local"
+      ],
+      "person": {
+        "group": "Resident2",
+        "face": 1,
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "dungeon",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_dungeon_",
+      "target": "dungeon0",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon0"
+      ]
+    },
+    {
+      "name": "f.00",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.00_",
+      "target": "ancient_lich",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.01",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.01_",
+      "target": "lich",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "2dung",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": true,
+      "why": "The deadline for \u0027The Army of Undead\u0027 (2dung) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "old",
+        "s.04",
+        "s.01",
+        "success"
+      ],
+      "starts": [
+        "2dung"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "dungeon"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "old",
+            "s.04",
+            "s.04"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "f.00",
+          "messageId": 1011,
+          "count": 1
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "f.01",
+          "messageId": 1011,
+          "count": 1
+        }
+      ],
+      "needs": "killed-foe(f.00) and killed-foe(f.01)"
+    },
+    {
+      "name": "success",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.01"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "nothing"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "local"
+          ],
+          "step": 4
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.04"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "f.01",
+            "dungeon"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "old",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "old"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "f.00",
+            "dungeon"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.01"
+        }
+      ]
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                      I am _qgiver_ of ==qgiver_.",
-        "<ce>                     I have a most dangerous quest",
-        "<ce>                        %pcn. You are one of the",
-        "<ce>                      few that could possibly take",
-        "<ce>                      it on. A lich is raising an",
-        "<ce>                    army of undead. We need someone",
-        "<ce>                     to go in and put a stop to it."
+        "\u003Cce\u003E                      I am _qgiver_ of ==qgiver_.",
+        "\u003Cce\u003E                     I have a most dangerous quest",
+        "\u003Cce\u003E                        %pcn. You are one of the",
+        "\u003Cce\u003E                      few that could possibly take",
+        "\u003Cce\u003E                      it on. A lich is raising an",
+        "\u003Cce\u003E                    army of undead. We need someone",
+        "\u003Cce\u003E                     to go in and put a stop to it."
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                          I understand, %pcn.",
-        "<ce>                     This is too dangerous even for",
-        "<ce>                    you. There are one or two other",
-        "<ce>                      heroes that might be able to",
-        "<ce>                     pull this one off. I'll go ask",
-        "<ce>                                 them."
+        "\u003Cce\u003E                          I understand, %pcn.",
+        "\u003Cce\u003E                     This is too dangerous even for",
+        "\u003Cce\u003E                    you. There are one or two other",
+        "\u003Cce\u003E                      heroes that might be able to",
+        "\u003Cce\u003E                     pull this one off. I\u0027ll go ask",
+        "\u003Cce\u003E                                 them."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                    You are brave indeed. The lich",
-        "<ce>                       has made ___dungeon_ into",
-        "<ce>                     its lair. Go there and destroy",
-        "<ce>                    the foul thing. In =2dung_ days",
-        "<ce>                     we will send out someone else,",
-        "<ce>                         should you not return."
+        "\u003Cce\u003E                    You are brave indeed. The lich",
+        "\u003Cce\u003E                       has made ___dungeon_ into",
+        "\u003Cce\u003E                     its lair. Go there and destroy",
+        "\u003Cce\u003E                    the foul thing. In =2dung_ days",
+        "\u003Cce\u003E                     we will send out someone else,",
+        "\u003Cce\u003E                         should you not return."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                        Hail to the hero, %pcn!",
-        "<ce>                      Well done! Your name will be",
-        "<ce>                     recorded in all the histories."
+        "\u003Cce\u003E                        Hail to the hero, %pcn!",
+        "\u003Cce\u003E                      Well done! Your name will be",
+        "\u003Cce\u003E                     recorded in all the histories."
       ]
     },
     {
@@ -55,7 +353,7 @@
       "id": 1006,
       "lines": [
         "The Lich of ___dungeon_ went across the Bay, I hear.",
-        "<--->",
+        "\u003C---\u003E",
         "The Lich is gathering forces outside of %reg."
       ]
     },
@@ -63,7 +361,7 @@
       "id": 1007,
       "lines": [
         "Thank %god for ==qgiver_. They saved us all.",
-        "<--->",
+        "\u003C---\u003E",
         "A %ra from ==qgiver_ destroyed the Lich of ___dungeon_."
       ]
     },
@@ -77,7 +375,7 @@
       "id": 1009,
       "lines": [
         "After the ___dungeon_ debacle, you have a lot of nerve returning.",
-        "<--->",
+        "\u003C---\u003E",
         "I trusted you to slay that lich. Think of my situation!"
       ]
     },
@@ -96,125 +394,10 @@
     {
       "id": 1011,
       "lines": [
-        "<ce>                       The lich is dead. Without",
-        "<ce>                        his magical support, the",
-        "<ce>                     army of undead will return to",
-        "<ce>                               the grave."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "person",
-      "firstLine": 95,
-      "lines": [
-        "Person _qgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 96,
-      "lines": [
-        "Person _local_ face 1 group Resident2 local"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 98,
-      "lines": [
-        "Place _dungeon_ remote dungeon0"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 100,
-      "lines": [
-        "Clock _2dung_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 102,
-      "lines": [
-        "Foe _F.00_ is Ancient_lich"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 103,
-      "lines": [
-        "Foe _F.01_ is Lich"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 106,
-      "lines": [
-        "start timer _2dung_ ",
-        "reveal _dungeon_ ",
-        "log 1010 step 0 ",
-        "pick one of _old_ _S.04_ _S.04_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 111,
-      "lines": [
-        "_2dung_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 114,
-      "lines": [
-        "_S.01_ task:",
-        "killed 1 _F.00_ saying 1011 ",
-        "killed 1 _F.01_ saying 1011 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 118,
-      "lines": [
-        "_S.02_ task:",
-        "clicked npc _qgiver_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 121,
-      "lines": [
-        "_success_ task:",
-        "when _S.02_ and _S.01_ ",
-        "give pc nothing ",
-        "change repute with _local_ by +4 ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 127,
-      "lines": [
-        "_clearclick_ task:",
-        "when _S.02_ and not _S.01_ ",
-        "clear _S.02_ _clearclick_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 131,
-      "lines": [
-        "_S.04_ task:",
-        "place foe _F.01_ at _dungeon_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 134,
-      "lines": [
-        "_old_ task:",
-        "place foe _F.00_ at _dungeon_ "
+        "\u003Cce\u003E                       The lich is dead. Without",
+        "\u003Cce\u003E                        his magical support, the",
+        "\u003Cce\u003E                     army of undead will return to",
+        "\u003Cce\u003E                               the grave."
       ]
     }
   ]

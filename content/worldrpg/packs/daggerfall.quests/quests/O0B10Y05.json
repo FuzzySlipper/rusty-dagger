@@ -1,45 +1,433 @@
 {
+  "format": "worlds-quest.v1",
   "name": "O0B10Y05",
   "displayName": "Valuable Artwork",
   "sourceFile": "O0B10Y05.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "painting",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_painting_",
+      "target": "painting",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "townhouse",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_townhouse_",
+      "target": "house4",
+      "placeScope": "remote",
+      "sites": [
+        "house4"
+      ]
+    },
+    {
+      "name": "f.00",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.00_",
+      "target": "barbarian",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.01",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.01_",
+      "target": "giant_bat",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.02",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.02_",
+      "target": "spider",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.03",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.03_",
+      "target": "sabretooth_tiger",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "traveltime",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Valuable Artwork\u0027 (traveltime) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.01",
+        "questdone"
+      ],
+      "starts": [
+        "traveltime"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "townhouse"
+        }
+      ],
+      "opens": [
+        "s.01a"
+      ],
+      "needs": "pc-at(townhouse)"
+    },
+    {
+      "name": "s.01a",
+      "atFirst": false,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "guard1",
+        "guard2",
+        "guard3",
+        "guard4"
+      ],
+      "actions": [
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "guard1",
+            "guard2",
+            "guard3",
+            "guard4"
+          ]
+        }
+      ],
+      "needs": "Step \u0027s.01a\u0027"
+    },
+    {
+      "name": "questdone",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "painting",
+            "qgiver"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "guard1",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.01a",
+          "factValue": "guard1"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.00"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 240,
+            "maximumGroups": 1,
+            "chance": 10,
+            "send": false
+          }
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "guard2",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.01a",
+          "factValue": "guard2"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.01"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 240,
+            "maximumGroups": 1,
+            "chance": 10,
+            "send": false
+          }
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "guard3",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.01a",
+          "factValue": "guard3"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.02"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 240,
+            "maximumGroups": 1,
+            "chance": 10,
+            "send": false
+          }
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "guard4",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.01a",
+          "factValue": "guard4"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.03"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 240,
+            "maximumGroups": 1,
+            "chance": 10,
+            "send": false
+          }
+        }
+      ],
+      "needs": "fact-equals"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                            Ho there %pcf!",
-        "<ce>                       You remember me, _qgiver_?",
-        "<ce>                       Are you up for a guild job",
-        "<ce>                       today? I got one here that",
-        "<ce>                       seems right up your alley."
+        "\u003Cce\u003E                            Ho there %pcf!",
+        "\u003Cce\u003E                       You remember me, _qgiver_?",
+        "\u003Cce\u003E                       Are you up for a guild job",
+        "\u003Cce\u003E                       today? I got one here that",
+        "\u003Cce\u003E                       seems right up your alley."
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                           Maybe next time."
+        "\u003Cce\u003E                           Maybe next time."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                       This rich guy just got a",
-        "<ce>                             painting that",
-        "<ce>                      could fetch a nice price. He",
-        "<ce>                       stashed it at _townhouse_",
-        "<ce>                            in __townhouse_.",
-        "<ce>                       Bring it back and you get",
-        "<ce>                       a guild fee of _gold_ gold",
-        "<ce>                       pieces. Oh yeah, I need it",
-        "<ce>                       within =traveltime_ days."
+        "\u003Cce\u003E                       This rich guy just got a",
+        "\u003Cce\u003E                             painting that",
+        "\u003Cce\u003E                      could fetch a nice price. He",
+        "\u003Cce\u003E                       stashed it at _townhouse_",
+        "\u003Cce\u003E                            in __townhouse_.",
+        "\u003Cce\u003E                       Bring it back and you get",
+        "\u003Cce\u003E                       a guild fee of _gold_ gold",
+        "\u003Cce\u003E                       pieces. Oh yeah, I need it",
+        "\u003Cce\u003E                       within =traveltime_ days."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                     Hardly a scratch on it. Sorry",
-        "<ce>                     about the guardian. We didn't",
-        "<ce>                    know he had gone and done that.",
-        "<ce>                            Here's your pay."
+        "\u003Cce\u003E                     Hardly a scratch on it. Sorry",
+        "\u003Cce\u003E                     about the guardian. We didn\u0027t",
+        "\u003Cce\u003E                    know he had gone and done that.",
+        "\u003Cce\u003E                            Here\u0027s your pay."
       ]
     },
     {
@@ -52,31 +440,31 @@
       "id": 1006,
       "lines": [
         "I got a boil the other day ... but it healed.",
-        "<--->",
+        "\u003C---\u003E",
         "I just had a three hour conversation about the weather.",
-        "<--->",
+        "\u003C---\u003E",
         "The weather is pretty usual for this time of year.",
-        "<--->",
+        "\u003C---\u003E",
         "It seems a trifle coolish in %cn for this time of year.",
-        "<--->",
+        "\u003C---\u003E",
         "It sure is a lot warmer today than this time last year.",
-        "<--->",
+        "\u003C---\u003E",
         "My great aunt is going to a specialist across the Bay.",
-        "<--->",
-        "It's always funny what time it gets dark around here.",
-        "<--->",
+        "\u003C---\u003E",
+        "It\u0027s always funny what time it gets dark around here.",
+        "\u003C---\u003E",
         "We should erect a war statue around here.",
-        "<--->",
-        "The kids these days with their magic. %oth, I don't know.",
-        "<--->",
+        "\u003C---\u003E",
+        "The kids these days with their magic. %oth, I don\u0027t know.",
+        "\u003C---\u003E",
         "I had the weirdest dream last night.",
-        "<--->",
+        "\u003C---\u003E",
         "I heard a great joke. %jok",
-        "<--->",
-        "%jok Actually, that's a joke.",
-        "<--->",
+        "\u003C---\u003E",
+        "%jok Actually, that\u0027s a joke.",
+        "\u003C---\u003E",
         "%jok Can you explain that to me?",
-        "<--->",
+        "\u003C---\u003E",
         "The legal system in %reg has its good points and bad ones."
       ]
     },
@@ -84,8 +472,8 @@
       "id": 1007,
       "lines": [
         "_townhouse_ was robbed, even though it had a powerful guardian.",
-        "<--->",
-        "Whoever robbed _townhouse_ must've known what he was doing."
+        "\u003C---\u003E",
+        "Whoever robbed _townhouse_ must\u0027ve known what he was doing."
       ]
     },
     {
@@ -97,10 +485,10 @@
     {
       "id": 1009,
       "lines": [
-        "<ce>                     Well, I see you, but I don't",
-        "<ce>                     see the painting that you were",
-        "<ce>                    supposed to get. Why did I even",
-        "<ce>                        waste my breath on you?"
+        "\u003Cce\u003E                     Well, I see you, but I don\u0027t",
+        "\u003Cce\u003E                     see the painting that you were",
+        "\u003Cce\u003E                    supposed to get. Why did I even",
+        "\u003Cce\u003E                        waste my breath on you?"
       ]
     },
     {
@@ -113,153 +501,6 @@
         " =traveltime_ days to get it back to",
         " _qgiver_ in The Thieves Guild in",
         " ___qgiver_."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 113,
-      "lines": [
-        "Item _painting_ painting"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 114,
-      "lines": [
-        "Item _gold_ gold"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 116,
-      "lines": [
-        "Person _qgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 118,
-      "lines": [
-        "Place _townhouse_ remote house4"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 121,
-      "lines": [
-        "Clock _traveltime_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 123,
-      "lines": [
-        "Foe _F.00_ is Barbarian"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 124,
-      "lines": [
-        "Foe _F.01_ is Giant_bat"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 125,
-      "lines": [
-        "Foe _F.02_ is Spider"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 126,
-      "lines": [
-        "Foe _F.03_ is Sabretooth_tiger"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 129,
-      "lines": [
-        "place item _painting_ at _townhouse_ "
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 130,
-      "lines": [
-        "start timer _traveltime_ ",
-        "log 1010 step 0 ",
-        "pc at _townhouse_ set _S.01_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 134,
-      "lines": [
-        "_traveltime_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 137,
-      "lines": [
-        "_S.01_ task:",
-        "start task _S.01a_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 140,
-      "lines": [
-        "_S.01a_ task:",
-        "pick one of _guard1_ _guard2_ _guard3_ _guard4_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 144,
-      "lines": [
-        "_questdone_ task:",
-        "toting _painting_ and _qgiver_ clicked ",
-        "give pc _gold_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 149,
-      "lines": [
-        "_guard1_ task:",
-        "create foe _F.00_ every 4 minutes 1 times with 10% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 152,
-      "lines": [
-        "_guard2_ task:",
-        "create foe _F.01_ every 4 minutes 1 times with 10% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 155,
-      "lines": [
-        "_guard3_ task:",
-        "create foe _F.02_ every 4 minutes 1 times with 10% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 158,
-      "lines": [
-        "_guard4_ task:",
-        "create foe _F.03_ every 4 minutes 1 times with 10% success "
       ]
     }
   ]

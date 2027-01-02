@@ -20,8 +20,6 @@
     <ProjectReference Include="../Daggerfall.Import/Daggerfall.Import.csproj" />
     <!-- The developer commands' attributes, which debug-commands lists. -->
     <ProjectReference Include="../WorldRpg.Kit/WorldRpg.Kit.csproj" />
-    <!-- Quest conversion reuses Daggerfall's compiled quest language and RustyWorlds.Questing.QuestKind.Check. -->
-    <ProjectReference Include="../WorldRpg.Rulesets.Daggerfall/WorldRpg.Rulesets.Daggerfall.csproj" />
     <EmbeddedResource Include="ReferenceExports/NpcReferenceIds.txt" LogicalName="NpcReferenceIds.txt" />
     <EmbeddedResource Include="ReferenceExports/NpcReferenceBriefs.json" LogicalName="NpcReferenceBriefs.json" />
     <EmbeddedResource Include="ReferenceExports/NpcReferenceChart.js" LogicalName="NpcReferenceChart.js" />

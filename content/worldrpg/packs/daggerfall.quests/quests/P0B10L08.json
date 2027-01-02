@@ -1,7 +1,546 @@
 {
+  "format": "worlds-quest.v1",
   "name": "P0B10L08",
   "displayName": "A Test of Determination",
   "sourceFile": "P0B10L08.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired",
+    "failed"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "letter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1010"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1010"
+      }
+    },
+    {
+      "name": "letter2",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter2_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1013"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1013"
+      }
+    },
+    {
+      "name": "gem",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_gem_",
+      "target": "gem",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "vamp",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_vamp_",
+      "target": "vampire_clan",
+      "parameters": [
+        "factiontype",
+        "local"
+      ],
+      "person": {
+        "factionType": "Vampire_Clan",
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "daedra",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_daedra_",
+      "target": "daedra",
+      "parameters": [
+        "face",
+        "1",
+        "factiontype",
+        "remote"
+      ],
+      "person": {
+        "factionType": "Daedra",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon7",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon7"
+      ]
+    },
+    {
+      "name": "daedroth",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_daedroth_",
+      "target": "daedroth",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "queston",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027A Test of Determination\u0027 (queston) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "readletter",
+        "vampclicked",
+        "success",
+        "nononono",
+        "daedclicked",
+        "badpcn",
+        "reward"
+      ],
+      "starts": [
+        "queston"
+      ],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "vamp"
+          ]
+        },
+        {
+          "kind": "give-pc",
+          "targets": [
+            "letter"
+          ],
+          "messageId": 1021,
+          "step": 1
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "vampclicked",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "vamp"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1012,
+          "step": 1
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "letter2"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1011
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "daedra",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "clicked-npc(vamp)"
+    },
+    {
+      "name": "failure",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:daedclicked",
+          "factValue": "failure"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1016
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "vamp"
+          ],
+          "step": -5
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "daedra"
+          ],
+          "step": -10
+        },
+        {
+          "kind": "destroy-npc",
+          "targets": [
+            "daedra"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "success",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "daedroth",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1018
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "daedra"
+          ],
+          "step": 10
+        }
+      ],
+      "needs": "killed-foe(daedroth)"
+    },
+    {
+      "name": "nononono",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "vampclicked"
+            },
+            {
+              "op": "and-not",
+              "step": "failure"
+            },
+            {
+              "op": "and-not",
+              "step": "success"
+            }
+          ]
+        }
+      ],
+      "closes": [
+        "vampclicked"
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "daedclicked",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "daedra"
+        }
+      ],
+      "opens": [
+        "failure",
+        "challenge"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "failure",
+            "challenge"
+          ],
+          "messageId": 1015
+        }
+      ],
+      "needs": "clicked-npc(daedra)"
+    },
+    {
+      "name": "challenge",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:daedclicked",
+          "factValue": "challenge"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "daedroth"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 60,
+            "maximumGroups": 1,
+            "chance": 100,
+            "send": false
+          }
+        },
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "daedra"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1017
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "badpcn",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "vampclicked"
+            },
+            {
+              "op": "and",
+              "step": "failure"
+            }
+          ]
+        }
+      ],
+      "ends": "failed",
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1019
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "reward",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "vampclicked"
+            },
+            {
+              "op": "and",
+              "step": "success"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gem"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "gem"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "readletter",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "letter"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "person",
+            "vamp"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1014,
+          "step": 0
+        }
+      ],
+      "needs": "item-used(letter)"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
@@ -30,13 +569,13 @@
     {
       "id": 1004,
       "lines": [
-        "<ce>                         You have honored %vam",
-        "<ce>                      this night, %pcf. ==daedra_",
-        "<ce>                  has respect for us and for you that",
-        "<ce>                no other vampire tribe has ever earned.",
-        "<ce>                  Your bloodfather told me to give you",
-        "<ce>                this _gem_ as a symbol of the permanence",
-        "<ce>                         of your place in %vam."
+        "\u003Cce\u003E                         You have honored %vam",
+        "\u003Cce\u003E                      this night, %pcf. ==daedra_",
+        "\u003Cce\u003E                  has respect for us and for you that",
+        "\u003Cce\u003E                no other vampire tribe has ever earned.",
+        "\u003Cce\u003E                  Your bloodfather told me to give you",
+        "\u003Cce\u003E                this _gem_ as a symbol of the permanence",
+        "\u003Cce\u003E                         of your place in %vam."
       ]
     },
     {
@@ -91,23 +630,23 @@
     {
       "id": 1011,
       "lines": [
-        "<ce>                   Ah, %pcf, you received my letter.",
-        "<ce>              The ancient of our tribe, your bloodfather,",
-        "<ce>              has asked that you investigate a matter that",
-        "<ce>               disturbs him greatly. Here is a copy of a",
-        "<ce>               letter he found wrapped around a knife in",
-        "<ce>                his sanctuary. Obviously whoever sent it",
-        "<ce>                 is of no mean power and wants to test",
-        "<ce>                      the strength of %vam. Go to",
-        "<ce>               the dungeon mentioned in the letter, this",
-        "<ce>                    ___mondung_, find this _daedra_",
-        "<ce>                 who wrote the letter and show %g2 that",
-        "<ce>                  %vam are no cluster of mollycoddles",
-        "<ce>                to be idly threatened or ridiculed. The",
-        "<ce>                      pride of %vam goes with you,",
-        "<ce>                    %pcf. I will expect you back in",
-        "<ce>                    =queston_ days with this matter",
-        "<ce>                     settled. Do not fail us, %pcf."
+        "\u003Cce\u003E                   Ah, %pcf, you received my letter.",
+        "\u003Cce\u003E              The ancient of our tribe, your bloodfather,",
+        "\u003Cce\u003E              has asked that you investigate a matter that",
+        "\u003Cce\u003E               disturbs him greatly. Here is a copy of a",
+        "\u003Cce\u003E               letter he found wrapped around a knife in",
+        "\u003Cce\u003E                his sanctuary. Obviously whoever sent it",
+        "\u003Cce\u003E                 is of no mean power and wants to test",
+        "\u003Cce\u003E                      the strength of %vam. Go to",
+        "\u003Cce\u003E               the dungeon mentioned in the letter, this",
+        "\u003Cce\u003E                    ___mondung_, find this _daedra_",
+        "\u003Cce\u003E                 who wrote the letter and show %g2 that",
+        "\u003Cce\u003E                  %vam are no cluster of mollycoddles",
+        "\u003Cce\u003E                to be idly threatened or ridiculed. The",
+        "\u003Cce\u003E                      pride of %vam goes with you,",
+        "\u003Cce\u003E                    %pcf. I will expect you back in",
+        "\u003Cce\u003E                    =queston_ days with this matter",
+        "\u003Cce\u003E                     settled. Do not fail us, %pcf."
       ]
     },
     {
@@ -163,232 +702,64 @@
     {
       "id": 1015,
       "lines": [
-        "<ce>                        Welcome to ___mondung_,",
-        "<ce>                      %pcn. I take it you are here",
-        "<ce>                           on behalf of %vam",
-        "<ce>                    to acknowledge that The Coven of",
-        "<ce>                     ==daedra_, Prince of Oblivion",
-        "<ce>                     is henceforth supreme in %reg?"
+        "\u003Cce\u003E                        Welcome to ___mondung_,",
+        "\u003Cce\u003E                      %pcn. I take it you are here",
+        "\u003Cce\u003E                           on behalf of %vam",
+        "\u003Cce\u003E                    to acknowledge that The Coven of",
+        "\u003Cce\u003E                     ==daedra_, Prince of Oblivion",
+        "\u003Cce\u003E                     is henceforth supreme in %reg?"
       ]
     },
     {
       "id": 1016,
       "lines": [
-        "<ce>                        Cowardly bloodsucker. I",
-        "<ce>                      expected no more, yet I had",
-        "<ce>                       hoped. Go back to _vamp_,",
-        "<ce>                                 child."
+        "\u003Cce\u003E                        Cowardly bloodsucker. I",
+        "\u003Cce\u003E                      expected no more, yet I had",
+        "\u003Cce\u003E                       hoped. Go back to _vamp_,",
+        "\u003Cce\u003E                                 child."
       ]
     },
     {
       "id": 1017,
       "lines": [
-        "<ce>                       You dare to challenge the",
-        "<ce>                        supremacy of ==daedra_,",
-        "<ce>                     to my very face, undead worm?",
-        "<ce>                     =daedroth_ will enjoy crushing",
-        "<ce>                    your impudent bones!  Show me a",
-        "<ce>                      member of %vam who can fight",
-        "<ce>                            as well as brag!"
+        "\u003Cce\u003E                       You dare to challenge the",
+        "\u003Cce\u003E                        supremacy of ==daedra_,",
+        "\u003Cce\u003E                     to my very face, undead worm?",
+        "\u003Cce\u003E                     =daedroth_ will enjoy crushing",
+        "\u003Cce\u003E                    your impudent bones!  Show me a",
+        "\u003Cce\u003E                      member of %vam who can fight",
+        "\u003Cce\u003E                            as well as brag!"
       ]
     },
     {
       "id": 1018,
       "lines": [
-        "<ce>                          You hear ==daedra_",
-        "<ce>                     speaking to you in your head:",
-        "<ce>                      \"You have proven to me that",
-        "<ce>                           %vam are worthy of",
-        "<ce>                         respect. You may tell",
-        "<ce>                            _vamp_ that %reg",
-        "<ce>                    is yours. You are an interesting",
-        "<ce>                            specimen, %pcn.",
-        "<ce>                   I am certain we will meet again.\""
+        "\u003Cce\u003E                          You hear ==daedra_",
+        "\u003Cce\u003E                     speaking to you in your head:",
+        "\u003Cce\u003E                      \u0022You have proven to me that",
+        "\u003Cce\u003E                           %vam are worthy of",
+        "\u003Cce\u003E                         respect. You may tell",
+        "\u003Cce\u003E                            _vamp_ that %reg",
+        "\u003Cce\u003E                    is yours. You are an interesting",
+        "\u003Cce\u003E                            specimen, %pcn.",
+        "\u003Cce\u003E                   I am certain we will meet again.\u0022"
       ]
     },
     {
       "id": 1019,
       "lines": [
-        "<ce>                         You have failed %vam,",
-        "<ce>                      %pcf. The Coven of ==daedra_",
-        "<ce>                     challenged us, and you were an",
-        "<ce>                 embarrassment. It is a night of shame."
+        "\u003Cce\u003E                         You have failed %vam,",
+        "\u003Cce\u003E                      %pcf. The Coven of ==daedra_",
+        "\u003Cce\u003E                     challenged us, and you were an",
+        "\u003Cce\u003E                 embarrassment. It is a night of shame."
       ]
     },
     {
       "id": 1021,
       "lines": [
-        "<ce>                    A terribly pale, wild-eyed boy",
-        "<ce>                   hands you a letter and disappears",
-        "<ce>                           into the darkness."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 190,
-      "lines": [
-        "Item _letter_ letter used 1010"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 191,
-      "lines": [
-        "Item _letter2_ letter used 1013"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 192,
-      "lines": [
-        "Item _gem_ gem"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 194,
-      "lines": [
-        "Person _vamp_ factiontype Vampire_Clan local"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 195,
-      "lines": [
-        "Person _daedra_ face 1 factiontype Daedra remote"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 197,
-      "lines": [
-        "Place _mondung_ remote dungeon7"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 199,
-      "lines": [
-        "Clock _queston_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 201,
-      "lines": [
-        "Foe _daedroth_ is Daedroth"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 204,
-      "lines": [
-        "dialog link for person _vamp_ ",
-        "start timer _queston_ ",
-        "_letter_ used do _readletter_ ",
-        "give pc _letter_ notify 1021 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 209,
-      "lines": [
-        "_queston_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 212,
-      "lines": [
-        "_vampclicked_ task:",
-        "clicked npc _vamp_ ",
-        "reveal _mondung_ ",
-        "log 1012 step 1 ",
-        "get item _letter2_ ",
-        "say 1011 ",
-        "place npc _daedra_ at _mondung_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 220,
-      "lines": [
-        "_failure_ task:",
-        "say 1016 ",
-        "change repute with _vamp_ by -5 ",
-        "change repute with _daedra_ by -10 ",
-        "destroy _daedra_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 226,
-      "lines": [
-        "_success_ task:",
-        "killed 1 _daedroth_ ",
-        "say 1018 ",
-        "change repute with _daedra_ by +10 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 231,
-      "lines": [
-        "_nononono_ task:",
-        "when _vampclicked_ and not _failure_ and not _success_ ",
-        "clear _vampclicked_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 235,
-      "lines": [
-        "_daedclicked_ task:",
-        "clicked npc _daedra_ ",
-        "prompt 1015 yes _failure_ no _challenge_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 239,
-      "lines": [
-        "_challenge_ task:",
-        "create foe _daedroth_ every 1 minutes 1 times with 100% success ",
-        "hide npc _daedra_ ",
-        "say 1017 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 244,
-      "lines": [
-        "_badpcn_ task:",
-        "when _vampclicked_ and _failure_ ",
-        "say 1019 ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 249,
-      "lines": [
-        "_reward_ task:",
-        "when _vampclicked_ and _success_ ",
-        "give pc _gem_ ",
-        "make _gem_ permanent ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 255,
-      "lines": [
-        "_readletter_ task:",
-        "add dialog for person _vamp_ ",
-        "log 1014 step 0 "
+        "\u003Cce\u003E                    A terribly pale, wild-eyed boy",
+        "\u003Cce\u003E                   hands you a letter and disappears",
+        "\u003Cce\u003E                           into the darkness."
       ]
     }
   ]

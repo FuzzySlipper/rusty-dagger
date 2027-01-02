@@ -1,110 +1,833 @@
 {
+  "format": "worlds-quest.v1",
   "name": "S0000001",
   "displayName": "Missing Prince",
   "sourceFile": "S0000001.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "declined",
+    "failed"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "deathcertificate",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "deathCertificate",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1010"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1010"
+      }
+    },
+    {
+      "name": "letter38",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "letter38",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1032"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1032"
+      }
+    },
+    {
+      "name": "magicitem",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_magicitem_",
+      "target": "magic_item",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "lhotun",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_lhotun_",
+      "target": "prince_lhotun",
+      "parameters": [
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "Prince_Lhotun",
+        "atHome": true
+      }
+    },
+    {
+      "name": "akorithi",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_akorithi_",
+      "target": "queen_akorithi",
+      "parameters": [
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "Queen_Akorithi",
+        "atHome": true
+      }
+    },
+    {
+      "name": "greklith",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_greklith_",
+      "target": "prince_greklith",
+      "parameters": [
+        "face",
+        "88",
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "Prince_Greklith",
+        "face": 88,
+        "atHome": true
+      }
+    },
+    {
+      "name": "vhosek",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "Vhosek",
+      "target": "lord_vhosek",
+      "parameters": [
+        "face",
+        "88",
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "Lord_Vhosek",
+        "face": 88,
+        "atHome": true
+      }
+    },
+    {
+      "name": "brother",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_brother_",
+      "target": "children",
+      "parameters": [
+        "face",
+        "5",
+        "faction",
+        "male",
+        "remote",
+        "anyInfo",
+        "1030",
+        "rumors",
+        "1031"
+      ],
+      "person": {
+        "faction": "Children",
+        "face": 5,
+        "gender": "male",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "agentuk",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_agentuk_",
+      "target": "agents_of_the_underking",
+      "parameters": [
+        "face",
+        "1",
+        "faction",
+        "remote"
+      ],
+      "person": {
+        "faction": "Agents_of_The_Underking",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "underking",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_underking_",
+      "target": "the_underking",
+      "parameters": [
+        "face",
+        "1",
+        "named",
+        "anyInfo",
+        "1013"
+      ],
+      "person": {
+        "named": "The_Underking",
+        "face": 1,
+        "atHome": false
+      }
+    },
+    {
+      "name": "ukcrypt",
+      "kind": "place",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_ukcrypt_",
+      "target": "castle_faallem,fortress_fhojum",
+      "placeScope": "randomPermanent",
+      "parameters": [
+        "anyInfo",
+        "1015",
+        "rumors",
+        "1016"
+      ],
+      "sites": [
+        "castle_faallem",
+        "fortress_fhojum"
+      ]
+    },
+    {
+      "name": "dirennitower",
+      "kind": "place",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_dirennitower_",
+      "target": "dirennitowerentry",
+      "placeScope": "permanent",
+      "sites": [
+        "dirennitowerentry"
+      ]
+    },
+    {
+      "name": "agentplace",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_agentplace_",
+      "target": "tavern",
+      "placeScope": "remote",
+      "sites": [
+        "tavern"
+      ]
+    }
+  ],
+  "limits": [
+    {
+      "name": "s.13",
+      "counts": "hours",
+      "minimumSeconds": 259200,
+      "maximumSeconds": 604800,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027s.13\u0027 for \u0027Missing Prince\u0027 is due.",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "letter38"
+          ],
+          "messageId": 1011,
+          "step": 1
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "yes",
+        "no",
+        "s.00",
+        "s.05",
+        "s.10",
+        "s.14",
+        "s.15",
+        "s.17"
+      ],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "location",
+            "ukcrypt"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "location",
+            "dirennitower"
+          ]
+        },
+        {
+          "kind": "prompt",
+          "targets": [
+            "yes",
+            "no"
+          ],
+          "messageAlias": "QuestorOffer"
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "agentuk",
+            "agentplace"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.00",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "deathcertificate",
+            "lhotun"
+          ]
+        }
+      ],
+      "opens": [
+        "s.16"
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "magicitem"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "location",
+            "dirennitower"
+          ]
+        },
+        {
+          "kind": "remove-journal",
+          "step": 0
+        },
+        {
+          "kind": "remove-journal",
+          "step": 1
+        },
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "dirennitower",
+            "9",
+            "204718"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "lhotun"
+          ],
+          "step": 15
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "agentuk"
+          ],
+          "step": 25
+        },
+        {
+          "kind": "mute-npc",
+          "targets": [
+            "lhotun"
+          ]
+        },
+        {
+          "kind": "mute-npc",
+          "targets": [
+            "greklith"
+          ]
+        },
+        {
+          "kind": "mute-npc",
+          "targets": [
+            "akorithi"
+          ]
+        },
+        {
+          "kind": "mute-npc",
+          "targets": [
+            "vhosek"
+          ]
+        },
+        {
+          "kind": "drop-questor",
+          "targets": [
+            "lhotun"
+          ]
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "deathcertificate",
+            "akorithi"
+          ]
+        },
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "deathcertificate",
+            "vhosek"
+          ]
+        },
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "deathcertificate",
+            "greklith"
+          ]
+        }
+      ],
+      "ends": "failed",
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1018
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "akorithi"
+          ],
+          "step": -20
+        },
+        {
+          "kind": "legal-repute",
+          "step": -20
+        }
+      ],
+      "needs": "toting-item-clicked-npc and toting-item-clicked-npc and toting-item-clicked-npc"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "deathcertificate",
+          "messageId": 1020
+        }
+      ],
+      "needs": "clicked-item(deathcertificate)"
+    },
+    {
+      "name": "yes",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:begin",
+          "factValue": "yes"
+        }
+      ],
+      "starts": [
+        "s.13"
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "deathcertificate",
+            "ukcrypt"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1019,
+          "step": 0
+        },
+        {
+          "kind": "say",
+          "messageAlias": "AcceptQuest"
+        },
+        {
+          "kind": "add-questor",
+          "targets": [
+            "lhotun"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "no",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:begin",
+          "factValue": "no"
+        }
+      ],
+      "ends": "declined",
+      "actions": [
+        {
+          "kind": "say",
+          "messageAlias": "RefuseQuest"
+        },
+        {
+          "kind": "drop-questor",
+          "targets": [
+            "lhotun"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.14",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "agentuk"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "location",
+            "ukcrypt"
+          ]
+        },
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "ukcrypt"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1040,
+          "step": 1
+        },
+        {
+          "kind": "say",
+          "messageId": 1035
+        }
+      ],
+      "needs": "clicked-npc(agentuk)"
+    },
+    {
+      "name": "s.15",
+      "atFirst": false,
+      "on": [
+        "level-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "level-completed",
+          "count": 7
+        }
+      ],
+      "needs": "level-completed"
+    },
+    {
+      "name": "s.16",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "akorithi",
+            "s.16"
+          ],
+          "count": 0
+        }
+      ],
+      "needs": "repute-exceeds"
+    },
+    {
+      "name": "s.17",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.16"
+            },
+            {
+              "op": "and",
+              "step": "s.15"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "start-quest",
+          "targets": [
+            "S0000017"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                  Welcome to Sentinel, %pcf. I guess",
-        "<ce>         you must have received my letter. I know some things",
-        "<ce>        about Lysandus and why he might be haunting Daggerfall,",
-        "<ce>           but before I tell you, you have to promise to do",
-        "<ce>              something for me first. Is that all right?"
+        "\u003Cce\u003E                  Welcome to Sentinel, %pcf. I guess",
+        "\u003Cce\u003E         you must have received my letter. I know some things",
+        "\u003Cce\u003E        about Lysandus and why he might be haunting Daggerfall,",
+        "\u003Cce\u003E           but before I tell you, you have to promise to do",
+        "\u003Cce\u003E              something for me first. Is that all right?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                         %oth, %pcf, I thought",
-        "<ce>                 you were a hero. I guess I was wrong."
+        "\u003Cce\u003E                         %oth, %pcf, I thought",
+        "\u003Cce\u003E                 you were a hero. I guess I was wrong."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>               You will? Thank %god. You see, I used to",
-        "<ce>          have an older brother, ten or eleven years older",
-        "<ce>        than me, named _brother_. Whenever I ask what happened",
-        "<ce>          to him, I'm told a different story. Some say he got",
-        "<ce>            sick and died, some say he was kidnapped by the",
-        "<ce>         Underking. I want to know the truth. If you can find",
-        "<ce>         some proof of what really happened to him, I'll tell",
-        "<ce>                  you all I know about King Lysandus."
+        "\u003Cce\u003E               You will? Thank %god. You see, I used to",
+        "\u003Cce\u003E          have an older brother, ten or eleven years older",
+        "\u003Cce\u003E        than me, named _brother_. Whenever I ask what happened",
+        "\u003Cce\u003E          to him, I\u0027m told a different story. Some say he got",
+        "\u003Cce\u003E            sick and died, some say he was kidnapped by the",
+        "\u003Cce\u003E         Underking. I want to know the truth. If you can find",
+        "\u003Cce\u003E         some proof of what really happened to him, I\u0027ll tell",
+        "\u003Cce\u003E                  you all I know about King Lysandus."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>                    I wanted some real proof, %pcf."
+        "\u003Cce\u003E                    I wanted some real proof, %pcf."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>             This is what I most feared. Poor _brother_. As I",
-        "<ce>                promised, here's what I've heard about",
-        "<ce>              Lysandus. I don't know how much of this is",
-        "<ce>             secret, but I trust you. Lysandus was in love",
-        "<ce>             with his court sorceress, a noblewoman named",
-        "<ce>              Medora Direnni, and during the war with us,",
-        "<ce>             his queen found out. They say that while her",
-        "<ce>               husband was gone, Queen Mynisera banished",
-        "<ce>              Medora from the court. My sister Aubk-i is",
-        "<ce>            queen now, part of the treaty to ensure peace,",
-        "<ce>            but Mynisera still resides at Castle Daggerfall",
-        "<ce>                     as the dowager Queen mother.",
-        "<ce>                                    ",
-        "<ce>              I don't know where Medora went, but I know",
-        "<ce>              she has an enormous tower somewhere on the",
-        "<ce>              Isle of Balfiera. But I also heard there is",
-        "<ce>             some kind of curse on her, and she can never",
-        "<ce>              leave. I don't know if that helps you, but",
-        "<ce>                that's all I know. Again, thank you for",
-        "<ce>            _brother_'s letter. Just knowing what happened",
-        "<ce>             will ease my heart somewhat. Please take this",
-        "<ce>              _magicitem_ as a token of my appreciation."
+        "\u003Cce\u003E             This is what I most feared. Poor _brother_. As I",
+        "\u003Cce\u003E                promised, here\u0027s what I\u0027ve heard about",
+        "\u003Cce\u003E              Lysandus. I don\u0027t know how much of this is",
+        "\u003Cce\u003E             secret, but I trust you. Lysandus was in love",
+        "\u003Cce\u003E             with his court sorceress, a noblewoman named",
+        "\u003Cce\u003E              Medora Direnni, and during the war with us,",
+        "\u003Cce\u003E             his queen found out. They say that while her",
+        "\u003Cce\u003E               husband was gone, Queen Mynisera banished",
+        "\u003Cce\u003E              Medora from the court. My sister Aubk-i is",
+        "\u003Cce\u003E            queen now, part of the treaty to ensure peace,",
+        "\u003Cce\u003E            but Mynisera still resides at Castle Daggerfall",
+        "\u003Cce\u003E                     as the dowager Queen mother.",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E              I don\u0027t know where Medora went, but I know",
+        "\u003Cce\u003E              she has an enormous tower somewhere on the",
+        "\u003Cce\u003E              Isle of Balfiera. But I also heard there is",
+        "\u003Cce\u003E             some kind of curse on her, and she can never",
+        "\u003Cce\u003E              leave. I don\u0027t know if that helps you, but",
+        "\u003Cce\u003E                that\u0027s all I know. Again, thank you for",
+        "\u003Cce\u003E            _brother_\u0027s letter. Just knowing what happened",
+        "\u003Cce\u003E             will ease my heart somewhat. Please take this",
+        "\u003Cce\u003E              _magicitem_ as a token of my appreciation."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "Poor Prince Lhotun is in one of his moods. He's so different from Greklith.",
-        "<--->",
-        "Queen Akorithi doesn't know what to do with Prince Lhotun. He's so gloomy."
+        "Poor Prince Lhotun is in one of his moods. He\u0027s so different from Greklith.",
+        "\u003C---\u003E",
+        "Queen Akorithi doesn\u0027t know what to do with Prince Lhotun. He\u0027s so gloomy."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "Prince Lhotun's black moods always lift eventually. Strange for a boy his age.",
-        "<--->",
+        "Prince Lhotun\u0027s black moods always lift eventually. Strange for a boy his age.",
+        "\u003C---\u003E",
         "Prince Lhotun seems to be in an even darker mood than ever. Very odd boy."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "Prince Lhotun's mood has gotten better. He's still quiet, but that's normal.",
-        "<--->",
+        "Prince Lhotun\u0027s mood has gotten better. He\u0027s still quiet, but that\u0027s normal.",
+        "\u003C---\u003E",
         "Queen Akorithi happily reports that her youngest is back in good spirits again."
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "Hello, %pct. I'm sorry. I'm still shaken from reading my brother's journal."
+        "Hello, %pct. I\u0027m sorry. I\u0027m still shaken from reading my brother\u0027s journal."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "<ce>                    So you haven't any information",
-        "<ce>                  for me? I must say, it seems highly",
-        "<ce>                  suspicious that there is nothing to",
-        "<ce>                  report. Perhaps you're working for",
-        "<ce>                   my mother or one of the nobles. I",
-        "<ce>                      think you should leave now."
+        "\u003Cce\u003E                    So you haven\u0027t any information",
+        "\u003Cce\u003E                  for me? I must say, it seems highly",
+        "\u003Cce\u003E                  suspicious that there is nothing to",
+        "\u003Cce\u003E                  report. Perhaps you\u0027re working for",
+        "\u003Cce\u003E                   my mother or one of the nobles. I",
+        "\u003Cce\u003E                      think you should leave now."
       ]
     },
     {
@@ -147,7 +870,7 @@
         " Redguard word for Strong King. Few speak that tongue",
         " any longer, but all the scholars and nobles of Hammerfell",
         " understood. And Greklith is a strong boy indeed -- I have",
-        " never so much as seen him cough. The Queen's next child,",
+        " never so much as seen him cough. The Queen\u0027s next child,",
         " born only a year after Greklith, had an even more ominous",
         " birthname -- Lhotun. Second Boy. Perhaps had I been less",
         " sheltered, more suspicious by nature, I might have read",
@@ -156,11 +879,11 @@
         " even then, I was disinherited -- even if it was",
         " not official yet.",
         " ",
-        " For several months before Lhotun's birth and over three",
+        " For several months before Lhotun\u0027s birth and over three",
         " years afterward, I was in the throes of a very serious",
         " fever. The doctors despaired of me, but somehow and very,",
         " very gradually, I recovered. For the first time, and the",
-        " last, I read an expression on my father, the King's face",
+        " last, I read an expression on my father, the King\u0027s face",
         " that was not indifference. It was disgust.",
         " ",
         " That was a fortnight ago. Three nights ago, I was seized",
@@ -190,40 +913,40 @@
     {
       "id": 1011,
       "lines": [
-        "<ce>            A thin rail of a woman steps forward and hands",
-        "<ce>            you a note. She turns aside all your questions",
-        "<ce>                  with a gaunt, expressionless face."
+        "\u003Cce\u003E            A thin rail of a woman steps forward and hands",
+        "\u003Cce\u003E            you a note. She turns aside all your questions",
+        "\u003Cce\u003E                  with a gaunt, expressionless face."
       ]
     },
     {
       "id": 1012,
       "lines": [
         "The Underking used to have a crypt around here -- ___ukcrypt_, just %di of here.",
-        "<--->",
+        "\u003C---\u003E",
         "No one has heard much of the Underking since his crypt ___ukcrypt_ was abandoned.",
-        "<--->",
-        "King Camaron himself drove the Underking's servants out of ___ukcrypt_."
+        "\u003C---\u003E",
+        "King Camaron himself drove the Underking\u0027s servants out of ___ukcrypt_."
       ]
     },
     {
       "id": 1013,
       "lines": [
         "The Underking is supposed to be centuries old.",
-        "<--->",
-        "That other king is a buffoon. Oh...UNDERking! Sorry, I don't know anything about that.",
-        "<--->",
+        "\u003C---\u003E",
+        "That other king is a buffoon. Oh...UNDERking! Sorry, I don\u0027t know anything about that.",
+        "\u003C---\u003E",
         "He is a lich of great power. So they say.",
-        "<--->",
+        "\u003C---\u003E",
         "I heard he kidnapped Prince _brother_.",
-        "<--->",
-        "King Camaron blamed the Underking for Prince _brother_'s death. Never made sense to me though.",
-        "<--->",
+        "\u003C---\u003E",
+        "King Camaron blamed the Underking for Prince _brother_\u0027s death. Never made sense to me though.",
+        "\u003C---\u003E",
         "They say Tiber Septim never really died. He became the Underking.",
-        "<--->",
-        "Aw, he's just some boogey man, you know, like Jagar Tharn.",
-        "<--->",
-        "The Underking is just a child's myth.",
-        "<--->",
+        "\u003C---\u003E",
+        "Aw, he\u0027s just some boogey man, you know, like Jagar Tharn.",
+        "\u003C---\u003E",
+        "The Underking is just a child\u0027s myth.",
+        "\u003C---\u003E",
         "Underking? Never heard of him."
       ]
     },
@@ -244,36 +967,36 @@
         " Sentinel. I hope that we can meet soon.",
         " ",
         " ",
-        "<ce>                             Yours truly,",
+        "\u003Cce\u003E                             Yours truly,",
         " ",
-        "<ce>                                Lhotun,",
-        "<ce>                          Prince of Sentinel"
+        "\u003Cce\u003E                                Lhotun,",
+        "\u003Cce\u003E                          Prince of Sentinel"
       ]
     },
     {
       "id": 1015,
       "lines": [
-        "___ukcrypt_ used to be the Underking's crypt, but now it's a Sentinelian prison.",
-        "<--->",
-        "___ukcrypt_ is just %di of here. Some say it's still a crypt of the Underking."
+        "___ukcrypt_ used to be the Underking\u0027s crypt, but now it\u0027s a Sentinelian prison.",
+        "\u003C---\u003E",
+        "___ukcrypt_ is just %di of here. Some say it\u0027s still a crypt of the Underking."
       ]
     },
     {
       "id": 1016,
       "lines": [
         "___ukcrypt_ is directly %di of here. It used to be a crypt of the Underking.",
-        "<--->",
-        "___ukcrypt_ isn't used as a prison anymore, let alone a crypt of the Underking."
+        "\u003C---\u003E",
+        "___ukcrypt_ isn\u0027t used as a prison anymore, let alone a crypt of the Underking."
       ]
     },
     {
       "id": 1018,
       "lines": [
-        "<ce>            What is the meaning of this? Blackmail? Why you",
-        "<ce>           contemptible scoundrel. You ought to be thrashed",
-        "<ce>            for attempting to pass this cheap counterfeit.",
-        "<ce>           Poor Prince _brother_ died of a fever many, many",
-        "<ce>            years ago. Why can't you let him rest in peace?"
+        "\u003Cce\u003E            What is the meaning of this? Blackmail? Why you",
+        "\u003Cce\u003E           contemptible scoundrel. You ought to be thrashed",
+        "\u003Cce\u003E            for attempting to pass this cheap counterfeit.",
+        "\u003Cce\u003E           Poor Prince _brother_ died of a fever many, many",
+        "\u003Cce\u003E            years ago. Why can\u0027t you let him rest in peace?"
       ]
     },
     {
@@ -289,35 +1012,35 @@
     {
       "id": 1020,
       "lines": [
-        "<ce>                You pick up a death certificate."
+        "\u003Cce\u003E                You pick up a death certificate."
       ]
     },
     {
       "id": 1030,
       "lines": [
         "_brother_ was a prince of Sentinel. He died years ago.",
-        "<--->",
+        "\u003C---\u003E",
         "_brother_ came down with a fever and eventually died.",
-        "<--->",
-        "Wasn't he the scholar prince?",
-        "<--->",
+        "\u003C---\u003E",
+        "Wasn\u0027t he the scholar prince?",
+        "\u003C---\u003E",
         "_brother_ liked books more than swords. It used to drive King Camaron crazy.",
-        "<--->",
+        "\u003C---\u003E",
         "He was the only prince never to receive a public funeral."
       ]
     },
     {
       "id": 1031,
       "lines": [
-        "<ce> Old King Camaron, may his soul rest in peace, never liked _brother_.",
+        "\u003Cce\u003E Old King Camaron, may his soul rest in peace, never liked _brother_.",
         " He would have preferred Greklith to be his heir.",
-        "                                     <--->",
-        "I heard that _brother_'s former nursemaid was sent to Skyrim with a chest full of gold. ",
-        "<--->",
+        "                                     \u003C---\u003E",
+        "I heard that _brother_\u0027s former nursemaid was sent to Skyrim with a chest full of gold. ",
+        "\u003C---\u003E",
         "King Camaron seemed far too happy when _brother_ died.",
-        "<--->",
+        "\u003C---\u003E",
         "I heard he died of a fever.",
-        "<--->",
+        "\u003C---\u003E",
         "I always wondered about _brother_. The King refused to let the temple prepare the body for burial."
       ]
     },
@@ -330,21 +1053,21 @@
         " about prince _brother_, meet me at",
         " _agentplace_ in __agentplace_ of Sentinel.",
         " ",
-        "<ce>                              (unsigned)"
+        "\u003Cce\u003E                              (unsigned)"
       ]
     },
     {
       "id": 1035,
       "lines": [
-        "<ce>                    %pcn? Shhh. I would prefer that",
-        "<ce>             nobody sees me talking with you. It has come",
-        "<ce>             to our attention that the Underking is being",
-        "<ce>                  wrongly accused of abducting prince",
-        "<ce>                _brother_. Before you judge, check into",
-        "<ce>                   ___ukcrypt_. I'll mark it on your",
-        "<ce>                  map. Who am I? Just call me a loyal",
-        "<ce>                 servant. Now move away before anyone",
-        "<ce>                    gets suspicious. Go on, scram."
+        "\u003Cce\u003E                    %pcn? Shhh. I would prefer that",
+        "\u003Cce\u003E             nobody sees me talking with you. It has come",
+        "\u003Cce\u003E             to our attention that the Underking is being",
+        "\u003Cce\u003E                  wrongly accused of abducting prince",
+        "\u003Cce\u003E                _brother_. Before you judge, check into",
+        "\u003Cce\u003E                   ___ukcrypt_. I\u0027ll mark it on your",
+        "\u003Cce\u003E                  map. Who am I? Just call me a loyal",
+        "\u003Cce\u003E                 servant. Now move away before anyone",
+        "\u003Cce\u003E                    gets suspicious. Go on, scram."
       ]
     },
     {
@@ -355,296 +1078,6 @@
         " Supposedly the Underking had nothing to do with",
         " the abduction of _brother_. I am supposed",
         " to check out ___ukcrypt_."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 305,
-      "lines": [
-        "Item deathCertificate letter used 1010"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 306,
-      "lines": [
-        "Item letter38 letter used 1032"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 307,
-      "lines": [
-        "Item _magicitem_ magic_item"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 309,
-      "lines": [
-        "Person _lhotun_ named Prince_Lhotun atHome"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 310,
-      "lines": [
-        "Person _akorithi_ named Queen_Akorithi atHome"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 311,
-      "lines": [
-        "Person _greklith_ face 88 named Prince_Greklith atHome"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 312,
-      "lines": [
-        "Person Vhosek face 88 named Lord_Vhosek atHome"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 313,
-      "lines": [
-        "Person _brother_ face 5 faction Children male remote anyInfo 1030 rumors 1031"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 314,
-      "lines": [
-        "Person _agentuk_ face 1 faction Agents_of_The_Underking remote"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 315,
-      "lines": [
-        "Person _underking_ face 1 named The_Underking anyInfo 1013"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 317,
-      "lines": [
-        "Place _ukcrypt_ randompermanent Castle_Faallem,Fortress_Fhojum anyInfo 1015 rumors 1016"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 318,
-      "lines": [
-        "Place _dirennitower_ permanent DirenniTowerEntry"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 319,
-      "lines": [
-        "Place _agentplace_ remote tavern"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 321,
-      "lines": [
-        "Clock _S.13_ 3.00:00 7.00:00"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 324,
-      "lines": [
-        "dialog link for location _ukcrypt_ ",
-        "dialog link for location _dirennitower_ ",
-        "prompt QuestorOffer yes yes no _no_ ",
-        "place npc _agentuk_ at _agentplace_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 329,
-      "lines": [
-        "_S.00_ task:",
-        "toting deathCertificate and _lhotun_ clicked ",
-        "give pc _magicitem_ ",
-        "add dialog for location _dirennitower_ ",
-        "remove log step 0 ",
-        "remove log step 1",
-        "reveal _dirennitower_ in province 9 at 204718 ",
-        "repute with _akorithi_ exceeds 0 do _S.16_ ",
-        "change repute with _lhotun_ by +15 ",
-        "change repute with _agentuk_ by +25 ",
-        "mute npc _lhotun_ ",
-        "mute npc _greklith_ ",
-        "mute npc _akorithi_ ",
-        "mute npc Vhosek ",
-        "drop _lhotun_ as questor "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 346,
-      "lines": [
-        "variable _S.01_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 347,
-      "lines": [
-        "variable _S.02_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 348,
-      "lines": [
-        "variable _queston_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 349,
-      "lines": [
-        "variable _S.04_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 350,
-      "lines": [
-        "_S.05_ task:",
-        "toting deathCertificate and _akorithi_ clicked ",
-        "toting deathCertificate and Vhosek clicked ",
-        "toting deathCertificate and _greklith_ clicked ",
-        "say 1018 ",
-        "change repute with _akorithi_ by -20 ",
-        "legal repute -20 ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 359,
-      "lines": [
-        "variable _S.06_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 360,
-      "lines": [
-        "variable _S.07_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 361,
-      "lines": [
-        "variable _S.08_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 362,
-      "lines": [
-        "variable _S.09_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 363,
-      "lines": [
-        "_S.10_ task:",
-        "clicked item deathCertificate say 1020 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 366,
-      "lines": [
-        "yes task:",
-        "place item deathCertificate at _ukcrypt_ ",
-        "start timer _S.13_ ",
-        "log 1019 step 0 ",
-        "say AcceptQuest ",
-        "add _lhotun_ as questor "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 373,
-      "lines": [
-        "_no_ task:",
-        "say RefuseQuest ",
-        "drop _lhotun_ as questor ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 378,
-      "lines": [
-        "_S.13_ task:",
-        "give pc letter38 notify 1011 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 381,
-      "lines": [
-        "_S.14_ task:",
-        "clicked npc _agentuk_ ",
-        "add dialog for location _ukcrypt_ ",
-        "reveal _ukcrypt_ ",
-        "log 1040 step 1 ",
-        "say 1035 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 388,
-      "lines": [
-        "_S.15_ task:",
-        "level 7 completed "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 391,
-      "lines": [
-        "variable _S.16_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 392,
-      "lines": [
-        "_S.17_ task:",
-        "when _S.16_ and _S.15_ ",
-        "start quest 17 17 ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 397,
-      "lines": [
-        "variable _S.18_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 398,
-      "lines": [
-        "variable Castellian"
       ]
     }
   ]

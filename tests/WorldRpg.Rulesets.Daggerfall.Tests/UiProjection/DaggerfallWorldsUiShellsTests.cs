@@ -106,4 +106,62 @@ public sealed class DaggerfallWorldsUiShellsTests
         session.Update(new ProductUpdate(OuterUpdate(3), [WorldsIntent(PackPage.Intent, new { act = "close" })]));
         Assert.False(session.WorldsUi.PackSearch.IsOpen);
     }
+
+    [Fact]
+    public void Journal_page_surfaces_live_active_and_finished_quests_under_worlds_journal_headings()
+    {
+        using var fixture = SourceBackedGuildBankSessionFixture.Create();
+        using DaggerfallSession session = fixture.Start(fixture.KnightlyProfile);
+        long questor = session.State.Npcs.All.First(value => value.Appearance.FactionId == 368).DurableId;
+
+        // Start a real converted 00B00Y00 quest, run its begin wait so it logs entry 1030, and open Worlds Journal.
+        session.State.Quests.Start(new("journal-live", "00B00Y00.txt", "00B00Y00", DaggerfallQuestLifecycle.Active, null, [], [])
+        {
+            QuestorId = questor,
+            FactionId = 368,
+        });
+        session.Update(new ProductUpdate(OuterUpdate(1), []));
+
+        session.WorldsUi.OpenJournal();
+        Assert.True(session.WorldsUi.JournalView.IsOpen);
+        Assert.Contains(session.WorldsUi.JournalView.Lines, line => line.Id == "quest-active:journal-live" && line.Under == "Active Quests");
+
+        // Open the active quest text via worlds.journal intent and confirm its live journal prose is readable.
+        session.Update(new ProductUpdate(OuterUpdate(2), [WorldsIntent(JournalPage.Intent, new { act = "choose", number = 1, id = "quest-active:journal-live" })]));
+        session.Update(new ProductUpdate(OuterUpdate(3), [WorldsIntent(JournalPage.Intent, new { act = "open", number = 2 })]));
+        Assert.NotNull(session.WorldsUi.JournalView.Text);
+        Assert.Equal("quest-active:journal-live", session.WorldsUi.JournalView.Text!.Id);
+        Assert.NotEmpty(session.WorldsUi.JournalView.Text!.Words);
+
+        // Complete the quest and verify it moves cleanly from Active Quests to Finished Quests.
+        session.State.Quests.Complete("journal-live", "done");
+        session.Update(new ProductUpdate(OuterUpdate(4), [WorldsIntent(JournalPage.Intent, new { act = "back", number = 3 })]));
+        Assert.DoesNotContain(session.WorldsUi.JournalView.Lines, line => line.Id == "quest-active:journal-live");
+        Assert.Contains(session.WorldsUi.JournalView.Lines, line => line.Id == "quest-finished:journal-live" && line.Under == "Finished Quests");
+    }
+
+    [Fact]
+    public void Talk_page_surfaces_and_answers_live_quest_offers_via_worlds_talk_intent()
+    {
+        using var fixture = SourceBackedGuildBankSessionFixture.Create();
+        using DaggerfallSession session = fixture.Start(fixture.KnightlyProfile);
+        session.ApplyProductMode(ProductMode.Playing);
+
+        DaggerfallNpc provider = session.State.Npcs.All.First(value => value.Appearance.FactionId == 368);
+        DaggerfallActivationTarget target = session.Dialogue.NpcTargets().Single(t => t.Entity == session.State.Actors.Get(provider.DurableId).Actor.Entity);
+        Assert.True(session.Dialogue.ActivateNpc(new(false, target)).Applied);
+
+        // Prepare a real converted quest offer from this provider and open Worlds Talk.
+        session.State.Quests.PrepareNamedOffer(provider.DurableId, provider.Site, 368, "00B00Y00.txt");
+        Assert.Null(session.WorldsUi.OpenTalk());
+        Assert.Contains(session.WorldsUi.TalkView.Topics, t => t.Id == "offer:accept");
+        Assert.Contains(session.WorldsUi.TalkView.Topics, t => t.Id == "offer:decline");
+
+        string speaker = session.WorldsUi.TalkView.Who!;
+        session.Update(new ProductUpdate(OuterUpdate(1), [WorldsIntent(TalkPage.Intent,
+            new { act = "choose", who = speaker, line = 0, id = "offer:accept", words = "Accept quest" })]));
+
+        Assert.Null(session.State.Quests.ReadOffer());
+        Assert.Single(session.State.Quests.All, q => q.SourceFile == "00B00Y00.txt" && q.Lifecycle == DaggerfallQuestLifecycle.Active);
+    }
 }

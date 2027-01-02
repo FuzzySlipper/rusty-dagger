@@ -168,12 +168,15 @@ public sealed class DaggerfallRestSessionTests
     {
         JsonArray root = TestPayload.QuestRecords();
         root.Add(JsonNode.Parse("""
-            {"name":"rest-prompt","displayName":"Rest prompt","sourceFile":"rest-prompt.txt","messages":[{"id":1010,"lines":["Will you help?"]}],
-            "blocks":[{"kind":"clock","firstLine":2,"lines":["clock _ask_ 30"],"global":null},
-            {"kind":"variable","firstLine":3,"lines":["variable _yes_"],"global":null},
-            {"kind":"variable","firstLine":4,"lines":["variable _no_"],"global":null},
-            {"kind":"task","firstLine":5,"lines":["_ask_ task:","prompt 1010 yes _yes_ no _no_"],"global":null},
-            {"kind":"headless","firstLine":7,"lines":["start timer _ask_"],"global":null}]}
+            {"format":"worlds-quest.v1","name":"rest-prompt","displayName":"Rest prompt","sourceFile":"rest-prompt.txt",
+            "ends":["completed"],"nothingEnd":"completed","parts":[],
+            "limits":[{"name":"ask","counts":"hours","minimumSeconds":1800,"maximumSeconds":1800,"flag":0,"minRange":0,"maxRange":0,"usesTravelDuration":false,"isDestinationClock":false,"why":"Ask.","opens":["yes","no"],"actions":[{"kind":"prompt","targets":["yes","no"],"messageId":1010}]}],
+            "waits":[
+              {"name":"begin","atFirst":true,"on":[],"repeats":false,"retriggers":false,"when":[],"starts":["ask"],"actions":[]},
+              {"name":"yes","atFirst":false,"on":["prompt-answered"],"repeats":false,"retriggers":false,"when":[{"kind":"fact-equals","factKey":"prompt:ask","factValue":"yes"}],"actions":[]},
+              {"name":"no","atFirst":false,"on":["prompt-answered"],"repeats":false,"retriggers":false,"when":[{"kind":"fact-equals","factKey":"prompt:ask","factValue":"no"}],"actions":[]}
+            ],
+            "reminders":[],"globals":[],"messages":[{"id":1010,"lines":["Will you help?"]}]}
             """));
         DaggerfallDefinitions definitions = TestPayload.WithQuests(root);
         DaggerfallSiteProfile inputs = ReadInputs(TestData.RepositoryRoot);

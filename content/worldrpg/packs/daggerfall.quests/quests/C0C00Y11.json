@@ -1,49 +1,637 @@
 {
+  "format": "worlds-quest.v1",
   "name": "C0C00Y11",
   "displayName": "The Spook",
   "sourceFile": "C0C00Y11.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "boobyprize",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "boobyprize",
+      "target": "gold",
+      "parameters": [
+        "range",
+        "2",
+        "to",
+        "2"
+      ],
+      "item": {
+        "artifact": false,
+        "rangeLow": 2,
+        "rangeHigh": 2
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "house",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_house_",
+      "target": "house2",
+      "placeScope": "remote",
+      "sites": [
+        "house2"
+      ]
+    },
+    {
+      "name": "newdung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_newdung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "ghost",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_ghost_",
+      "target": "ghost",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "skeleton",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_skeleton_",
+      "target": "skeletal_warrior",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "wraith",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_wraith_",
+      "target": "wraith",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "zombie",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_zombie_",
+      "target": "zombie",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "traveltime",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Spook\u0027 (traveltime) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "map",
+        "nomap",
+        "s.02",
+        "s.03",
+        "s.04",
+        "s.05",
+        "s.08",
+        "success",
+        "s.06",
+        "s.07",
+        "s.09",
+        "s.13"
+      ],
+      "starts": [
+        "traveltime"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "map",
+            "nomap",
+            "nomap"
+          ]
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "s.02",
+            "s.03",
+            "s.04",
+            "s.05"
+          ]
+        },
+        {
+          "kind": "reserve-place",
+          "targets": [
+            "house"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "success",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.06"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "nothing"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.02"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "ghost",
+            "house"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.03"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "skeleton",
+            "house"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.04"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "wraith",
+            "house"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.05"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "zombie",
+            "house"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "ghost",
+          "count": 1
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "skeleton",
+          "count": 1
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "wraith",
+          "count": 1
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "zombie",
+          "count": 1
+        }
+      ],
+      "needs": "killed-foe(ghost) and killed-foe(skeleton) and killed-foe(wraith) and killed-foe(zombie)"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "wraith",
+          "messageId": 1011
+        },
+        {
+          "kind": "injured-foe",
+          "symbol": "zombie",
+          "messageId": 1011
+        },
+        {
+          "kind": "injured-foe",
+          "symbol": "ghost",
+          "messageId": 1011
+        },
+        {
+          "kind": "injured-foe",
+          "symbol": "skeleton",
+          "messageId": 1011
+        }
+      ],
+      "needs": "injured-foe(wraith) and injured-foe(zombie) and injured-foe(ghost) and injured-foe(skeleton)"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "house"
+        }
+      ],
+      "opens": [
+        "try"
+      ],
+      "needs": "pc-at(house)"
+    },
+    {
+      "name": "try",
+      "atFirst": false,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Step \u0027try\u0027"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "try"
+            },
+            {
+              "op": "and-not",
+              "step": "s.06"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1012
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic"
+    },
+    {
+      "name": "map",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "map"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "nomap",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "nomap"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.13",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "map"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1080
+        },
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "newdung"
+          ],
+          "step": 1
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.06"
+        }
+      ]
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                        You are not a member of",
-        "<ce>                            __qgiver_, %pcn.",
-        "<ce>                        However, you seem honest",
-        "<ce>                      enough. I'll tell you what.",
-        "<ce>                        A house over in __house_",
-        "<ce>                        is being haunted by some",
-        "<ce>                        sort of undead. We need",
-        "<ce>                        someone to exorcise the",
-        "<ce>                         spirit. Do this and it",
-        "<ce>                         may change how we feel",
-        "<ce>                               about you."
+        "\u003Cce\u003E                        You are not a member of",
+        "\u003Cce\u003E                            __qgiver_, %pcn.",
+        "\u003Cce\u003E                        However, you seem honest",
+        "\u003Cce\u003E                      enough. I\u0027ll tell you what.",
+        "\u003Cce\u003E                        A house over in __house_",
+        "\u003Cce\u003E                        is being haunted by some",
+        "\u003Cce\u003E                        sort of undead. We need",
+        "\u003Cce\u003E                        someone to exorcise the",
+        "\u003Cce\u003E                         spirit. Do this and it",
+        "\u003Cce\u003E                         may change how we feel",
+        "\u003Cce\u003E                               about you."
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                       This isn't going to look",
-        "<ce>                           good to __qgiver_."
+        "\u003Cce\u003E                       This isn\u0027t going to look",
+        "\u003Cce\u003E                           good to __qgiver_."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                       If the haunt is too tough",
-        "<ce>                      for you to handle yourself,",
-        "<ce>                       don't do anything stupid.",
-        "<ce>                       Go to _house_ in __house_.",
-        "<ce>                    You have =traveltime_ days or we",
-        "<ce>                        send someone else out to",
-        "<ce>                              do the job."
+        "\u003Cce\u003E                       If the haunt is too tough",
+        "\u003Cce\u003E                      for you to handle yourself,",
+        "\u003Cce\u003E                       don\u0027t do anything stupid.",
+        "\u003Cce\u003E                       Go to _house_ in __house_.",
+        "\u003Cce\u003E                    You have =traveltime_ days or we",
+        "\u003Cce\u003E                        send someone else out to",
+        "\u003Cce\u003E                              do the job."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                    So you exorcised the place, eh?",
-        "<ce>                    This will look good for you when",
-        "<ce>                   I speak with the temple hierarchs."
+        "\u003Cce\u003E                    So you exorcised the place, eh?",
+        "\u003Cce\u003E                    This will look good for you when",
+        "\u003Cce\u003E                   I speak with the temple hierarchs."
       ]
     },
     {
@@ -74,7 +662,7 @@
       "id": 1009,
       "lines": [
         "I gave thee a chance before, and it was a waste of breath.",
-        "<--->",
+        "\u003C---\u003E",
         "Do you think that I forgot _house_ already, %pct?"
       ]
     },
@@ -93,243 +681,28 @@
     {
       "id": 1011,
       "lines": [
-        "<ce>                      In life I built this house.",
-        "<ce>                     What right do the living have",
-        "<ce>                    to interrupt my deathly dreams?"
+        "\u003Cce\u003E                      In life I built this house.",
+        "\u003Cce\u003E                     What right do the living have",
+        "\u003Cce\u003E                    to interrupt my deathly dreams?"
       ]
     },
     {
       "id": 1012,
       "lines": [
-        "<ce>                    Well, at least you tried. I'll",
-        "<ce>                     not speak ill of you, but that",
-        "<ce>                      is all I can promise, %pcn."
+        "\u003Cce\u003E                    Well, at least you tried. I\u0027ll",
+        "\u003Cce\u003E                     not speak ill of you, but that",
+        "\u003Cce\u003E                      is all I can promise, %pcn."
       ]
     },
     {
       "id": 1080,
       "lines": [
-        "<ce>                      In addition, here is a map",
-        "<ce>                           to ___newdung_, an",
-        "<ce>                    unclean pit of a place if there",
-        "<ce>                     ever was one.  Do %reg a favor",
-        "<ce>                       and exterminate the vermin",
-        "<ce>                             infesting it."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 106,
-      "lines": [
-        "Item boobyprize gold range 2 to 2"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 108,
-      "lines": [
-        "Person _qgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 110,
-      "lines": [
-        "Place _house_ remote house2"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 111,
-      "lines": [
-        "Place _newdung_ remote dungeon"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 113,
-      "lines": [
-        "Clock _traveltime_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 115,
-      "lines": [
-        "Foe _ghost_ is Ghost"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 116,
-      "lines": [
-        "Foe _skeleton_ is Skeletal_warrior"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 117,
-      "lines": [
-        "Foe _wraith_ is Wraith"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 118,
-      "lines": [
-        "Foe _zombie_ is Zombie"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 121,
-      "lines": [
-        "start timer _traveltime_ ",
-        "log 1010 step 0 ",
-        "pick one of _map_ _nomap_ _nomap_ ",
-        "pick one of _S.02_ _S.03_ _S.04_ _S.05_ ",
-        "pc at _house_ set _S.08_ ",
-        "create npc at _house_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 128,
-      "lines": [
-        "_traveltime_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 131,
-      "lines": [
-        "_questdone_ task:",
-        "clicked npc _qgiver_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 134,
-      "lines": [
-        "_success_ task:",
-        "when _questdone_ and _S.06_ ",
-        "give pc nothing ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 139,
-      "lines": [
-        "_S.02_ task:",
-        "place foe _ghost_ at _house_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 142,
-      "lines": [
-        "_S.03_ task:",
-        "place foe _skeleton_ at _house_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 145,
-      "lines": [
-        "_S.04_ task:",
-        "place foe _wraith_ at _house_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 148,
-      "lines": [
-        "_S.05_ task:",
-        "place foe _zombie_ at _house_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 151,
-      "lines": [
-        "_S.06_ task:",
-        "killed 1 _ghost_ ",
-        "killed 1 _skeleton_ ",
-        "killed 1 _wraith_ ",
-        "killed 1 _zombie_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 157,
-      "lines": [
-        "_S.07_ task:",
-        "injured _wraith_ saying 1011 ",
-        "injured _zombie_ saying 1011 ",
-        "injured _ghost_ saying 1011 ",
-        "injured _skeleton_ saying 1011 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 163,
-      "lines": [
-        "_S.08_ task:",
-        "               start task _try_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 166,
-      "lines": [
-        "variable _try_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 167,
-      "lines": [
-        "_S.09_ task:",
-        "when _try_ and _questdone_ and not _S.06_ ",
-        "say 1012 ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 172,
-      "lines": [
-        "_clearclick_ task:",
-        "when _questdone_ and not _S.06_ ",
-        "clear _questdone_ _clearclick_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 176,
-      "lines": [
-        "variable _map_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 177,
-      "lines": [
-        "variable _nomap_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 178,
-      "lines": [
-        "_S.13_ task:",
-        "when _map_ and _questdone_ ",
-        "    say 1080 ",
-        "reveal _newdung_ readmap"
+        "\u003Cce\u003E                      In addition, here is a map",
+        "\u003Cce\u003E                           to ___newdung_, an",
+        "\u003Cce\u003E                    unclean pit of a place if there",
+        "\u003Cce\u003E                     ever was one.  Do %reg a favor",
+        "\u003Cce\u003E                       and exterminate the vermin",
+        "\u003Cce\u003E                             infesting it."
       ]
     }
   ]

@@ -1,167 +1,400 @@
 {
+  "format": "worlds-quest.v1",
   "name": "S0000104",
+  "displayName": "",
   "sourceFile": "S0000104.txt",
+  "ends": [
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "f.00",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.00_",
+      "target": "frost_daedra",
+      "parameters": [
+        "is",
+        "3"
+      ],
+      "foe": {
+        "count": 3
+      }
+    },
+    {
+      "name": "f.01",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.01_",
+      "target": "fire_daedra",
+      "parameters": [
+        "is",
+        "3"
+      ],
+      "foe": {
+        "count": 3
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "s.01",
+      "counts": "hours",
+      "minimumSeconds": 4500,
+      "maximumSeconds": 4500,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 1,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027s.01\u0027 for \u0027S0000104\u0027 is due.",
+      "closes": [
+        "s.00"
+      ],
+      "stops": [
+        "s.01"
+      ],
+      "actions": [
+        {
+          "kind": "notify-step-came"
+        }
+      ]
+    },
+    {
+      "name": "s.02",
+      "counts": "hours",
+      "minimumSeconds": 38400000,
+      "maximumSeconds": 38400000,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 1,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027S0000104\u0027 (s.02) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.00",
+        "s.03",
+        "s.04",
+        "s.05",
+        "s.06",
+        "s.07",
+        "s.08",
+        "s.09",
+        "s.10",
+        "s.11",
+        "s.12"
+      ],
+      "starts": [
+        "s.02"
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.01"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 6060,
+            "maximumGroups": 15,
+            "chance": 3,
+            "send": false
+          }
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.00"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 5820,
+            "maximumGroups": 15,
+            "chance": 3,
+            "send": false
+          }
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.00",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "f.01"
+        },
+        {
+          "kind": "injured-foe",
+          "symbol": "f.00"
+        }
+      ],
+      "starts": [
+        "s.01"
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1015
+        }
+      ],
+      "needs": "injured-foe(f.01) and injured-foe(f.00)"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.03\u0027"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.04\u0027"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.05\u0027"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.06\u0027"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.07\u0027"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.08\u0027"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.09\u0027"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.03"
+            },
+            {
+              "op": "or",
+              "step": "s.04"
+            },
+            {
+              "op": "or",
+              "step": "s.05"
+            },
+            {
+              "op": "or",
+              "step": "s.06"
+            }
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.11",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.07"
+            },
+            {
+              "op": "or",
+              "step": "s.08"
+            },
+            {
+              "op": "or",
+              "step": "s.09"
+            }
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.12",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.10"
+            },
+            {
+              "op": "or",
+              "step": "s.11"
+            }
+          ]
+        }
+      ],
+      "starts": [
+        "s.02"
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [],
+  "globals": [
+    {
+      "globalName": "GothrydGotTotem",
+      "waitName": "s.03",
+      "globalKey": 1
+    },
+    {
+      "globalName": "KingOfWormsGotTotem",
+      "waitName": "s.04",
+      "globalKey": 2
+    },
+    {
+      "globalName": "GortwogGotTotem",
+      "waitName": "s.05",
+      "globalKey": 3
+    },
+    {
+      "globalName": "AkorithiGotTotem",
+      "waitName": "s.06",
+      "globalKey": 4
+    },
+    {
+      "globalName": "UnderkingGotTotem",
+      "waitName": "s.07",
+      "globalKey": 6
+    },
+    {
+      "globalName": "EadwyreGotTotem",
+      "waitName": "s.08",
+      "globalKey": 7
+    },
+    {
+      "globalName": "BrisiennaGotTotem",
+      "waitName": "s.09",
+      "globalKey": 8
+    }
+  ],
   "messages": [
     {
       "id": 1015,
       "lines": [
-        "<ce>                    The Underking wants the Totem.",
-        "<ce>                             You must die.",
-        "                                     <--->",
-        "<ce>                   You have shown no loyalty to the",
-        "<ce>                  Underking. Therefore, you must die",
-        "<ce>                       for him to get the Totem.",
-        "                                     <--->",
-        "<ce>                  I have come for the Totem of Tiber",
-        "<ce>                    Septim. You will join the ranks",
-        "<ce>                             of the dead."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "clock",
-      "firstLine": 29,
-      "lines": [
-        "Clock _S.01_ 01:15 0 flag 1 range 0 1"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 30,
-      "lines": [
-        "Clock _S.02_ 444.10:40 0 flag 1 range 0 1"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 32,
-      "lines": [
-        "Foe _F.00_ is 3 Frost_daedra"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 33,
-      "lines": [
-        "Foe _F.01_ is 3 Fire_daedra"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 36,
-      "lines": [
-        "create foe _F.01_ every 101 minutes 15 times with 3% success ",
-        "create foe _F.00_ every 97 minutes 15 times with 3% success ",
-        "start timer _S.02_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 40,
-      "lines": [
-        "_S.00_ task:",
-        "injured _F.01_ ",
-        "injured _F.00_ ",
-        "start timer _S.01_ ",
-        "say 1015 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 46,
-      "lines": [
-        "_S.01_ task:",
-        "clear _S.01_ _S.00_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 49,
-      "lines": [
-        "_S.02_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "global",
-      "firstLine": 52,
-      "lines": [
-        "GothrydGotTotem _S.03_"
-      ],
-      "global": 1
-    },
-    {
-      "kind": "global",
-      "firstLine": 53,
-      "lines": [
-        "KingOfWormsGotTotem _S.04_"
-      ],
-      "global": 2
-    },
-    {
-      "kind": "global",
-      "firstLine": 54,
-      "lines": [
-        "GortwogGotTotem _S.05_"
-      ],
-      "global": 3
-    },
-    {
-      "kind": "global",
-      "firstLine": 55,
-      "lines": [
-        "AkorithiGotTotem _S.06_"
-      ],
-      "global": 4
-    },
-    {
-      "kind": "global",
-      "firstLine": 56,
-      "lines": [
-        "UnderkingGotTotem _S.07_"
-      ],
-      "global": 6
-    },
-    {
-      "kind": "global",
-      "firstLine": 57,
-      "lines": [
-        "EadwyreGotTotem _S.08_"
-      ],
-      "global": 7
-    },
-    {
-      "kind": "global",
-      "firstLine": 58,
-      "lines": [
-        "BrisiennaGotTotem _S.09_"
-      ],
-      "global": 8
-    },
-    {
-      "kind": "task",
-      "firstLine": 59,
-      "lines": [
-        "_S.10_ task:",
-        "when _S.03_ or _S.04_ or _S.05_ or _S.06_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 62,
-      "lines": [
-        "_S.11_ task:",
-        "when _S.07_ or _S.08_ or _S.09_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 65,
-      "lines": [
-        "_S.12_ task:",
-        "when _S.10_ or _S.11_ ",
-        "start task _S.02_ "
+        "\u003Cce\u003E                    The Underking wants the Totem.",
+        "\u003Cce\u003E                             You must die.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                   You have shown no loyalty to the",
+        "\u003Cce\u003E                  Underking. Therefore, you must die",
+        "\u003Cce\u003E                       for him to get the Totem.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                  I have come for the Totem of Tiber",
+        "\u003Cce\u003E                    Septim. You will join the ranks",
+        "\u003Cce\u003E                             of the dead."
       ]
     }
   ]

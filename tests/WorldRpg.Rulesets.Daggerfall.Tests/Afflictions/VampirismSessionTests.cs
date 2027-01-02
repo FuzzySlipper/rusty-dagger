@@ -160,7 +160,7 @@ public sealed class VampirismSessionTests
     {
         var sources = TestPayload.Definitions.QuestSources.Quests.Values.Where(source => source.Name.StartsWith("P0") || source.Name == "$CUREVAM");
         List<string> diagnostics = [];
-        foreach (var source in sources) diagnostics.AddRange(DaggerfallQuestTaskCompiler.Assess(source).Select(d => source.Name + ": " + d.Text));
+        foreach (var source in sources) diagnostics.AddRange(DaggerfallWorldsQuestBinder.ValidateAndCheck(source.Worlds).Select(d => source.Name + ": " + d));
         Assert.True(diagnostics.Count == 0, string.Join("\n", diagnostics));
         Assert.Equal(11, sources.Count());
     }

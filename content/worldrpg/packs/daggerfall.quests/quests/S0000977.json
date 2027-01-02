@@ -1,8 +1,273 @@
 {
+  "format": "worlds-quest.v1",
   "name": "S0000977",
   "displayName": "Curse of Daggerfall",
-  "foeCurse": "Caliron's_Curse",
   "sourceFile": "S0000977.txt",
+  "foeCurse": "Caliron\u0027s_Curse",
+  "ends": [
+    "completed"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "daggerfall",
+      "kind": "place",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_daggerfall_",
+      "target": "daggerfallcity1",
+      "placeScope": "permanent",
+      "sites": [
+        "daggerfallcity1"
+      ]
+    },
+    {
+      "name": "f.00",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.00_",
+      "target": "ghost",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "wraith",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_wraith_",
+      "target": "wraith",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "lysandus",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_lysandus_",
+      "target": "lysandus",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.02",
+        "s.00",
+        "s.01",
+        "s.03",
+        "s.06"
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.00",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "ends": "completed",
+      "needs": "Global link \u0027s.00\u0027"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "hour-changed"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "daily-from",
+          "minMinute": 300,
+          "maxMinute": 1140
+        }
+      ],
+      "needs": "daily-from"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "daggerfall"
+        }
+      ],
+      "needs": "pc-at(daggerfall)"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when-not",
+              "step": "s.01"
+            },
+            {
+              "op": "and",
+              "step": "s.02"
+            }
+          ]
+        }
+      ],
+      "closes": [
+        "s.06"
+      ],
+      "actions": [
+        {
+          "kind": "foe-restraint",
+          "targets": [
+            "lysandus"
+          ],
+          "step": 1
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "lysandus"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 900,
+            "maximumGroups": 1,
+            "chance": 100,
+            "send": false
+          }
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "wraith"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 1260,
+            "chance": 50,
+            "send": false
+          }
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.00"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 1860,
+            "chance": 50,
+            "send": false
+          }
+        },
+        {
+          "kind": "play-sound",
+          "targets": [
+            "vengence",
+            "5",
+            "0"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.01"
+            },
+            {
+              "op": "or-not",
+              "step": "s.02"
+            }
+          ]
+        }
+      ],
+      "closes": [
+        "s.03"
+      ],
+      "actions": [
+        {
+          "kind": "dismiss-foe",
+          "targets": [
+            "lysandus"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [],
+  "globals": [
+    {
+      "globalName": "LiftedCurse",
+      "waitName": "s.00",
+      "globalKey": 0
+    }
+  ],
   "messages": [
     {
       "id": 1000,
@@ -28,11 +293,11 @@
       "id": 1005,
       "lines": [
         "Ghosts are haunting the streets of Daggerfall.",
-        "<--->",
-        "Don't walk the streets of Daggerfall at night.",
-        "<--->",
-        "<ce>      The ghost of King Lysandus haunts his old capital at night.",
-        "<ce>                           No one knows why."
+        "\u003C---\u003E",
+        "Don\u0027t walk the streets of Daggerfall at night.",
+        "\u003C---\u003E",
+        "\u003Cce\u003E      The ghost of King Lysandus haunts his old capital at night.",
+        "\u003Cce\u003E                           No one knows why."
       ]
     },
     {
@@ -50,119 +315,6 @@
     {
       "id": 1009,
       "lines": []
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "place",
-      "firstLine": 52,
-      "lines": [
-        "Place _daggerfall_ permanent DaggerfallCity1"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 54,
-      "lines": [
-        "Clock _delay_ 00:04 00:15 flag 12 range 0 0"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 55,
-      "lines": [
-        "Clock _S.05_ 00:01 0 flag 9 range 0 1"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 57,
-      "lines": [
-        "Foe _F.00_ is Ghost"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 58,
-      "lines": [
-        "Foe _wraith_ is Wraith"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 59,
-      "lines": [
-        "Foe _lysandus_ is Lysandus"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 61,
-      "lines": [
-        "pc at _daggerfall_ set _S.02_ "
-      ]
-    },
-    {
-      "kind": "global",
-      "firstLine": 63,
-      "lines": [
-        "LiftedCurse _S.00_",
-        "end quest "
-      ],
-      "global": 0
-    },
-    {
-      "kind": "task",
-      "firstLine": 66,
-      "lines": [
-        "_S.01_ task:",
-        "daily from 05:00 to 19:00 "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 69,
-      "lines": [
-        "variable _S.02_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 70,
-      "lines": [
-        "_S.03_ task:",
-        "when not _S.01_ and _S.02_ ",
-        "clear _S.06_ ",
-        "restrain foe _lysandus_ ",
-        "create foe _lysandus_ every 15 minutes 1 times with 100% success ",
-        "create foe _wraith_ every 21 minutes indefinitely with 50% success ",
-        "create foe _F.00_ every 31 minutes indefinitely with 50% success ",
-        "play sound vengence 5 0"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 78,
-      "lines": [
-        "variable _delay_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 79,
-      "lines": [
-        "variable _S.05_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 80,
-      "lines": [
-        "_S.06_ task:",
-        "when _S.01_ or not _S.02_ ",
-        "clear _S.03_ ",
-        "dismiss foe _lysandus_ "
-      ]
     }
   ]
 }

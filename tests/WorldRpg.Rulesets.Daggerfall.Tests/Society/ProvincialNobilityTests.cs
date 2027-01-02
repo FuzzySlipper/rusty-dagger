@@ -27,14 +27,19 @@ public sealed class ProvincialNobilityTests
         JsonArray questRecords = TestPayload.QuestRecords();
         questRecords.Add(JsonNode.Parse("""
             {
+              "format": "worlds-quest.v1",
               "name": "glenpoint-nobility-probe",
               "displayName": "",
               "sourceFile": "glenpoint-nobility-probe.txt",
+              "ends": ["completed"],
+              "nothingEnd": "completed",
+              "parts": [{ "name": "ruler", "kind": "person", "atFirst": true, "shared": false, "mayLack": false, "canBeLost": false, "on": [], "sourceSpelling": "_ruler_", "person": { "office": "Province", "atHome": false } }],
+              "limits": [],
+              "waits": [{ "name": "begin", "atFirst": true, "on": [], "repeats": false, "retriggers": false, "when": [], "actions": [] }],
+              "reminders": [],
+              "globals": [],
               "messages": [
                 { "id": 1000, "lines": ["Ruler: %rn, sworn to %lgn."] }
-              ],
-              "blocks": [
-                { "kind": "person", "firstLine": 1, "lines": ["Person _ruler_ office Province"] }
               ]
             }
             """)!);
@@ -147,14 +152,19 @@ public sealed class ProvincialNobilityTests
         JsonArray questRecords = TestPayload.QuestRecords();
         questRecords.Add(JsonNode.Parse("""
             {
+              "format": "worlds-quest.v1",
               "name": "glenpoint-nobility-probe",
               "displayName": "",
               "sourceFile": "glenpoint-nobility-probe.txt",
+              "ends": ["completed"],
+              "nothingEnd": "completed",
+              "parts": [{ "name": "ruler", "kind": "person", "atFirst": true, "shared": false, "mayLack": false, "canBeLost": false, "on": [], "sourceSpelling": "_ruler_", "person": { "office": "Province", "atHome": false } }],
+              "limits": [],
+              "waits": [{ "name": "begin", "atFirst": true, "on": [], "repeats": false, "retriggers": false, "when": [], "actions": [] }],
+              "reminders": [],
+              "globals": [],
               "messages": [
                 { "id": 1000, "lines": ["Ruler: %rn, sworn to %lgn."] }
-              ],
-              "blocks": [
-                { "kind": "person", "firstLine": 1, "lines": ["Person _ruler_ office Province"] }
               ]
             }
             """)!);

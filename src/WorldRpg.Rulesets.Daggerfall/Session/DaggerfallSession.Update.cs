@@ -298,7 +298,6 @@ internal sealed partial class DaggerfallSession
         // held (resting, world.hour, a held playtest) swaps them at once rather than at the next playing step.
         _exterior.SyncCityGates();                                                                // Exterior
         State.Quests.AdvanceClocks(State.Variables, before, _time.Calendar);                      // Quests
-        State.WorldsQuests.Advance(_time.Calendar.MinuteNumber);                                  // Quests
         // Daily conditions and ordinary source-order operations observe the same admitted calendar
         // after rest, travel, prison, or another interval, including an interval with no clock expiry.
         if (kind is DaggerfallCalendarAdvanceKind.Elapsed or DaggerfallCalendarAdvanceKind.ElapsedDeferringSkills)
@@ -668,7 +667,6 @@ internal sealed partial class DaggerfallSession
         // Tasks consume the state committed by this admitted step. Clock actions mutate only the
         // quest clock state; elapsed duration is still consumed by the calendar owner.
         State.Quests.Advance(State.Variables, _time.Calendar, update.DeltaSeconds);               // Quests
-        State.WorldsQuests.Advance(_time.Calendar.MinuteNumber);                                  // Quests
         _dialogue?.SynchronizeWorldState();                                                       // Dialogue
         if (_exterior.ActiveLocationLoaded) State.Quests.AdmitPlacements(_sites.Projection.Inputs, QuestPlacement);   // Quests
         State.Quests.ReconcileFoeCommands();                                                      // Quests

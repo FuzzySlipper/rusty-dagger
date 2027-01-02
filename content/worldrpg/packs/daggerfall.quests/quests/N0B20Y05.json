@@ -1,113 +1,364 @@
 {
+  "format": "worlds-quest.v1",
   "name": "N0B20Y05",
   "displayName": "A Dangerous Wizard",
   "sourceFile": "N0B20Y05.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_reward_",
+      "target": "magic_item",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "wizard",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_wizard_",
+      "target": "the_mages_guild",
+      "parameters": [
+        "face",
+        "249",
+        "faction",
+        "remote"
+      ],
+      "person": {
+        "faction": "The_Mages_Guild",
+        "face": 249,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon9",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon9"
+      ]
+    },
+    {
+      "name": "monster",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster_",
+      "target": "mage",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027A Dangerous Wizard\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "pcgetsgold",
+        "mondead",
+        "qgclicked"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1030,
+          "step": 0
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "monster",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "qgclicked"
+            },
+            {
+              "op": "and",
+              "step": "mondead"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "mondead",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "monster",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1040
+        }
+      ],
+      "needs": "killed-foe(monster)"
+    },
+    {
+      "name": "qgclicked",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "questgiver"
+        }
+      ],
+      "needs": "clicked-npc(questgiver)"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "questgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "mondead"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                Doubtless, you have heard of the crazed",
-        "<ce>                         wizard _wizard_. Given",
-        "<ce>                    the enormous power %g has at %g3",
-        "<ce>                          command, %rt %rn has",
-        "<ce>                been delaying any offensive move against",
-        "<ce>                           _wizard_, but that",
-        "<ce>                   strategy is at an end. The %t has",
-        "<ce>                asked us to send someone to destroy the",
-        "<ce>                psychopathic mage. In return for a magic",
-        "<ce>                  _reward_, would you do that for us?",
-        "                                     <--->",
-        "<ce>                        The people of %reg have",
-        "<ce>                been demanding that the Mages Guild take",
-        "<ce>                 a stand against the mad wizard who has",
-        "<ce>                been terrorizing the land for some time.",
-        "<ce>                   Now, by order of the Archmagister",
-        "<ce>                himself, we are doing just that. I know",
-        "<ce>                 it's hardly the assignment a scholarly",
-        "<ce>                 institution should give, but would you",
-        "<ce>                   be willing and able to pay the mad",
-        "<ce>                  wizard a call and then hack him into",
-        "<ce>                                pieces?"
+        "\u003Cce\u003E                Doubtless, you have heard of the crazed",
+        "\u003Cce\u003E                         wizard _wizard_. Given",
+        "\u003Cce\u003E                    the enormous power %g has at %g3",
+        "\u003Cce\u003E                          command, %rt %rn has",
+        "\u003Cce\u003E                been delaying any offensive move against",
+        "\u003Cce\u003E                           _wizard_, but that",
+        "\u003Cce\u003E                   strategy is at an end. The %t has",
+        "\u003Cce\u003E                asked us to send someone to destroy the",
+        "\u003Cce\u003E                psychopathic mage. In return for a magic",
+        "\u003Cce\u003E                  _reward_, would you do that for us?",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                        The people of %reg have",
+        "\u003Cce\u003E                been demanding that the Mages Guild take",
+        "\u003Cce\u003E                 a stand against the mad wizard who has",
+        "\u003Cce\u003E                been terrorizing the land for some time.",
+        "\u003Cce\u003E                   Now, by order of the Archmagister",
+        "\u003Cce\u003E                himself, we are doing just that. I know",
+        "\u003Cce\u003E                 it\u0027s hardly the assignment a scholarly",
+        "\u003Cce\u003E                 institution should give, but would you",
+        "\u003Cce\u003E                   be willing and able to pay the mad",
+        "\u003Cce\u003E                  wizard a call and then hack him into",
+        "\u003Cce\u003E                                pieces?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                 Damn. I had hoped that we could count",
-        "<ce>                         on you in this affair."
+        "\u003Cce\u003E                 Damn. I had hoped that we could count",
+        "\u003Cce\u003E                         on you in this affair."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>               Excellent. I knew that you would not let",
-        "<ce>                        us down, %pcf. Now then,",
-        "<ce>                        _wizard_ will be in %g3",
-        "<ce>                      laboratory, ___mondung_, for",
-        "<ce>                 at most =1stparton_ days before moving",
-        "<ce>                   on to a new location. The %t wants",
-        "<ce>               word that the mage is dead in =1stparton_",
-        "<ce>                 days, so do not tarry after doing the",
-        "<ce>               deed. I will see you in =1stparton_ days.",
-        "<ce>                     Thank you and good luck, %pcf."
+        "\u003Cce\u003E               Excellent. I knew that you would not let",
+        "\u003Cce\u003E                        us down, %pcf. Now then,",
+        "\u003Cce\u003E                        _wizard_ will be in %g3",
+        "\u003Cce\u003E                      laboratory, ___mondung_, for",
+        "\u003Cce\u003E                 at most =1stparton_ days before moving",
+        "\u003Cce\u003E                   on to a new location. The %t wants",
+        "\u003Cce\u003E               word that the mage is dead in =1stparton_",
+        "\u003Cce\u003E                 days, so do not tarry after doing the",
+        "\u003Cce\u003E               deed. I will see you in =1stparton_ days.",
+        "\u003Cce\u003E                     Thank you and good luck, %pcf."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>                 I think you ought to be moving along",
-        "<ce>                 on that matter we spoke of, don't you?"
+        "\u003Cce\u003E                 I think you ought to be moving along",
+        "\u003Cce\u003E                 on that matter we spoke of, don\u0027t you?"
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                 Once again, you astonish me with your",
-        "<ce>                      skill and efficiency, %pcf.",
-        "<ce>                    An excellent job -- the %t will",
-        "<ce>                   be as pleased as I am. Here is the",
-        "<ce>                          _reward_ I promised.",
-        "<ce>                               Enjoy it."
+        "\u003Cce\u003E                 Once again, you astonish me with your",
+        "\u003Cce\u003E                      skill and efficiency, %pcf.",
+        "\u003Cce\u003E                    An excellent job -- the %t will",
+        "\u003Cce\u003E                   be as pleased as I am. Here is the",
+        "\u003Cce\u003E                          _reward_ I promised.",
+        "\u003Cce\u003E                               Enjoy it."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "The Mages Guild has sent someone to deal with that mad wizard in ___mondung_.",
-        "<--->",
-        "Everyone's just holding their breath, waiting for that wizard's next move."
+        "\u003C---\u003E",
+        "Everyone\u0027s just holding their breath, waiting for that wizard\u0027s next move."
       ]
     },
     {
       "id": 1006,
       "lines": [
         "Not even the Mages Guild could do anything about that crazed sorcerer.",
-        "<--->",
-        "No one knows where that _wizard_ is, but nowhere's safe until %g1's gone."
+        "\u003C---\u003E",
+        "No one knows where that _wizard_ is, but nowhere\u0027s safe until %g1\u0027s gone."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "Hopefully, that's the last we hear of the mad wizard of ___mondung_.",
-        "<--->",
-        "It seems kind of quiet now that we don't have a mad wizard to worry about."
+        "Hopefully, that\u0027s the last we hear of the mad wizard of ___mondung_.",
+        "\u003C---\u003E",
+        "It seems kind of quiet now that we don\u0027t have a mad wizard to worry about."
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "Hello, %pcf. I hope that mad wizard didn't hurt you too much."
+        "Hello, %pcf. I hope that mad wizard didn\u0027t hurt you too much."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "<ce>                       So, you're back, but you",
-        "<ce>                     didn't slay the Mad Wizard of",
-        "<ce>                         ___mondung_, did you?",
-        "<ce>                            Hopeless, %pcf,",
-        "<ce>                               hopeless."
+        "\u003Cce\u003E                       So, you\u0027re back, but you",
+        "\u003Cce\u003E                     didn\u0027t slay the Mad Wizard of",
+        "\u003Cce\u003E                         ___mondung_, did you?",
+        "\u003Cce\u003E                            Hopeless, %pcf,",
+        "\u003Cce\u003E                               hopeless."
       ]
     },
     {
@@ -123,122 +374,8 @@
     {
       "id": 1040,
       "lines": [
-        "<ce>                       You have slain _wizard_,",
-        "<ce>                     the Mad Wizard of ___mondung_."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 120,
-      "lines": [
-        "Item _reward_ magic_item"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 122,
-      "lines": [
-        "Person _questgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 123,
-      "lines": [
-        "Person _wizard_ face 249 faction The_Mages_Guild remote"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 125,
-      "lines": [
-        "Place _mondung_ remote dungeon9"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 127,
-      "lines": [
-        "Clock _1stparton_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 129,
-      "lines": [
-        "Foe _monster_ is Mage"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 132,
-      "lines": [
-        "start timer _1stparton_ ",
-        "reveal _mondung_ ",
-        "log 1030 step 0 ",
-        "place foe _monster_ at _mondung_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 137,
-      "lines": [
-        "_pcgetsgold_ task:",
-        "when _qgclicked_ and _mondead_ ",
-        "give pc _reward_ ",
-        "unset _qgclicked_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 143,
-      "lines": [
-        "variable _queston_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 144,
-      "lines": [
-        "_mondead_ task:",
-        "killed 1 _monster_ ",
-        "say 1040 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 148,
-      "lines": [
-        "_qgclicked_ task:",
-        "clicked npc _questgiver_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 151,
-      "lines": [
-        "_1stparton_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 154,
-      "lines": [
-        "variable _2ndparton_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 156,
-      "lines": [
-        "_clearclick_ task:",
-        "when _qgclicked_ and not _mondead_ ",
-        "say 1003",
-        "clear _qgclicked_ _clearclick_ "
+        "\u003Cce\u003E                       You have slain _wizard_,",
+        "\u003Cce\u003E                     the Mad Wizard of ___mondung_."
       ]
     }
   ]

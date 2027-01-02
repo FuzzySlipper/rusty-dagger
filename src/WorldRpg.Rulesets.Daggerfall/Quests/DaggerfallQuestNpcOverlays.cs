@@ -144,13 +144,13 @@ internal sealed partial class DaggerfallQuestInstances
         .Select(value => new DaggerfallQuestEscortFace(value.instance.InstanceId, value.resource.Symbol,
             value.resource.SelectedPerson?.DisplayName ?? value.resource.Text?.Name ?? value.resource.Symbol, value.resource.EscortFaceMedia!)).ToArray();
 
-    void IDaggerfallQuestTaskLifecycle.RearmMute(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation)
+    private void RearmMute(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation)
     {
         var resource = OverlayResource(instance, operation);
         SetResource(instance.InstanceId, resource with { IsMuted = false });
     }
 
-    void IDaggerfallQuestTaskLifecycle.NpcOverlay(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation)
+    private void NpcOverlay(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation)
     {
         var resource = OverlayResource(instance, operation);
         switch (operation.Kind)

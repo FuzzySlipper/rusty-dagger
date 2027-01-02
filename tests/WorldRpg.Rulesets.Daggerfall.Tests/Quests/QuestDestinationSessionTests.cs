@@ -155,19 +155,32 @@ public sealed class QuestDestinationSessionTests
     private static DaggerfallDefinitions Definitions()
     {
         JsonArray root = TestPayload.QuestRecords();
-        foreach ((string quest, string place, string? action) in new[]
+        foreach ((string quest, string scope, string target, bool teleport) in new[]
         {
-            ("remote-building", "Place _destination_ remote tavern", (string?)null),
-            ("remote-dungeon", "Place _destination_ remote dungeon", null),
-            ("permanent", "Place _destination_ permanent DaggerfallCastle2", "teleport pc to _destination_"),
+            ("remote-building", "remote", "tavern", false),
+            ("remote-dungeon", "remote", "dungeon", false),
+            ("permanent", "permanent", "DaggerfallCastle2", true),
         })
         {
-            JsonArray blocks = [new JsonObject { ["kind"] = "place", ["firstLine"] = 10, ["lines"] = new JsonArray(place, "Foe _enemy_ is Giant_rat",
-                "Item _gift_ item class 4 subclass 3", "Person _person_ named Queen_Akorithi female") }];
-            if (action is not null) blocks.Add(new JsonObject { ["kind"] = "headless", ["firstLine"] = 1, ["lines"] = new JsonArray(action) });
+            JsonArray parts =
+            [
+                new JsonObject { ["name"] = "destination", ["kind"] = "place", ["atFirst"] = true, ["shared"] = false, ["mayLack"] = false, ["canBeLost"] = false, ["on"] = new JsonArray(), ["sourceSpelling"] = "_destination_", ["target"] = target, ["placeScope"] = scope, ["sites"] = new JsonArray(target) },
+                new JsonObject { ["name"] = "enemy", ["kind"] = "foe", ["atFirst"] = true, ["shared"] = false, ["mayLack"] = false, ["canBeLost"] = false, ["on"] = new JsonArray(), ["sourceSpelling"] = "_enemy_", ["target"] = "giant_rat", ["foe"] = new JsonObject { ["count"] = 1 } },
+                new JsonObject { ["name"] = "gift", ["kind"] = "item", ["atFirst"] = true, ["shared"] = false, ["mayLack"] = false, ["canBeLost"] = false, ["on"] = new JsonArray(), ["sourceSpelling"] = "_gift_", ["target"] = "item", ["item"] = new JsonObject { ["artifact"] = false, ["class"] = 4, ["subclass"] = 3 } },
+                new JsonObject { ["name"] = "person", ["kind"] = "person", ["atFirst"] = true, ["shared"] = false, ["mayLack"] = false, ["canBeLost"] = false, ["on"] = new JsonArray(), ["sourceSpelling"] = "_person_", ["person"] = new JsonObject { ["named"] = "Queen_Akorithi", ["gender"] = "Female", ["atHome"] = false } },
+            ];
+            JsonArray actions = teleport
+                ? [new JsonObject { ["kind"] = "teleport-place", ["targets"] = new JsonArray("destination") }]
+                : [];
             root.Add(new JsonObject
             {
-                ["name"] = quest, ["displayName"] = "", ["sourceFile"] = quest + ".txt", ["messages"] = new JsonArray(), ["blocks"] = blocks, });
+                ["format"] = DaggerfallWorldsQuestDocument.CurrentFormat,
+                ["name"] = quest, ["displayName"] = "", ["sourceFile"] = quest + ".txt",
+                ["ends"] = new JsonArray("completed"), ["nothingEnd"] = "completed",
+                ["parts"] = parts, ["limits"] = new JsonArray(),
+                ["waits"] = new JsonArray(new JsonObject { ["name"] = "begin", ["atFirst"] = true, ["on"] = new JsonArray(), ["repeats"] = false, ["retriggers"] = false, ["when"] = new JsonArray(), ["actions"] = actions }),
+                ["reminders"] = new JsonArray(), ["globals"] = new JsonArray(), ["messages"] = new JsonArray(),
+            });
         }
         return TestPayload.WithQuests(root);
     }

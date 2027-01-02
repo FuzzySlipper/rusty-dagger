@@ -517,8 +517,8 @@ internal sealed class DaggerfallQuestMessages
         }
         // A clock's details macro reads its whole starting duration in days, rounded up
         // (Clock.ExpandMacro/GetDaysString with the classic non-countdown default).
-        foreach (DaggerfallQuestClockState clock in instance.Clocks)
-            resources.TryAdd(clock.Symbol, new(Details: ((clock.StartingSeconds + World.DaggerfallCalendar.SecondsPerDay - 1) / World.DaggerfallCalendar.SecondsPerDay)
+        foreach ((string clockSymbol, long startingSeconds) in instance.ClockDurationsSeconds)
+            resources.TryAdd(clockSymbol, new(Details: ((startingSeconds + World.DaggerfallCalendar.SecondsPerDay - 1) / World.DaggerfallCalendar.SecondsPerDay)
                 .ToString(System.Globalization.CultureInfo.InvariantCulture)));
         return context with { Resources = resources };
     }

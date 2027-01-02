@@ -1,94 +1,552 @@
 {
+  "format": "worlds-quest.v1",
   "name": "A0C01Y03",
   "displayName": "The Riddle",
   "sourceFile": "A0C01Y03.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "book",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_book_",
+      "target": "book",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "letter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1014"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1014"
+      }
+    },
+    {
+      "name": "flowers",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_flowers_",
+      "target": "yellow_flowers",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "answer",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_answer_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1017"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1017"
+      }
+    },
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "hermit",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_hermit_",
+      "target": "group_7.2",
+      "parameters": [
+        "face",
+        "1",
+        "group",
+        "remote"
+      ],
+      "person": {
+        "group": "Group_7.2",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "spouse",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_spouse_",
+      "target": "group_7.1",
+      "parameters": [
+        "group",
+        "remote"
+      ],
+      "person": {
+        "group": "Group_7.1",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "teacher",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_teacher_",
+      "target": "the_academics",
+      "parameters": [
+        "face",
+        "1",
+        "faction",
+        "remote"
+      ],
+      "person": {
+        "faction": "The_Academics",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "dungeon",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_dungeon_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "school",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_school_",
+      "target": "library",
+      "placeScope": "remote",
+      "sites": [
+        "library"
+      ]
+    }
+  ],
+  "limits": [
+    {
+      "name": "s.01",
+      "counts": "hours",
+      "minimumSeconds": 7776000,
+      "maximumSeconds": 7776000,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Riddle\u0027 (s.01) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.02",
+        "s.03",
+        "s.04",
+        "s.05"
+      ],
+      "starts": [
+        "s.01"
+      ],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "location",
+            "school",
+            "person",
+            "teacher"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "location",
+            "dungeon",
+            "person",
+            "hermit"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "flowers"
+          ]
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "letter"
+          ]
+        },
+        {
+          "kind": "create-npc",
+          "targets": [
+            "spouse"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "hermit",
+            "dungeon"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "teacher",
+            "school"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "flowers",
+            "spouse"
+          ],
+          "messageId": 1011
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "location",
+            "school",
+            "person",
+            "teacher"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1015,
+          "step": 1
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "book"
+          ]
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "book",
+            "teacher"
+          ],
+          "messageId": 1012
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "person",
+            "hermit"
+          ]
+        },
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "dungeon"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1016,
+          "step": 2
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "letter",
+            "hermit"
+          ],
+          "messageId": 1013
+        }
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "answer"
+          ]
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "answer",
+            "qgiver"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                       I am _qgiver_, and I need",
-        "<ce>                the services of a hunter of men. I am in",
-        "<ce>                      love with _spouse_. Alas, %g",
-        "<ce>             refuses to marry unless I prove my worthiness",
-        "<ce>                    by answering a riddle %g3 mentor",
-        "<ce>                 _hermit_ left behind when %g vanished.",
-        "<ce>               I need you to find %g2 and find the answer",
-        "<ce>               to %g3 riddle. I will pay you _gold_ gold",
-        "<ce>                         pieces if you succeed."
+        "\u003Cce\u003E                       I am _qgiver_, and I need",
+        "\u003Cce\u003E                the services of a hunter of men. I am in",
+        "\u003Cce\u003E                      love with _spouse_. Alas, %g",
+        "\u003Cce\u003E             refuses to marry unless I prove my worthiness",
+        "\u003Cce\u003E                    by answering a riddle %g3 mentor",
+        "\u003Cce\u003E                 _hermit_ left behind when %g vanished.",
+        "\u003Cce\u003E               I need you to find %g2 and find the answer",
+        "\u003Cce\u003E               to %g3 riddle. I will pay you _gold_ gold",
+        "\u003Cce\u003E                         pieces if you succeed."
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>              I will continue my search for an adventurer",
-        "<ce>               willing to take up my charge. If you meet",
-        "<ce>                anyone who would be interested in such a",
-        "<ce>                    quest, direct them to _qgiver_."
+        "\u003Cce\u003E              I will continue my search for an adventurer",
+        "\u003Cce\u003E               willing to take up my charge. If you meet",
+        "\u003Cce\u003E                anyone who would be interested in such a",
+        "\u003Cce\u003E                    quest, direct them to _qgiver_."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                The only person who might help you find",
-        "<ce>                         _hermit_ is _spouse_.",
-        "<ce>                     %G can be found in ___spouse_.",
-        "<ce>              Take these flowers. They are %g3 favorites.",
-        "<ce>                 They may gain you some favor with %g2.",
-        "<ce>                    Here is a letter with _hermit_'s",
-        "<ce>               riddle inscribed upon it. If you have not",
-        "<ce>                returned in three months, I will assume",
-        "<ce>                         that you have failed."
+        "\u003Cce\u003E                The only person who might help you find",
+        "\u003Cce\u003E                         _hermit_ is _spouse_.",
+        "\u003Cce\u003E                     %G can be found in ___spouse_.",
+        "\u003Cce\u003E              Take these flowers. They are %g3 favorites.",
+        "\u003Cce\u003E                 They may gain you some favor with %g2.",
+        "\u003Cce\u003E                    Here is a letter with _hermit_\u0027s",
+        "\u003Cce\u003E               riddle inscribed upon it. If you have not",
+        "\u003Cce\u003E                returned in three months, I will assume",
+        "\u003Cce\u003E                         that you have failed."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                  _qgiver_ rips open the letter from",
-        "<ce>                  _hermit_. \"Kindness! Of course. Now",
-        "<ce>                  I understand why _spouse_ sent me on",
-        "<ce>               this quest. It is not enough to love %g2,",
-        "<ce>                I have to show %g2 kindness as well. You",
-        "<ce>                   have been most helpful, %pcf. Here",
-        "<ce>                      is the gold I promised you.\""
+        "\u003Cce\u003E                  _qgiver_ rips open the letter from",
+        "\u003Cce\u003E                  _hermit_. \u0022Kindness! Of course. Now",
+        "\u003Cce\u003E                  I understand why _spouse_ sent me on",
+        "\u003Cce\u003E               this quest. It is not enough to love %g2,",
+        "\u003Cce\u003E                I have to show %g2 kindness as well. You",
+        "\u003Cce\u003E                   have been most helpful, %pcf. Here",
+        "\u003Cce\u003E                      is the gold I promised you.\u0022"
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "<ce>                    _qgiver_ is smitten with love.",
-        "<ce>                   %G has been trying to get _spouse_",
-        "<ce>                to accept a marriage proposal for ages."
+        "\u003Cce\u003E                    _qgiver_ is smitten with love.",
+        "\u003Cce\u003E                   %G has been trying to get _spouse_",
+        "\u003Cce\u003E                to accept a marriage proposal for ages."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "<ce>                     I hear that _spouse_ over in",
-        "<ce>                      ___spouse_ married. _qgiver_",
-        "<ce>                 will be heartbroken when %g finds out."
+        "\u003Cce\u003E                     I hear that _spouse_ over in",
+        "\u003Cce\u003E                      ___spouse_ married. _qgiver_",
+        "\u003Cce\u003E                 will be heartbroken when %g finds out."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "<ce>                        Good news! _spouse_ and",
-        "<ce>                    _qgiver_ were married recently."
+        "\u003Cce\u003E                        Good news! _spouse_ and",
+        "\u003Cce\u003E                    _qgiver_ were married recently."
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "<ce>                  Anything for the %ra that found the",
-        "<ce>                     answer to my riddle. _spouse_",
-        "<ce>                      and I are married, you know."
+        "\u003Cce\u003E                  Anything for the %ra that found the",
+        "\u003Cce\u003E                     answer to my riddle. _spouse_",
+        "\u003Cce\u003E                      and I are married, you know."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "<ce>              You are the %ra that was unable to find the",
-        "<ce>              answer to the hermit's riddle. I have no use",
-        "<ce>                           for failed heroes."
+        "\u003Cce\u003E              You are the %ra that was unable to find the",
+        "\u003Cce\u003E              answer to the hermit\u0027s riddle. I have no use",
+        "\u003Cce\u003E                           for failed heroes."
       ]
     },
     {
@@ -107,35 +565,35 @@
     {
       "id": 1011,
       "lines": [
-        "<ce>               The _flowers_ were not really necessary.",
-        "<ce>                    _hermit_ left to study under the",
-        "<ce>                      famous teacher _teacher_ in",
-        "<ce>                    __school_. If you give %g2 this",
-        "<ce>                 book, %g may look upon you favorably."
+        "\u003Cce\u003E               The _flowers_ were not really necessary.",
+        "\u003Cce\u003E                    _hermit_ left to study under the",
+        "\u003Cce\u003E                      famous teacher _teacher_ in",
+        "\u003Cce\u003E                    __school_. If you give %g2 this",
+        "\u003Cce\u003E                 book, %g may look upon you favorably."
       ]
     },
     {
       "id": 1012,
       "lines": [
-        "<ce>                    _hermit_ asked me not to reveal",
-        "<ce>                 %g3 whereabouts to strangers. However,",
-        "<ce>                      since you bring _book_ from",
-        "<ce>                   _spouse_, you are clearly not just",
-        "<ce>                    some stranger. _hermit_ secluded",
-        "<ce>                  %g2self in a dungeon to study arcane",
-        "<ce>                  lore. I have marked its location on",
-        "<ce>                       your map. Good luck, %pcn."
+        "\u003Cce\u003E                    _hermit_ asked me not to reveal",
+        "\u003Cce\u003E                 %g3 whereabouts to strangers. However,",
+        "\u003Cce\u003E                      since you bring _book_ from",
+        "\u003Cce\u003E                   _spouse_, you are clearly not just",
+        "\u003Cce\u003E                    some stranger. _hermit_ secluded",
+        "\u003Cce\u003E                  %g2self in a dungeon to study arcane",
+        "\u003Cce\u003E                  lore. I have marked its location on",
+        "\u003Cce\u003E                       your map. Good luck, %pcn."
       ]
     },
     {
       "id": 1013,
       "lines": [
-        "<ce>                  I hate being bothered! If the only",
-        "<ce>                  way to get you to leave me alone is",
-        "<ce>                 to give you the answer to that stupid",
-        "<ce>                  riddle, then here, take it. Now get",
-        "<ce>                   out of here before I summon a fire",
-        "<ce>                      daedra to show you the way."
+        "\u003Cce\u003E                  I hate being bothered! If the only",
+        "\u003Cce\u003E                  way to get you to leave me alone is",
+        "\u003Cce\u003E                 to give you the answer to that stupid",
+        "\u003Cce\u003E                  riddle, then here, take it. Now get",
+        "\u003Cce\u003E                   out of here before I summon a fire",
+        "\u003Cce\u003E                      daedra to show you the way."
       ]
     },
     {
@@ -160,7 +618,7 @@
       "id": 1016,
       "lines": [
         "On %qdt, I met with",
-        " _hermit_'s teacher,",
+        " _hermit_\u0027s teacher,",
         " _teacher_ of",
         " __school_. %G said that",
         " _hermit_ had secluded %g2self in",
@@ -174,164 +632,7 @@
         " me this: what gift can you give to",
         " me that I can never buy for myself?",
         " ",
-        " 'It's KINDNESS, stupid!'"
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 161,
-      "lines": [
-        "Item _book_ book"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 162,
-      "lines": [
-        "Item _letter_ letter used 1014"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 163,
-      "lines": [
-        "Item _flowers_ yellow_flowers"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 164,
-      "lines": [
-        "Item _answer_ letter used 1017"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 165,
-      "lines": [
-        "Item _gold_ gold"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 167,
-      "lines": [
-        "Person _hermit_ face 1 group Group_7.2 remote"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 168,
-      "lines": [
-        "Person _qgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 169,
-      "lines": [
-        "Person _spouse_ group Group_7.1 remote"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 170,
-      "lines": [
-        "Person _teacher_ face 1 faction The_Academics remote"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 172,
-      "lines": [
-        "Place _dungeon_ remote dungeon"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 173,
-      "lines": [
-        "Place _school_ remote library"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 175,
-      "lines": [
-        "Clock _S.01_ 90.00:00"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 180,
-      "lines": [
-        "dialog link for location _school_ person _teacher_ ",
-        "dialog link for location _dungeon_ person _hermit_ ",
-        "start timer _S.01_ ",
-        "log 1010 step 0 ",
-        "get item _flowers_ ",
-        "get item _letter_ ",
-        "create npc _spouse_ ",
-        "place npc _hermit_ at _dungeon_ ",
-        "place npc _teacher_ at _school_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 190,
-      "lines": [
-        "variable _questdone_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 191,
-      "lines": [
-        "_S.01_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 194,
-      "lines": [
-        "_S.02_ task:",
-        "toting _flowers_ and _spouse_ clicked saying 1011 ",
-        "add dialog for location _school_ person _teacher_ ",
-        "log 1015 step 1 ",
-        "get item _book_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 200,
-      "lines": [
-        "_S.03_ task:",
-        "toting _book_ and _teacher_ clicked saying 1012 ",
-        "add dialog for person _hermit_ ",
-        "reveal _dungeon_ ",
-        "log 1016 step 2 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 206,
-      "lines": [
-        "_S.04_ task:",
-        "toting _letter_ and _hermit_ clicked saying 1013 ",
-        "get item _answer_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 210,
-      "lines": [
-        "_S.05_ task:",
-        "toting _answer_ and _qgiver_ clicked ",
-        "give pc _gold_ ",
-        "end quest "
+        " \u0027It\u0027s KINDNESS, stupid!\u0027"
       ]
     }
   ]

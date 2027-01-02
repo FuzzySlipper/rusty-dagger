@@ -1,34 +1,16 @@
+using WorldRpg.Rulesets.Daggerfall.Content;
+
 namespace WorldRpg.Rulesets.Daggerfall;
 
 /// <summary>The last admitted static-person interaction observed by this availability action.</summary>
 internal sealed record DaggerfallQuestNpcAvailability(long ActorId, bool Accepted);
-
-internal static partial class DaggerfallQuestTaskCompiler
-{
-    private static readonly System.Text.RegularExpressions.Regex NpcLifecycle = Header(@"^(?<verb>create|hide|restore|destroy)\s+npc\s+(?<symbol>[a-zA-Z0-9_.-]+)$|^(?<verb>destroy|hide|restore)\s+(?<symbol>[a-zA-Z0-9_.-]+)$");
-    private static readonly System.Text.RegularExpressions.Regex NpcAvailable = Header(@"^when\s+(?<person>[a-zA-Z0-9_.-]+)\s+is\s+available$");
-    private static DaggerfallQuestTaskOperation? CompileNpcLifecycle(string line, int sourceLine)
-    {
-        if (NpcAvailable.Match(line) is { Success: true } available)
-            return new(DaggerfallQuestTaskOperationKind.WhenNpcAvailable, sourceLine, line, [available.Groups["person"].Value], [], null);
-        if (NpcLifecycle.Match(line) is not { Success: true } match) return null;
-        var kind = match.Groups["verb"].Value.ToLowerInvariant() switch
-        {
-            "create" => DaggerfallQuestTaskOperationKind.CreateNpc,
-            "hide" => DaggerfallQuestTaskOperationKind.HideNpc,
-            "restore" => DaggerfallQuestTaskOperationKind.RestoreNpc,
-            _ => DaggerfallQuestTaskOperationKind.DestroyNpc,
-        };
-        return new(kind, sourceLine, line, [Canonical(match.Groups["symbol"].Value)], [], null);
-    }
-}
 
 internal sealed partial class DaggerfallQuestInstances
 {
     /// <summary>Quest absence overlays the registry's own schedule and removal state.</summary>
     internal bool IsNpcUnavailable(long id) => AnyActiveNpcResource(id, resource => resource.IsHidden || resource.IsNpcDestroyed);
 
-    void IDaggerfallQuestTaskLifecycle.NpcCommand(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation, string task, int index)
+    private void NpcCommand(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation, string stepName, int index)
     {
         var resource = instance.Resources.SingleOrDefault(value => value.Symbol == operation.Targets[0] && value.SelectedPerson is not null)
             ?? throw new ArgumentException($"Quest NPC action at line {operation.SourceLine} requires Person '{operation.Targets[0]}'.");
@@ -42,10 +24,7 @@ internal sealed partial class DaggerfallQuestInstances
                 break;
             case DaggerfallQuestTaskOperationKind.DestroyNpc:
                 SetResource(instance.InstanceId, resource with { IsNpcDestroyed = true, HasPlayerClicked = false });
-                // The quest no longer places the person: one it had set elsewhere goes home, out of sight while the quest lasts.
                 DropPlacements(instance, value => value.ResourceSymbol == resource.Symbol);
-                // Only a person minted for this quest may become permanently removed in the
-                // registry. A reference to an authored provider never destroys that definition.
                 foreach (long id in resource.Binding.ActorIds)
                     if (_placementNpcs is not null && _placementNpcs.TryGet(id, out var npc)
                         && npc.Kind == DaggerfallNpcKind.Questor
@@ -53,13 +32,11 @@ internal sealed partial class DaggerfallQuestInstances
                         _placementNpcs.SetPresence(id, DaggerfallNpcPresence.Removed);
                 break;
             case DaggerfallQuestTaskOperationKind.CreateNpc:
-                // Source CreateNpc places a generic Person at its allocated home. It cannot
-                // resurrect a destroyed resource or move an individual/quest giver/office holder home.
                 if (resource.IsNpcDestroyed || resource.SelectedPerson!.Individual || resource.SelectedPerson.QuestorId is not null
                     || resource.SelectedPerson.CastId is not null || resource.SelectedPerson.OfficeActorId is not null) return;
                 if (resource.SelectedPerson.Home is null)
                     throw new NotSupportedException($"Person '{resource.Symbol}' has no allocated home for create npc.");
-                RequestPlacement(instance.InstanceId, $"task:{task}:{index}", resource.Symbol, resource.Symbol + ".home", reapply: true);
+                RequestPlacement(instance.InstanceId, $"task:{stepName}:{index}", resource.Symbol, resource.Symbol + ".home", reapply: true);
                 break;
         }
     }
@@ -79,30 +56,31 @@ internal sealed partial class DaggerfallQuestInstances
         int faction = _placementNpcs.Require(actor).Appearance.FactionId;
         foreach (var instance in _instances.Values.Where(value => value.Lifecycle == DaggerfallQuestLifecycle.Active))
         {
-            var program = Program(instance.SourceFile);
-            for (int task = 0; task < program.Tasks.Count; task++)
-                for (int index = 0; index < program.Tasks[task].Operations.Count; index++)
+            DaggerfallWorldsQuestDocument doc = Document(instance.SourceFile);
+            foreach (WorldsQuestWaitSpec wait in doc.Waits)
+                for (int index = 0; index < wait.When.Count; index++)
                 {
-                    if (program.Tasks[task].Operations[index].Kind != DaggerfallQuestTaskOperationKind.WhenNpcAvailable) continue;
-                    handled |= AvailableNpcFaction(program.Tasks[task].Operations[index]) == faction;
-                    var state = instance.Tasks[task];
-                    var prior = state.OperationState[index];
+                    if (wait.When[index].Kind != "npc-available") continue;
+                    DaggerfallQuestTaskOperation op = DaggerfallWorldsQuestOps.FromCondition(wait.When[index], index);
+                    handled |= AvailableNpcFaction(op) == faction;
+                    string key = ReceiptKey(wait.Name, "cond", index);
+                    var prior = instance.GetReceipt(key);
                     if (prior.NpcAvailability?.ActorId != actor)
-                        state.OperationState[index] = prior with { NpcAvailability = new(actor, false) };
+                        instance.SetReceipt(key, prior with { NpcAvailability = new(actor, false) });
                 }
         }
         return handled;
     }
 
-    bool IDaggerfallQuestTaskLifecycle.NpcAvailable(DaggerfallQuestTaskOperation operation, DaggerfallQuestTaskRuntimeState state, int index)
+    private bool NpcAvailable(DaggerfallQuestTaskOperation operation, DaggerfallQuestReceiptHolder holder)
     {
         int faction = AvailableNpcFaction(operation);
-        var prior = state.OperationState[index];
+        var prior = holder.OperationState[0];
         if (prior.NpcAvailability is not { Accepted: false } click || _placementNpcs is null
             || !_placementNpcs.IsGameplayActive(click.ActorId) || _placementNpcs.Require(click.ActorId).Appearance.FactionId != faction) return false;
         if (_instances.Values.Any(value => value.Lifecycle == DaggerfallQuestLifecycle.Active
             && value.Resources.Any(resource => resource.SelectedPerson?.FactionId == faction))) return false;
-        state.OperationState[index] = prior with { NpcAvailability = click with { Accepted = true } };
+        holder.OperationState[0] = prior with { NpcAvailability = click with { Accepted = true } };
         return true;
     }
 }

@@ -1,23 +1,8 @@
-using System.Text.RegularExpressions;
 using WorldRpg.Rulesets.Daggerfall.Content;
 
 namespace WorldRpg.Rulesets.Daggerfall;
 
 internal sealed record DaggerfallQuestFoeSpell(string Key, int SourceLine, long[] DeliveredActors);
-
-internal static partial class DaggerfallQuestTaskCompiler
-{
-    private static DaggerfallQuestTaskOperation? CompileMagic(string line, int sourceLine)
-    {
-        if (Regex.Match(line, @"^cast\s+([a-zA-Z0-9'_.-]+)\s+(spell|effect)\s+do\s+([a-zA-Z0-9_.-]+)$", RegexOptions.IgnoreCase) is { Success: true } watch)
-            return new(watch.Groups[2].Value.Equals("effect", StringComparison.OrdinalIgnoreCase) ? DaggerfallQuestTaskOperationKind.CastEffectDo : DaggerfallQuestTaskOperationKind.CastSpellDo,
-                sourceLine, line, [watch.Groups[1].Value, Canonical(watch.Groups[3].Value)], [], null);
-        if (Regex.Match(line, @"^cast\s+([a-zA-Z0-9'_.-]+)\s+(custom\s+)?spell\s+on\s+([a-zA-Z0-9_.-]+)$", RegexOptions.IgnoreCase) is { Success: true } foe)
-            return new(DaggerfallQuestTaskOperationKind.CastSpellOnFoe, sourceLine, line,
-                [foe.Groups[1].Value, Canonical(foe.Groups[3].Value), foe.Groups[2].Success ? "custom" : "classic"], [], null);
-        return null;
-    }
-}
 
 internal sealed partial class DaggerfallQuestInstances
 {
@@ -55,47 +40,57 @@ internal sealed partial class DaggerfallQuestInstances
         if (result.Outcome != DaggerfallCastOutcome.DeliveryCompleted || result.Bundle is not { CasterId: DaggerfallActorIdentity.PlayerEntityId, Source: DaggerfallCastSource.Spell } bundle) return;
         bool Applied(DaggerfallCastEffectResult effect) => effect.Outcome is DaggerfallCastOutcome.Applied or DaggerfallCastOutcome.Refreshed or DaggerfallCastOutcome.Replaced;
         if (!bundle.Results.Any(Applied)) return;
+        bool matchedAny = false;
         foreach (var instance in _instances.Values.Where(value => value.Lifecycle == DaggerfallQuestLifecycle.Active))
         {
-            var program = Program(instance.SourceFile);
-            for (int t = 0; t < program.Tasks.Count; t++)
+            var wq = WorldsQuest(instance);
+            if (wq is not { IsOpen: true }) continue;
+            DaggerfallWorldsQuestDocument doc = Document(instance.SourceFile);
+            foreach (WorldsQuestWaitSpec wait in doc.Waits)
             {
-                var state = instance.Tasks[t];
-                if (!state.IsSet || state.IsDropped) continue;
-                for (int index = 0; index < program.Tasks[t].Operations.Count; index++)
+                if (!wq.Waits.Contains(wait.Name)) continue;
+                for (int index = 0; index < wait.When.Count; index++)
                 {
-                    var operation = program.Tasks[t].Operations[index];
-                    if (state.OperationCompleted[index]) continue;
+                    WorldsQuestConditionSpec cond = wait.When[index];
+                    if (cond.Kind is not ("cast-spell-do" or "cast-effect-do")) continue;
+                    DaggerfallQuestTaskOperation operation = DaggerfallWorldsQuestOps.FromCondition(cond, index);
                     bool match;
                     try
                     {
-                        match = operation.Kind switch {
+                        match = operation.Kind switch
+                        {
                             DaggerfallQuestTaskOperationKind.CastSpellDo => QuestSpell(operation) == bundle.Spell.Key,
                             DaggerfallQuestTaskOperationKind.CastEffectDo => bundle.Results.Any(effect => Applied(effect)
                                 && bundle.Definitions[effect.EffectIndex].Key == QuestEffect(operation.Targets[0])),
-                            _ => false };
+                            _ => false,
+                        };
                     }
-                    catch (NotSupportedException) { continue; } // The runner publishes its source-line diagnostic.
-                    if (match) state.OperationState[index] = state.OperationState[index] with { ObservedCastSequence = bundle.Sequence };
+                    catch (NotSupportedException) { continue; }
+                    if (match)
+                    {
+                        string key = ReceiptKey(wait.Name, "cond", index);
+                        instance.SetReceipt(key, instance.GetReceipt(key) with { ObservedCastSequence = bundle.Sequence });
+                        matchedAny = true;
+                    }
                 }
             }
         }
+        if (matchedAny) _pendingEvents.Add(DaggerfallWorldsQuestEvents.SpellCast);
     }
 
-    bool IDaggerfallQuestTaskLifecycle.MagicAction(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation,
-        DaggerfallQuestTaskRuntimeState task, int index)
+    private bool MagicAction(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation, DaggerfallQuestReceiptHolder holder)
     {
         if (operation.Kind == DaggerfallQuestTaskOperationKind.CastEffectDo) _ = QuestEffect(operation.Targets[0]);
         else _ = QuestSpell(operation);
-        if (operation.Kind != DaggerfallQuestTaskOperationKind.CastSpellOnFoe) return task.OperationState[index].ObservedCastSequence is not null;
+        if (operation.Kind != DaggerfallQuestTaskOperationKind.CastSpellOnFoe) return holder.OperationState[0].ObservedCastSequence is not null;
         var resource = instance.Resources.SingleOrDefault(value => value.Symbol == operation.Targets[1] && value.SelectedFoe is not null)
             ?? throw new NotSupportedException($"Quest spell target '{operation.Targets[1]}' is not a bound Foe resource.");
-        int queued = task.OperationState[index].FoeSpellIndex ?? resource.FoeSpells.Length;
-        if (task.OperationState[index].FoeSpellIndex is null)
+        int queued = holder.OperationState[0].FoeSpellIndex ?? resource.FoeSpells.Length;
+        if (holder.OperationState[0].FoeSpellIndex is null)
         {
             resource = resource with { FoeSpells = [.. resource.FoeSpells, new(QuestSpell(operation), operation.SourceLine, [])] };
             SetResource(instance.InstanceId, resource);
-            task.OperationState[index] = task.OperationState[index] with { FoeSpellIndex = queued };
+            holder.OperationState[0] = holder.OperationState[0] with { FoeSpellIndex = queued };
         }
         AdmitQueuedFoeSpells(instance);
         resource = instance.Resources.Single(value => value.Symbol == resource.Symbol);

@@ -1,34 +1,512 @@
 {
+  "format": "worlds-quest.v1",
   "name": "S0000020",
   "displayName": "Orcish Treaty",
   "sourceFile": "S0000020.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "emperorsletter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "EmperorsLetter",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1021"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1021"
+      }
+    },
+    {
+      "name": "gortwogsletter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "GortwogsLetter",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1020"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1020"
+      }
+    },
+    {
+      "name": "mynisera",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_Mynisera_",
+      "target": "mynisera",
+      "parameters": [
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "Mynisera",
+        "atHome": true
+      }
+    },
+    {
+      "name": "gortwog",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_gortwog_",
+      "target": "gortwog",
+      "parameters": [
+        "face",
+        "88",
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "Gortwog",
+        "face": 88,
+        "atHome": true
+      }
+    },
+    {
+      "name": "orsinium",
+      "kind": "place",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_Orsinium_",
+      "target": "orsiniumcastle1",
+      "placeScope": "permanent",
+      "sites": [
+        "orsiniumcastle1"
+      ]
+    }
+  ],
+  "limits": [],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.00",
+        "s.01",
+        "s.02",
+        "persist.137",
+        "s.05",
+        "s.06",
+        "s.08",
+        "s.09",
+        "s.10"
+      ],
+      "actions": [
+        {
+          "kind": "add-questor",
+          "targets": [
+            "mynisera"
+          ]
+        },
+        {
+          "kind": "add-questor",
+          "targets": [
+            "gortwog"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.00",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "mynisera"
+        }
+      ],
+      "needs": "clicked-npc(mynisera)"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.01\u0027"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.00"
+            },
+            {
+              "op": "and",
+              "step": "s.09"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "yes",
+        "no"
+      ],
+      "closes": [
+        "persist.137"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "yes",
+            "no"
+          ],
+          "messageAlias": "QuestorOffer"
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "persist.137",
+      "atFirst": false,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "closes": [
+        "s.00",
+        "s.10"
+      ],
+      "needs": "Step \u0027persist.137\u0027"
+    },
+    {
+      "name": "yes",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.02",
+          "factValue": "yes"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "gortwogsletter"
+          ]
+        },
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "orsinium",
+            "26",
+            "146892"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "say",
+          "messageAlias": "AcceptQuest"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "no",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.02",
+          "factValue": "no"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageAlias": "RefuseQuest"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "gortwogsletter",
+            "gortwog"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "emperorsletter",
+            "orsinium"
+          ],
+          "markerIndex": 0
+        },
+        {
+          "kind": "say",
+          "messageId": 1015
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "emperorsletter",
+            "mynisera"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "start-quest",
+          "targets": [
+            "S0000988"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1030
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "mynisera"
+          ],
+          "step": 15
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "gortwog"
+          ],
+          "step": 10
+        },
+        {
+          "kind": "drop-questor",
+          "targets": [
+            "gortwog"
+          ]
+        },
+        {
+          "kind": "drop-questor",
+          "targets": [
+            "mynisera"
+          ]
+        },
+        {
+          "kind": "set-global",
+          "targets": [
+            "MyniseraSatisfied"
+          ]
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.08\u0027"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.08"
+            },
+            {
+              "op": "or",
+              "step": "s.01"
+            }
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.00"
+            },
+            {
+              "op": "and-not",
+              "step": "s.09"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1040
+        }
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [],
+  "globals": [
+    {
+      "globalName": "MorgiahSatisfied",
+      "waitName": "s.01",
+      "globalKey": 23
+    },
+    {
+      "globalName": "BarenziahSatisfied",
+      "waitName": "s.08",
+      "globalKey": 28
+    }
+  ],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>               So Morgiah says Gortwog has the emperor's",
-        "<ce>               letter. Very interesting. I think I have a",
-        "<ce>              way to get Gortwog to turn over that letter.",
-        "<ce>                 Are you willing to brave the depths of",
-        "<ce>                    Orsinium to try to retrieve it?"
+        "\u003Cce\u003E               So Morgiah says Gortwog has the emperor\u0027s",
+        "\u003Cce\u003E               letter. Very interesting. I think I have a",
+        "\u003Cce\u003E              way to get Gortwog to turn over that letter.",
+        "\u003Cce\u003E                 Are you willing to brave the depths of",
+        "\u003Cce\u003E                    Orsinium to try to retrieve it?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                 You are obviously not as loyal to the",
-        "<ce>                     empire as I thought. Be gone."
+        "\u003Cce\u003E                 You are obviously not as loyal to the",
+        "\u003Cce\u003E                     empire as I thought. Be gone."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>               Gortwog wants very badly to be recognized",
-        "<ce>               by the empire. It would mean the beginning",
-        "<ce>                of peace between the orcs and the other",
-        "<ce>              races of the empire. Present this letter to",
-        "<ce>                Gortwog. Hopefully it will persuade him",
-        "<ce>                             to cooperate."
+        "\u003Cce\u003E               Gortwog wants very badly to be recognized",
+        "\u003Cce\u003E               by the empire. It would mean the beginning",
+        "\u003Cce\u003E                of peace between the orcs and the other",
+        "\u003Cce\u003E              races of the empire. Present this letter to",
+        "\u003Cce\u003E                Gortwog. Hopefully it will persuade him",
+        "\u003Cce\u003E                             to cooperate."
       ]
     },
     {
@@ -73,7 +551,7 @@
         " the emperor has been misplaced. For me to",
         " truly hold the trust and ear of Emperor",
         " Uriel Septim, I need to reclaim this note.",
-        " Should you be able to place in my servant's",
+        " Should you be able to place in my servant\u0027s",
         " hand this trifling letter, I would be far",
         " better able to forward your claim to the",
         " emperor and his court.",
@@ -93,7 +571,7 @@
         " be unleashed upon Tamriel again. Rumor has it",
         " that Lord Woodborne, a minor lord of Wayrest,",
         " has possession of it. He will doubtless",
-        " \"lose\" it soon. You must persuade him to turn",
+        " \u0022lose\u0022 it soon. You must persuade him to turn",
         " it over to you or Lady Brisienna. The court of",
         " Wayrest has no love of King Lysandus, but you",
         " still have influence there. I am asking you to",
@@ -106,181 +584,25 @@
     {
       "id": 1030,
       "lines": [
-        "<ce>                    %pcf, this letter is dangerous.",
-        "<ce>               Gortwog has undoubtedly sold copies of it",
-        "<ce>               to everyone from Wayrest to the Underking.",
-        "<ce>               After all, if the powers of the Iliac Bay",
-        "<ce>               become embroiled in war over the Totem, he",
-        "<ce>                      stands to gain quite a lot.",
+        "\u003Cce\u003E                    %pcf, this letter is dangerous.",
+        "\u003Cce\u003E               Gortwog has undoubtedly sold copies of it",
+        "\u003Cce\u003E               to everyone from Wayrest to the Underking.",
+        "\u003Cce\u003E               After all, if the powers of the Iliac Bay",
+        "\u003Cce\u003E               become embroiled in war over the Totem, he",
+        "\u003Cce\u003E                      stands to gain quite a lot.",
         " ",
-        "<ce>               Go now. You have done your job. I am sure",
-        "<ce>               the Totem will find its way into your life",
-        "<ce>               somehow. You seem to have a knack for such",
-        "<ce>               things. Just remember, the only safe master",
-        "<ce>                      of the Totem is the emperor."
+        "\u003Cce\u003E               Go now. You have done your job. I am sure",
+        "\u003Cce\u003E               the Totem will find its way into your life",
+        "\u003Cce\u003E               somehow. You seem to have a knack for such",
+        "\u003Cce\u003E               things. Just remember, the only safe master",
+        "\u003Cce\u003E                      of the Totem is the emperor."
       ]
     },
     {
       "id": 1040,
       "lines": [
-        "<ce>               You still don't know where the Emperor's",
-        "<ce>                letter is. Come back when you know that."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 115,
-      "lines": [
-        "Item EmperorsLetter letter used 1021"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 116,
-      "lines": [
-        "Item GortwogsLetter letter used 1020"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 118,
-      "lines": [
-        "Person _Mynisera_ named Mynisera atHome"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 119,
-      "lines": [
-        "Person _gortwog_ face 88 named Gortwog atHome"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 121,
-      "lines": [
-        "Place _Orsinium_ permanent OrsiniumCastle1"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 126,
-      "lines": [
-        "add _Mynisera_ as questor ",
-        "add _gortwog_ as questor "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 129,
-      "lines": [
-        "_S.00_ task:",
-        "clicked npc _Mynisera_ "
-      ]
-    },
-    {
-      "kind": "global",
-      "firstLine": 132,
-      "lines": [
-        "MorgiahSatisfied _S.01_"
-      ],
-      "global": 23
-    },
-    {
-      "kind": "task",
-      "firstLine": 133,
-      "lines": [
-        "_S.02_ task:",
-        "when _S.00_ and _S.09_ ",
-        "prompt QuestorOffer yes yes no _no_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 137,
-      "lines": [
-        "until _S.02_ performed:",
-        "clear _S.00_ _S.10_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 140,
-      "lines": [
-        "yes task:",
-        "log 1010 step 0 ",
-        "get item GortwogsLetter ",
-        "reveal _Orsinium_ in province 26 at 146892 ",
-        "say AcceptQuest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 146,
-      "lines": [
-        "_no_ task:",
-        "say RefuseQuest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 149,
-      "lines": [
-        "_S.05_ task:",
-        "toting GortwogsLetter and _gortwog_ clicked ",
-        "place item EmperorsLetter at _Orsinium_ marker 0",
-        "say 1015 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 154,
-      "lines": [
-        "_S.06_ task:",
-        "toting EmperorsLetter and _Mynisera_ clicked ",
-        "start quest 988 988 ",
-        "start task _S.07_ ",
-        "say 1030 ",
-        "change repute with _Mynisera_ by +15 ",
-        "change repute with _gortwog_ by +10 ",
-        "drop _gortwog_ as questor ",
-        "drop _Mynisera_ as questor ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "global",
-      "firstLine": 165,
-      "lines": [
-        "MyniseraSatisfied _S.07_"
-      ],
-      "global": 29
-    },
-    {
-      "kind": "global",
-      "firstLine": 166,
-      "lines": [
-        "BarenziahSatisfied _S.08_"
-      ],
-      "global": 28
-    },
-    {
-      "kind": "task",
-      "firstLine": 167,
-      "lines": [
-        "_S.09_ task:",
-        "when _S.08_ or _S.01_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 170,
-      "lines": [
-        "_S.10_ task:",
-        "when _S.00_ and not _S.09_ ",
-        "say 1040 "
+        "\u003Cce\u003E               You still don\u0027t know where the Emperor\u0027s",
+        "\u003Cce\u003E                letter is. Come back when you know that."
       ]
     }
   ]

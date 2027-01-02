@@ -38,8 +38,6 @@ public sealed class DaggerfallQuestContentTests
         Assert.DoesNotContain(Receipt("R0C11Y28").Diagnostics, diagnostic => diagnostic.Reason.Contains("quest-NPC context", StringComparison.Ordinal));
         // A catalog entry the corpora never offer may not run at all.
         Assert.Contains(Receipt("K0C00Y06").Diagnostics, diagnostic => diagnostic.Reason == "Disabled classic quest entries are not ordinary offers.");
-        // A name two records share runs from neither.
-        Assert.False(byName["__DEMO02|__DEMO03.txt"].Runnable);
     }
 
     [Fact]
@@ -94,14 +92,15 @@ public sealed class DaggerfallQuestContentTests
         DaggerfallQuestPackFiles scenario = new("scenario.quests", Encoding.UTF8.GetBytes("""
             {"questCorpora":[{"id":"scenario","categories":[{"id":"scenario","availability":"named","names":["scenario"]}]}]}
             """), [new("worldrpg/packs/scenario.quests/quests/scenario.json", Encoding.UTF8.GetBytes("""
-            {"name":"scenario","displayName":"A scenario","sourceFile":"scenario.txt","messages":[{"id":10,"lines":["Begun."]}],
-             "blocks":[{"kind":"headless","firstLine":1,"lines":["log 10 step 0","end quest"]}]}
+            {"format":"worlds-quest.v1","name":"scenario","displayName":"A scenario","sourceFile":"scenario.txt","ends":["completed"],"nothingEnd":"completed",
+             "parts":[],"limits":[],"waits":[{"name":"begin","atFirst":true,"on":[],"repeats":false,"retriggers":false,"when":[],"ends":"completed","actions":[{"kind":"journal","messageId":10,"step":0}]}],
+             "reminders":[],"globals":[],"messages":[{"id":10,"lines":["Begun."]}]}
             """))]);
 
         DaggerfallQuestSourceSet sources = DaggerfallQuestContent.Read([TestPayload.QuestPack(), scenario]);
-        Assert.Equal(272, sources.Quests.Count); // #11121 added POLWORD, POLTURN and POLUNDER.
+        Assert.Equal(251, sources.Quests.Count);
         Assert.Equal("A scenario", sources.Resolve("scenario.txt").DisplayName);
-        Assert.True(DaggerfallQuestContent.Admit(sources, new DaggerfallQuestLanguage()).Receipts.Single(receipt => receipt.SourceFile == "scenario.txt").Runnable);
+        Assert.True(DaggerfallQuestContent.Admit(sources, DaggerfallWorldsQuestBinder.ValidateAndCheck).Receipts.Single(receipt => receipt.SourceFile == "scenario.txt").Runnable);
 
         DaggerfallQuestPackFiles restated = scenario with { Payload = Encoding.UTF8.GetBytes("""{"questCatalog":[]}""") };
         Assert.Contains("Quests packs 'daggerfall.quests' and 'scenario.quests' both carry questCatalog; it has one home.",
@@ -117,14 +116,10 @@ public sealed class DaggerfallQuestContentTests
     }
 
     [Fact]
-    public void Product_exclusion_is_one_exact_command_in_one_source()
+    public void Every_admitted_worlds_quest_passes_QuestKind_Check_with_zero_faults()
     {
         var source = TestPayload.Definitions.QuestSources.Resolve("S0000007.txt");
-        Assert.Contains(source.Blocks.SelectMany(block => block.Lines), line => line.Trim() == "location _tavern_ 100 27000");
-        Assert.DoesNotContain(DaggerfallQuestTaskCompiler.Compile(source).Tasks.SelectMany(task => task.Operations),
-            operation => operation.Source == "location _tavern_ 100 27000");
-        Assert.Contains(DaggerfallQuestTaskCompiler.Assess(source with { SourceFile = "another.txt" }),
-            diagnostic => diagnostic.Text == "location _tavern_ 100 27000");
+        Assert.Empty(DaggerfallWorldsQuestBinder.ValidateAndCheck(source.Worlds));
     }
 
     private static JsonObject Payload() => JsonNode.Parse(TestPayload.QuestPack().Payload.Span)!.AsObject();

@@ -16,7 +16,7 @@ public sealed class QuestResourceSelectionTests
         var definitions = TestPayload.Definitions;
         var allocator = Allocator(definitions, maximum);
         var resources = definitions.QuestSources.Resources.Where(value => value.Kind is "item" or "foe").ToArray();
-        Assert.Equal(1006, resources.Length); // MKTCLOSE (#10858), R0C10Y29/R0C10Y30 (#11132), the POL quests (#11121) and S0000977's Lysandus (#11395) added eleven.
+        Assert.Equal(988, resources.Length); // 250 active/published worlds-quest.v1 quests (21 unused __DEMO* fixtures retired).
         foreach (var source in resources)
         {
             var selected = allocator.Allocate("corpus/" + source.SourceFile, 0, source);
@@ -73,8 +73,12 @@ public sealed class QuestResourceSelectionTests
     {
         JsonArray root = TestPayload.QuestRecords();
         root.Add(JsonNode.Parse("""
-            {"name":"selected","displayName":"","sourceFile":"selected.txt","messages":[],
-             "blocks":[{"kind":"item","firstLine":1,"lines":["Item _reward_ item class 4 subclass 3"]},{"kind":"foe","firstLine":2,"lines":["Foe _bloodfather_ is Ancient_vampire"]}]}
+            {"format":"worlds-quest.v1","name":"selected","displayName":"","sourceFile":"selected.txt","ends":["completed"],"nothingEnd":"completed",
+             "parts":[
+               {"name":"reward","kind":"item","atFirst":true,"shared":false,"mayLack":false,"canBeLost":false,"on":[],"sourceSpelling":"_reward_","target":"item","item":{"artifact":false,"class":4,"subclass":3}},
+               {"name":"bloodfather","kind":"foe","atFirst":true,"shared":false,"mayLack":false,"canBeLost":false,"on":[],"sourceSpelling":"_bloodfather_","target":"ancient_vampire","foe":{"count":1}}
+             ],
+             "limits":[],"waits":[{"name":"begin","atFirst":true,"on":[],"repeats":false,"retriggers":false,"when":[],"actions":[]}],"reminders":[],"globals":[],"messages":[]}
             """));
         var definitions = TestPayload.WithQuests(root);
         DaggerfallQuestInstances quests = new(definitions, RandomMinimum.Create());

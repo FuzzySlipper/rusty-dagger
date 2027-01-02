@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text.RegularExpressions;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Presentation;
 using WorldRpg.Rulesets.Daggerfall.World;
@@ -8,38 +7,18 @@ namespace WorldRpg.Rulesets.Daggerfall;
 
 internal sealed record DaggerfallQuestSoundState(long LastPlayedSecond, int Played);
 
-internal static partial class DaggerfallQuestTaskCompiler
-{
-    private static DaggerfallQuestTaskOperation? CompileEnvironment(string line, int sourceLine)
-    {
-        if (Regex.Match(line, @"^(climate|season|weather)\s+(base\s+)?([a-z0-9]+)$", RegexOptions.IgnoreCase) is { Success: true } condition)
-        {
-            var kind = Enum.Parse<DaggerfallQuestTaskOperationKind>(condition.Groups[1].Value, true);
-            return new(kind, sourceLine, line, [(condition.Groups[2].Value + condition.Groups[3].Value).Trim().ToLowerInvariant()], [], null);
-        }
-        if (Regex.Match(line, @"^play\s+(song|video)\s+([a-zA-Z0-9_-]+)$", RegexOptions.IgnoreCase) is { Success: true } media)
-            return new(media.Groups[1].Value.Equals("song", StringComparison.OrdinalIgnoreCase) ? DaggerfallQuestTaskOperationKind.PlaySong : DaggerfallQuestTaskOperationKind.PlayVideo,
-                sourceLine, line, [media.Groups[2].Value], [], null);
-        if (Regex.Match(line, @"^play\s+sound\s+(\w+)\s+(?:every\s+(\d+)\s+minutes\s+(\d+)\s+times|(\d+)\s+(\d+))$", RegexOptions.IgnoreCase) is { Success: true } sound)
-            return new(DaggerfallQuestTaskOperationKind.PlaySound, sourceLine, line,
-                [sound.Groups[1].Value, sound.Groups[2].Success ? sound.Groups[2].Value : sound.Groups[4].Value,
-                    sound.Groups[3].Success ? sound.Groups[3].Value : "0"], [], null);
-        return null;
-    }
-}
-
 internal sealed partial class DaggerfallQuestInstances
 {
     private Func<DaggerfallQuestTaskOperation, DaggerfallCalendar, bool>? _environmentCondition;
-    private Func<DaggerfallQuestRuntimeInstance, DaggerfallQuestTaskOperation, DaggerfallQuestTaskRuntimeState, int, DaggerfallCalendar, bool>? _mediaAction;
+    private Func<DaggerfallQuestRuntimeInstance, DaggerfallQuestTaskOperation, DaggerfallQuestReceiptHolder, DaggerfallCalendar, bool>? _mediaAction;
     internal void BindEnvironmentActions(Func<DaggerfallQuestTaskOperation, DaggerfallCalendar, bool> condition,
-        Func<DaggerfallQuestRuntimeInstance, DaggerfallQuestTaskOperation, DaggerfallQuestTaskRuntimeState, int, DaggerfallCalendar, bool> media)
+        Func<DaggerfallQuestRuntimeInstance, DaggerfallQuestTaskOperation, DaggerfallQuestReceiptHolder, DaggerfallCalendar, bool> media)
     { _environmentCondition = condition; _mediaAction = media; }
-    bool IDaggerfallQuestTaskLifecycle.EnvironmentCondition(DaggerfallQuestTaskOperation operation, DaggerfallCalendar calendar) =>
+    private bool EnvironmentCondition(DaggerfallQuestTaskOperation operation, DaggerfallCalendar calendar) =>
         (_environmentCondition ?? throw new NotSupportedException("No quest environment owner is composed."))(operation, calendar);
-    bool IDaggerfallQuestTaskLifecycle.MediaAction(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation,
-        DaggerfallQuestTaskRuntimeState state, int index, DaggerfallCalendar calendar) =>
-        (_mediaAction ?? throw new NotSupportedException("No quest media owner is composed."))(instance, operation, state, index, calendar);
+    private bool MediaAction(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation,
+        DaggerfallQuestReceiptHolder holder, DaggerfallCalendar calendar) =>
+        (_mediaAction ?? throw new NotSupportedException("No quest media owner is composed."))(instance, operation, holder, calendar);
 }
 
 /// <summary>
@@ -118,7 +97,7 @@ internal sealed class DaggerfallQuestEnvironment(
 
     /// <summary>Plays a quest's sound, song or video, and answers whether the operation is done.</summary>
     internal bool Media(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation,
-        DaggerfallQuestTaskRuntimeState task, int index, DaggerfallCalendar calendar)
+        DaggerfallQuestReceiptHolder holder, DaggerfallCalendar calendar)
     {
         try
         {
@@ -132,13 +111,13 @@ internal sealed class DaggerfallQuestEnvironment(
                     long second = calendar.ToAbsoluteSeconds();
                     long interval = checked(long.Parse(operation.Targets[1], CultureInfo.InvariantCulture) * 60);
                     int count = int.Parse(operation.Targets[2], CultureInfo.InvariantCulture);
-                    var sound = task.OperationState[index].Sound ?? new(second, 0);
-                    task.OperationState[index] = task.OperationState[index] with { Sound = sound };
+                    var sound = holder.OperationState[0].Sound ?? new(second, 0);
+                    holder.OperationState[0] = holder.OperationState[0] with { Sound = sound };
                     if (count > 0 && sound.Played >= count) return true;
                     if (second - sound.LastPlayedSecond < interval) return false;
                     playSound(clip.Id, instance.InstanceId, operation.SourceLine, sound.Played + 1);
                     sound = new(second, checked(sound.Played + 1));
-                    task.OperationState[index] = task.OperationState[index] with { Sound = sound, UnavailableReason = null };
+                    holder.OperationState[0] = holder.OperationState[0] with { Sound = sound, UnavailableReason = null };
                     return count > 0 && sound.Played >= count;
                 case DaggerfallQuestTaskOperationKind.PlaySong:
                     string track = operation.Targets.Single().ToLowerInvariant();

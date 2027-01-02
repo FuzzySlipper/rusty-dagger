@@ -1,118 +1,451 @@
 {
+  "format": "worlds-quest.v1",
   "name": "A0C10Y02",
   "displayName": "The Abducted Child",
   "sourceFile": "A0C10Y02.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "money",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_money_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "child",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_child_",
+      "target": "children",
+      "parameters": [
+        "face",
+        "1",
+        "faction",
+        "remote"
+      ],
+      "person": {
+        "faction": "Children",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "face",
+        "121",
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "face": 121,
+        "atHome": false
+      }
+    },
+    {
+      "name": "dummydarkb",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_dummydarkb_",
+      "target": "the_dark_brotherhood",
+      "parameters": [
+        "face",
+        "169",
+        "faction",
+        "remote"
+      ],
+      "person": {
+        "faction": "The_Dark_Brotherhood",
+        "face": 169,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "dbguild",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_dbguild_",
+      "target": "house1",
+      "placeScope": "remote",
+      "sites": [
+        "house1"
+      ]
+    },
+    {
+      "name": "darkb",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_darkb_",
+      "target": "assassin",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "timeforq",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 1,
+      "maxRange": 4,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Abducted Child\u0027 (timeforq) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.01",
+        "s.02",
+        "vamp1",
+        "s.06"
+      ],
+      "starts": [
+        "timeforq"
+      ],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "child"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1012,
+          "step": 0
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "child",
+            "dbguild"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "dbguild",
+          "messageId": 1011
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "darkb"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 120,
+            "maximumGroups": 4,
+            "chance": 30,
+            "send": false
+          }
+        }
+      ],
+      "needs": "pc-at(dbguild)"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "child",
+          "messageId": 1010
+        }
+      ],
+      "actions": [
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "child"
+          ]
+        },
+        {
+          "kind": "add-face",
+          "targets": [
+            "child",
+            "person"
+          ]
+        }
+      ],
+      "needs": "clicked-npc(child)"
+    },
+    {
+      "name": "vamp1",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.02"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "money"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "dummydarkb"
+          ],
+          "step": -15
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "darkb"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1020
+        }
+      ],
+      "needs": "injured-foe(darkb)"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.02"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                 I am desperate. The Dark Brotherhood",
-        "<ce>                     has taken my child _child_ and",
-        "<ce>                    will kill %g2 if I do not pay a",
-        "<ce>                  ransom. I do not have enough to buy",
-        "<ce>                     %g3 freedom, but I can pay you",
-        "<ce>                    _money_ gold pieces if you will",
-        "<ce>                               free %g2.",
-        "                                     <--->",
-        "<ce>                       My child, my poor _child_",
-        "<ce>                    is gone, stolen away by the Dark",
-        "<ce>                       Brotherhood for %god knows",
-        "<ce>                  what hideous purpose. You must help",
-        "<ce>                      me, %pcf. I'll give you all",
-        "<ce>                      I have, _money_ gold, if you",
-        "<ce>                  will bring my child back home to me."
+        "\u003Cce\u003E                 I am desperate. The Dark Brotherhood",
+        "\u003Cce\u003E                     has taken my child _child_ and",
+        "\u003Cce\u003E                    will kill %g2 if I do not pay a",
+        "\u003Cce\u003E                  ransom. I do not have enough to buy",
+        "\u003Cce\u003E                     %g3 freedom, but I can pay you",
+        "\u003Cce\u003E                    _money_ gold pieces if you will",
+        "\u003Cce\u003E                               free %g2.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                       My child, my poor _child_",
+        "\u003Cce\u003E                    is gone, stolen away by the Dark",
+        "\u003Cce\u003E                       Brotherhood for %god knows",
+        "\u003Cce\u003E                  what hideous purpose. You must help",
+        "\u003Cce\u003E                      me, %pcf. I\u0027ll give you all",
+        "\u003Cce\u003E                      I have, _money_ gold, if you",
+        "\u003Cce\u003E                  will bring my child back home to me."
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                      This is a dark day for me.",
-        "<ce>                  _child_ will surely be slain by the",
-        "<ce>                    Dark Brotherhood. May %g3 ghost",
-        "<ce>                  haunt you for the rest of your days!"
+        "\u003Cce\u003E                      This is a dark day for me.",
+        "\u003Cce\u003E                  _child_ will surely be slain by the",
+        "\u003Cce\u003E                    Dark Brotherhood. May %g3 ghost",
+        "\u003Cce\u003E                  haunt you for the rest of your days!"
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                You are my savior! My name is _qgiver_.",
-        "<ce>             Quickly now, for you only have =timeforq_ days",
-        "<ce>                 before they kill _child_. %G is being",
-        "<ce>                    held in _dbguild_ in __dbguild_."
+        "\u003Cce\u003E                You are my savior! My name is _qgiver_.",
+        "\u003Cce\u003E             Quickly now, for you only have =timeforq_ days",
+        "\u003Cce\u003E                 before they kill _child_. %G is being",
+        "\u003Cce\u003E                    held in _dbguild_ in __dbguild_."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>                   _child_? Where is %g? Why haven't",
-        "<ce>                    you brought %g2 back yet? If you",
-        "<ce>                      would save %g3 life, go now!"
+        "\u003Cce\u003E                   _child_? Where is %g? Why haven\u0027t",
+        "\u003Cce\u003E                    you brought %g2 back yet? If you",
+        "\u003Cce\u003E                      would save %g3 life, go now!"
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                   _child_! You are alive and well!",
-        "<ce>                    %pcf, I owe you a debt that can",
-        "<ce>                   never be fully repaid. This modest",
-        "<ce>                     reward is the least that I can",
-        "<ce>                               give you."
+        "\u003Cce\u003E                   _child_! You are alive and well!",
+        "\u003Cce\u003E                    %pcf, I owe you a debt that can",
+        "\u003Cce\u003E                   never be fully repaid. This modest",
+        "\u003Cce\u003E                     reward is the least that I can",
+        "\u003Cce\u003E                               give you."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "<ce>                   The Dark Brotherhood has gone too",
-        "<ce>                  far this time. Kidnapping _qgiver_'s",
-        "<ce>                         child is unforgivable."
+        "\u003Cce\u003E                   The Dark Brotherhood has gone too",
+        "\u003Cce\u003E                  far this time. Kidnapping _qgiver_\u0027s",
+        "\u003Cce\u003E                         child is unforgivable."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "<ce>                   I don't think that _qgiver_ will",
-        "<ce>                   survive the season. %G'll probably",
-        "<ce>                 commit suicide. You did hear that the",
-        "<ce>         Dark Brotherhood kidnapped and slew %g3 child, _child_?"
+        "\u003Cce\u003E                   I don\u0027t think that _qgiver_ will",
+        "\u003Cce\u003E                   survive the season. %G\u0027ll probably",
+        "\u003Cce\u003E                 commit suicide. You did hear that the",
+        "\u003Cce\u003E         Dark Brotherhood kidnapped and slew %g3 child, _child_?"
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "<ce>                   You're that %ra that rescued baby",
-        "<ce>                         _child_! What a hero."
+        "\u003Cce\u003E                   You\u0027re that %ra that rescued baby",
+        "\u003Cce\u003E                         _child_! What a hero."
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "<ce>                  The savior of my child! I thank you",
-        "<ce>                   and _child_ thanks you for saving",
-        "<ce>                       %g3 life. Bless you %pcf."
+        "\u003Cce\u003E                  The savior of my child! I thank you",
+        "\u003Cce\u003E                   and _child_ thanks you for saving",
+        "\u003Cce\u003E                       %g3 life. Bless you %pcf."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "<ce>                   My child _child_ is dead because",
-        "<ce>                 of you! Never darken my doorway again."
+        "\u003Cce\u003E                   My child _child_ is dead because",
+        "\u003Cce\u003E                 of you! Never darken my doorway again."
       ]
     },
     {
       "id": 1010,
       "lines": [
-        "<ce>                 Are you here to rescue me? My name is",
-        "<ce>                         _child_. I don't like",
-        "<ce>                   these people. Please take me back",
-        "<ce>                             to my family."
+        "\u003Cce\u003E                 Are you here to rescue me? My name is",
+        "\u003Cce\u003E                         _child_. I don\u0027t like",
+        "\u003Cce\u003E                   these people. Please take me back",
+        "\u003Cce\u003E                             to my family."
       ]
     },
     {
       "id": 1011,
       "lines": [
-        "<ce>                         _dbguild_ is dark and",
-        "<ce>                      ominous. It is certain that",
-        "<ce>                        enemies lurk everywhere."
+        "\u003Cce\u003E                         _dbguild_ is dark and",
+        "\u003Cce\u003E                      ominous. It is certain that",
+        "\u003Cce\u003E                        enemies lurk everywhere."
       ]
     },
     {
@@ -131,134 +464,8 @@
     {
       "id": 1020,
       "lines": [
-        "<ce>                No one messes with the Dark Brotherhood",
-        "<ce>                               and lives!"
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 123,
-      "lines": [
-        "Item _money_ gold"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 125,
-      "lines": [
-        "Person _child_ face 1 faction Children remote"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 126,
-      "lines": [
-        "Person _qgiver_ face 121 group Questor"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 127,
-      "lines": [
-        "Person _dummydarkb_ face 169 faction The_Dark_Brotherhood remote"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 129,
-      "lines": [
-        "Place _dbguild_ remote house1"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 131,
-      "lines": [
-        "Clock _timeforq_ 00:00 0 flag 17 range 1 4"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 133,
-      "lines": [
-        "Foe _darkb_ is Assassin"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 136,
-      "lines": [
-        "dialog link for person _child_ ",
-        "start timer _timeforq_ ",
-        "log 1012 step 0 ",
-        "pc at _dbguild_ set _S.01_ saying 1011 ",
-        "place npc _child_ at _dbguild_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 142,
-      "lines": [
-        "_timeforq_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 145,
-      "lines": [
-        "_S.01_ task:",
-        "create foe _darkb_ every 2 minutes 4 times with 30% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 148,
-      "lines": [
-        "_S.02_ task:",
-        "clicked npc _child_ say 1010 ",
-        "hide npc _child_ ",
-        "add _child_ face "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 153,
-      "lines": [
-        "_qgclicked_ task:",
-        "clicked npc _qgiver_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 156,
-      "lines": [
-        "_vamp1_ task:",
-        "when _qgclicked_ and _S.02_ ",
-        "give pc _money_ ",
-        "change repute with _dummydarkb_ by -15 ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 162,
-      "lines": [
-        "_clearclick_ task:",
-        "when _qgclicked_ and not _S.02_ ",
-        "say 1003",
-        "clear _qgclicked_ _clearclick_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 167,
-      "lines": [
-        "_S.06_ task:",
-        "injured _darkb_ ",
-        "say 1020 "
+        "\u003Cce\u003E                No one messes with the Dark Brotherhood",
+        "\u003Cce\u003E                               and lives!"
       ]
     }
   ]

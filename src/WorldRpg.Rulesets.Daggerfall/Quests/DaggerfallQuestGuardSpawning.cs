@@ -27,12 +27,12 @@ internal sealed partial class DaggerfallQuestInstances
 {
     private Func<string, bool, double, DaggerfallQuestGuardSpawnState?, DaggerfallQuestGuardSpawnState?>? _spawnQuestGuards;
     internal void BindGuardSpawning(Func<string, bool, double, DaggerfallQuestGuardSpawnState?, DaggerfallQuestGuardSpawnState?> spawn) => _spawnQuestGuards = spawn;
-    bool IDaggerfallQuestTaskLifecycle.SpawnGuards(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation,
-        DaggerfallQuestTaskRuntimeState state, int index, double elapsedSeconds)
+    private bool SpawnGuards(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation,
+        DaggerfallQuestReceiptHolder holder, int ordinal, double elapsedSeconds)
     {
         var result = (_spawnQuestGuards ?? throw new InvalidOperationException("No canonical guard request owner is composed."))(
-            instance.InstanceId + "/" + state.Symbol + "/" + index, operation.Step == 1, elapsedSeconds, state.OperationState[index].GuardSpawn);
-        state.OperationState[index] = state.OperationState[index] with { GuardSpawn = result, UnavailableReason = null };
+            instance.InstanceId + "/" + holder.Symbol + "/" + ordinal, operation.Step == 1, elapsedSeconds, holder.OperationState[0].GuardSpawn);
+        holder.OperationState[0] = holder.OperationState[0] with { GuardSpawn = result, UnavailableReason = null };
         return result is not null && result.Outcome != DaggerfallQuestGuardSpawnOutcome.Pending;
     }
 }

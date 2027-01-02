@@ -1,6 +1,60 @@
 {
+  "format": "worlds-quest.v1",
   "name": "S0000107",
+  "displayName": "",
   "sourceFile": "S0000107.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "aubki",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_aubki_",
+      "target": "queen_aubk-i",
+      "parameters": [
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "Queen_Aubk-i",
+        "atHome": true
+      }
+    }
+  ],
+  "limits": [],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "change-repute",
+          "targets": [
+            "aubki"
+          ],
+          "step": 8
+        }
+      ],
+      "needs": "Quest begins"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
@@ -41,23 +95,6 @@
     {
       "id": 1009,
       "lines": []
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "person",
-      "firstLine": 45,
-      "lines": [
-        "Person _aubki_ named Queen_Aubk-i atHome"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 51,
-      "lines": [
-        "change repute with _aubki_ by +8 ",
-        "end quest "
-      ]
     }
   ]
 }

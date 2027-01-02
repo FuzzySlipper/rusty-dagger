@@ -155,15 +155,20 @@ public sealed class OfficeLedgerTests
         JsonArray questRecords = TestPayload.QuestRecords();
         questRecords.Add(JsonNode.Parse("""
             {
+              "format": "worlds-quest.v1",
               "name": "office-ledger-petition",
               "displayName": "",
               "sourceFile": "office-ledger-petition.txt",
+              "ends": ["completed"],
+              "nothingEnd": "completed",
+              "parts": [{ "name": "ruler", "kind": "person", "atFirst": true, "shared": false, "mayLack": false, "canBeLost": false, "on": [], "sourceSpelling": "_ruler_", "person": { "office": "Province", "atHome": true } }],
+              "limits": [],
+              "waits": [{ "name": "begin", "atFirst": true, "on": [], "repeats": false, "retriggers": false, "when": [], "actions": [] }],
+              "reminders": [],
+              "globals": [],
               "messages": [
                 { "id": 1000, "lines": ["Regent: %rt %rn (leader: %nrn / %fl1)."] },
                 { "id": 1001, "lines": ["New %lt1 %fl1 succeeds %ol1, who %olf."] }
-              ],
-              "blocks": [
-                { "kind": "person", "firstLine": 1, "lines": ["Person _ruler_ office Province atHome"] }
               ]
             }
             """)!);

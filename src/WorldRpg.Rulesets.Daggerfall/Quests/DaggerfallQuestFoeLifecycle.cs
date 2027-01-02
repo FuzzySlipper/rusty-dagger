@@ -29,14 +29,14 @@ internal sealed partial class DaggerfallQuestInstances
                 ? resource with { RemovedFoeIds = [.. resource.RemovedFoeIds, id] } : resource).ToArray();
     }
 
-    bool IDaggerfallQuestTaskLifecycle.FoeTrigger(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation)
+    private bool FoeTrigger(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation)
     {
         var resource = FoeResource(instance, operation);
         return operation.Kind == DaggerfallQuestTaskOperationKind.InjuredFoe ? resource.FoeInjured
             : resource.DefeatedFoeIds.Length >= operation.Step!.Value;
     }
 
-    void IDaggerfallQuestTaskLifecycle.FoeCommand(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation)
+    private void FoeCommand(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation)
     {
         var resource = FoeResource(instance, operation);
         if (_applyFoeCommand is null) throw new InvalidOperationException("The session has no canonical quest foe command owner.");

@@ -1,61 +1,799 @@
 {
+  "format": "worlds-quest.v1",
   "name": "R0C60Y24",
   "displayName": "Business with Vampires",
   "sourceFile": "R0C60Y24.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_reward_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "item",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_item_",
+      "target": "holy_relic",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "map",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_map_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1030"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1030"
+      }
+    },
+    {
+      "name": "note",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_note_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1040"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1040"
+      }
+    },
+    {
+      "name": "vampreward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_vampreward_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "vampitem",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_vampitem_",
+      "target": "magic_item",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "contact",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_contact_",
+      "target": "cleric",
+      "parameters": [
+        "group",
+        "remote",
+        "anyInfo",
+        "1015",
+        "rumors",
+        "1015"
+      ],
+      "person": {
+        "group": "Cleric",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "vampire",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_vampire_",
+      "target": "vampire_clan",
+      "parameters": [
+        "face",
+        "1",
+        "factiontype",
+        "remote"
+      ],
+      "person": {
+        "factionType": "Vampire_Clan",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "kykoscoven",
+      "kind": "place",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "kykosCoven",
+      "target": "kykoscoven",
+      "placeScope": "permanent",
+      "sites": [
+        "kykoscoven"
+      ]
+    },
+    {
+      "name": "vamphouse",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_vamphouse_",
+      "target": "house1",
+      "placeScope": "remote",
+      "sites": [
+        "house1"
+      ]
+    },
+    {
+      "name": "vampires",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_vampires_",
+      "target": "vampire",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "vampleader",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_vampleader_",
+      "target": "ancient_vampire",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "queston",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 1,
+      "maxRange": 4,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Business with Vampires\u0027 (queston) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "change-repute",
+          "targets": [
+            "questgiver"
+          ],
+          "step": -20
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "yesmap",
+        "nomap",
+        "npcclicked",
+        "vampclicked",
+        "s.07",
+        "s.08",
+        "placemap",
+        "s.13",
+        "conhouse"
+      ],
+      "starts": [
+        "queston"
+      ],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "location",
+            "vamphouse",
+            "person",
+            "vampire"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "item"
+          ]
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "yesmap",
+            "nomap",
+            "nomap",
+            "nomap"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "npcclicked",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "item",
+            "contact"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "vampclicked",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "item",
+            "vampire"
+          ]
+        }
+      ],
+      "opens": [
+        "thankyou",
+        "gimme"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "thankyou",
+            "gimme"
+          ],
+          "messageId": 1011
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "thankyou",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:vampclicked",
+          "factValue": "thankyou"
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "vampreward"
+          ]
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "vampitem"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1012
+        },
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "vampitem"
+          ]
+        },
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "vampreward"
+          ]
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "vampire"
+          ],
+          "step": 10
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "gimme",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:vampclicked",
+          "factValue": "gimme"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "item"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1013
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "vampire"
+          ],
+          "step": -5
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "hour-changed"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "daily-from",
+          "minMinute": 350,
+          "maxMinute": 1050
+        }
+      ],
+      "needs": "daily-from"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "vampires"
+        }
+      ],
+      "needs": "injured-foe(vampires)"
+    },
+    {
+      "name": "readmap",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "map"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "kykoscoven",
+            "11",
+            "484567"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "item-used(map)"
+    },
+    {
+      "name": "yesmap",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "yesmap"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "nomap",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "nomap"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "placemap",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "yesmap"
+            },
+            {
+              "op": "and",
+              "step": "s.08"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "readmap"
+      ],
+      "actions": [
+        {
+          "kind": "give-item",
+          "targets": [
+            "map",
+            "vampires"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.13",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "vampleader"
+        }
+      ],
+      "opens": [
+        "readnote"
+      ],
+      "actions": [
+        {
+          "kind": "give-item",
+          "targets": [
+            "note",
+            "vampleader"
+          ]
+        }
+      ],
+      "needs": "injured-foe(vampleader)"
+    },
+    {
+      "name": "readnote",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "note"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "location",
+            "vamphouse"
+          ]
+        },
+        {
+          "kind": "reserve-place",
+          "targets": [
+            "vamphouse"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "vampire",
+            "vamphouse"
+          ]
+        }
+      ],
+      "needs": "item-used(note)"
+    },
+    {
+      "name": "conhouse",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when-not",
+              "step": "s.07"
+            },
+            {
+              "op": "and-not",
+              "step": "thankyou"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "vampires"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 600,
+            "maximumGroups": 8,
+            "chance": 25,
+            "send": false
+          }
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "vampleader"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 1200,
+            "maximumGroups": 1,
+            "chance": 100,
+            "send": false
+          }
+        }
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                  %pcf, always a pleasure to see you,",
-        "<ce>             my dear friend, especially when I need help.",
-        "<ce>                    I need to get this _item_ to my",
-        "<ce>                   contact in ___contact_, but I've",
-        "<ce>             received word that a vampiric tribe does not",
-        "<ce>              want my courier to get through. You're the",
-        "<ce>               only person I can think of who might get",
-        "<ce>                       it through. Will you try?"
+        "\u003Cce\u003E                  %pcf, always a pleasure to see you,",
+        "\u003Cce\u003E             my dear friend, especially when I need help.",
+        "\u003Cce\u003E                    I need to get this _item_ to my",
+        "\u003Cce\u003E                   contact in ___contact_, but I\u0027ve",
+        "\u003Cce\u003E             received word that a vampiric tribe does not",
+        "\u003Cce\u003E              want my courier to get through. You\u0027re the",
+        "\u003Cce\u003E               only person I can think of who might get",
+        "\u003Cce\u003E                       it through. Will you try?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>              Really? Too busy, perhaps. That is a shame."
+        "\u003Cce\u003E              Really? Too busy, perhaps. That is a shame."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                   Ah, marvelous. Here's the _item_.",
-        "<ce>                    Now, _contact_ needs to have it",
-        "<ce>                   in __contact_ in =queston_ days.",
-        "<ce>                   Look for a =contact_.  You can't",
-        "<ce>            miss %g2.  And don't get yourself killed in the",
-        "<ce>                   process. Good luck and thank you."
+        "\u003Cce\u003E                   Ah, marvelous. Here\u0027s the _item_.",
+        "\u003Cce\u003E                    Now, _contact_ needs to have it",
+        "\u003Cce\u003E                   in __contact_ in =queston_ days.",
+        "\u003Cce\u003E                   Look for a =contact_.  You can\u0027t",
+        "\u003Cce\u003E            miss %g2.  And don\u0027t get yourself killed in the",
+        "\u003Cce\u003E                   process. Good luck and thank you."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>                 %pcf, you are wasting precious time.",
-        "<ce>                    Get on the road to ___contact_",
-        "<ce>                             immediately."
+        "\u003Cce\u003E                 %pcf, you are wasting precious time.",
+        "\u003Cce\u003E                    Get on the road to ___contact_",
+        "\u003Cce\u003E                             immediately."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                   Ah, good to see you %pcf. And the",
-        "<ce>              _item_ too. Excellent. Those nightstalkers",
-        "<ce>            were wise to try to keep this out of my hands.",
-        "<ce>                Here's a little gold for your trouble.",
-        "<ce>                        Take care of yourself."
+        "\u003Cce\u003E                   Ah, good to see you %pcf. And the",
+        "\u003Cce\u003E              _item_ too. Excellent. Those nightstalkers",
+        "\u003Cce\u003E            were wise to try to keep this out of my hands.",
+        "\u003Cce\u003E                Here\u0027s a little gold for your trouble.",
+        "\u003Cce\u003E                        Take care of yourself."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "They're doing some research into some vampiric matters in __contact_, I hear.",
-        "<--->",
+        "They\u0027re doing some research into some vampiric matters in __contact_, I hear.",
+        "\u003C---\u003E",
         "_contact_, one of the greatest of the vampire hunters, has joined __contact_."
       ]
     },
@@ -63,32 +801,32 @@
       "id": 1006,
       "lines": [
         "Someone found a very lovely _item_ around here recently.",
-        "<--->",
+        "\u003C---\u003E",
         "I hear _questgiver_ is mad as hell at some %ra adventurer."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "It seems safer to walk the streets in %reg, I've noticed.",
-        "<--->",
-        "Sure, vampire attacks are becoming rarer. But it's not time to get cocky yet."
+        "It seems safer to walk the streets in %reg, I\u0027ve noticed.",
+        "\u003C---\u003E",
+        "Sure, vampire attacks are becoming rarer. But it\u0027s not time to get cocky yet."
       ]
     },
     {
       "id": 1008,
       "lines": [
         "I guess the bloodsuckers learned their lesson, eh, %pcf? What can I do for you?",
-        "<--->",
+        "\u003C---\u003E",
         "I understand that the delivery went through. Of course, no surprise to me."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "<ce>                  The vampires proved too much, %pcf?",
-        "<ce>              Don't feel bad -- they are a powerful lot.",
-        "<ce>                   Now is not a good time to speak."
+        "\u003Cce\u003E                  The vampires proved too much, %pcf?",
+        "\u003Cce\u003E              Don\u0027t feel bad -- they are a powerful lot.",
+        "\u003Cce\u003E                   Now is not a good time to speak."
       ]
     },
     {
@@ -108,61 +846,61 @@
     {
       "id": 1011,
       "lines": [
-        "<ce>                   So, you must be the doughty %pcn.",
-        "<ce>                  Welcome to my humble abode.  When I",
-        "<ce>                  heard that =vampleader_'s attack on",
-        "<ce>                  you failed, I wondered if you might",
-        "<ce>                look me up.  Let me introduce myself --",
-        "<ce>                I am _vampire_ of ==vampire_, the most",
-        "<ce>                 ancient and respected of the vampire",
-        "<ce>                   bloodlines.  Now, I realize that",
-        "<ce>                 you have agreed to deliver a certain",
-        "<ce>                 _item_ to that notorious executioner",
-        "<ce>                   _contact_.  ==vampire_ would very",
-        "<ce>                 much prefer if you made that delivery",
-        "<ce>             to me instead.  Purely a semantic difference,",
-        "<ce>               don't you agree?  Especially since we are",
-        "<ce>               willing to pay you _vampreward_ gold plus",
-        "<ce>                a magical _vampitem_ as a bonus.  What",
-        "<ce>                do you say to that most generous offer?"
+        "\u003Cce\u003E                   So, you must be the doughty %pcn.",
+        "\u003Cce\u003E                  Welcome to my humble abode.  When I",
+        "\u003Cce\u003E                  heard that =vampleader_\u0027s attack on",
+        "\u003Cce\u003E                  you failed, I wondered if you might",
+        "\u003Cce\u003E                look me up.  Let me introduce myself --",
+        "\u003Cce\u003E                I am _vampire_ of ==vampire_, the most",
+        "\u003Cce\u003E                 ancient and respected of the vampire",
+        "\u003Cce\u003E                   bloodlines.  Now, I realize that",
+        "\u003Cce\u003E                 you have agreed to deliver a certain",
+        "\u003Cce\u003E                 _item_ to that notorious executioner",
+        "\u003Cce\u003E                   _contact_.  ==vampire_ would very",
+        "\u003Cce\u003E                 much prefer if you made that delivery",
+        "\u003Cce\u003E             to me instead.  Purely a semantic difference,",
+        "\u003Cce\u003E               don\u0027t you agree?  Especially since we are",
+        "\u003Cce\u003E               willing to pay you _vampreward_ gold plus",
+        "\u003Cce\u003E                a magical _vampitem_ as a bonus.  What",
+        "\u003Cce\u003E                do you say to that most generous offer?"
       ]
     },
     {
       "id": 1012,
       "lines": [
-        "<ce>              Marvelous. The up and coming %ra adventurer",
-        "<ce>            makes a wise change of allegiance. _questgiver_",
-        "<ce>            won't be pleased, but %g had best learn to love",
-        "<ce>           disappointment.  It has been a distinct pleasure",
-        "<ce>           doing business with you.  Perhaps you and I will",
-        "<ce>              meet again on a more...intimate...occasion."
+        "\u003Cce\u003E              Marvelous. The up and coming %ra adventurer",
+        "\u003Cce\u003E            makes a wise change of allegiance. _questgiver_",
+        "\u003Cce\u003E            won\u0027t be pleased, but %g had best learn to love",
+        "\u003Cce\u003E           disappointment.  It has been a distinct pleasure",
+        "\u003Cce\u003E           doing business with you.  Perhaps you and I will",
+        "\u003Cce\u003E              meet again on a more...intimate...occasion."
       ]
     },
     {
       "id": 1013,
       "lines": [
-        "<ce>               Your loyalty to _questgiver_ is touching,",
-        "<ce>                 but quite unfortunate for both of us.",
-        "<ce>                You can let yourself out, %pcf.  Oh, by",
-        "<ce>              the way, don't sleep too soundly at night.",
-        "<ce>                 ==vampire_ always settle their debts."
+        "\u003Cce\u003E               Your loyalty to _questgiver_ is touching,",
+        "\u003Cce\u003E                 but quite unfortunate for both of us.",
+        "\u003Cce\u003E                You can let yourself out, %pcf.  Oh, by",
+        "\u003Cce\u003E              the way, don\u0027t sleep too soundly at night.",
+        "\u003Cce\u003E                 ==vampire_ always settle their debts."
       ]
     },
     {
       "id": 1015,
       "lines": [
         "_contact_ has been leading the crusade to drive the vampires out of %reg.",
-        "<--->",
-        "<ce>Sometimes I wonder if all the people _contact_ has burned at the stake",
-        "<ce> were really vampires.  It's hard to believe there are so many around."
+        "\u003C---\u003E",
+        "\u003Cce\u003ESometimes I wonder if all the people _contact_ has burned at the stake",
+        "\u003Cce\u003E were really vampires.  It\u0027s hard to believe there are so many around."
       ]
     },
     {
       "id": 1030,
       "lines": [
-        "<ce>                  The parchment shows the location of",
-        "<ce>              Kykos Coven in Dak'fron, whatever that is.",
-        "<ce>                 You quickly mark it down on your map."
+        "\u003Cce\u003E                  The parchment shows the location of",
+        "\u003Cce\u003E              Kykos Coven in Dak\u0027fron, whatever that is.",
+        "\u003Cce\u003E                 You quickly mark it down on your map."
       ]
     },
     {
@@ -185,247 +923,6 @@
         "                            Yours in Death,",
         " ",
         "                            _vampire_"
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 172,
-      "lines": [
-        "Item _reward_ gold"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 173,
-      "lines": [
-        "Item _item_ Holy_relic"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 174,
-      "lines": [
-        "Item _map_ letter used 1030"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 175,
-      "lines": [
-        "Item _note_ letter used 1040"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 176,
-      "lines": [
-        "Item _vampreward_ gold"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 177,
-      "lines": [
-        "Item _vampitem_ magic_item"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 179,
-      "lines": [
-        "Person _questgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 180,
-      "lines": [
-        "Person _contact_ group Cleric remote anyInfo 1015 rumors 1015"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 181,
-      "lines": [
-        "Person _vampire_ face 1 factiontype Vampire_Clan remote"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 183,
-      "lines": [
-        "Place kykosCoven permanent KykosCoven"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 184,
-      "lines": [
-        "Place _vamphouse_ remote house1"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 186,
-      "lines": [
-        "Clock _queston_ 00:00 0 flag 1 range 1 4"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 188,
-      "lines": [
-        "Foe _vampires_ is Vampire"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 189,
-      "lines": [
-        "Foe _vampleader_ is Ancient_vampire"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 192,
-      "lines": [
-        "dialog link for location _vamphouse_ person _vampire_ ",
-        "start timer _queston_ ",
-        "log 1010 step 0 ",
-        "get item _item_ ",
-        "pick one of _yesmap_ _nomap_ _nomap_ _nomap_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 198,
-      "lines": [
-        "_queston_ task:",
-        "change repute with _questgiver_ by -20 ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 202,
-      "lines": [
-        "_npcclicked_ task:",
-        "toting _item_ and _contact_ clicked ",
-        "give pc _reward_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 207,
-      "lines": [
-        "_vampclicked_ task:",
-        "toting _item_ and _vampire_ clicked ",
-        "prompt 1011 yes _thankyou_ no _gimme_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 211,
-      "lines": [
-        "_thankyou_ task:",
-        "get item _vampreward_ ",
-        "get item _vampitem_ ",
-        "say 1012 ",
-        "make _vampitem_ permanent ",
-        "make _vampreward_ permanent ",
-        "change repute with _vampire_ by +10 ",
-        "end quest"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 221,
-      "lines": [
-        "_gimme_ task:",
-        "get item _item_ ",
-        "say 1013 ",
-        "change repute with _vampire_ by -5 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 226,
-      "lines": [
-        "_S.07_ task:",
-        "daily from 05:50 to 17:30 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 229,
-      "lines": [
-        "_S.08_ task:",
-        "injured _vampires_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 232,
-      "lines": [
-        "_readmap_ task:",
-        "reveal kykosCoven in province 11 at 484567 "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 235,
-      "lines": [
-        "variable _yesmap_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 236,
-      "lines": [
-        "variable _nomap_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 237,
-      "lines": [
-        "_placemap_ task:",
-        "when _yesmap_ and _S.08_ ",
-        "_map_ used do _readmap_ ",
-        "give item _map_ to _vampires_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 242,
-      "lines": [
-        "_S.13_ task:",
-        "injured _vampleader_ ",
-        "_note_ used do _readnote_ ",
-        "give item _note_ to _vampleader_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 247,
-      "lines": [
-        "_readnote_ task:",
-        "add dialog for location _vamphouse_ ",
-        "create npc at _vamphouse_ ",
-        "place npc _vampire_ at _vamphouse_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 252,
-      "lines": [
-        "_conhouse_ task:",
-        "when not _S.07_ and not _thankyou_ ",
-        "create foe _vampires_ every 10 minutes 8 times with 25% success ",
-        "create foe _vampleader_ every 20 minutes 1 times with 100% success "
       ]
     }
   ]

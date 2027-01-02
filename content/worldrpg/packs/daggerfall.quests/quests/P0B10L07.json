@@ -1,7 +1,469 @@
 {
+  "format": "worlds-quest.v1",
   "name": "P0B10L07",
   "displayName": "Intimidation",
   "sourceFile": "P0B10L07.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired",
+    "failed"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "letter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1010"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1010"
+      }
+    },
+    {
+      "name": "jewelry",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_jewelry_",
+      "target": "trinket",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "vamp",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_vamp_",
+      "target": "vampire_clan",
+      "parameters": [
+        "factiontype",
+        "local"
+      ],
+      "person": {
+        "factionType": "Vampire_Clan",
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "knight",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_knight_",
+      "target": "knightly_guard",
+      "parameters": [
+        "face",
+        "69",
+        "factiontype",
+        "male",
+        "remote"
+      ],
+      "person": {
+        "factionType": "Knightly_Guard",
+        "face": 69,
+        "gender": "male",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon2",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon2"
+      ]
+    },
+    {
+      "name": "f.00",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.00_",
+      "target": "knight",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "queston",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Intimidation\u0027 (queston) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "change-repute",
+          "targets": [
+            "vamp"
+          ],
+          "step": -5
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "readletter",
+        "s.09",
+        "vampclicked",
+        "s.03",
+        "s.04",
+        "s.05",
+        "reward",
+        "s.07"
+      ],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "vamp"
+          ]
+        },
+        {
+          "kind": "give-pc",
+          "targets": [
+            "letter"
+          ],
+          "messageId": 1017,
+          "step": 1
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "f.00",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "vampclicked",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "vamp"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1013,
+          "step": 1
+        },
+        {
+          "kind": "say",
+          "messageId": 1011
+        }
+      ],
+      "needs": "clicked-npc(vamp)"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "vampclicked"
+            },
+            {
+              "op": "and-not",
+              "step": "s.05"
+            },
+            {
+              "op": "and-not",
+              "step": "s.04"
+            }
+          ]
+        }
+      ],
+      "closes": [
+        "vampclicked",
+        "s.03"
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "f.00"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1014
+        },
+        {
+          "kind": "foe-restraint",
+          "targets": [
+            "f.00"
+          ],
+          "step": 1
+        }
+      ],
+      "needs": "injured-foe(f.00)"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "f.00",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1015
+        }
+      ],
+      "needs": "killed-foe(f.00)"
+    },
+    {
+      "name": "reward",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "vampclicked"
+            },
+            {
+              "op": "and",
+              "step": "s.04"
+            },
+            {
+              "op": "and-not",
+              "step": "s.05"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "jewelry"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "vampclicked"
+            },
+            {
+              "op": "and",
+              "step": "s.05"
+            }
+          ]
+        }
+      ],
+      "ends": "failed",
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1016
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "vamp"
+          ],
+          "step": -5
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "readletter",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "letter"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "location",
+            "mondung",
+            "person",
+            "vamp"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1012,
+          "step": 0
+        },
+        {
+          "kind": "create-npc",
+          "targets": [
+            "vamp"
+          ]
+        }
+      ],
+      "needs": "item-used(letter)"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "inventory-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "have-item",
+          "symbol": "letter"
+        }
+      ],
+      "starts": [
+        "queston"
+      ],
+      "needs": "have-item(letter)"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1001,
@@ -18,36 +480,36 @@
     {
       "id": 1004,
       "lines": [
-        "<ce>                         _knight_ is half out",
-        "<ce>                    of %g3 mind, %pcf. What a terror",
-        "<ce>                           you are. %vam feel",
-        "<ce>                    that you deserve this _jewelry_",
-        "<ce>                   in recognition of your loyalty and",
-        "<ce>                    remarkable ... restraint in this",
-        "<ce>                     matter. Well done, tribesman."
+        "\u003Cce\u003E                         _knight_ is half out",
+        "\u003Cce\u003E                    of %g3 mind, %pcf. What a terror",
+        "\u003Cce\u003E                           you are. %vam feel",
+        "\u003Cce\u003E                    that you deserve this _jewelry_",
+        "\u003Cce\u003E                   in recognition of your loyalty and",
+        "\u003Cce\u003E                    remarkable ... restraint in this",
+        "\u003Cce\u003E                     matter. Well done, tribesman."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "If _knight_ doesn't watch out, those vampires are going to turn on %g2.",
-        "<--->",
-        "_knight_ thinks %g knows about vampires. But %g's a fool."
+        "If _knight_ doesn\u0027t watch out, those vampires are going to turn on %g2.",
+        "\u003C---\u003E",
+        "_knight_ thinks %g knows about vampires. But %g\u0027s a fool."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "_knight_ has moved across the Bay, but %g's keeping an eye on the vampires.",
-        "<--->",
-        "_knight_'s not afraid of any vampires. Killed thousands of 'em, I hear."
+        "_knight_ has moved across the Bay, but %g\u0027s keeping an eye on the vampires.",
+        "\u003C---\u003E",
+        "_knight_\u0027s not afraid of any vampires. Killed thousands of \u0027em, I hear."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "_knight_ got taught the lesson of %g3 life. It doesn't pay to fight vampires.",
-        "<--->",
+        "_knight_ got taught the lesson of %g3 life. It doesn\u0027t pay to fight vampires.",
+        "\u003C---\u003E",
         "_knight_ was a stupid do-gooder. Just leave the vampires alone, I say."
       ]
     },
@@ -85,24 +547,24 @@
     {
       "id": 1011,
       "lines": [
-        "<ce>                  Ah, good evening, my tribesman. We",
-        "<ce>                   are having difficulty with a local",
-        "<ce>                  warlord who, despite our many, many",
-        "<ce>                   polite verbal and written threats,",
-        "<ce>                    continues to wage a war against",
-        "<ce>                 %vam. Ordinarily, this irksome knight",
-        "<ce>                    would have been in the hereafter",
-        "<ce>                   weeks ago. Our mercy is not sprung",
-        "<ce>                      from sentiment. We could use",
-        "<ce>                          _knight_ as an ally",
-        "<ce>                   in %reg, but %g needs to be taught",
-        "<ce>                  obedience. I want you to have a talk",
-        "<ce>                        with %g2 in ___mondung_",
-        "<ce>                   where %g feels most secure. Don't",
-        "<ce>                  kill %g2 -- just rough %g2 up a bit.",
-        "<ce>                 I'll expect you back in =queston_ days",
-        "<ce>                           after _knight_ has",
-        "<ce>                           been ... softened."
+        "\u003Cce\u003E                  Ah, good evening, my tribesman. We",
+        "\u003Cce\u003E                   are having difficulty with a local",
+        "\u003Cce\u003E                  warlord who, despite our many, many",
+        "\u003Cce\u003E                   polite verbal and written threats,",
+        "\u003Cce\u003E                    continues to wage a war against",
+        "\u003Cce\u003E                 %vam. Ordinarily, this irksome knight",
+        "\u003Cce\u003E                    would have been in the hereafter",
+        "\u003Cce\u003E                   weeks ago. Our mercy is not sprung",
+        "\u003Cce\u003E                      from sentiment. We could use",
+        "\u003Cce\u003E                          _knight_ as an ally",
+        "\u003Cce\u003E                   in %reg, but %g needs to be taught",
+        "\u003Cce\u003E                  obedience. I want you to have a talk",
+        "\u003Cce\u003E                        with %g2 in ___mondung_",
+        "\u003Cce\u003E                   where %g feels most secure. Don\u0027t",
+        "\u003Cce\u003E                  kill %g2 -- just rough %g2 up a bit.",
+        "\u003Cce\u003E                 I\u0027ll expect you back in =queston_ days",
+        "\u003Cce\u003E                           after _knight_ has",
+        "\u003Cce\u003E                           been ... softened."
       ]
     },
     {
@@ -133,199 +595,43 @@
     {
       "id": 1014,
       "lines": [
-        "<ce>                         Sweet %god, tell %vam",
-        "<ce>                         that I'll do anything!",
-        "<ce>                          Just don't kill me!",
-        "                                     <--->",
-        "<ce>                          %oth, I surrender!",
-        "<ce>                      I'll do anything they want,",
-        "<ce>                      just please, in the name of",
-        "<ce>                            %god, don't kill",
-        "<ce>                                  me!"
+        "\u003Cce\u003E                         Sweet %god, tell %vam",
+        "\u003Cce\u003E                         that I\u0027ll do anything!",
+        "\u003Cce\u003E                          Just don\u0027t kill me!",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                          %oth, I surrender!",
+        "\u003Cce\u003E                      I\u0027ll do anything they want,",
+        "\u003Cce\u003E                      just please, in the name of",
+        "\u003Cce\u003E                            %god, don\u0027t kill",
+        "\u003Cce\u003E                                  me!"
       ]
     },
     {
       "id": 1015,
       "lines": [
-        "<ce>                           _knight_ is dead.",
-        "<ce>                           _vamp_ will not be",
-        "<ce>                                pleased."
+        "\u003Cce\u003E                           _knight_ is dead.",
+        "\u003Cce\u003E                           _vamp_ will not be",
+        "\u003Cce\u003E                                pleased."
       ]
     },
     {
       "id": 1016,
       "lines": [
-        "<ce>                       I've already heard, %pcf.",
-        "<ce>                           You slew _knight_",
-        "<ce>                 though I specifically told you only to",
-        "<ce>                       frighten %g2. %oth, you're",
-        "<ce>                    no better than a thug, are you?",
-        "<ce>                          %vam and I are very",
-        "<ce>                          disappointed, %pcf."
+        "\u003Cce\u003E                       I\u0027ve already heard, %pcf.",
+        "\u003Cce\u003E                           You slew _knight_",
+        "\u003Cce\u003E                 though I specifically told you only to",
+        "\u003Cce\u003E                       frighten %g2. %oth, you\u0027re",
+        "\u003Cce\u003E                    no better than a thug, are you?",
+        "\u003Cce\u003E                          %vam and I are very",
+        "\u003Cce\u003E                          disappointed, %pcf."
       ]
     },
     {
       "id": 1017,
       "lines": [
-        "<ce>                     A pale young boy hands you a",
-        "<ce>                      letter before scurrying away",
-        "<ce>                        with surprising agility."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 156,
-      "lines": [
-        "Item _letter_ letter used 1010"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 157,
-      "lines": [
-        "Item _jewelry_ trinket"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 159,
-      "lines": [
-        "Person _vamp_ factiontype Vampire_Clan local"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 160,
-      "lines": [
-        "Person _knight_ face 69 factiontype Knightly_Guard male remote"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 162,
-      "lines": [
-        "Place _mondung_ remote dungeon2"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 164,
-      "lines": [
-        "Clock _queston_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 166,
-      "lines": [
-        "Foe _F.00_ is Knight"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 169,
-      "lines": [
-        "dialog link for person _vamp_ ",
-        "_letter_ used do _readletter_ ",
-        "have _letter_ set _S.09_ ",
-        "give pc _letter_ notify 1017 ",
-        "place foe _F.00_ at _mondung_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 175,
-      "lines": [
-        "variable _S.00_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 176,
-      "lines": [
-        "_queston_ task:",
-        "change repute with _vamp_ by -5 ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 180,
-      "lines": [
-        "_vampclicked_ task:",
-        "clicked npc _vamp_ ",
-        "reveal _mondung_ ",
-        "log 1013 step 1 ",
-        "say 1011 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 186,
-      "lines": [
-        "_S.03_ task:",
-        "when _vampclicked_ and not _S.05_ and not _S.04_ ",
-        "clear _vampclicked_ _S.03_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 190,
-      "lines": [
-        "_S.04_ task:",
-        "injured _F.00_ ",
-        "say 1014 ",
-        "restrain foe _F.00_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 197,
-      "lines": [
-        "_S.05_ task:",
-        "killed 1 _F.00_ ",
-        "say 1015 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 201,
-      "lines": [
-        "_reward_ task:",
-        "when _vampclicked_ and _S.04_ and not _S.05_ ",
-        "give pc _jewelry_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 206,
-      "lines": [
-        "_S.07_ task:",
-        "when _vampclicked_ and _S.05_ ",
-        "say 1016 ",
-        "change repute with _vamp_ by -5 ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 212,
-      "lines": [
-        "_readletter_ task:",
-        "add dialog for location _mondung_ person _vamp_ ",
-        "log 1012 step 0 ",
-        "create npc _vamp_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 217,
-      "lines": [
-        "_S.09_ task:",
-        "start timer _queston_ "
+        "\u003Cce\u003E                     A pale young boy hands you a",
+        "\u003Cce\u003E                      letter before scurrying away",
+        "\u003Cce\u003E                        with surprising agility."
       ]
     }
   ]

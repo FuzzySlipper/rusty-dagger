@@ -1,77 +1,398 @@
 {
+  "format": "worlds-quest.v1",
   "name": "R0C10Y15",
   "displayName": "The Fourth Man",
   "sourceFile": "R0C10Y15.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired",
+    "failed"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_reward_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "item1",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_item1_",
+      "target": "diamond",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "item2",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_item2_",
+      "target": "magic_item",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "face",
+        "136",
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "face": 136,
+        "atHome": false
+      }
+    },
+    {
+      "name": "npc1",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_npc1_",
+      "target": "local_3.0",
+      "parameters": [
+        "group",
+        "remote"
+      ],
+      "person": {
+        "group": "Local_3.0",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "npc2",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_npc2_",
+      "target": "local_3.1",
+      "parameters": [
+        "face",
+        "248",
+        "group",
+        "remote"
+      ],
+      "person": {
+        "group": "Local_3.1",
+        "face": 248,
+        "scope": "remote",
+        "atHome": false
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 1,
+      "maxRange": 4,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u00271stparton\u0027 for \u0027The Fourth Man\u0027 is due.",
+      "actions": [
+        {
+          "kind": "notify-step-came"
+        }
+      ]
+    },
+    {
+      "name": "2ndparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 1,
+      "maxRange": 4,
+      "usesTravelDuration": true,
+      "isDestinationClock": true,
+      "why": "The deadline for \u0027The Fourth Man\u0027 (2ndparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "item2"
+          ]
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "questgiver"
+          ],
+          "step": -20
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "pcgetsgold",
+        "s.03",
+        "queston"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1015,
+          "step": 0
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "item1"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "item2",
+            "npc2"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "item1",
+            "npc1"
+          ]
+        }
+      ],
+      "starts": [
+        "2ndparton"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1016,
+          "step": 1
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "item2"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1010
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "queston",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "1stparton"
+            },
+            {
+              "op": "and-not",
+              "step": "s.03"
+            }
+          ]
+        }
+      ],
+      "ends": "failed",
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "item1"
+          ]
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "questgiver"
+          ],
+          "step": -20
+        }
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>              I have a somewhat complicated mission that",
-        "<ce>              needs a fourth man involved. It might take",
-        "<ce>                a couple of days to accomplish, but it",
-        "<ce>           will mean an extra _reward_ gold in your pocket.",
-        "<ce>                           Sound intriguing?"
+        "\u003Cce\u003E              I have a somewhat complicated mission that",
+        "\u003Cce\u003E              needs a fourth man involved. It might take",
+        "\u003Cce\u003E                a couple of days to accomplish, but it",
+        "\u003Cce\u003E           will mean an extra _reward_ gold in your pocket.",
+        "\u003Cce\u003E                           Sound intriguing?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                       That is a disappointment.",
-        "<ce>                               Ah well."
+        "\u003Cce\u003E                       That is a disappointment.",
+        "\u003Cce\u003E                               Ah well."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                   I have a contact in ___npc1_ who",
-        "<ce>            has a certain item needed by another associate",
-        "<ce>                        of mine in ___npc2_. Of",
-        "<ce>                     course, _npc1_, my contact in",
-        "<ce>                       ___npc1_ needs to be paid",
-        "<ce>                for %g3 item. That is why I need you to",
-        "<ce>                   bring this diamond as payment to",
-        "<ce>                       _npc1_. The diamond needs",
-        "<ce>                        to be in %g3 possession",
-        "<ce>             in =1stparton_ days. Once you have made it to",
-        "<ce>                       __npc1_, _npc1_ will give",
-        "<ce>                 you further instructions. Thank you,",
-        "<ce>                      %pcf, and %god be with you."
+        "\u003Cce\u003E                   I have a contact in ___npc1_ who",
+        "\u003Cce\u003E            has a certain item needed by another associate",
+        "\u003Cce\u003E                        of mine in ___npc2_. Of",
+        "\u003Cce\u003E                     course, _npc1_, my contact in",
+        "\u003Cce\u003E                       ___npc1_ needs to be paid",
+        "\u003Cce\u003E                for %g3 item. That is why I need you to",
+        "\u003Cce\u003E                   bring this diamond as payment to",
+        "\u003Cce\u003E                       _npc1_. The diamond needs",
+        "\u003Cce\u003E                        to be in %g3 possession",
+        "\u003Cce\u003E             in =1stparton_ days. Once you have made it to",
+        "\u003Cce\u003E                       __npc1_, _npc1_ will give",
+        "\u003Cce\u003E                 you further instructions. Thank you,",
+        "\u003Cce\u003E                      %pcf, and %god be with you."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>                   I know it was complicated, %pcf,",
-        "<ce>                but I assumed you had at least a small",
-        "<ce>                 brain encased in that thick skull of",
-        "<ce>                 yours.  I hope you were taking notes,",
-        "<ce>               because I'm not in the habit of repeating",
-        "<ce>                                myself."
+        "\u003Cce\u003E                   I know it was complicated, %pcf,",
+        "\u003Cce\u003E                but I assumed you had at least a small",
+        "\u003Cce\u003E                 brain encased in that thick skull of",
+        "\u003Cce\u003E                 yours.  I hope you were taking notes,",
+        "\u003Cce\u003E               because I\u0027m not in the habit of repeating",
+        "\u003Cce\u003E                                myself."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                           Ah, the _item2_.",
-        "<ce>                  I was afraid it would never arrive.",
-        "<ce>             Well, here's your _reward_ gold, as promised.",
-        "<ce>                        Tell _npc1_ I am in %g3",
-        "<ce>                     debt. And thank you as well."
+        "\u003Cce\u003E                           Ah, the _item2_.",
+        "\u003Cce\u003E                  I was afraid it would never arrive.",
+        "\u003Cce\u003E             Well, here\u0027s your _reward_ gold, as promised.",
+        "\u003Cce\u003E                        Tell _npc1_ I am in %g3",
+        "\u003Cce\u003E                     debt. And thank you as well."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "_npc2_ in __npc2_ is still screeching about %g3 _item2_.",
-        "<--->",
-        "%oth, that _npc1_ is greedy. Wouldn't help %g3 own mother without payment."
+        "\u003C---\u003E",
+        "%oth, that _npc1_ is greedy. Wouldn\u0027t help %g3 own mother without payment."
       ]
     },
     {
       "id": 1006,
       "lines": [
         "I hear _questgiver_ is mad as hell at some %ra adventurer.",
-        "<--->",
+        "\u003C---\u003E",
         "_npc2_ left __npc2_ in a rage over some kinda lost magical item of %g3."
       ]
     },
@@ -79,37 +400,37 @@
       "id": 1007,
       "lines": [
         "I wonder what the connection is between _questgiver_ and _npc2_.",
-        "<--->",
+        "\u003C---\u003E",
         "I hear _npc1_ sold %g3 _item2_. What in Tamriel could the price have been?"
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "Well, if it isn't %pcn, the ultimate courier. How are you, my friend?",
-        "<--->",
+        "Well, if it isn\u0027t %pcn, the ultimate courier. How are you, my friend?",
+        "\u003C---\u003E",
         "You helped me when I was in need, %pcf. What can I do for you?"
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "<ce>                       I take it you've come to",
-        "<ce>                     apologize for your incomplete",
-        "<ce>                           couriering, %pcf.",
-        "<ce>                         Apology not accepted.",
-        "<ce>                             Leave me now."
+        "\u003Cce\u003E                       I take it you\u0027ve come to",
+        "\u003Cce\u003E                     apologize for your incomplete",
+        "\u003Cce\u003E                           couriering, %pcf.",
+        "\u003Cce\u003E                         Apology not accepted.",
+        "\u003Cce\u003E                             Leave me now."
       ]
     },
     {
       "id": 1010,
       "lines": [
-        "<ce>                   Thank %god you've arrived, %pcf.",
-        "<ce>               Give me the diamond, quick. Now take this",
-        "<ce>                        _item2_ and bring it to",
-        "<ce>                       _npc2_ over in __npc2_ --",
-        "<ce>                       that's in ___npc2_. Once",
-        "<ce>                    you're there, %g will pay you."
+        "\u003Cce\u003E                   Thank %god you\u0027ve arrived, %pcf.",
+        "\u003Cce\u003E               Give me the diamond, quick. Now take this",
+        "\u003Cce\u003E                        _item2_ and bring it to",
+        "\u003Cce\u003E                       _npc2_ over in __npc2_ --",
+        "\u003Cce\u003E                       that\u0027s in ___npc2_. Once",
+        "\u003Cce\u003E                    you\u0027re there, %g will pay you."
       ]
     },
     {
@@ -134,144 +455,6 @@
         " _npc2_ in __npc2_",
         " of ___npc2_. I am to bring",
         " %g2 a _item2_ within =2ndparton_ days."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 134,
-      "lines": [
-        "Item _reward_ gold"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 135,
-      "lines": [
-        "Item _item1_ diamond"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 136,
-      "lines": [
-        "Item _item2_ magic_item"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 138,
-      "lines": [
-        "Person _questgiver_ face 136 group Questor"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 139,
-      "lines": [
-        "Person _npc1_ group Local_3.0 remote"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 140,
-      "lines": [
-        "Person _npc2_ face 248 group Local_3.1 remote"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 143,
-      "lines": [
-        "Clock _1stparton_ 00:00 0 flag 1 range 1 4"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 144,
-      "lines": [
-        "Clock _2ndparton_ 00:00 0 flag 1 range 1 4"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 147,
-      "lines": [
-        "start timer _1stparton_ ",
-        "log 1015 step 0 ",
-        "get item _item1_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 151,
-      "lines": [
-        "_pcgetsgold_ task:",
-        "toting _item2_ and _npc2_ clicked ",
-        "give pc _reward_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 157,
-      "lines": [
-        "variable _pchasitem1_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 158,
-      "lines": [
-        "variable _pchasitem2_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 159,
-      "lines": [
-        "_S.03_ task:",
-        "toting _item1_ and _npc1_ clicked ",
-        "start timer _2ndparton_ ",
-        "log 1016 step 1 ",
-        "get item _item2_ ",
-        "say 1010 "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 166,
-      "lines": [
-        "variable _S.04_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 167,
-      "lines": [
-        "_queston_ task:",
-        "when _1stparton_ and not _S.03_ ",
-        "make _item1_ permanent ",
-        "change repute with _questgiver_ by -20 ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 173,
-      "lines": [
-        "variable _1stparton_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 174,
-      "lines": [
-        "_2ndparton_ task:",
-        "make _item2_ permanent ",
-        "change repute with _questgiver_ by -20 ",
-        "end quest "
       ]
     }
   ]

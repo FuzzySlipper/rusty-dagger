@@ -789,14 +789,7 @@ internal sealed partial class DaggerfallSession
                 swimming: swimming,
                 dungeonDiscoveries: dungeonDiscoveries,
                 dungeonActions: dungeonActions,
-                dialogueWorld: new DaggerfallDialogueWorldState(saved?.DialogueWorld),
-                worldsQuests: new DaggerfallWorldsQuests(new DaggerfallWorldsQuestHooks(
-                    WriteGlobal: (key, value) => variables.WriteGlobal(key, value),
-                    ReadGlobal: key => variables.ReadGlobal(key),
-                    GrantGold: gold => currency.ReceiveGold(gold),
-                    PlayVideo: video => Cinematics?.Play(video),
-                    CureLycanthropy: () => _lycanthropy?.Cure(fromQuest: true) ?? false,
-                    CureVampirism: () => _vampirism?.Cure(fromQuest: true) ?? false)));
+                dialogueWorld: new DaggerfallDialogueWorldState(saved?.DialogueWorld));
             _restPlaces = new DaggerfallRestPlaces(State.Lodging, State.Property, State.GuildMembership);
             _movement = new DaggerfallPlayerMovement(_input, _spatial, _locomotion, _climbing, _levitation, State.Swimming, State.PlayerControl,
                 State.Actors, State.Character, State.SkillUses, State.Effects, State.Transport, _random, _tuning.Locomotion, _tuning.Time.GameSecondsPerRealSecond,
@@ -1872,7 +1865,8 @@ internal sealed partial class DaggerfallSession
                 OfficeLedger,
                 FeudVendetta.DescribeActiveVendetta);
             WorldsUi = new DaggerfallWorldsUiShells(_notebook, ActivationPanel, () => _dialogue, State.Containers, State.Inventory,
-                definitions, State.ItemInstances, State.Encumbrance, State.Actors.Player, engine.Spatial, () => _spatial.Session);
+                definitions, State.ItemInstances, State.Encumbrance, State.Actors.Player, engine.Spatial, () => _spatial.Session,
+                State.Quests, _questTexts, _time, SocialJournal);
             HudFrames = new DaggerfallHudFrames(_hud, State.Actors, Presentation, State.PlayerControl, Slots, _inventoryUi, EconomyPanels, _lootUi,
                 _characterUi, definitions, CurrentTextContext, Options, _input.Controls, ActivationPanel, State.Swimming, State.Effects, State.Quests, _questTexts, _time,
                 _notebook, State.Transport, State.Inventory, TransportAccess, State.Property, State.Wagon, DungeonText, _deathScreen, RestPanel,
@@ -1885,8 +1879,7 @@ internal sealed partial class DaggerfallSession
                 SocialJournal,
                 SpeechBubbles,
                 _tuning.Camera,
-                WorldsUi,
-                State.WorldsQuests);
+                WorldsUi);
             DaggerfallHeldWorkbench heldWorkbench = new(composition.HeldArt, tuning.Attacks, tuning.Viewmodel.Style, () => _appearance, () =>
             {
                 if (!_inAdmittedUpdate && !_disposed) PublishPresentation();

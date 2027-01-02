@@ -1,7 +1,1013 @@
 {
+  "format": "worlds-quest.v1",
   "name": "$CUREWER",
   "displayName": "Cure for Lycanthropy",
   "sourceFile": "$CUREWER.txt",
+  "ends": [
+    "came-to-nothing",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "letter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1020"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1020"
+      }
+    },
+    {
+      "name": "blood",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_blood_",
+      "target": "werewolf_blood",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "map",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_map_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1060"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1060"
+      }
+    },
+    {
+      "name": "map2",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "map2",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1061"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1061"
+      }
+    },
+    {
+      "name": "priest",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_priest_",
+      "target": "cleric",
+      "parameters": [
+        "face",
+        "40",
+        "group",
+        "remote"
+      ],
+      "person": {
+        "group": "Cleric",
+        "face": 40,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "child",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_child_",
+      "target": "children",
+      "parameters": [
+        "face",
+        "1",
+        "faction",
+        "remote"
+      ],
+      "person": {
+        "faction": "Children",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "hunter",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_hunter_",
+      "target": "temple",
+      "parameters": [
+        "face",
+        "1",
+        "factiontype",
+        "remote",
+        "anyInfo",
+        "1011",
+        "rumors",
+        "1012"
+      ],
+      "person": {
+        "factionType": "Temple",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "alchemist",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_alchemist_",
+      "target": "chemist",
+      "parameters": [
+        "group",
+        "remote"
+      ],
+      "person": {
+        "group": "Chemist",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "father",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_father_",
+      "target": "noble",
+      "parameters": [
+        "face",
+        "5",
+        "group",
+        "male",
+        "remote",
+        "anyInfo",
+        "1013",
+        "rumors",
+        "1014"
+      ],
+      "person": {
+        "group": "Noble",
+        "face": 5,
+        "gender": "male",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "local",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_local_",
+      "target": "resident1",
+      "parameters": [
+        "group",
+        "remote"
+      ],
+      "person": {
+        "group": "Resident1",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mapdung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mapdung_",
+      "target": "dungeon4",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon4"
+      ]
+    },
+    {
+      "name": "glenmorilcoven",
+      "kind": "place",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "glenmorilCoven",
+      "target": "glenmorilcoven",
+      "placeScope": "permanent",
+      "sites": [
+        "glenmorilcoven"
+      ]
+    },
+    {
+      "name": "childhouse",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_childhouse_",
+      "target": "house2",
+      "placeScope": "remote",
+      "sites": [
+        "house2"
+      ]
+    },
+    {
+      "name": "hintdung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_hintdung_",
+      "target": "dungeon11",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon11"
+      ]
+    },
+    {
+      "name": "f.00",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.00_",
+      "target": "knight",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "wereboar",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_wereboar_",
+      "target": "wereboar",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "s.05",
+      "counts": "hours",
+      "minimumSeconds": 604800,
+      "maximumSeconds": 2418000,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "The deadline for 'Cure for Lycanthropy' (s.05) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "map"
+          ]
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    },
+    {
+      "name": "huntstart",
+      "counts": "hours",
+      "minimumSeconds": 5184000,
+      "maximumSeconds": 5184000,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone 'huntstart' for 'Cure for Lycanthropy' is due.",
+      "starts": [
+        "s.05"
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "readletter",
+        "s.10",
+        "s.16",
+        "s.09",
+        "s.00",
+        "s.07",
+        "s.08",
+        "npc",
+        "s.13",
+        "s.17",
+        "s.18",
+        "s.19"
+      ],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "location",
+            "glenmorilcoven",
+            "person",
+            "hunter"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "location",
+            "mapdung",
+            "person",
+            "priest"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "local"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "location",
+            "hintdung",
+            "person",
+            "alchemist"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "father"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "child"
+          ]
+        },
+        {
+          "kind": "give-pc",
+          "targets": [
+            "letter"
+          ],
+          "messageId": 1045,
+          "step": 1
+        },
+        {
+          "kind": "reserve-place",
+          "targets": [
+            "childhouse"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "child",
+            "childhouse"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.00",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "priest"
+        }
+      ],
+      "opens": [
+        "s.03",
+        "s.04"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "s.03",
+            "s.04"
+          ],
+          "messageId": 1030
+        },
+        {
+          "kind": "say",
+          "messageId": 1021
+        }
+      ],
+      "needs": "clicked-npc(priest)"
+    },
+    {
+      "name": "readletter",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "letter"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "person",
+            "hunter"
+          ]
+        },
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "person",
+            "priest"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1050,
+          "step": 0
+        }
+      ],
+      "needs": "item-used(letter)"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.00",
+          "factValue": "s.03"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "person",
+            "father"
+          ]
+        },
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "person",
+            "alchemist"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1051,
+          "step": 1
+        },
+        {
+          "kind": "say",
+          "messageId": 1022
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.00",
+          "factValue": "s.04"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "hintdung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1052,
+          "step": 1
+        },
+        {
+          "kind": "say",
+          "messageId": 1023
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "f.00",
+          "messageId": 1040
+        }
+      ],
+      "needs": "injured-foe(f.00)"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "blood",
+            "child"
+          ]
+        }
+      ],
+      "opens": [
+        "s.14",
+        "s.15"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "s.14",
+            "s.15"
+          ],
+          "messageId": 1028
+        },
+        {
+          "kind": "say",
+          "messageId": 1027
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "inventory-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "have-item",
+          "symbol": "letter"
+        }
+      ],
+      "starts": [
+        "huntstart"
+      ],
+      "needs": "have-item(letter)"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "map"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "glenmorilcoven",
+            "60",
+            "81312"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "item-used(map)"
+    },
+    {
+      "name": "npc",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "alchemist",
+          "targets": [
+            "alchemist",
+            "s.12"
+          ],
+          "count": 1000
+        }
+      ],
+      "opens": [
+        "s.12"
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "blood"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1024
+        }
+      ],
+      "needs": "clicked-npc(alchemist)"
+    },
+    {
+      "name": "s.12",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "otherwise:npc",
+          "factValue": "s.12"
+        }
+      ],
+      "closes": [
+        "s.12",
+        "npc"
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1025
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.13",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "local"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "person",
+            "child"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1054,
+          "step": 2
+        },
+        {
+          "kind": "say",
+          "messageId": 1026
+        }
+      ],
+      "needs": "clicked-npc(local)"
+    },
+    {
+      "name": "s.14",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.08",
+          "factValue": "s.14"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "nothing"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "child"
+          ]
+        },
+        {
+          "kind": "cure-lycanthropy"
+        },
+        {
+          "kind": "legal-repute",
+          "step": -10
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "wereboar",
+            "childhouse"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.15",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.08",
+          "factValue": "s.15"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "blood"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.16",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "map2"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mapdung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1053,
+          "step": 2
+        }
+      ],
+      "needs": "item-used(map2)"
+    },
+    {
+      "name": "s.17",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "wereboar",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "kind": "legal-repute",
+          "step": -20
+        }
+      ],
+      "needs": "killed-foe(wereboar)"
+    },
+    {
+      "name": "s.18",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "huntstart"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.00"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 4740,
+            "maximumGroups": 30,
+            "chance": 20,
+            "send": false
+          }
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.19",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.14"
+            }
+          ]
+        }
+      ],
+      "closes": [
+        "s.18"
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
@@ -388,352 +1394,6 @@
         " may be found in the library of ___mapdung_.",
         " ",
         "   The Iliac Bay region is also home to another of...\""
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 329,
-      "lines": [
-        "Item _letter_ letter used 1020"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 330,
-      "lines": [
-        "Item _blood_ werewolf_blood"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 331,
-      "lines": [
-        "Item _map_ letter used 1060"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 332,
-      "lines": [
-        "Item map2 letter used 1061"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 334,
-      "lines": [
-        "Person _priest_ face 40 group Cleric remote"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 335,
-      "lines": [
-        "Person _child_ face 1 faction Children remote"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 336,
-      "lines": [
-        "Person _hunter_ face 1 factiontype Temple remote anyInfo 1011 rumors 1012"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 337,
-      "lines": [
-        "Person _alchemist_ group Chemist remote"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 338,
-      "lines": [
-        "Person _father_ face 5 group Noble male remote anyInfo 1013 rumors 1014"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 339,
-      "lines": [
-        "Person _local_ group Resident1 remote"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 341,
-      "lines": [
-        "Place _mapdung_ remote dungeon4"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 342,
-      "lines": [
-        "Place glenmorilCoven permanent GlenmorilCoven"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 343,
-      "lines": [
-        "Place _childhouse_ remote house2"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 344,
-      "lines": [
-        "Place _hintdung_ remote dungeon11"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 346,
-      "lines": [
-        "Clock _S.05_ 7.00:00 27.23:40"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 347,
-      "lines": [
-        "Clock _huntstart_ 60.00:00 0"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 349,
-      "lines": [
-        "Foe _F.00_ is Knight"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 350,
-      "lines": [
-        "Foe _wereboar_ is Wereboar"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 353,
-      "lines": [
-        "place item _map_ at _mapdung_ "
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 354,
-      "lines": [
-        "place item map2 at _hintdung_ "
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 355,
-      "lines": [
-        "dialog link for location glenmorilCoven person _hunter_ ",
-        "dialog link for location _mapdung_ person _priest_ ",
-        "dialog link for person _local_ ",
-        "dialog link for location _hintdung_ person _alchemist_ ",
-        "dialog link for person _father_ ",
-        "dialog link for person _child_ ",
-        "_letter_ used do _readletter_ ",
-        "_map_ used do _S.10_ ",
-        "map2 used do _S.16_ ",
-        "have _letter_ set _S.09_ ",
-        "give pc _letter_ notify 1045 ",
-        "create npc at _childhouse_ ",
-        "place npc _child_ at _childhouse_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 369,
-      "lines": [
-        "_S.00_ task:",
-        "clicked npc _priest_ ",
-        "prompt 1030 yes _S.03_ no _S.04_ ",
-        "say 1021 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 374,
-      "lines": [
-        "_readletter_ task:",
-        "add dialog for person _hunter_ ",
-        "add dialog for person _priest_ ",
-        "log 1050 step 0 "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 379,
-      "lines": [
-        "variable _S.02_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 380,
-      "lines": [
-        "_S.03_ task:",
-        "add dialog for person _father_ ",
-        "add dialog for person _alchemist_ ",
-        "log 1051 step 1 ",
-        "say 1022 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 386,
-      "lines": [
-        "_S.04_ task:",
-        "reveal _hintdung_ ",
-        "log 1052 step 1 ",
-        "say 1023 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 391,
-      "lines": [
-        "_S.05_ task:",
-        "make _map_ permanent ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 395,
-      "lines": [
-        "_huntstart_ task:",
-        "start timer _S.05_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 398,
-      "lines": [
-        "_S.07_ task:",
-        "injured _F.00_ saying 1040 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 401,
-      "lines": [
-        "_S.08_ task:",
-        "toting _blood_ and _child_ clicked ",
-        "prompt 1028 yes _S.14_ no _S.15_ ",
-        "say 1027 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 406,
-      "lines": [
-        "_S.09_ task:",
-        "start timer _huntstart_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 409,
-      "lines": [
-        "_S.10_ task:",
-        "reveal glenmorilCoven in province 60 at 81312 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 412,
-      "lines": [
-        "_npc_ task:",
-        "clicked _alchemist_ and at least 1000 gold otherwise do _S.12_ ",
-        "get item _blood_ ",
-        "say 1024 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 417,
-      "lines": [
-        "_S.12_ task:",
-        "say 1025 ",
-        "clear _S.12_ _npc_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 421,
-      "lines": [
-        "_S.13_ task:",
-        "clicked npc _local_ ",
-        "add dialog for person _child_ ",
-        "log 1054 step 2 ",
-        "say 1026 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 427,
-      "lines": [
-        "_S.14_ task:",
-        "give pc nothing ",
-        "hide npc _child_ ",
-        "cure lycanthropy ",
-        "legal repute -10 ",
-        "place foe _wereboar_ at _childhouse_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 434,
-      "lines": [
-        "_S.15_ task:",
-        "get item _blood_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 437,
-      "lines": [
-        "_S.16_ task:",
-        "reveal _mapdung_ ",
-        "log 1053 step 2 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 441,
-      "lines": [
-        "_S.17_ task:",
-        "killed 1 _wereboar_ ",
-        "legal repute -20 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 445,
-      "lines": [
-        "_S.18_ task:",
-        "when _huntstart_ ",
-        "create foe _F.00_ every 79 minutes 30 times with 20% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 449,
-      "lines": [
-        "_S.19_ task:",
-        "when _S.14_ ",
-        "clear _S.18_ "
       ]
     }
   ]

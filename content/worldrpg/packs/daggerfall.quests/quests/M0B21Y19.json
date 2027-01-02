@@ -1,82 +1,1025 @@
 {
+  "format": "worlds-quest.v1",
   "name": "M0B21Y19",
   "displayName": "Standard Protection",
   "sourceFile": "M0B21Y19.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "note",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_note_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1030"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1030"
+      }
+    },
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_reward_",
+      "target": "magic_item",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "i.02",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_I.02_",
+      "target": "dead_body",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "letter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1031"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1031"
+      }
+    },
+    {
+      "name": "victim",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_victim_",
+      "target": "people_of_sentinel",
+      "parameters": [
+        "face",
+        "5",
+        "faction",
+        "male",
+        "remote"
+      ],
+      "person": {
+        "faction": "People_of_Sentinel",
+        "face": 5,
+        "gender": "male",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "daughter",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_daughter_",
+      "target": "people_of_sentinel",
+      "parameters": [
+        "face",
+        "3",
+        "faction",
+        "female",
+        "remote"
+      ],
+      "person": {
+        "faction": "People_of_Sentinel",
+        "face": 3,
+        "gender": "female",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "darkb",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_darkb_",
+      "target": "the_dark_brotherhood",
+      "parameters": [
+        "faction",
+        "remote",
+        "anyInfo",
+        "1015",
+        "rumors",
+        "1016"
+      ],
+      "person": {
+        "faction": "The_Dark_Brotherhood",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "victimhouse",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_victimhouse_",
+      "target": "house4",
+      "placeScope": "local",
+      "sites": [
+        "house4"
+      ]
+    },
+    {
+      "name": "daughterhouse",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_daughterhouse_",
+      "target": "house4",
+      "placeScope": "remote",
+      "sites": [
+        "house4"
+      ]
+    },
+    {
+      "name": "safehouse",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_safehouse_",
+      "target": "house3",
+      "placeScope": "remote",
+      "sites": [
+        "house3"
+      ]
+    },
+    {
+      "name": "enemy",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_enemy_",
+      "target": "assassin",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.01",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.01_",
+      "target": "nightblade",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.02",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.02_",
+      "target": "assassin",
+      "parameters": [
+        "is",
+        "4"
+      ],
+      "foe": {
+        "count": 4
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "qtime",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 2,
+      "maxRange": 5,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027qtime\u0027 for \u0027Standard Protection\u0027 is due.",
+      "actions": [
+        {
+          "kind": "notify-step-came"
+        }
+      ]
+    },
+    {
+      "name": "s.03",
+      "counts": "hours",
+      "minimumSeconds": 259200,
+      "maximumSeconds": 432000,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027s.03\u0027 for \u0027Standard Protection\u0027 is due.",
+      "opens": [
+        "readletter"
+      ],
+      "starts": [
+        "s.04"
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "letter"
+          ],
+          "messageId": 1070,
+          "step": 1
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "daughter",
+            "daughterhouse"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "s.04",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 5,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Standard Protection\u0027 (s.04) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.05",
+        "readnote",
+        "deadbody",
+        "s.02",
+        "s.06",
+        "s.07",
+        "s.08",
+        "s.10",
+        "s.11",
+        "s.13",
+        "s.15",
+        "feedback"
+      ],
+      "starts": [
+        "qtime"
+      ],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "location",
+            "daughterhouse",
+            "person",
+            "daughter"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "darkb"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1020,
+          "step": 0
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "victim",
+            "victimhouse"
+          ]
+        },
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "victim"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "readnote",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "note"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "person",
+            "darkb"
+          ]
+        }
+      ],
+      "needs": "item-used(note)"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "enemy"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1035
+        }
+      ],
+      "needs": "injured-foe(enemy)"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "victimhouse"
+        }
+      ],
+      "opens": [
+        "insidespawn"
+      ],
+      "needs": "pc-at(victimhouse)"
+    },
+    {
+      "name": "insidespawn",
+      "atFirst": false,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "enemy"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 0,
+            "maximumGroups": 4,
+            "chance": 100,
+            "send": false
+          }
+        },
+        {
+          "kind": "place-item",
+          "targets": [
+            "i.02",
+            "victimhouse"
+          ]
+        },
+        {
+          "kind": "place-item",
+          "targets": [
+            "note",
+            "victimhouse"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1021,
+          "step": 1
+        },
+        {
+          "kind": "rumor",
+          "messageId": 1040
+        },
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "victim"
+          ]
+        }
+      ],
+      "needs": "Step \u0027insidespawn\u0027"
+    },
+    {
+      "name": "deadbody",
+      "atFirst": false,
+      "on": [
+        "inventory-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "have-item",
+          "symbol": "i.02"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "take-item",
+          "targets": [
+            "i.02"
+          ]
+        }
+      ],
+      "needs": "have-item(i.02)"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "darkb"
+        }
+      ],
+      "starts": [
+        "s.03"
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "enemy"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 180,
+            "maximumGroups": 5,
+            "chance": 100,
+            "send": false
+          }
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.01"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 0,
+            "maximumGroups": 1,
+            "chance": 100,
+            "send": false
+          }
+        },
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "darkb"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1050
+        },
+        {
+          "kind": "journal",
+          "messageId": 1024,
+          "step": 1
+        }
+      ],
+      "needs": "clicked-npc(darkb)"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "f.01",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "kind": "rumor",
+          "messageId": 1041
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "daughter"
+          ],
+          "step": 10
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "darkb"
+          ],
+          "step": -15
+        }
+      ],
+      "needs": "killed-foe(f.01)"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "daughter"
+        }
+      ],
+      "opens": [
+        "s.12"
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.02"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 0,
+            "maximumGroups": 1,
+            "chance": 100,
+            "send": false
+          }
+        },
+        {
+          "kind": "say",
+          "messageId": 1051
+        },
+        {
+          "kind": "add-face",
+          "targets": [
+            "daughter",
+            "person"
+          ]
+        },
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "daughter"
+          ]
+        }
+      ],
+      "needs": "clicked-npc(daughter)"
+    },
+    {
+      "name": "readletter",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "letter"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1022,
+          "step": 1
+        }
+      ],
+      "needs": "item-used(letter)"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "qtime"
+            },
+            {
+              "op": "and-not",
+              "step": "s.07"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.11",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "f.02"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1036
+        }
+      ],
+      "needs": "injured-foe(f.02)"
+    },
+    {
+      "name": "s.12",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "daughterhouse"
+        }
+      ],
+      "needs": "pc-at(daughterhouse)"
+    },
+    {
+      "name": "s.13",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.08"
+            },
+            {
+              "op": "and-not",
+              "step": "s.12"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "s.14"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1023,
+          "step": 1
+        },
+        {
+          "kind": "say",
+          "messageId": 1052
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.14",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "safehouse"
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "pc-at(safehouse)"
+    },
+    {
+      "name": "s.15",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.04"
+            },
+            {
+              "op": "and-not",
+              "step": "s.14"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1071
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "feedback",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "questgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "insidespawn"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1003
+        }
+      ],
+      "needs": "clicked-npc(questgiver) and step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "questgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "insidespawn"
+        }
+      ]
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                    How are you, %pcf?  If you need",
-        "<ce>                   work, I've got somethin' for you.",
-        "<ce>                 Standard protection job.  Interested?"
+        "\u003Cce\u003E                    How are you, %pcf?  If you need",
+        "\u003Cce\u003E                   work, I\u0027ve got somethin\u0027 for you.",
+        "\u003Cce\u003E                 Standard protection job.  Interested?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>               Sure, you're lookin' for more high-class",
-        "<ce>                        work these days, right?"
+        "\u003Cce\u003E               Sure, you\u0027re lookin\u0027 for more high-class",
+        "\u003Cce\u003E                        work these days, right?"
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                   All right.  The client's name is",
-        "<ce>                    _victim_, over at _victimhouse_",
-        "<ce>                just up the street from here.  %G wants",
-        "<ce>                   you over there right away.  Seemed",
-        "<ce>                   very agitated, you know the type.",
-        "<ce>                     %G'll give you all the details",
-        "<ce>                          when you get there."
+        "\u003Cce\u003E                   All right.  The client\u0027s name is",
+        "\u003Cce\u003E                    _victim_, over at _victimhouse_",
+        "\u003Cce\u003E                just up the street from here.  %G wants",
+        "\u003Cce\u003E                   you over there right away.  Seemed",
+        "\u003Cce\u003E                   very agitated, you know the type.",
+        "\u003Cce\u003E                     %G\u0027ll give you all the details",
+        "\u003Cce\u003E                          when you get there."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>                Dead? That's bad. You've got to get to the bottom",
-        "<ce>                   of this one way or another, so stick with it."
+        "\u003Cce\u003E                Dead? That\u0027s bad. You\u0027ve got to get to the bottom",
+        "\u003Cce\u003E                   of this one way or another, so stick with it."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                 I don't know how I can thank you for",
-        "<ce>                  saving my life, as well as avenging",
-        "<ce>                 my father's death.  Please accept this",
-        "<ce>                _reward_.  It belonged to my father, and",
-        "<ce>                      I would like you to have it."
+        "\u003Cce\u003E                 I don\u0027t know how I can thank you for",
+        "\u003Cce\u003E                  saving my life, as well as avenging",
+        "\u003Cce\u003E                 my father\u0027s death.  Please accept this",
+        "\u003Cce\u003E                _reward_.  It belonged to my father, and",
+        "\u003Cce\u003E                      I would like you to have it."
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "<ce>     Too bad about _victim_, eh?  Apparently he was in more danger",
-        "<ce>                           than he realized."
+        "\u003Cce\u003E     Too bad about _victim_, eh?  Apparently he was in more danger",
+        "\u003Cce\u003E                           than he realized."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "<ce>     I know it wasn't your fault, but that business with _victim_",
-        "<ce>        still makes me feel bad.  I shoulda taken the poor chap",
-        "<ce>                        more seriously, I guess."
+        "\u003Cce\u003E     I know it wasn\u0027t your fault, but that business with _victim_",
+        "\u003Cce\u003E        still makes me feel bad.  I shoulda taken the poor chap",
+        "\u003Cce\u003E                        more seriously, I guess."
       ]
     },
     {
       "id": 1015,
       "lines": [
-        "<ce>   _darkb_ lives in ___darkb_, I think.  %G's always hanging around",
-        "<ce>    with sinister types, though, so don't go looking for %g2 unless",
-        "<ce>                      you're looking for trouble.",
-        "                                     <--->",
-        "<ce>              _darkb_ hangs around in ___darkb_, mainly."
+        "\u003Cce\u003E   _darkb_ lives in ___darkb_, I think.  %G\u0027s always hanging around",
+        "\u003Cce\u003E    with sinister types, though, so don\u0027t go looking for %g2 unless",
+        "\u003Cce\u003E                      you\u0027re looking for trouble.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E              _darkb_ hangs around in ___darkb_, mainly."
       ]
     },
     {
       "id": 1016,
       "lines": [
-        "<ce>     _darkb_ is one of the leaders of the local Dark Brotherhood.",
-        "<ce>             %G3 headquarters is in __darkb_ in ___darkb_."
+        "\u003Cce\u003E     _darkb_ is one of the leaders of the local Dark Brotherhood.",
+        "\u003Cce\u003E             %G3 headquarters is in __darkb_ in ___darkb_."
       ]
     },
     {
@@ -106,7 +1049,7 @@
       "lines": [
         "%qdt:",
         " I received a note from _daughter_,",
-        " who says she is _victim_'s daughter.",
+        " who says she is _victim_\u0027s daughter.",
         " She asked me to come visit her at",
         " _daughterhouse_ in __daughterhouse_",
         " if I get the chance."
@@ -135,10 +1078,10 @@
       "id": 1030,
       "lines": [
         "This is what happens",
-        " to people who don't",
+        " to people who don\u0027t",
         " listen to my warnings.",
         " ",
-        "<ce>                                _darkb_"
+        "\u003Cce\u003E                                _darkb_"
       ]
     },
     {
@@ -148,428 +1091,94 @@
         " ",
         "   My name is _daughter_, daughter",
         " of _victim_.  When I heard of your",
-        " heroic action in avenging my father's",
+        " heroic action in avenging my father\u0027s",
         " death, I wanted to thank you myself.",
         " I would be grateful if you could come",
         " see me, if you have time.",
         " ",
-        "<ce>                               _daughter_",
-        "<ce>                            _daughterhouse_,",
-        "<ce>                            __daughterhouse_"
+        "\u003Cce\u003E                               _daughter_",
+        "\u003Cce\u003E                            _daughterhouse_,",
+        "\u003Cce\u003E                            __daughterhouse_"
       ]
     },
     {
       "id": 1035,
       "lines": [
-        "<ce>               Back off, mate, or we'll do you the same",
-        "<ce>                    way we did _victim_ over there."
+        "\u003Cce\u003E               Back off, mate, or we\u0027ll do you the same",
+        "\u003Cce\u003E                    way we did _victim_ over there."
       ]
     },
     {
       "id": 1036,
       "lines": [
-        "<ce>                     You should spend as much time",
-        "<ce>                     sharpening your wits as you do",
-        "<ce>                         sharpening your blade,",
-        "<ce>                       %pcn.  Nothing is simpler",
-        "<ce>                       than laying an ambush for",
-        "<ce>                       you Fighters Guild thugs."
+        "\u003Cce\u003E                     You should spend as much time",
+        "\u003Cce\u003E                     sharpening your wits as you do",
+        "\u003Cce\u003E                         sharpening your blade,",
+        "\u003Cce\u003E                       %pcn.  Nothing is simpler",
+        "\u003Cce\u003E                       than laying an ambush for",
+        "\u003Cce\u003E                       you Fighters Guild thugs."
       ]
     },
     {
       "id": 1040,
       "lines": [
-        "<ce>       Did you hear about _victim_?  Cut down in broad daylight",
-        "<ce>                            in his own home.",
-        "                                     <--->",
-        "<ce>         Everyone knows the Dark Brotherhood killed _victim_,",
-        "<ce>             but no one is willing to do anything about it."
+        "\u003Cce\u003E       Did you hear about _victim_?  Cut down in broad daylight",
+        "\u003Cce\u003E                            in his own home.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E         Everyone knows the Dark Brotherhood killed _victim_,",
+        "\u003Cce\u003E             but no one is willing to do anything about it."
       ]
     },
     {
       "id": 1041,
       "lines": [
-        "<ce>           The Dark Brotherhood is furious over some %ra who",
-        "<ce>                    killed one of their higher-ups.",
-        "                                     <--->",
-        "<ce>         The Dark Brotherhood has vowed to track down whoever",
-        "<ce>              broke into their headquarters in ___darkb_.",
-        "<ce>                 I'm sure glad it's not me they're after."
+        "\u003Cce\u003E           The Dark Brotherhood is furious over some %ra who",
+        "\u003Cce\u003E                    killed one of their higher-ups.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E         The Dark Brotherhood has vowed to track down whoever",
+        "\u003Cce\u003E              broke into their headquarters in ___darkb_.",
+        "\u003Cce\u003E                 I\u0027m sure glad it\u0027s not me they\u0027re after."
       ]
     },
     {
       "id": 1050,
       "lines": [
-        "<ce>               Yes...?  Wait, you're that Fighters Guild",
-        "<ce>                  musclehead poor old _victim_ thought",
-        "<ce>                     could protect him, aren't you?",
-        "<ce>                       Who let this %ra in here?!"
+        "\u003Cce\u003E               Yes...?  Wait, you\u0027re that Fighters Guild",
+        "\u003Cce\u003E                  musclehead poor old _victim_ thought",
+        "\u003Cce\u003E                     could protect him, aren\u0027t you?",
+        "\u003Cce\u003E                       Who let this %ra in here?!"
       ]
     },
     {
       "id": 1051,
       "lines": [
-        "<ce>                            %pcn, look out!",
-        "<ce>                              It's a trap!"
+        "\u003Cce\u003E                            %pcn, look out!",
+        "\u003Cce\u003E                              It\u0027s a trap!"
       ]
     },
     {
       "id": 1052,
       "lines": [
-        "<ce>                    Thank you from rescuing me from",
-        "<ce>                     those assassins.  If you could",
-        "<ce>                        get me to _safehouse_ in",
-        "<ce>                      __safehouse_, I can make my",
-        "<ce>                 escape from %reg on my own from there."
+        "\u003Cce\u003E                    Thank you from rescuing me from",
+        "\u003Cce\u003E                     those assassins.  If you could",
+        "\u003Cce\u003E                        get me to _safehouse_ in",
+        "\u003Cce\u003E                      __safehouse_, I can make my",
+        "\u003Cce\u003E                 escape from %reg on my own from there."
       ]
     },
     {
       "id": 1070,
       "lines": [
-        "<ce>                    A dusty courier flags you down.",
-        "<ce>                      \"%pcn?  Thank %god, at last.",
-        "<ce>                        This letter is for you.\""
+        "\u003Cce\u003E                    A dusty courier flags you down.",
+        "\u003Cce\u003E                      \u0022%pcn?  Thank %god, at last.",
+        "\u003Cce\u003E                        This letter is for you.\u0022"
       ]
     },
     {
       "id": 1071,
       "lines": [
-        "<ce>                       Thank you for your help,",
-        "<ce>                    but I'll go on my own from here."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 175,
-      "lines": [
-        "Item _note_ letter used 1030"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 176,
-      "lines": [
-        "Item _reward_ magic_item"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 177,
-      "lines": [
-        "Item _I.02_ dead_body"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 178,
-      "lines": [
-        "Item _letter_ letter used 1031"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 180,
-      "lines": [
-        "Person _victim_ face 5 faction People_of_Sentinel male remote"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 181,
-      "lines": [
-        "Person _questgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 182,
-      "lines": [
-        "Person _daughter_ face 3 faction People_of_Sentinel female remote"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 183,
-      "lines": [
-        "Person _darkb_ faction The_Dark_Brotherhood remote anyInfo 1015 rumors 1016"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 185,
-      "lines": [
-        "Place _victimhouse_ local house4"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 186,
-      "lines": [
-        "Place _daughterhouse_ remote house4"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 187,
-      "lines": [
-        "Place _safehouse_ remote house3"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 189,
-      "lines": [
-        "Clock _qtime_ 00:00 0 flag 1 range 2 5"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 190,
-      "lines": [
-        "Clock _S.03_ 3.00:00 5.00:00"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 193,
-      "lines": [
-        "Clock _S.04_ 00:00 0 flag 1 range 0 5"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 195,
-      "lines": [
-        "Foe _enemy_ is Assassin"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 196,
-      "lines": [
-        "Foe _F.01_ is Nightblade"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 197,
-      "lines": [
-        "Foe _F.02_ is 4 Assassin"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 200,
-      "lines": [
-        "dialog link for location _daughterhouse_ person _daughter_ ",
-        "dialog link for person _darkb_ ",
-        "start timer _qtime_ ",
-        "log 1020 step 0 ",
-        "place npc _victim_ at _victimhouse_",
-        "hide npc _victim_",
-        "pc at _victimhouse_ set _S.05_ ",
-        "_note_ used do _readnote_",
-        "have _I.02_ set _deadbody_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 210,
-      "lines": [
-        "variable _qtime_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 211,
-      "lines": [
-        "_readnote_ task:",
-        "add dialog for person _darkb_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 214,
-      "lines": [
-        "_S.02_ task:",
-        "injured _enemy_ ",
-        "say 1035 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 218,
-      "lines": [
-        "_S.03_ task:",
-        "_letter_ used do _readletter_ ",
-        "start timer _S.04_ ",
-        "give pc _letter_ notify 1070 ",
-        "place npc _daughter_ at _daughterhouse_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 224,
-      "lines": [
-        "_S.04_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 227,
-      "lines": [
-        "_S.05_ task:",
-        "start task _insidespawn_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 231,
-      "lines": [
-        "_insidespawn_ task:",
-        "create foe _enemy_ every 0 minutes 4 times with 100% success ",
-        "place item _I.02_ at _victimhouse_ ",
-        "place item _note_ at _victimhouse_ ",
-        "log 1021 step 1 ",
-        "rumor mill 1040 ",
-        "hide npc _victim_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 241,
-      "lines": [
-        "_deadbody_ task:",
-        "take _I.02_ from pc"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 245,
-      "lines": [
-        "_S.06_ task:",
-        "clicked npc _darkb_ ",
-        "create foe _enemy_ every 3 minutes 5 times with 100% success ",
-        "create foe _F.01_ every 0 minutes 1 times with 100% success ",
-        "hide npc _darkb_ ",
-        "say 1050 ",
-        "start timer _S.03_ ",
-        "log 1024 step 1"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 257,
-      "lines": [
-        "_S.07_ task:",
-        "killed 1 _F.01_ ",
-        "rumor mill 1041 ",
-        "change repute with _daughter_ by +10 ",
-        "change repute with _darkb_ by -15 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 263,
-      "lines": [
-        "_S.08_ task:",
-        "clicked npc _daughter_ ",
-        "pc at _daughterhouse_ set _S.12_ ",
-        "create foe _F.02_ every 0 minutes 1 times with 100% success ",
-        "say 1051 ",
-        "add _daughter_ face ",
-        "hide npc _daughter_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 273,
-      "lines": [
-        "_readletter_ task:",
-        "log 1022 step 1"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 276,
-      "lines": [
-        "_S.10_ task:",
-        "when _qtime_ and not _S.07_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 280,
-      "lines": [
-        "_S.11_ task:",
-        "injured _F.02_ ",
-        "say 1036 "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 284,
-      "lines": [
-        "variable _S.12_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 285,
-      "lines": [
-        "_S.13_ task:",
-        "pc at _safehouse_ set _S.14_ ",
-        "when _S.08_ and not _S.12_ ",
-        "log 1023 step 1",
-        "say 1052"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 293,
-      "lines": [
-        "_S.14_ task:",
-        "give pc _reward_ ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 297,
-      "lines": [
-        "_S.15_ task:",
-        "when _S.04_ and not _S.14_ ",
-        "say 1071 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 301,
-      "lines": [
-        "_qgclicked_ task:",
-        "clicked npc _questgiver_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 304,
-      "lines": [
-        "_clearclick_ task:",
-        "when _qgclicked_ and not _insidespawn_",
-        "clear _qgclicked_ _clearclick_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 308,
-      "lines": [
-        "_feedback_ task:",
-        "when _qgclicked_ and _insidespawn_",
-        "say 1003"
+        "\u003Cce\u003E                       Thank you for your help,",
+        "\u003Cce\u003E                    but I\u0027ll go on my own from here."
       ]
     }
   ]

@@ -1,81 +1,1553 @@
 {
+  "format": "worlds-quest.v1",
   "name": "40C00Y00",
-  "displayName": "Nocturnal's Quest",
+  "displayName": "Nocturnal\u0027s Quest",
   "sourceFile": "40C00Y00.txt",
+  "ends": [
+    "came-to-nothing",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "artifact",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_artifact_",
+      "target": "skeletons_key",
+      "parameters": [
+        "artifact",
+        "anyInfo",
+        "1014"
+      ],
+      "item": {
+        "artifact": true,
+        "anyInfoMessage": "1014"
+      }
+    },
+    {
+      "name": "bow",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_bow_",
+      "target": "auriels_bow",
+      "parameters": [
+        "artifact"
+      ],
+      "item": {
+        "artifact": true
+      }
+    },
+    {
+      "name": "ring",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_ring_",
+      "target": "warlocks_ring",
+      "parameters": [
+        "artifact"
+      ],
+      "item": {
+        "artifact": true
+      }
+    },
+    {
+      "name": "staff",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_staff_",
+      "target": "staff_of_magnus",
+      "parameters": [
+        "artifact"
+      ],
+      "item": {
+        "artifact": true
+      }
+    },
+    {
+      "name": "letter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1016"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1016"
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "nocturnal",
+      "parameters": [
+        "face",
+        "112",
+        "named",
+        "anyInfo",
+        "1013"
+      ],
+      "person": {
+        "named": "Nocturnal",
+        "face": 112,
+        "atHome": false
+      }
+    },
+    {
+      "name": "qgfriend",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgfriend_",
+      "target": "librarian",
+      "parameters": [
+        "group",
+        "anyInfo",
+        "1011",
+        "rumors",
+        "1012"
+      ],
+      "person": {
+        "group": "Librarian",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "bowdung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_bowdung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "ringdung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_ringdung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "staffdung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_staffdung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "fakedung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_fakedung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "monster",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster_",
+      "target": "mage",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "monster1",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster1_",
+      "target": "mage",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "daedra",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_daedra_",
+      "target": "frost_daedra",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 2,
+      "maxRange": 5,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Nocturnal\u0027s Quest\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    },
+    {
+      "name": "bonk",
+      "counts": "hours",
+      "minimumSeconds": 3600,
+      "maximumSeconds": 3600,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 1,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Nocturnal\u0027s Quest\u0027 (bonk) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    },
+    {
+      "name": "s.22",
+      "counts": "hours",
+      "minimumSeconds": 86400,
+      "maximumSeconds": 240000,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027s.22\u0027 for \u0027Nocturnal\u0027s Quest\u0027 is due.",
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "daedra"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 180,
+            "maximumGroups": 4,
+            "chance": 100,
+            "send": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "betrayquestor",
+      "counts": "hours",
+      "minimumSeconds": 120,
+      "maximumSeconds": 1800,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027betrayquestor\u0027 for \u0027Nocturnal\u0027s Quest\u0027 is due.",
+      "actions": [
+        {
+          "kind": "notify-step-came"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.08",
+        "s.09",
+        "s.33",
+        "s.00",
+        "s.02",
+        "s.01",
+        "s.04",
+        "s.05",
+        "s.06",
+        "s.07",
+        "s.11",
+        "s.12",
+        "s.13",
+        "s.14",
+        "s.15",
+        "s.16",
+        "s.19",
+        "s.20",
+        "s.21",
+        "s.23",
+        "s.24",
+        "s.25",
+        "s.26",
+        "s.27",
+        "s.28",
+        "s.29",
+        "s.30",
+        "s.31",
+        "s.32"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1020,
+          "step": 0
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "s.08",
+            "s.09",
+            "s.33"
+          ]
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "monster",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.00",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "mondung"
+        }
+      ],
+      "needs": "pc-at(mondung)"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.00"
+            },
+            {
+              "op": "and-not",
+              "step": "s.05"
+            },
+            {
+              "op": "and-not",
+              "step": "s.17"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1018,
+          "step": 1
+        },
+        {
+          "kind": "say",
+          "messageId": 1017
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "letter"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "fakedung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1019,
+          "step": 1
+        }
+      ],
+      "needs": "item-used(letter)"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgfriend"
+        }
+      ],
+      "needs": "clicked-npc(qgfriend)"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "monster",
+          "count": 1
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "monster1",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1035
+        }
+      ],
+      "needs": "killed-foe(monster) and killed-foe(monster1)"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.04"
+            },
+            {
+              "op": "and",
+              "step": "s.05"
+            }
+          ]
+        }
+      ],
+      "closes": [
+        "s.04"
+      ],
+      "starts": [
+        "bonk"
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "artifact"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "monster"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "letter",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "injured-foe(monster)"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.08"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.09"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.11",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "bow"
+        }
+      ],
+      "closes": [
+        "s.08"
+      ],
+      "needs": "clicked-item(bow)"
+    },
+    {
+      "name": "s.12",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "ring"
+        }
+      ],
+      "closes": [
+        "s.09"
+      ],
+      "needs": "clicked-item(ring)"
+    },
+    {
+      "name": "s.13",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "staff"
+        }
+      ],
+      "closes": [
+        "s.33"
+      ],
+      "needs": "clicked-item(staff)"
+    },
+    {
+      "name": "s.14",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.17"
+            },
+            {
+              "op": "and",
+              "step": "s.19"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "bow",
+            "bowdung"
+          ]
+        },
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "bowdung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1021,
+          "step": 2
+        },
+        {
+          "kind": "say",
+          "messageId": 1040
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.15",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.17"
+            },
+            {
+              "op": "and",
+              "step": "s.20"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "ring",
+            "ringdung"
+          ]
+        },
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "ringdung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1022,
+          "step": 2
+        },
+        {
+          "kind": "say",
+          "messageId": 1041
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.16",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.17"
+            },
+            {
+              "op": "and",
+              "step": "s.21"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "staff",
+            "staffdung"
+          ]
+        },
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "staffdung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1023,
+          "step": 2
+        },
+        {
+          "kind": "say",
+          "messageId": 1042
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.17",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.19",
+          "factValue": "s.17"
+        },
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.20",
+          "factValue": "s.17"
+        },
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.21",
+          "factValue": "s.17"
+        }
+      ],
+      "starts": [
+        "s.22"
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "letter",
+            "mondung"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "location",
+            "fakedung"
+          ]
+        },
+        {
+          "kind": "rumor",
+          "messageId": 1015
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "questgiver"
+          ],
+          "step": -20
+        },
+        {
+          "kind": "remove-foe",
+          "targets": [
+            "monster"
+          ]
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "monster1",
+            "fakedung"
+          ]
+        }
+      ],
+      "needs": "fact-equals and fact-equals and fact-equals"
+    },
+    {
+      "name": "s.18",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.19",
+          "factValue": "s.18"
+        },
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.20",
+          "factValue": "s.18"
+        },
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.21",
+          "factValue": "s.18"
+        }
+      ],
+      "needs": "fact-equals and fact-equals and fact-equals"
+    },
+    {
+      "name": "s.19",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.07"
+            },
+            {
+              "op": "and",
+              "step": "s.08"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "s.17",
+        "s.18"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "s.17",
+            "s.18"
+          ],
+          "messageId": 1030
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.20",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.07"
+            },
+            {
+              "op": "and",
+              "step": "s.09"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "s.17",
+        "s.18"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "s.17",
+            "s.18"
+          ],
+          "messageId": 1031
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.21",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.07"
+            },
+            {
+              "op": "and",
+              "step": "s.33"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "s.17",
+        "s.18"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "s.17",
+            "s.18"
+          ],
+          "messageId": 1032
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.23",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "daedra"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1050
+        }
+      ],
+      "needs": "injured-foe(daedra)"
+    },
+    {
+      "name": "s.24",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "betrayquestor"
+            },
+            {
+              "op": "and",
+              "step": "s.14"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "bow",
+            "fakedung"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1045
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.25",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "betrayquestor"
+            },
+            {
+              "op": "and",
+              "step": "s.15"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "ring",
+            "fakedung"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1046
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.26",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "betrayquestor"
+            },
+            {
+              "op": "and",
+              "step": "s.16"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "staff",
+            "fakedung"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1047
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.27",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.11"
+            },
+            {
+              "op": "and-not",
+              "step": "s.05"
+            }
+          ]
+        }
+      ],
+      "starts": [
+        "betrayquestor"
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.28",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.12"
+            },
+            {
+              "op": "and-not",
+              "step": "s.05"
+            }
+          ]
+        }
+      ],
+      "starts": [
+        "betrayquestor"
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.29",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.13"
+            },
+            {
+              "op": "and-not",
+              "step": "s.05"
+            }
+          ]
+        }
+      ],
+      "starts": [
+        "betrayquestor"
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.30",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.11"
+            },
+            {
+              "op": "and",
+              "step": "s.05"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "bow"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.31",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.12"
+            },
+            {
+              "op": "and",
+              "step": "s.05"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "ring"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.32",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.13"
+            },
+            {
+              "op": "and",
+              "step": "s.05"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "staff"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.33",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.33"
+        }
+      ],
+      "needs": "fact-equals"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgfriend",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.05"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                      You wish, %pcn, for power.",
-        "<ce>                 With it you can thrash at shadows and",
-        "<ce>                  have a hope. If I brought you this",
-        "<ce>                 hope, what would you bring me? Would",
-        "<ce>                  you destroy one who brings me pain?"
+        "\u003Cce\u003E                      You wish, %pcn, for power.",
+        "\u003Cce\u003E                 With it you can thrash at shadows and",
+        "\u003Cce\u003E                  have a hope. If I brought you this",
+        "\u003Cce\u003E                 hope, what would you bring me? Would",
+        "\u003Cce\u003E                  you destroy one who brings me pain?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                As I thought, no heart at all. We shall",
-        "<ce>                have no contract then, you and I, and,",
-        "<ce>                   disappointed, return I to my cold",
-        "<ce>                palace. The souls within are no kinder",
-        "<ce>               than those here, but there, they follow."
+        "\u003Cce\u003E                As I thought, no heart at all. We shall",
+        "\u003Cce\u003E                have no contract then, you and I, and,",
+        "\u003Cce\u003E                   disappointed, return I to my cold",
+        "\u003Cce\u003E                palace. The souls within are no kinder",
+        "\u003Cce\u003E               than those here, but there, they follow."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                Would you? You would be my anesthesia?",
-        "<ce>               You will go to the lair of the _monster_",
-        "<ce>                =monster_ at ___mondung_ and slay %g2?",
-        "<ce>                    Ah, %pcf, for that I would give",
-        "<ce>                     to you my _artifact_ which I",
-        "<ce>                have entrusted to my slave _qgfriend_.",
-        "<ce>                      After =monster_ lies dead,",
-        "<ce>                    go to ___qgfriend_ and meet my",
-        "<ce>                    slave at __qgfriend_. You will",
-        "<ce>                 recognize %g2 easily - a =qgfriend_.",
-        "<ce>                There you will receive the _artifact_.",
-        "<ce>                   And now, I must return to my cold",
-        "<ce>                palace of Oblivion. I will await news."
+        "\u003Cce\u003E                Would you? You would be my anesthesia?",
+        "\u003Cce\u003E               You will go to the lair of the _monster_",
+        "\u003Cce\u003E                =monster_ at ___mondung_ and slay %g2?",
+        "\u003Cce\u003E                    Ah, %pcf, for that I would give",
+        "\u003Cce\u003E                     to you my _artifact_ which I",
+        "\u003Cce\u003E                have entrusted to my slave _qgfriend_.",
+        "\u003Cce\u003E                      After =monster_ lies dead,",
+        "\u003Cce\u003E                    go to ___qgfriend_ and meet my",
+        "\u003Cce\u003E                    slave at __qgfriend_. You will",
+        "\u003Cce\u003E                 recognize %g2 easily - a =qgfriend_.",
+        "\u003Cce\u003E                There you will receive the _artifact_.",
+        "\u003Cce\u003E                   And now, I must return to my cold",
+        "\u003Cce\u003E                palace of Oblivion. I will await news."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "<ce>                      No. You must be looking for",
-        "<ce>                        a different =qgfriend_.",
-        "<ce>                       My name isn't _qgfriend_."
+        "\u003Cce\u003E                      No. You must be looking for",
+        "\u003Cce\u003E                        a different =qgfriend_.",
+        "\u003Cce\u003E                       My name isn\u0027t _qgfriend_."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                           So, you're %pcn,",
-        "<ce>                        right? I'm _qgfriend_.",
-        "<ce>               I must say, I was wondering what kind of",
-        "<ce>                %ra it took to glide into a _monster_'s",
-        "<ce>                stronghold, murder the owner, and trip",
-        "<ce>                    right on out. Very impressive.",
-        "<ce>                  Nocturnal is likewise intrigued by",
-        "<ce>                   you, hence this gift: _artifact_.",
-        "<ce>                       Be careful with it, %pcf."
+        "\u003Cce\u003E                           So, you\u0027re %pcn,",
+        "\u003Cce\u003E                        right? I\u0027m _qgfriend_.",
+        "\u003Cce\u003E               I must say, I was wondering what kind of",
+        "\u003Cce\u003E                %ra it took to glide into a _monster_\u0027s",
+        "\u003Cce\u003E                stronghold, murder the owner, and trip",
+        "\u003Cce\u003E                    right on out. Very impressive.",
+        "\u003Cce\u003E                  Nocturnal is likewise intrigued by",
+        "\u003Cce\u003E                   you, hence this gift: _artifact_.",
+        "\u003Cce\u003E                       Be careful with it, %pcf."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "=monster_ is a sneaky one -- %g brings the whole Mages Guild under suspicion.",
-        "<--->",
-        "I can't trust anyone at the Mages Guild, knowing =monster_ is a member.",
-        "<--->",
-        "Mages say =monster_ is hiding from Oblivion's wrath at ___fakedung_.",
-        "<--->",
+        "\u003C---\u003E",
+        "I can\u0027t trust anyone at the Mages Guild, knowing =monster_ is a member.",
+        "\u003C---\u003E",
+        "Mages say =monster_ is hiding from Oblivion\u0027s wrath at ___fakedung_.",
+        "\u003C---\u003E",
         "Mages are gathering to scour ___fakedung_ for that scoundrel =monster_.",
-        "<--->",
+        "\u003C---\u003E",
         "I saw a bunch of mages heading out to ___fakedung_.",
-        "<--->",
+        "\u003C---\u003E",
         "I heard that traitor =monster_ is now hiding out in ___fakedung_."
       ]
     },
@@ -83,31 +1555,31 @@
       "id": 1006,
       "lines": [
         "I knew =monster_ was in some kind of trouble, why else would %g leave so quickly?",
-        "<--->",
+        "\u003C---\u003E",
         "The Mages Guild must have decided =monster_ was a liability to their image."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "Well, I can't say I'm surprised about =monster_; %g3 past caught up to %g2.",
-        "<--->",
-        "I don't even think the Archmagister is sad to hear of the death of =monster_."
+        "Well, I can\u0027t say I\u0027m surprised about =monster_; %g3 past caught up to %g2.",
+        "\u003C---\u003E",
+        "I don\u0027t even think the Archmagister is sad to hear of the death of =monster_."
       ]
     },
     {
       "id": 1011,
       "lines": [
         "_qgfriend_ is one of the regulars at __qgfriend_, just %di of here.",
-        "<--->",
-        "_qgfriend_ is a =qgfriend_ who haunts __qgfriend_. That's to the %di."
+        "\u003C---\u003E",
+        "_qgfriend_ is a =qgfriend_ who haunts __qgfriend_. That\u0027s to the %di."
       ]
     },
     {
       "id": 1012,
       "lines": [
         "_qgfriend_ is an agent of Nocturnal, operating out of __qgfriend_ %di of here.",
-        "<--->",
+        "\u003C---\u003E",
         "_qgfriend_ is one of the slaves of Nocturnal, Daedra Lady of the Night."
       ]
     },
@@ -115,7 +1587,7 @@
       "id": 1013,
       "lines": [
         "Nocturnal is the mysterious Lady of the Night, one of the Daedric Regents.",
-        "<--->",
+        "\u003C---\u003E",
         "Nocturnal is a Regent of Oblivion, whose sphere is darkness and mystery."
       ]
     },
@@ -128,35 +1600,35 @@
     {
       "id": 1015,
       "lines": [
-        "Mages say =monster_ is hiding from Oblivion's wrath at ___fakedung_.",
-        "<--->",
+        "Mages say =monster_ is hiding from Oblivion\u0027s wrath at ___fakedung_.",
+        "\u003C---\u003E",
         "Mages are gathering to scour ___fakedung_ for that scoundrel =monster_.",
-        "<--->",
+        "\u003C---\u003E",
         "I saw a bunch of mages heading out to ___fakedung_.",
-        "<--->",
+        "\u003C---\u003E",
         "I heard that traitor =monster_ is now hiding out in ___fakedung_."
       ]
     },
     {
       "id": 1016,
       "lines": [
-        "<ce>                           %oth!  =monster_,",
-        "<ce>                     Oblivion's agent is upon us!",
-        "<ce>                 I've moved the most valuable reagents",
-        "<ce>                          to ___fakedung_ and",
-        "<ce>                  plan to meet you there after you've",
-        "<ce>                      dealt with that pesky %ra.",
-        "<ce>                                    ",
-        "<ce>                                  N."
+        "\u003Cce\u003E                           %oth!  =monster_,",
+        "\u003Cce\u003E                     Oblivion\u0027s agent is upon us!",
+        "\u003Cce\u003E                 I\u0027ve moved the most valuable reagents",
+        "\u003Cce\u003E                          to ___fakedung_ and",
+        "\u003Cce\u003E                  plan to meet you there after you\u0027ve",
+        "\u003Cce\u003E                      dealt with that pesky %ra.",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                                  N."
       ]
     },
     {
       "id": 1017,
       "lines": [
-        "<ce>                         A voice seems to echo",
-        "<ce>                        in your ear: =monster_",
-        "<ce>                      ...sure...special place...",
-        "<ce>                                news..."
+        "\u003Cce\u003E                         A voice seems to echo",
+        "\u003Cce\u003E                        in your ear: =monster_",
+        "\u003Cce\u003E                      ...sure...special place...",
+        "\u003Cce\u003E                                news..."
       ]
     },
     {
@@ -164,8 +1636,8 @@
       "lines": [
         "%qdt:",
         " When I arrived at ___mondung_",
-        " an echo mentioned a 'special",
-        " place' inside."
+        " an echo mentioned a \u0027special",
+        " place\u0027 inside."
       ]
     },
     {
@@ -184,7 +1656,7 @@
         " I now have a contract with Nocturnal,",
         " one of the Daedric Princes of Oblivion. I have agreed",
         " to slay the _monster_ =monster_ in %g3 stronghold of",
-        " ___mondung_ in exchange for Nocturnal's",
+        " ___mondung_ in exchange for Nocturnal\u0027s",
         " artifact, the _artifact_. I must have the deed",
         " done and meet her agent _qgfriend_",
         " in __qgfriend_ of ___qgfriend_",
@@ -235,634 +1707,156 @@
     {
       "id": 1030,
       "lines": [
-        "<ce>                   Wait!  I know that Nocturnal has",
-        "<ce>                  sent you, and that she has promised",
-        "<ce>                   you the _artifact_.  But if it is",
-        "<ce>                  truly power you seek, I can top her",
-        "<ce>                  offer -- if you cease your attack,",
-        "<ce>                 I will tell you where to find _bow_.",
-        "<ce>                       Do you agree to my offer?"
+        "\u003Cce\u003E                   Wait!  I know that Nocturnal has",
+        "\u003Cce\u003E                  sent you, and that she has promised",
+        "\u003Cce\u003E                   you the _artifact_.  But if it is",
+        "\u003Cce\u003E                  truly power you seek, I can top her",
+        "\u003Cce\u003E                  offer -- if you cease your attack,",
+        "\u003Cce\u003E                 I will tell you where to find _bow_.",
+        "\u003Cce\u003E                       Do you agree to my offer?"
       ]
     },
     {
       "id": 1031,
       "lines": [
-        "<ce>                   Wait!  I know that Nocturnal has",
-        "<ce>                  sent you, and that she has promised",
-        "<ce>                   you the _artifact_.  But if it is",
-        "<ce>                  truly power you seek, I can top her",
-        "<ce>                  offer -- if you cease your attack,",
-        "<ce>               I will tell you where to find the _ring_.",
-        "<ce>                       Do you agree to my offer?"
+        "\u003Cce\u003E                   Wait!  I know that Nocturnal has",
+        "\u003Cce\u003E                  sent you, and that she has promised",
+        "\u003Cce\u003E                   you the _artifact_.  But if it is",
+        "\u003Cce\u003E                  truly power you seek, I can top her",
+        "\u003Cce\u003E                  offer -- if you cease your attack,",
+        "\u003Cce\u003E               I will tell you where to find the _ring_.",
+        "\u003Cce\u003E                       Do you agree to my offer?"
       ]
     },
     {
       "id": 1032,
       "lines": [
-        "<ce>                   Wait!  I know that Nocturnal has",
-        "<ce>                  sent you, and that she has promised",
-        "<ce>                   you the _artifact_.  But if it is",
-        "<ce>                  truly power you seek, I can top her",
-        "<ce>                  offer -- if you cease your attack,",
-        "<ce>              I will tell you where to find the _staff_.",
-        "<ce>                       Do you agree to my offer?"
+        "\u003Cce\u003E                   Wait!  I know that Nocturnal has",
+        "\u003Cce\u003E                  sent you, and that she has promised",
+        "\u003Cce\u003E                   you the _artifact_.  But if it is",
+        "\u003Cce\u003E                  truly power you seek, I can top her",
+        "\u003Cce\u003E                  offer -- if you cease your attack,",
+        "\u003Cce\u003E              I will tell you where to find the _staff_.",
+        "\u003Cce\u003E                       Do you agree to my offer?"
       ]
     },
     {
       "id": 1035,
       "lines": [
-        "<ce>                       You have slain =monster_.",
-        "<ce>                       Prince Nocturnal will now",
-        "<ce>                             rest easier."
+        "\u003Cce\u003E                       You have slain =monster_.",
+        "\u003Cce\u003E                       Prince Nocturnal will now",
+        "\u003Cce\u003E                             rest easier."
       ]
     },
     {
       "id": 1040,
       "lines": [
-        "<ce>                      Excellent.  I knew you had",
-        "<ce>                      a mercenary's heart.  _bow_",
-        "<ce>                      lies hidden in ___bowdung_.",
-        "<ce>                     You have only to find it and",
-        "<ce>                       you will be a power to be",
-        "<ce>                      reckoned with indeed.  Now,",
-        "<ce>                     I bid you good day, lest you",
-        "<ce>                      decide to claim both _bow_",
-        "<ce>                         and the _artifact_ by",
-        "<ce>                    killing me.  A mercenary heart",
-        "<ce>                      such as yours should not be",
-        "<ce>                           trusted too far!"
+        "\u003Cce\u003E                      Excellent.  I knew you had",
+        "\u003Cce\u003E                      a mercenary\u0027s heart.  _bow_",
+        "\u003Cce\u003E                      lies hidden in ___bowdung_.",
+        "\u003Cce\u003E                     You have only to find it and",
+        "\u003Cce\u003E                       you will be a power to be",
+        "\u003Cce\u003E                      reckoned with indeed.  Now,",
+        "\u003Cce\u003E                     I bid you good day, lest you",
+        "\u003Cce\u003E                      decide to claim both _bow_",
+        "\u003Cce\u003E                         and the _artifact_ by",
+        "\u003Cce\u003E                    killing me.  A mercenary heart",
+        "\u003Cce\u003E                      such as yours should not be",
+        "\u003Cce\u003E                           trusted too far!"
       ]
     },
     {
       "id": 1041,
       "lines": [
-        "<ce>                      Excellent.  I knew you had",
-        "<ce>                   a mercenary's heart.  The _ring_",
-        "<ce>                     lies hidden in ___ringdung_.",
-        "<ce>                     You have only to find it and",
-        "<ce>                       you will be a power to be",
-        "<ce>                      reckoned with indeed.  Now,",
-        "<ce>                     I bid you good day, lest you",
-        "<ce>                    decide to claim both the _ring_",
-        "<ce>                         and the _artifact_ by",
-        "<ce>                    killing me.  A mercenary heart",
-        "<ce>                      such as yours should not be",
-        "<ce>                           trusted too far!"
+        "\u003Cce\u003E                      Excellent.  I knew you had",
+        "\u003Cce\u003E                   a mercenary\u0027s heart.  The _ring_",
+        "\u003Cce\u003E                     lies hidden in ___ringdung_.",
+        "\u003Cce\u003E                     You have only to find it and",
+        "\u003Cce\u003E                       you will be a power to be",
+        "\u003Cce\u003E                      reckoned with indeed.  Now,",
+        "\u003Cce\u003E                     I bid you good day, lest you",
+        "\u003Cce\u003E                    decide to claim both the _ring_",
+        "\u003Cce\u003E                         and the _artifact_ by",
+        "\u003Cce\u003E                    killing me.  A mercenary heart",
+        "\u003Cce\u003E                      such as yours should not be",
+        "\u003Cce\u003E                           trusted too far!"
       ]
     },
     {
       "id": 1042,
       "lines": [
-        "<ce>                      Excellent.  I knew you had",
-        "<ce>                   a mercenary's heart.  The _staff_",
-        "<ce>                     lies hidden in ___staffdung_.",
-        "<ce>                     You have only to find it and",
-        "<ce>                       you will be a power to be",
-        "<ce>                      reckoned with indeed.  Now,",
-        "<ce>                     I bid you good day, lest you",
-        "<ce>                   decide to claim both the _staff_",
-        "<ce>                         and the _artifact_ by",
-        "<ce>                    killing me.  A mercenary heart",
-        "<ce>                      such as yours should not be",
-        "<ce>                           trusted too far!"
+        "\u003Cce\u003E                      Excellent.  I knew you had",
+        "\u003Cce\u003E                   a mercenary\u0027s heart.  The _staff_",
+        "\u003Cce\u003E                     lies hidden in ___staffdung_.",
+        "\u003Cce\u003E                     You have only to find it and",
+        "\u003Cce\u003E                       you will be a power to be",
+        "\u003Cce\u003E                      reckoned with indeed.  Now,",
+        "\u003Cce\u003E                     I bid you good day, lest you",
+        "\u003Cce\u003E                   decide to claim both the _staff_",
+        "\u003Cce\u003E                         and the _artifact_ by",
+        "\u003Cce\u003E                    killing me.  A mercenary heart",
+        "\u003Cce\u003E                      such as yours should not be",
+        "\u003Cce\u003E                           trusted too far!"
       ]
     },
     {
       "id": 1045,
       "lines": [
-        "<ce>                 Mocking laughter echoes in your mind,",
-        "<ce>                                    ",
-        "<ce>                  \"You should have known better than",
-        "<ce>                   to trust me, %pcn.  Perhaps this",
-        "<ce>                   shadow of power can satisfy your",
-        "<ce>                     craving for a time, while you",
-        "<ce>                     rage vainly against those who",
-        "<ce>                 actually possess it.  Me for example.",
-        "<ce>                  I do hope sweet Nocturnal won't be",
-        "<ce>                 too displeased with your treachery.\"",
-        "<ce>                                    ",
-        "<ce>                 _bow_ crumbles to dust in your hand."
+        "\u003Cce\u003E                 Mocking laughter echoes in your mind,",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                  \u0022You should have known better than",
+        "\u003Cce\u003E                   to trust me, %pcn.  Perhaps this",
+        "\u003Cce\u003E                   shadow of power can satisfy your",
+        "\u003Cce\u003E                     craving for a time, while you",
+        "\u003Cce\u003E                     rage vainly against those who",
+        "\u003Cce\u003E                 actually possess it.  Me for example.",
+        "\u003Cce\u003E                  I do hope sweet Nocturnal won\u0027t be",
+        "\u003Cce\u003E                 too displeased with your treachery.\u0022",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                 _bow_ crumbles to dust in your hand."
       ]
     },
     {
       "id": 1046,
       "lines": [
-        "<ce>                 Mocking laughter echoes in your mind,",
-        "<ce>                                    ",
-        "<ce>                  \"You should have known better than",
-        "<ce>                   to trust me, %pcn.  Perhaps this",
-        "<ce>                   shadow of power can satisfy your",
-        "<ce>                     craving for a time, while you",
-        "<ce>                     rage vainly against those who",
-        "<ce>                 actually possess it.  Me for example.",
-        "<ce>                  I do hope sweet Nocturnal won't be",
-        "<ce>                 too displeased with your treachery.\"",
-        "<ce>                                    ",
-        "<ce>               The _ring_ crumbles to dust in your hand."
+        "\u003Cce\u003E                 Mocking laughter echoes in your mind,",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                  \u0022You should have known better than",
+        "\u003Cce\u003E                   to trust me, %pcn.  Perhaps this",
+        "\u003Cce\u003E                   shadow of power can satisfy your",
+        "\u003Cce\u003E                     craving for a time, while you",
+        "\u003Cce\u003E                     rage vainly against those who",
+        "\u003Cce\u003E                 actually possess it.  Me for example.",
+        "\u003Cce\u003E                  I do hope sweet Nocturnal won\u0027t be",
+        "\u003Cce\u003E                 too displeased with your treachery.\u0022",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E               The _ring_ crumbles to dust in your hand."
       ]
     },
     {
       "id": 1047,
       "lines": [
-        "<ce>                 Mocking laughter echoes in your mind,",
-        "<ce>                                    ",
-        "<ce>                  \"You should have known better than",
-        "<ce>                   to trust me, %pcn.  Perhaps this",
-        "<ce>                   shadow of power can satisfy your",
-        "<ce>                     craving for a time, while you",
-        "<ce>                     rage vainly against those who",
-        "<ce>                 actually possess it.  Me for example.",
-        "<ce>                  I do hope sweet Nocturnal won't be",
-        "<ce>                 too displeased with your treachery.\"",
-        "<ce>                                    ",
-        "<ce>              The _staff_ crumbles to dust in your hand."
+        "\u003Cce\u003E                 Mocking laughter echoes in your mind,",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                  \u0022You should have known better than",
+        "\u003Cce\u003E                   to trust me, %pcn.  Perhaps this",
+        "\u003Cce\u003E                   shadow of power can satisfy your",
+        "\u003Cce\u003E                     craving for a time, while you",
+        "\u003Cce\u003E                     rage vainly against those who",
+        "\u003Cce\u003E                 actually possess it.  Me for example.",
+        "\u003Cce\u003E                  I do hope sweet Nocturnal won\u0027t be",
+        "\u003Cce\u003E                 too displeased with your treachery.\u0022",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E              The _staff_ crumbles to dust in your hand."
       ]
     },
     {
       "id": 1050,
       "lines": [
-        "<ce>                 Nocturnal was most impressed at your",
-        "<ce>                    daring, %pcn.  She asked me to",
-        "<ce>                   kill you quickly as a reward for",
-        "<ce>                       such audacious treachery."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 331,
-      "lines": [
-        "Item _artifact_ artifact Skeletons_Key anyInfo 1014"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 332,
-      "lines": [
-        "Item _bow_ artifact Auriels_Bow"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 333,
-      "lines": [
-        "Item _ring_ artifact Warlocks_Ring"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 334,
-      "lines": [
-        "Item _staff_ artifact Staff_of_Magnus"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 335,
-      "lines": [
-        "Item _letter_ letter used 1016"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 337,
-      "lines": [
-        "Person _questgiver_ face 112 named Nocturnal anyInfo 1013"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 338,
-      "lines": [
-        "Person _qgfriend_ group Librarian anyInfo 1011 rumors 1012"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 340,
-      "lines": [
-        "Place _mondung_ remote dungeon"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 341,
-      "lines": [
-        "Place _bowdung_ remote dungeon"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 342,
-      "lines": [
-        "Place _ringdung_ remote dungeon"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 343,
-      "lines": [
-        "Place _staffdung_ remote dungeon"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 344,
-      "lines": [
-        "Place _fakedung_ remote dungeon"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 346,
-      "lines": [
-        "Clock _1stparton_ 00:00 0 flag 1 range 2 5"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 347,
-      "lines": [
-        "Clock _bonk_ 01:00 0 flag 1 range 0 1"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 348,
-      "lines": [
-        "Clock _S.22_ 1.00:00 2.18:40"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 349,
-      "lines": [
-        "Clock _betrayQuestor_ 00:02 00:30"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 351,
-      "lines": [
-        "Foe _monster_ is Mage"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 352,
-      "lines": [
-        "Foe _monster1_ is Mage"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 353,
-      "lines": [
-        "Foe _daedra_ is Frost_daedra"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 356,
-      "lines": [
-        "start timer _1stparton_ ",
-        "reveal _mondung_ ",
-        "log 1020 step 0 ",
-        "pick one of _S.08_ _S.09_ _S.33_ ",
-        "pc at _mondung_ set _S.00_ ",
-        "_letter_ used do _S.02_ ",
-        "place foe _monster_ at _mondung_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 364,
-      "lines": [
-        "variable _S.00_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 365,
-      "lines": [
-        "_S.01_ task:",
-        "when _S.00_ and not _S.05_ and not _S.17_ ",
-        "log 1018 step 1 ",
-        "say 1017 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 370,
-      "lines": [
-        "_S.02_ task:",
-        "reveal _fakedung_ ",
-        "log 1019 step 1 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 374,
-      "lines": [
-        "_1stparton_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 377,
-      "lines": [
-        "_S.04_ task:",
-        "clicked npc _qgfriend_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 380,
-      "lines": [
-        "_S.05_ task:",
-        "killed 1 _monster_ ",
-        "killed 1 _monster1_",
-        "say 1035 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 385,
-      "lines": [
-        "_S.06_ task:",
-        "when _S.04_ and _S.05_ ",
-        "give pc _artifact_ ",
-        "start timer _bonk_ ",
-        "unset _S.04_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 391,
-      "lines": [
-        "_clearclick_ task:",
-        "when _S.04_ and not _S.05_",
-        "say 1003",
-        "clear _S.04_ _clearclick_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 396,
-      "lines": [
-        "_S.07_ task:",
-        "injured _monster_ ",
-        "place item _letter_ at _mondung_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 400,
-      "lines": [
-        "variable _S.08_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 401,
-      "lines": [
-        "variable _S.09_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 402,
-      "lines": [
-        "variable _betrayQuestor_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 403,
-      "lines": [
-        "_S.11_ task:",
-        "clicked item _bow_ ",
-        "clear _S.08_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 407,
-      "lines": [
-        "_S.12_ task:",
-        "clicked item _ring_ ",
-        "clear _S.09_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 411,
-      "lines": [
-        "_S.13_ task:",
-        "clicked item _staff_ ",
-        "clear _S.33_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 415,
-      "lines": [
-        "_S.14_ task:",
-        "when _S.17_ and _S.19_ ",
-        "place item _bow_ at _bowdung_ ",
-        "reveal _bowdung_ ",
-        "log 1021 step 2 ",
-        "say 1040 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 422,
-      "lines": [
-        "_S.15_ task:",
-        "when _S.17_ and _S.20_ ",
-        "place item _ring_ at _ringdung_ ",
-        "reveal _ringdung_ ",
-        "log 1022 step 2 ",
-        "say 1041 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 429,
-      "lines": [
-        "_S.16_ task:",
-        "when _S.17_ and _S.21_ ",
-        "place item _staff_ at _staffdung_ ",
-        "reveal _staffdung_ ",
-        "log 1023 step 2 ",
-        "say 1042 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 436,
-      "lines": [
-        "_S.17_ task:",
-        "place item _letter_ at _mondung_ ",
-        "dialog link for location _fakedung_ ",
-        "start timer _S.22_ ",
-        "rumor mill 1015 ",
-        "change repute with _questgiver_ by -20 ",
-        "remove foe _monster_",
-        "place foe _monster1_ at _fakedung_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 447,
-      "lines": [
-        "variable _S.18_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 448,
-      "lines": [
-        "_S.19_ task:",
-        "when _S.07_ and _S.08_ ",
-        "prompt 1030 yes _S.17_ no _S.18_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 452,
-      "lines": [
-        "_S.20_ task:",
-        "when _S.07_ and _S.09_ ",
-        "prompt 1031 yes _S.17_ no _S.18_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 456,
-      "lines": [
-        "_S.21_ task:",
-        "when _S.07_ and _S.33_ ",
-        "prompt 1032 yes _S.17_ no _S.18_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 460,
-      "lines": [
-        "_S.22_ task:",
-        "create foe _daedra_ every 3 minutes 4 times with 100% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 463,
-      "lines": [
-        "_S.23_ task:",
-        "injured _daedra_ ",
-        "say 1050 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 467,
-      "lines": [
-        "_S.24_ task:",
-        "when _betrayQuestor_ and _S.14_ ",
-        "place item _bow_ at _fakedung_ ",
-        "say 1045 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 472,
-      "lines": [
-        "_S.25_ task:",
-        "when _betrayQuestor_ and _S.15_ ",
-        "place item _ring_ at _fakedung_ ",
-        "say 1046 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 477,
-      "lines": [
-        "_S.26_ task:",
-        "when _betrayQuestor_ and _S.16_ ",
-        "place item _staff_ at _fakedung_ ",
-        "say 1047 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 482,
-      "lines": [
-        "_S.27_ task:",
-        "when _S.11_ and not _S.05_ ",
-        "start timer _betrayQuestor_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 486,
-      "lines": [
-        "_S.28_ task:",
-        "when _S.12_ and not _S.05_ ",
-        "start timer _betrayQuestor_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 490,
-      "lines": [
-        "_S.29_ task:",
-        "when _S.13_ and not _S.05_ ",
-        "start timer _betrayQuestor_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 494,
-      "lines": [
-        "_S.30_ task:",
-        "when _S.11_ and _S.05_ ",
-        "make _bow_ permanent "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 498,
-      "lines": [
-        "_S.31_ task:",
-        "when _S.12_ and _S.05_ ",
-        "make _ring_ permanent "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 502,
-      "lines": [
-        "_S.32_ task:",
-        "when _S.13_ and _S.05_ ",
-        "make _staff_ permanent "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 506,
-      "lines": [
-        "variable _S.33_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 507,
-      "lines": [
-        "_bonk_ task:",
-        "end quest "
+        "\u003Cce\u003E                 Nocturnal was most impressed at your",
+        "\u003Cce\u003E                    daring, %pcn.  She asked me to",
+        "\u003Cce\u003E                   kill you quickly as a reward for",
+        "\u003Cce\u003E                       such audacious treachery."
       ]
     }
   ]

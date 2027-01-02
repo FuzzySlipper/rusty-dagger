@@ -16,7 +16,6 @@ internal sealed partial class DaggerfallQuestInstances
     internal void BindOfferCapabilities(Func<DaggerfallQuestTaskOperation, bool> capability) => _offerCapability = capability;
     private bool OfferActionSupported(DaggerfallQuestTaskOperation operation)
     {
-        if (operation.Kind == DaggerfallQuestTaskOperationKind.Unsupported) return false;
         try
         {
             if (operation.Kind is DaggerfallQuestTaskOperationKind.CastSpellDo or DaggerfallQuestTaskOperationKind.CastSpellOnFoe) _ = QuestSpell(operation);
@@ -24,6 +23,39 @@ internal sealed partial class DaggerfallQuestInstances
             return _offerCapability?.Invoke(operation) ?? true;
         }
         catch (NotSupportedException) { return false; }
+    }
+
+    private bool OfferDocumentSupported(DaggerfallWorldsQuestDocument doc)
+    {
+        foreach (WorldsQuestWaitSpec wait in doc.Waits)
+        {
+            for (int i = 0; i < wait.When.Count; i++)
+            {
+                WorldsQuestConditionSpec cond = wait.When[i];
+                if (cond.Kind is "step-logic" or "fact-equals") continue;
+                if (!OfferActionSupported(DaggerfallWorldsQuestOps.FromCondition(cond, i))) return false;
+            }
+            if (wait.Actions is { } actions && !OfferActionsSupported(actions)) return false;
+        }
+        foreach (WorldsQuestLimitSpec limit in doc.Limits)
+            if (limit.Actions is { } actions && !OfferActionsSupported(actions)) return false;
+        return true;
+    }
+
+    private bool OfferActionsSupported(IReadOnlyList<WorldsQuestActionSpec> actions)
+    {
+        for (int i = 0; i < actions.Count; i++)
+        {
+            WorldsQuestActionSpec action = actions[i];
+            if (action.Kind is "notify-expired" or "notify-step-came" or "set-global") continue;
+            if (action.Kind == "if-have-item")
+            {
+                if (action.ThenActions is { } nested && !OfferActionsSupported(nested)) return false;
+                continue;
+            }
+            if (!OfferActionSupported(DaggerfallWorldsQuestOps.FromAction(action, i))) return false;
+        }
+        return true;
     }
 
     internal bool ProviderHasActiveWork(long provider) => _instances.Values.Any(instance =>

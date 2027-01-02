@@ -1,72 +1,730 @@
 {
+  "format": "worlds-quest.v1",
   "name": "S0000021",
-  "displayName": "Lich's Soul",
+  "displayName": "Lich\u0027s Soul",
   "sourceFile": "S0000021.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "declined"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "scarab",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_scarab_",
+      "target": "scarab",
+      "parameters": [
+        "used",
+        "1012"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1012"
+      }
+    },
+    {
+      "name": "magicitem",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_magicitem_",
+      "target": "magic_item",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "kingoworms",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_kingoworms_",
+      "target": "king_of_worms",
+      "parameters": [
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "King_of_Worms",
+        "atHome": true
+      }
+    },
+    {
+      "name": "lichface",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_lichface_",
+      "target": "lord_darkworth",
+      "parameters": [
+        "face",
+        "169",
+        "named"
+      ],
+      "person": {
+        "named": "Lord_Darkworth",
+        "face": 169,
+        "atHome": false
+      }
+    },
+    {
+      "name": "fakekow",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_fakekow_",
+      "target": "king_of_worms",
+      "parameters": [
+        "face",
+        "1",
+        "named"
+      ],
+      "person": {
+        "named": "King_of_Worms",
+        "face": 1,
+        "atHome": false
+      }
+    },
+    {
+      "name": "sentinel",
+      "kind": "place",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_sentinel_",
+      "target": "sentinelcastle",
+      "placeScope": "permanent",
+      "sites": [
+        "sentinelcastle"
+      ]
+    },
+    {
+      "name": "zombie",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_zombie_",
+      "target": "zombie",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "lich",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_lich_",
+      "target": "lich",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.01",
+        "s.00",
+        "s.02",
+        "s.03",
+        "persist.134",
+        "s.06",
+        "persist.151",
+        "s.07",
+        "s.08",
+        "s.10",
+        "s.11",
+        "givereward",
+        "s.13",
+        "s.15"
+      ],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "item",
+            "magicitem"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "item",
+            "scarab"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.00",
+      "atFirst": false,
+      "on": [
+        "level-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "level-completed",
+          "count": 7
+        }
+      ],
+      "needs": "level-completed"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "kingoworms",
+            "s.01"
+          ],
+          "count": 0
+        }
+      ],
+      "needs": "repute-exceeds"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "kingoworms"
+        }
+      ],
+      "needs": "clicked-npc(kingoworms)"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.02"
+            },
+            {
+              "op": "and",
+              "step": "s.15"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "yes",
+        "no"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "yes",
+            "no"
+          ],
+          "messageAlias": "QuestorOffer"
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "persist.134",
+      "atFirst": false,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "closes": [
+        "s.02"
+      ],
+      "needs": "Step \u0027persist.134\u0027"
+    },
+    {
+      "name": "yes",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.03",
+          "factValue": "yes"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "scarab"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageAlias": "AcceptQuest"
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "lich",
+            "sentinel"
+          ],
+          "markerIndex": 0
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "no",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.03",
+          "factValue": "no"
+        }
+      ],
+      "ends": "declined",
+      "actions": [
+        {
+          "kind": "say",
+          "messageAlias": "RefuseQuest"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.00"
+            },
+            {
+              "op": "and",
+              "step": "s.01"
+            }
+          ]
+        }
+      ],
+      "closes": [
+        "persist.151"
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "zombie"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 84600,
+            "chance": 100,
+            "send": true
+          }
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "persist.151",
+      "atFirst": false,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "actions": [
+        {
+          "kind": "mute-npc",
+          "targets": [
+            "kingoworms"
+          ]
+        }
+      ],
+      "needs": "Step \u0027persist.151\u0027"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "zombie"
+        }
+      ],
+      "needs": "injured-foe(zombie)"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "lich",
+          "count": 1
+        }
+      ],
+      "opens": [
+        "killmon"
+      ],
+      "actions": [
+        {
+          "kind": "add-face",
+          "targets": [
+            "lichface",
+            "person"
+          ]
+        }
+      ],
+      "needs": "killed-foe(lich)"
+    },
+    {
+      "name": "killmon",
+      "atFirst": false,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "closes": [
+        "persist.134"
+      ],
+      "needs": "Step \u0027killmon\u0027"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.02"
+            },
+            {
+              "op": "and",
+              "step": "killmon"
+            }
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.11",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when-not",
+              "step": "s.08"
+            },
+            {
+              "op": "and",
+              "step": "s.10"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "scarab"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "givereward",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.10"
+            },
+            {
+              "op": "and",
+              "step": "s.08"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "magicitem"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "drop-face",
+          "targets": [
+            "lichface",
+            "person"
+          ]
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "kingoworms"
+          ],
+          "step": 15
+        },
+        {
+          "kind": "set-global",
+          "targets": [
+            "KingOfWormsSatisfied"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.13",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.13\u0027"
+    },
+    {
+      "name": "s.15",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "zombie",
+          "count": 1
+        }
+      ],
+      "closes": [
+        "s.06"
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1011
+        }
+      ],
+      "needs": "killed-foe(zombie)"
+    }
+  ],
+  "reminders": [],
+  "globals": [
+    {
+      "globalName": "KingOfWormsGotTotem",
+      "waitName": "s.13",
+      "globalKey": 2
+    }
+  ],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                        %pcf, I am so glad you",
-        "<ce>                answered my letter. I hope my messenger",
-        "<ce>                   was gentle. You have been a loyal",
-        "<ce>                servant in the past. Not as loyal as my",
-        "<ce>                  living dead, but far more versatile.",
-        "<ce>                 My need involves the lowest depths of",
-        "<ce>                   Castle Sentinel, and the reward is",
-        "<ce>               knowledge that only the dead can provide.",
-        "<ce>                            Are you willing?"
+        "\u003Cce\u003E                        %pcf, I am so glad you",
+        "\u003Cce\u003E                answered my letter. I hope my messenger",
+        "\u003Cce\u003E                   was gentle. You have been a loyal",
+        "\u003Cce\u003E                servant in the past. Not as loyal as my",
+        "\u003Cce\u003E                  living dead, but far more versatile.",
+        "\u003Cce\u003E                 My need involves the lowest depths of",
+        "\u003Cce\u003E                   Castle Sentinel, and the reward is",
+        "\u003Cce\u003E               knowledge that only the dead can provide.",
+        "\u003Cce\u003E                            Are you willing?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                  You must have strong sentiments for",
-        "<ce>                      Queen Akorithi. What a pity."
+        "\u003Cce\u003E                  You must have strong sentiments for",
+        "\u003Cce\u003E                      Queen Akorithi. What a pity."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                   How amusing. I am looking for the",
-        "<ce>                 answer to a question. It doesn't exist",
-        "<ce>                 among the living, but may exist among",
-        "<ce>                 the dead. I want you to bring me back",
-        "<ce>                 the ghost of Prince Karolis, the great",
-        "<ce>                  grandfather of the late King Camaron",
-        "<ce>                  of Sentinel. Karolis was a sorcerer",
-        "<ce>                   of no mean skill. He is now a lich",
-        "<ce>                   deep in the bowels of the Castle.",
-        "<ce>                 I am giving you a special _scarab_. If",
-        "<ce>                  it is close to him when you destroy",
-        "<ce>                    his physical body, his soul will",
-        "<ce>                  be trapped in the _scarab_. Bring it",
-        "<ce>                   back to me, and I will tell you a",
-        "<ce>                      tale few mortals have heard."
+        "\u003Cce\u003E                   How amusing. I am looking for the",
+        "\u003Cce\u003E                 answer to a question. It doesn\u0027t exist",
+        "\u003Cce\u003E                 among the living, but may exist among",
+        "\u003Cce\u003E                 the dead. I want you to bring me back",
+        "\u003Cce\u003E                 the ghost of Prince Karolis, the great",
+        "\u003Cce\u003E                  grandfather of the late King Camaron",
+        "\u003Cce\u003E                  of Sentinel. Karolis was a sorcerer",
+        "\u003Cce\u003E                   of no mean skill. He is now a lich",
+        "\u003Cce\u003E                   deep in the bowels of the Castle.",
+        "\u003Cce\u003E                 I am giving you a special _scarab_. If",
+        "\u003Cce\u003E                  it is close to him when you destroy",
+        "\u003Cce\u003E                    his physical body, his soul will",
+        "\u003Cce\u003E                  be trapped in the _scarab_. Bring it",
+        "\u003Cce\u003E                   back to me, and I will tell you a",
+        "\u003Cce\u003E                      tale few mortals have heard."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                     Well done, %pcf. I am sure the",
-        "<ce>                prince will be most cooperative. Please",
-        "<ce>                       accept this _magicitem_ as",
-        "<ce>                a token of my appreciation. In addition,",
-        "<ce>               I have decided that it is time for someone",
-        "<ce>               outside of Tiber Septim's line to know the",
-        "<ce>                truth about the Underking. As you know,",
-        "<ce>             Tiber Septim was the first emperor of Tamriel.",
-        "<ce>               Toward the end of his wars of conquest, he",
-        "<ce>              betrayed his Battlemage, Zurin Arctus. When",
-        "<ce>               Zurin died, his soul refused to leave his",
-        "<ce>               body. Something to do with the mysterious",
-        "<ce>               Numidium. Since that time Zurin Arctus has",
-        "<ce>                       lived on as the Underking.",
-        "<ce>                                    ",
-        "<ce>                 The Underking and his agents have been",
-        "<ce>                 a thorn in my side for centuries. Just",
-        "<ce>               remember, should the Underking regain his",
-        "<ce>                 mortal body, he would surely throw all",
-        "<ce>                       of Tamriel into conflict."
+        "\u003Cce\u003E                     Well done, %pcf. I am sure the",
+        "\u003Cce\u003E                prince will be most cooperative. Please",
+        "\u003Cce\u003E                       accept this _magicitem_ as",
+        "\u003Cce\u003E                a token of my appreciation. In addition,",
+        "\u003Cce\u003E               I have decided that it is time for someone",
+        "\u003Cce\u003E               outside of Tiber Septim\u0027s line to know the",
+        "\u003Cce\u003E                truth about the Underking. As you know,",
+        "\u003Cce\u003E             Tiber Septim was the first emperor of Tamriel.",
+        "\u003Cce\u003E               Toward the end of his wars of conquest, he",
+        "\u003Cce\u003E              betrayed his Battlemage, Zurin Arctus. When",
+        "\u003Cce\u003E               Zurin died, his soul refused to leave his",
+        "\u003Cce\u003E               body. Something to do with the mysterious",
+        "\u003Cce\u003E               Numidium. Since that time Zurin Arctus has",
+        "\u003Cce\u003E                       lived on as the Underking.",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                 The Underking and his agents have been",
+        "\u003Cce\u003E                 a thorn in my side for centuries. Just",
+        "\u003Cce\u003E               remember, should the Underking regain his",
+        "\u003Cce\u003E                 mortal body, he would surely throw all",
+        "\u003Cce\u003E                       of Tamriel into conflict."
       ]
     },
     {
@@ -80,15 +738,15 @@
         " haunts the dungeons of the royal castle.",
         " I must destroy his body while carrying",
         " a special _scarab_ that will trap Prince",
-        " Karolis' soul."
+        " Karolis\u0027 soul."
       ]
     },
     {
       "id": 1011,
       "lines": [
-        "<ce>               Stitched into the zombie's decaying flesh",
-        "<ce>                     you see the following message:",
-        "<ce>                                    ",
+        "\u003Cce\u003E               Stitched into the zombie\u0027s decaying flesh",
+        "\u003Cce\u003E                     you see the following message:",
+        "\u003Cce\u003E                                    ",
         " %pcn,",
         " ",
         " It would be an honor to have you visit",
@@ -99,253 +757,14 @@
         " free to dispense with them. They can",
         " always be raised again.",
         " ",
-        "<ce>                           The King of Worms,",
-        "<ce>                        Master of Scourg Barrow"
+        "\u003Cce\u003E                           The King of Worms,",
+        "\u003Cce\u003E                        Master of Scourg Barrow"
       ]
     },
     {
       "id": 1012,
       "lines": [
-        "<ce>             The scarab given to you by the King of Worms."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "item",
-      "firstLine": 105,
-      "lines": [
-        "Item _scarab_ scarab used 1012"
-      ]
-    },
-    {
-      "kind": "item",
-      "firstLine": 106,
-      "lines": [
-        "Item _magicitem_ magic_item"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 108,
-      "lines": [
-        "Person _kingoworms_ named King_of_Worms atHome"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 109,
-      "lines": [
-        "Person _lichface_ face 169 named Lord_Darkworth"
-      ]
-    },
-    {
-      "kind": "person",
-      "firstLine": 110,
-      "lines": [
-        "Person _fakekow_ face 1 named King_of_Worms"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 112,
-      "lines": [
-        "Place _sentinel_ permanent SentinelCastle"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 115,
-      "lines": [
-        "Foe _zombie_ is Zombie"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 116,
-      "lines": [
-        "Foe _lich_ is Lich"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 119,
-      "lines": [
-        "dialog link for item _magicitem_ ",
-        "dialog link for item _scarab_ ",
-        "repute with _kingoworms_ exceeds 0 do _S.01_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 123,
-      "lines": [
-        "_S.00_ task:",
-        "level 7 completed "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 126,
-      "lines": [
-        "variable _S.01_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 127,
-      "lines": [
-        "_S.02_ task:",
-        "clicked npc _kingoworms_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 130,
-      "lines": [
-        "_S.03_ task:",
-        "when _S.02_ and _S.15_ ",
-        "prompt QuestorOffer yes yes no _no_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 134,
-      "lines": [
-        "until _killmon_ performed:",
-        "clear _S.02_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 137,
-      "lines": [
-        "yes task:",
-        "log 1010 step 0 ",
-        "get item _scarab_ ",
-        "say AcceptQuest ",
-        "place foe _lich_ at _sentinel_ marker 0"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 143,
-      "lines": [
-        "_no_ task:",
-        "say RefuseQuest ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 147,
-      "lines": [
-        "_S.06_ task:",
-        "when _S.00_ and _S.01_ ",
-        "send _zombie_ every 1410 minutes with 100% success "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 151,
-      "lines": [
-        "until _S.06_ performed:",
-        "mute npc _kingoworms_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 154,
-      "lines": [
-        "_S.07_ task:",
-        "injured _zombie_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 157,
-      "lines": [
-        "_S.08_ task:",
-        "killed 1 _lich_ ",
-        "setvar _killmon_",
-        "add _lichface_ face "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 162,
-      "lines": [
-        "variable _killmon_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 163,
-      "lines": [
-        "_S.10_ task:",
-        "when _S.02_ and _killmon_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 166,
-      "lines": [
-        "_S.11_ task:",
-        "when not _S.08_ and _S.10_ ",
-        "get item _scarab_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 170,
-      "lines": [
-        "_givereward_ task:",
-        "when _S.10_ and _S.08_ ",
-        "give pc _magicitem_ ",
-        "start task _S.14_ ",
-        "drop _lichface_ face ",
-        "change repute with _kingoworms_ by +15 ",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "global",
-      "firstLine": 178,
-      "lines": [
-        "KingOfWormsGotTotem _S.13_"
-      ],
-      "global": 2
-    },
-    {
-      "kind": "global",
-      "firstLine": 179,
-      "lines": [
-        "KingOfWormsSatisfied _S.14_"
-      ],
-      "global": 33
-    },
-    {
-      "kind": "task",
-      "firstLine": 180,
-      "lines": [
-        "_S.15_ task:",
-        "killed 1 _zombie_ ",
-        "say 1011 ",
-        "unset _S.06_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 185,
-      "lines": [
-        "variable _S.16_"
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 186,
-      "lines": [
-        "variable _delay_"
+        "\u003Cce\u003E             The scarab given to you by the King of Worms."
       ]
     }
   ]

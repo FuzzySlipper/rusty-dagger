@@ -1,61 +1,254 @@
 {
+  "format": "worlds-quest.v1",
   "name": "L0B00Y03",
   "displayName": "A Renegade Mage",
   "sourceFile": "L0B00Y03.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "mage",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mage_",
+      "target": "mage",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "queston",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027A Renegade Mage\u0027 (queston) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.01",
+        "reward"
+      ],
+      "starts": [
+        "queston"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "mage",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "mage",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1011
+        }
+      ],
+      "needs": "killed-foe(mage)"
+    },
+    {
+      "name": "reward",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.01"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "nothing"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.01"
+        }
+      ]
+    }
+  ],
+  "globals": [],
   "messages": [
     {
       "id": 1000,
       "lines": [
-        "<ce>                  The Mages Guild has come to us for",
-        "<ce>                   a bit of messy business that's too",
-        "<ce>                    gross and nasty for them to deal",
-        "<ce>                     with. A renegade mage needs an",
-        "<ce>                      accounting fast. Interested?",
-        "                                     <--->",
-        "<ce>                 We have the Mages Guild for a client",
-        "<ce>                  again. Seems that one of their boys",
-        "<ce>                  has been sniffing too much bat gut,",
-        "<ce>                     and has gone off on a rampage.",
-        "<ce>                        Sound interesting, %pct?"
+        "\u003Cce\u003E                  The Mages Guild has come to us for",
+        "\u003Cce\u003E                   a bit of messy business that\u0027s too",
+        "\u003Cce\u003E                    gross and nasty for them to deal",
+        "\u003Cce\u003E                     with. A renegade mage needs an",
+        "\u003Cce\u003E                      accounting fast. Interested?",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                 We have the Mages Guild for a client",
+        "\u003Cce\u003E                  again. Seems that one of their boys",
+        "\u003Cce\u003E                  has been sniffing too much bat gut,",
+        "\u003Cce\u003E                     and has gone off on a rampage.",
+        "\u003Cce\u003E                        Sound interesting, %pct?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "<ce>                         That's disappointing."
+        "\u003Cce\u003E                         That\u0027s disappointing."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "<ce>                  Good. Now, this mage -- the name is",
-        "<ce>                             =mage_ -- has",
-        "<ce>               absconded with a number of magic thingies",
-        "<ce>                but the Mages Guild doesn't mind if you",
-        "<ce>                 take whatever %g has stolen. They just",
-        "<ce>              want %g2 dead. And you've only got =queston_",
-        "<ce>                    days to bring in the accounting.",
-        "<ce>                You'll find %g2 cowering down in a nasty",
-        "<ce>                       place called ___mondung_.",
-        "<ce>              Get back here with the world minus one rogue",
-        "<ce>                 mage in =queston_ days. Mephala steady",
-        "<ce>                            your arm, %pct."
+        "\u003Cce\u003E                  Good. Now, this mage -- the name is",
+        "\u003Cce\u003E                             =mage_ -- has",
+        "\u003Cce\u003E               absconded with a number of magic thingies",
+        "\u003Cce\u003E                but the Mages Guild doesn\u0027t mind if you",
+        "\u003Cce\u003E                 take whatever %g has stolen. They just",
+        "\u003Cce\u003E              want %g2 dead. And you\u0027ve only got =queston_",
+        "\u003Cce\u003E                    days to bring in the accounting.",
+        "\u003Cce\u003E                You\u0027ll find %g2 cowering down in a nasty",
+        "\u003Cce\u003E                       place called ___mondung_.",
+        "\u003Cce\u003E              Get back here with the world minus one rogue",
+        "\u003Cce\u003E                 mage in =queston_ days. Mephala steady",
+        "\u003Cce\u003E                            your arm, %pct."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "<ce>                   So, you put the spark out of that",
-        "<ce>                         Sparkcaster, %pcf? Ah,",
-        "<ce>                  Mephala is pleased with you, as are",
-        "<ce>                             her children."
+        "\u003Cce\u003E                   So, you put the spark out of that",
+        "\u003Cce\u003E                         Sparkcaster, %pcf? Ah,",
+        "\u003Cce\u003E                  Mephala is pleased with you, as are",
+        "\u003Cce\u003E                             her children."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "The Mages Guild denies that =mage_ is beyond their control.",
-        "<--->",
+        "\u003C---\u003E",
         "The Order of the Lamp is too official an organization to deal with =mage_."
       ]
     },
@@ -69,8 +262,8 @@
       "id": 1007,
       "lines": [
         "=mage_, the common people say, was done in by the Order of the Lamp.",
-        "<--->",
-        "Who can say what would've happened if that _mage_ had been suffered to live."
+        "\u003C---\u003E",
+        "Who can say what would\u0027ve happened if that _mage_ had been suffered to live."
       ]
     },
     {
@@ -82,10 +275,10 @@
     {
       "id": 1009,
       "lines": [
-        "<ce>               You have failed your contract with us, so",
-        "<ce>               we have failed our contract with the Mages",
-        "<ce>               Guild. I have little but scorn for you at",
-        "<ce>                            this time, %pcf."
+        "\u003Cce\u003E               You have failed your contract with us, so",
+        "\u003Cce\u003E               we have failed our contract with the Mages",
+        "\u003Cce\u003E               Guild. I have little but scorn for you at",
+        "\u003Cce\u003E                            this time, %pcf."
       ]
     },
     {
@@ -96,106 +289,15 @@
         " in __qgiver_, ___qgiver_",
         " has sent me to ___mondung_",
         " to deal with a renegade mage from",
-        " the Mages Guild. I've =queston_ days to",
+        " the Mages Guild. I\u0027ve =queston_ days to",
         " put the matter to rest."
       ]
     },
     {
       "id": 1011,
       "lines": [
-        "<ce>                    =mage_'s light is snuffed out.",
-        "<ce>          The Brotherhood and the Mages Guild will be pleased."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "kind": "person",
-      "firstLine": 103,
-      "lines": [
-        "Person _qgiver_ group Questor"
-      ]
-    },
-    {
-      "kind": "place",
-      "firstLine": 105,
-      "lines": [
-        "Place _mondung_ remote dungeon"
-      ]
-    },
-    {
-      "kind": "clock",
-      "firstLine": 107,
-      "lines": [
-        "Clock _queston_ 00:00 0 flag 17 range 0 2"
-      ]
-    },
-    {
-      "kind": "foe",
-      "firstLine": 109,
-      "lines": [
-        "Foe _mage_ is Mage"
-      ]
-    },
-    {
-      "kind": "headless",
-      "firstLine": 112,
-      "lines": [
-        "start timer _queston_ ",
-        "reveal _mondung_ ",
-        "log 1010 step 0 ",
-        "place foe _mage_ at _mondung_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 117,
-      "lines": [
-        "_queston_ task:",
-        "end quest "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 120,
-      "lines": [
-        "_S.01_ task:",
-        "killed 1 _mage_ ",
-        "say 1011 "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 124,
-      "lines": [
-        "_S.02_ task:",
-        "clicked npc _qgiver_ "
-      ]
-    },
-    {
-      "kind": "variable",
-      "firstLine": 127,
-      "lines": [
-        "variable _ma1_"
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 128,
-      "lines": [
-        "_S.04_ task:",
-        "when _S.02_ and not _S.01_ ",
-        "clear _S.02_ _S.04_ "
-      ]
-    },
-    {
-      "kind": "task",
-      "firstLine": 132,
-      "lines": [
-        "_reward_ task:",
-        "when _S.02_ and _S.01_ ",
-        "give pc nothing ",
-        "end quest "
+        "\u003Cce\u003E                    =mage_\u0027s light is snuffed out.",
+        "\u003Cce\u003E          The Brotherhood and the Mages Guild will be pleased."
       ]
     }
   ]

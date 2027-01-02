@@ -18,6 +18,7 @@ internal interface IDaggerfallWorldsQuestActions
 
     double ComputeLimitUntil(Quest quest, WorldsQuestLimitSpec limit);
     bool EvaluateCondition(Quest quest, WorldsQuestWaitSpec wait, WorldsQuestConditionSpec condition);
+    void OnWaitTriggered(Quest quest, WorldsQuestWaitSpec wait) { }
     void ExecuteAction(Quest quest, string stepName, WorldsQuestActionSpec action);
 
     bool ReadGlobal(string globalName) => false;
@@ -27,22 +28,22 @@ internal interface IDaggerfallWorldsQuestActions
 }
 
 /// <summary>
-/// Compiles declarative <c>worlds-quest.v1</c> documents (<see cref="DaggerfallWorldsQuestDocument"/>) into live
-/// <see cref="QuestKind"/> definitions wired to <see cref="IDaggerfallWorldsQuestActions"/>, using all
+/// Compiles and statically validates declarative <c>worlds-quest.v1</c> documents (<see cref="DaggerfallWorldsQuestDocument"/>)
+/// into live <see cref="QuestKind"/> definitions wired to <see cref="IDaggerfallWorldsQuestActions"/>, using all
 /// <c>RustyWorlds.Questing</c> primitives (<c>Closes</c>, <c>Stops</c>, <c>Repeats</c>, <c>Retriggers</c>,
 /// <c>Facts</c>, <c>LimitCounts</c>, <c>QuestPart</c>, and <c>QuestLoss</c>).
 /// </summary>
 internal static class DaggerfallWorldsQuestBinder
 {
-    /// <summary>Loads all <c>worlds-quests/*.json</c> documents from a quests pack directory.</summary>
-    internal static IReadOnlyList<DaggerfallWorldsQuestDocument> LoadDirectory(string worldsQuestsDirectory)
+    /// <summary>Loads all <c>worlds-quest.v1</c> JSON documents from a directory.</summary>
+    internal static IReadOnlyList<DaggerfallWorldsQuestDocument> LoadDirectory(string directory)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(worldsQuestsDirectory);
-        if (!Directory.Exists(worldsQuestsDirectory))
+        ArgumentException.ThrowIfNullOrWhiteSpace(directory);
+        if (!Directory.Exists(directory))
             return [];
 
         List<DaggerfallWorldsQuestDocument> docs = [];
-        foreach (string path in Directory.GetFiles(worldsQuestsDirectory, "*.json").Order(StringComparer.Ordinal))
+        foreach (string path in Directory.GetFiles(directory, "*.json").Order(StringComparer.Ordinal))
         {
             DaggerfallWorldsQuestDocument doc = JsonSerializer.Deserialize(
                 File.ReadAllBytes(path),
@@ -51,6 +52,141 @@ internal static class DaggerfallWorldsQuestBinder
             docs.Add(doc);
         }
         return docs;
+    }
+
+    /// <summary>Validates schema invariants (including <c>Closes</c>, <c>Stops</c>, step-logic refs, reminders, globals, and events) for one document.</summary>
+    internal static IReadOnlyList<string> Validate(DaggerfallWorldsQuestDocument doc)
+    {
+        ArgumentNullException.ThrowIfNull(doc);
+        List<string> faults = [];
+        if (doc.Format != DaggerfallWorldsQuestDocument.CurrentFormat)
+            faults.Add($"'{doc.Name}' has unsupported format '{doc.Format}'.");
+        if (string.IsNullOrWhiteSpace(doc.Name) || string.IsNullOrWhiteSpace(doc.SourceFile))
+            faults.Add("Quest document is missing Name or SourceFile.");
+
+        HashSet<string> waitNames = new(doc.Waits.Select(w => w.Name), StringComparer.Ordinal);
+        HashSet<string> limitNames = new(doc.Limits.Select(l => l.Name), StringComparer.Ordinal);
+        HashSet<string> allSteps = new(waitNames.Concat(limitNames), StringComparer.Ordinal);
+        HashSet<string> partNames = new(doc.Parts.Select(p => p.Name), StringComparer.Ordinal);
+
+        foreach (WorldsQuestWaitSpec w in doc.Waits)
+        {
+            foreach (string on in w.On)
+                if (!DaggerfallWorldsQuestEvents.All.Contains(on))
+                    faults.Add($"'{doc.Name}' wait '{w.Name}' listens on unknown event '{on}'.");
+            foreach (string c in w.Closes ?? [])
+                if (!waitNames.Contains(c))
+                    faults.Add($"'{doc.Name}' wait '{w.Name}' closes unknown wait '{c}'.");
+            foreach (string s in w.Stops ?? [])
+                if (!limitNames.Contains(s))
+                    faults.Add($"'{doc.Name}' wait '{w.Name}' stops unknown limit '{s}'.");
+            if (w.Repeats && w.When.Count == 0)
+                faults.Add($"'{doc.Name}' wait '{w.Name}' has Repeats=true with empty When.");
+            if (w.Ends is not null && ((w.Closes?.Count ?? 0) + (w.Stops?.Count ?? 0) > 0))
+                faults.Add($"'{doc.Name}' terminal wait '{w.Name}' redundantly sets closes/stops.");
+            foreach (WorldsQuestConditionSpec cond in w.When)
+            {
+                if (cond.Kind == "step-logic" && cond.Terms is { } terms)
+                {
+                    foreach (WorldsQuestLogicTerm term in terms)
+                        if (!allSteps.Contains(term.Step))
+                            faults.Add($"'{doc.Name}' wait '{w.Name}' step-logic references unknown step '{term.Step}'.");
+                }
+            }
+        }
+        foreach (WorldsQuestLimitSpec l in doc.Limits)
+        {
+            if (string.IsNullOrWhiteSpace(l.Why))
+                faults.Add($"'{doc.Name}' limit '{l.Name}' is missing a player-facing Why explanation.");
+            foreach (string c in l.Closes ?? [])
+                if (!waitNames.Contains(c))
+                    faults.Add($"'{doc.Name}' limit '{l.Name}' closes unknown wait '{c}'.");
+            foreach (string s in l.Stops ?? [])
+                if (!limitNames.Contains(s))
+                    faults.Add($"'{doc.Name}' limit '{l.Name}' stops unknown limit '{s}'.");
+        }
+        foreach (WorldsQuestReminderSpec r in doc.Reminders)
+        {
+            if (!partNames.Contains(r.Npc))
+                faults.Add($"'{doc.Name}' reminder references undeclared NPC part '{r.Npc}'.");
+            foreach (WorldsQuestLogicTerm term in r.When)
+                if (!allSteps.Contains(term.Step))
+                    faults.Add($"'{doc.Name}' reminder for '{r.Npc}' references unknown step '{term.Step}'.");
+        }
+        foreach (WorldsQuestGlobalLinkSpec g in doc.Globals)
+        {
+            if (!waitNames.Contains(g.WaitName))
+                faults.Add($"'{doc.Name}' global '{g.GlobalName}' links to unknown wait '{g.WaitName}'.");
+        }
+        return faults;
+    }
+
+    /// <summary>Validates one document with both schema checks and <see cref="QuestKind.Check"/>.</summary>
+    internal static IReadOnlyList<string> ValidateAndCheck(DaggerfallWorldsQuestDocument doc)
+    {
+        List<string> faults = [.. Validate(doc)];
+        faults.AddRange(QuestKind.Check([BuildCheckableQuestKind(doc)], DaggerfallWorldsQuestEvents.All));
+        return faults;
+    }
+
+    /// <summary>Builds a static-checkable <see cref="QuestKind"/> with no world side effects.</summary>
+    internal static QuestKind BuildCheckableQuestKind(DaggerfallWorldsQuestDocument doc)
+    {
+        ArgumentNullException.ThrowIfNull(doc);
+        Wait[] waits = [.. doc.Waits.Select(w => new Wait(w.Name, _ => true, w.Actions is { Count: > 0 } ? _ => { } : null)
+        {
+            AtFirst = w.AtFirst,
+            On = w.On,
+            Repeats = w.Repeats,
+            Retriggers = w.Retriggers,
+            Opens = w.Opens ?? [],
+            Closes = w.Closes ?? [],
+            Starts = w.Starts ?? [],
+            Stops = w.Stops ?? [],
+            Holds = w.Holds ?? [],
+            Lets = w.Lets ?? [],
+            Ends = w.Ends,
+            Needs = w.Needs,
+        })];
+
+        Limit[] limits = [.. doc.Limits.Select(l => new Limit(l.Name, q => q.Began + Math.Max(1, l.MaximumSeconds / 60d), l.Why)
+        {
+            Counts = l.Counts == "play-seconds" ? LimitCounts.PlaySeconds : LimitCounts.Hours,
+            Ends = l.Ends,
+            Opens = l.Opens ?? [],
+            Closes = l.Closes ?? [],
+            Starts = l.Starts ?? [],
+            Stops = l.Stops ?? [],
+            Then = l.Actions is { Count: > 0 } ? _ => { } : null,
+        })];
+
+        QuestPart[] parts = [.. doc.Parts.Select(p => new QuestPart(p.Name, _ => [p.Name], null)
+        {
+            AtFirst = p.AtFirst,
+            Shared = p.Shared,
+            MayLack = p.MayLack,
+            On = p.On,
+            IsLost = p.CanBeLost ? (_, _) => false : null,
+        })];
+
+        return new QuestKind(doc.Name, doc.Ends, waits)
+        {
+            Limits = limits,
+            Parts = parts,
+            Nothing = doc.NothingEnd,
+        };
+    }
+
+    /// <summary>Runs both <see cref="Validate"/> and <see cref="QuestKind.Check"/> across a full collection of documents.</summary>
+    internal static IReadOnlyList<string> CheckAll(IEnumerable<DaggerfallWorldsQuestDocument> documents)
+    {
+        List<DaggerfallWorldsQuestDocument> list = [.. documents];
+        List<string> faults = [];
+        foreach (DaggerfallWorldsQuestDocument doc in list)
+            faults.AddRange(Validate(doc));
+        QuestKind[] kinds = [.. list.Select(BuildCheckableQuestKind)];
+        faults.AddRange(QuestKind.Check(kinds, DaggerfallWorldsQuestEvents.All));
+        return faults;
     }
 
     /// <summary>Builds a live <see cref="QuestKind"/> bound to <paramref name="actions"/>.</summary>
@@ -63,7 +199,16 @@ internal static class DaggerfallWorldsQuestBinder
             .GroupBy(g => g.WaitName, StringComparer.Ordinal)
             .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
 
-        Wait[] waits = [.. doc.Waits.Select(w => BuildWait(w, globalsByWait, actions))];
+        Wait[] waits =
+        [
+            .. doc.Waits.Select(w => BuildWait(w, globalsByWait, actions)),
+            new Wait("__external_end", q => q.Fact("__end") is not null)
+            {
+                AtFirst = true,
+                On = [DaggerfallWorldsQuestEvents.WorldStateChanged],
+                Ends = doc.Ends.Count > 0 ? doc.Ends[0] : DaggerfallWorldsQuestEnds.CameToNothing,
+            },
+        ];
         Limit[] limits = [.. doc.Limits.Select(l => BuildLimit(l, globalsByWait, actions))];
         QuestPart[] parts = [.. doc.Parts.Select(p => BuildPart(p, actions))];
 
@@ -135,30 +280,44 @@ internal static class DaggerfallWorldsQuestBinder
             if (spec.When.Count == 0)
                 return globalLink is null || actions.ReadGlobal(globalLink.GlobalName);
 
+            // Evaluate pure logical and fact predicates first so stateful/click conditions
+            // (e.g. gold-spend clicks) only run once logical prerequisites already hold.
+            bool hasFactEquals = false;
+            bool anyFactMatched = false;
             foreach (WorldsQuestConditionSpec cond in spec.When)
             {
-                bool holds = cond.Kind switch
+                if (cond.Kind == "fact-equals")
                 {
-                    "step-logic" => cond.Terms is null || EvaluateLogicTerms(quest, cond.Terms, globalsByWait, actions),
-                    "fact-equals" => cond.FactKey is { } key && string.Equals(quest.Fact(key), cond.FactValue, StringComparison.Ordinal),
-                    _ => actions.EvaluateCondition(quest, spec, cond),
-                };
-                if (!holds) return false;
+                    hasFactEquals = true;
+                    if (cond.FactKey is { } key && string.Equals(quest.Fact(key), cond.FactValue, StringComparison.Ordinal))
+                        anyFactMatched = true;
+                }
+                else if (cond.Kind == "step-logic")
+                {
+                    if (cond.Terms is not null && !EvaluateLogicTerms(quest, cond.Terms, globalsByWait, actions))
+                        return false;
+                }
+            }
+            if (hasFactEquals && !anyFactMatched) return false;
+
+            foreach (WorldsQuestConditionSpec cond in spec.When)
+            {
+                if (cond.Kind is "step-logic" or "fact-equals") continue;
+                if (!actions.EvaluateCondition(quest, spec, cond)) return false;
             }
             return true;
         }
 
-        Action<Quest>? then = spec.Actions is { Count: > 0 } || globalLink is not null || spec.Ends is not null
-            ? quest =>
-            {
-                if (globalLink is not null)
-                    actions.WriteGlobal(globalLink.GlobalName, true);
-                if (spec.Actions is { Count: > 0 })
-                    ExecuteActions(quest, spec.Name, spec.Actions, actions);
-                if (spec.Ends is { } endName)
-                    actions.OnQuestEnded(quest, endName);
-            }
-            : null;
+        Action<Quest>? then = quest =>
+        {
+            actions.OnWaitTriggered(quest, spec);
+            if (globalLink is not null)
+                actions.WriteGlobal(globalLink.GlobalName, true);
+            if (spec.Actions is { Count: > 0 })
+                ExecuteActions(quest, spec.Name, spec.Actions, actions);
+            if (spec.Ends is { } endName)
+                actions.OnQuestEnded(quest, endName);
+        };
 
         return new Wait(spec.Name, IsSo, then)
         {

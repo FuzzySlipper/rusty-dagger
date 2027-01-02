@@ -108,7 +108,7 @@ public sealed class SkullCorruptionSessionTests
             && definitions.QuestSources.Quests[resource.SourceFile].Disposition == DaggerfallQuestDisposition.Compiled
             && !definitions.QuestSources.Resources.Any(other => other.SourceFile == resource.SourceFile && other.Kind is "place" or "person")
             && !definitions.QuestSources.UnresolvedReferences.Any(link => link.SourceFile == resource.SourceFile)
-            && !DaggerfallQuestClockCompiler.Compile(definitions.QuestSources.Resolve(resource.SourceFile)).Any(DaggerfallQuestClockCompiler.UsesTravelDuration));
+            && !definitions.QuestSources.Resolve(resource.SourceFile).Worlds.Limits.Any(l => l.UsesTravelDuration));
         var quest = definitions.QuestSources.Quests[declaration.SourceFile];
         var started = f.Session.State.Quests.Start(new("skull-protected", declaration.SourceFile, quest.Name, DaggerfallQuestLifecycle.Active, null, [], []));
         var foe = started.Resources.Single(resource => resource.Symbol == declaration.CanonicalId);
