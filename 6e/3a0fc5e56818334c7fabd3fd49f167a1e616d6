@@ -1,0 +1,19 @@
+scripts/route.py main: FAILED (product): scripts/verify.sh failed
+rusty-dagger verify at 6e3a0fc5e56818334c7fabd3fd49f167a1e616d6 FAILED in 44.8 min
+verify on den-nimo, 44.8 min, FAIL: /home/agent/dev/rusty-dagger/local/build/route/main-6e3a0fc5e568-20270102T040001/verify.log
+    lane: run 7b8d6b80c699775bf296f4e3e94cb7fa of verify on den-nimo at 6e3a0fc5e56818334c7fabd3fd49f167a1e616d6 (0 s)
+    lane: tooling took 14 s, peak memory 44 MiB
+    skipped authoring/tools/paper-doll tests: local/art/reference/items is absent; run `dotnet run --project src/Daggerfall.Source.Tool -- export-items`
+    Passed!  - Failed:     0, Passed:    13, Skipped:     0, Total:    13, Duration: 341 ms - WorldRpg.Architecture.Tests.dll (net10.0)
+    Passed!  - Failed:     0, Passed:   550, Skipped:     0, Total:   550, Duration: 12 m 7 s - Daggerfall.Import.Tests.dll (net10.0)
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.OfficeDepositionExileAndRestorationTests.Shipped_nobility_quests_depose_restore_and_declare_regency_through_normal_quest_progression_and_save_load [15 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallHeldArtTests.Arms_open_the_set_worn_and_a_change_waits_for_rest_and_holds_the_pose [58 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DungeonInteractionSessionTests.Contextual_activation_opens_the_current_corpse_with_one_visibility_query [2 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.AdditionalControlSessionTests.Mapped_shortcuts_request_the_existing_panels(intent: "logbook", panel: "journal") [2 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DungeonInteractionSessionTests.Session_book_use_opens_a_retained_reader_and_persists_its_notes_through_restore [2 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.AdditionalControlSessionTests.Mapped_shortcuts_request_the_existing_panels(intent: "notebook", panel: "notebook") [3 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.PublishedContentDeliveryTests.Refreshed_art_states_the_bytes_it_ships_and_stands_in_only_for_published_classic_media [763 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.ActorLifecycleSessionTests.Retiring_an_actor_with_open_loot_closes_the_interaction_without_throwing [2 s]
+    Failed!  - Failed:     8, Passed:  5103, Skipped:     6, Total:  5117, Duration: 29 m 54 s - WorldRpg.Rulesets.Daggerfall.Tests.dll (net10.0)
+    lane: verify took 2610 s, peak memory 15095 MiB
+    lane: verify failed (exit 1)
