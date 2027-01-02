@@ -1,0 +1,43 @@
+scripts/route.py main: FAILED (product): scripts/verify.sh failed
+rusty-dagger verify at 9a1ecc98f69fdebc2c7191667e25c6d75a83cdce FAILED in 22.6 min
+verify on den-nimo, 22.6 min, FAIL: /home/agent/dev/rusty-dagger/local/build/route/main-9a1ecc98f69f-20270102T093001/verify.log
+    lane: run 1a4bd51dc4bc3245a533d9f93b0a1699 of verify on den-nimo at 9a1ecc98f69fdebc2c7191667e25c6d75a83cdce (0 s)
+    lane: tooling took 13 s, peak memory 44 MiB
+    skipped authoring/tools/paper-doll tests: local/art/reference/items is absent; run `dotnet run --project src/Daggerfall.Source.Tool -- export-items`
+    Passed!  - Failed:     0, Passed:    13, Skipped:     0, Total:    13, Duration: 328 ms - WorldRpg.Architecture.Tests.dll (net10.0)
+    skipped suite tests/Daggerfall.Import.Tests: nothing it runs changed since its last green run on this machine (stamp 0f14406d860f); --import runs it
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.CommittedBundleCompositionTests.Every_committed_pack_is_selected_and_the_new_game_starts_what_it_names [14 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.CastingSessionTests.Actual_cast_profiles_keep_committed_biography_modifiers_distinct_and_player_only_through_restore(modifier: "RP") [811 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.CastingSessionTests.Actual_cast_profiles_keep_committed_biography_modifiers_distinct_and_player_only_through_restore(modifier: "RD") [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.CastingSessionTests.Actual_cast_profiles_keep_committed_biography_modifiers_distinct_and_player_only_through_restore(modifier: "MR") [902 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.LawSessionTests.Accepted_trial_records_one_skill_use_and_cannot_replay_after_reload(skill: "streetwise") [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.LawSessionTests.Accepted_trial_records_one_skill_use_and_cannot_replay_after_reload(skill: "etiquette") [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.LawSessionTests.Magic_that_needs_light_is_whole_when_the_court_releases_the_player_into_daylight(variant: "unable") [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.LawSessionTests.Magic_that_needs_light_is_whole_when_the_court_releases_the_player_into_daylight(variant: "reduced") [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.LawSessionTests.New_offense_after_accusation_survives_release_for_its_own_sentence [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.LawSessionTests.One_spell_bundle_deduplicates_assault_but_preserves_a_later_lethal_effect(lethal: False) [981 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.LawSessionTests.One_spell_bundle_deduplicates_assault_but_preserves_a_later_lethal_effect(lethal: True) [870 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.LawSessionTests.Trial_acquittal_keeps_money_and_items_and_resolves_each_charge_once [987 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.LawSessionTests.Court_release_falls_back_to_start_anchor_and_preserves_case_and_guards_when_relocation_fails [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.LawSessionTests.Unwitnessed_incident_has_no_response_or_reputation_penalty [922 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.LawSessionTests.Immediate_touch_spell_uses_actual_damage_and_crime_identities_and_repeat_delivery_is_deduplicated(lethal: True) [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.LawSessionTests.Immediate_touch_spell_uses_actual_damage_and_crime_identities_and_repeat_delivery_is_deduplicated(lethal: False) [898 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.LawSessionTests.Court_accuses_every_pending_charge_and_rejects_missing_saved_guard [963 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.LawSessionTests.Banishment_preserves_penalized_reputation_and_resolves_the_charge [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.LawSessionTests.Who_the_sun_harms_is_safe_from_it_in_court_and_prison_and_released_outdoors_by_day(vampire: False, acquit: True) [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.LawSessionTests.Who_the_sun_harms_is_safe_from_it_in_court_and_prison_and_released_outdoors_by_day(vampire: False, acquit: False) [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.LawSessionTests.Who_the_sun_harms_is_safe_from_it_in_court_and_prison_and_released_outdoors_by_day(vampire: True, acquit: True) [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.LawSessionTests.Who_the_sun_harms_is_safe_from_it_in_court_and_prison_and_released_outdoors_by_day(vampire: True, acquit: False) [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.LawSessionTests.Surrender_from_an_interior_enters_the_admitted_exterior_before_court_and_restores_there [935 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.LawSessionTests.A_confiscated_starting_item_stays_gone_across_a_load_and_keeps_its_authored_reservation [818 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.LawSessionTests.Wandering_guard_promotes_in_place_and_preserves_identity_after_site_return [817 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.LawSessionTests.The_game_does_not_save_itself_under_arrest_in_court_at_the_sentence_or_in_prison_and_does_once_after [934 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.LawSessionTests.Street_arrest_after_map_travel_releases_in_destination_town_while_indoor_arrest_releases_outside_building [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.LawSessionTests.Interior_report_spawns_real_watch_at_entrance_and_guard_death_keeps_the_case [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.LawSessionTests.Insufficient_fine_confiscates_real_stolen_items_and_prison_runs_loan_and_disease_consequences [977 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.LawSessionTests.Confiscation_leaves_a_stolen_quest_item_with_the_player [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.LawSessionTests.Court_plea_save_judgment_and_prison_apply_fine_once_and_shared_days_then_release_controls [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.LawSessionTests.Witnessed_charge_opens_real_guard_arrest_resistance_releases_world_and_site_return_rearrests_same_guards [968 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallHeldArtTests.Arms_open_the_set_worn_and_a_change_waits_for_rest_and_holds_the_pose [28 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallWalkDoorsTests.A_dungeon_door_is_to_walkers_what_its_collider_is [2 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.CrimeCallerSessionTests.Ordinary_physical_hit_defeats_the_civilian_without_enemy_combat_skills [936 ms]
