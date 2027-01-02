@@ -270,6 +270,129 @@ internal sealed class DaggerfallActorPlacement(ActorsState actors, PlayerControl
     internal WorldPoint? StandingAt(Vector3 at, IReadOnlySet<long> moving) =>
         ClearFloor(at + Vector3.UnitY * SummonSeparation, Colliders(moving), environment(), spatial.CurrentController.Shape);
 
+    /// <summary>
+    /// Finds a clear standing pose on a real floor near one of <paramref name="primaryAnchors"/> (or, if every primary
+    /// anchor is boxed in behind walls or counters, near <paramref name="fallbackAnchor"/> as close as possible to the
+    /// first primary anchor), clear of walls, furniture, other live actors (excluding <paramref name="moving"/>), and
+    /// <paramref name="avoidEntrance"/>. Rejects candidates behind a solid wall from their anchor and candidates off
+    /// the anchor's floor level. Returns null when the spatial world has no floor geometry (such as a fake test scene).
+    /// </summary>
+    internal ActorPose? FindClearStandingNear(
+        IReadOnlyList<WorldPoint> primaryAnchors,
+        WorldPoint? fallbackAnchor,
+        float preferredSide,
+        float preferredAlong,
+        IReadOnlySet<long>? moving = null,
+        WorldPoint? avoidEntrance = null,
+        string? definitionId = null)
+    {
+        CharacterShapeConfig shape = (definitionId is null ? null : bodies?.Invoke(definitionId)) ?? spatial.CurrentController.Shape;
+        CharacterStepEnvironment stepEnvironment = environment();
+        SpatialEntityCollider[] colliders = RoomColliders(moving, avoidEntrance);
+        float preferredAngle = MathF.Atan2(preferredSide, preferredAlong);
+        float preferredDist = MathF.Max(1.1f, MathF.Sqrt(preferredSide * preferredSide + preferredAlong * preferredAlong));
+        ReadOnlySpan<float> baseRings = [preferredDist, 1.35f, 1.85f, 2.45f, 3.15f, 4.0f, 5.0f];
+        ReadOnlySpan<int> angleSteps = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7, 8];
+        const float AngleStepRadians = MathF.PI / 8f;
+        const float MaxFloorDelta = 1.5f;
+
+        bool WallBetween(Vector3 from, Vector3 dir, float distance)
+        {
+            float rayDistance = distance + shape.Radius + shape.ClearancePadding;
+            SpatialHit wall = spatial.CastRay(from + Vector3.UnitY * 1.35f, dir, rayDistance,
+                ReadOnlyMemory<SpatialEntityCollider>.Empty, stepEnvironment);
+            if (wall.StartSolid)
+                wall = spatial.CastRay(from + Vector3.UnitY * 1.55f, dir, rayDistance,
+                    ReadOnlyMemory<SpatialEntityCollider>.Empty, stepEnvironment);
+            return wall.Present || wall.StartSolid;
+        }
+
+        ActorPose FaceFrom(WorldPoint feet, WorldPoint anchor)
+        {
+            WorldPoint lookAt = avoidEntrance is { } entrance
+                && Vector2.DistanceSquared(new(entrance.X, entrance.Z), new(feet.X, feet.Z)) > 0.0625f
+                ? entrance
+                : anchor;
+            return new(feet, MathF.Atan2(lookAt.X - feet.X, -(lookAt.Z - feet.Z)));
+        }
+
+        // Pass 1: search concentric rings around each primary host person in the room.
+        foreach (WorldPoint anchor in primaryAnchors)
+        {
+            Vector3 anchorVec = anchor.ToVector();
+            for (int r = 0; r < baseRings.Length; r++)
+            {
+                float radius = baseRings[r];
+                if (r > 0 && MathF.Abs(radius - preferredDist) < 0.15f) continue;
+                for (int s = 0; s < angleSteps.Length; s++)
+                {
+                    float angle = preferredAngle + angleSteps[s] * AngleStepRadians;
+                    Vector3 dir = new(MathF.Sin(angle), 0f, MathF.Cos(angle));
+                    if (WallBetween(anchorVec, dir, radius)) continue;
+                    Vector3 candidate = anchorVec + dir * radius;
+                    if (ClearFloor(candidate + Vector3.UnitY * SummonSeparation, colliders, stepEnvironment, shape) is not { } feet)
+                        continue;
+                    if (MathF.Abs(feet.Y - anchor.Y) > MaxFloorDelta) continue;
+                    return FaceFrom(feet, anchor);
+                }
+            }
+        }
+
+        // Pass 2: if every primary NPC is sealed behind a counter or partition, search open floor around the room's
+        // entrance and choose the valid clear floor spot nearest the first primary NPC.
+        if (fallbackAnchor is { } fallback)
+        {
+            Vector3 fallbackVec = fallback.ToVector();
+            WorldPoint preferNear = primaryAnchors.Count > 0 ? primaryAnchors[0] : fallback;
+            WorldPoint? bestFeet = null;
+            float bestDistSq = float.PositiveInfinity;
+            ReadOnlySpan<float> fallbackRings = [1.35f, 2.0f, 2.75f, 3.6f, 4.6f];
+            foreach (float radius in fallbackRings)
+            {
+                foreach (int step in angleSteps)
+                {
+                    float angle = preferredAngle + step * AngleStepRadians;
+                    Vector3 dir = new(MathF.Sin(angle), 0f, MathF.Cos(angle));
+                    if (WallBetween(fallbackVec, dir, radius)) continue;
+                    Vector3 candidate = fallbackVec + dir * radius;
+                    if (ClearFloor(candidate + Vector3.UnitY * SummonSeparation, colliders, stepEnvironment, shape) is not { } feet)
+                        continue;
+                    if (MathF.Abs(feet.Y - fallback.Y) > MaxFloorDelta) continue;
+                    float distSq = Vector3.DistanceSquared(feet.ToVector(), preferNear.ToVector());
+                    if (distSq < bestDistSq)
+                    {
+                        bestDistSq = distSq;
+                        bestFeet = feet;
+                    }
+                }
+                if (bestFeet is { } found) return FaceFrom(found, preferNear);
+            }
+        }
+
+        return null;
+    }
+
+    // Room placement colliders: every live gameplay-active actor except those being moved, plus an optional entrance
+    // clearance box so an interior hire does not block the doorway where the player steps in.
+    private SpatialEntityCollider[] RoomColliders(IReadOnlySet<long>? moving, WorldPoint? avoidEntrance)
+    {
+        List<SpatialEntityCollider> list = [.. actors.All
+            .Where(actor => !actor.IsDefeated && isGameplayActive(actor.DurableId) && moving?.Contains(actor.DurableId) != true)
+            .Select(actor =>
+            {
+                Vector3 center = actor.Position.ToVector() + Vector3.UnitY * SummonSeparation;
+                return new SpatialEntityCollider(actor.Actor.Entity.Value, center - new Vector3(SummonClearanceRadius),
+                    center + new Vector3(SummonClearanceRadius), 0, 0, true, false, false);
+            })];
+        if (avoidEntrance is { } entrance)
+        {
+            Vector3 center = entrance.ToVector();
+            list.Add(new SpatialEntityCollider(actors.Player.Actor.Entity.Value, center - new Vector3(SummonClearanceRadius),
+                center + new Vector3(SummonClearanceRadius), 0, 0, true, false, false));
+        }
+        return [.. list];
+    }
+
     // These are call-local spawn-clearance envelopes, not another retained collision world.
     private SpatialEntityCollider[] Colliders(IReadOnlySet<long>? moving = null) => [.. actors.All
         .Where(actor => !actor.IsDefeated && isGameplayActive(actor.DurableId) && moving?.Contains(actor.DurableId) != true).Select(actor =>
