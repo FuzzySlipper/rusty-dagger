@@ -1,0 +1,13 @@
+scripts/route.py main: FAILED (product): scripts/verify.sh failed
+rusty-dagger verify at 23d3181bde5ffbb54adadc540c38c8d7af769f29 FAILED in 38.0 min
+verify on den-nimo, 38.0 min, FAIL: /home/agent/dev/rusty-dagger/local/build/route/main-23d3181bde5f-20270101T213003/verify.log
+    lane: run 0bd2774add91bfa1c9bcbc4426ae039d of verify on den-nimo at 23d3181bde5ffbb54adadc540c38c8d7af769f29 (0 s)
+    lane: tooling took 14 s, peak memory 45 MiB
+    skipped authoring/tools/paper-doll tests: local/art/reference/items is absent; run `dotnet run --project src/Daggerfall.Source.Tool -- export-items`
+    Passed!  - Failed:     0, Passed:    13, Skipped:     0, Total:    13, Duration: 329 ms - WorldRpg.Architecture.Tests.dll (net10.0)
+    Passed!  - Failed:     0, Passed:   550, Skipped:     0, Total:   550, Duration: 12 m 9 s - Daggerfall.Import.Tests.dll (net10.0)
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.ScoredEnemySessionTests.The_ranger_shoots_while_it_has_arrows_and_closes_with_its_blade_once_they_are_gone [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallWorldsTownRoutinesTests.Storm_onset_in_a_populated_town_stays_fast_without_per_walker_building_rescans_12926 [2 s]
+    Failed!  - Failed:     2, Passed:  5442, Skipped:     8, Total:  5452, Duration: 22 m 30 s - WorldRpg.Rulesets.Daggerfall.Tests.dll (net10.0)
+    lane: verify took 2157 s, peak memory 12078 MiB
+    lane: verify failed (exit 1)
