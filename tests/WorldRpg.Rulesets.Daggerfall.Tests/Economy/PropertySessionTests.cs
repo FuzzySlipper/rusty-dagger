@@ -371,6 +371,48 @@ public sealed class PropertySessionTests
     }
 
     [Fact]
+    public void Coming_ashore_far_from_town_loads_terrain_at_the_boarding_cell_and_grounds_the_player()
+    {
+        using Fixture f = new();
+        f.OpenBank();
+        Assert.True(f.Session.State.Bank.TryCreditAccount(f.Land.Site!.Value.Region, 100000));
+        f.Submit(new { action = "property-buy", key = "ship/small" });
+
+        // Move two exterior cells east of the town so coming ashore must admit the wilds cell and stand the player there.
+        float offset = 2F * DaggerfallExteriorCellResidency.CellSize;
+        WorldPoint start = f.Session.State.PlayerControl.Position!.Value;
+        WorldPoint wildsPose = new(start.X + offset, start.Y, start.Z);
+        f.Session.State.PlayerControl.MoveTo(wildsPose.ToVector());
+        _ = f.Session.Exterior.UpdateExteriorResidency();
+        DaggerfallExteriorCellId boardingCell = f.Session.Exterior.CurrentExteriorCell();
+        Assert.NotEqual(f.Session.Exterior.ActiveExteriorCell(), boardingCell);
+
+        f.Submit(new { action = "transport-board-ship" });
+        Assert.True(f.Session.State.Transport.OnShip);
+        Assert.Equal(f.Small.ProfileKey, f.Session.Sites.ActiveProfile);
+
+        // Configure a distinct floor height at the wilds cell so we prove StandArrivingPlayer runs after coming ashore.
+        float expectedFloor = wildsPose.Y + 0.5F;
+        f.Spatial.FloorHit = request => request.Direction.Y < 0
+            ? default(SpatialHit) with { Present = true, Point = new(request.Origin.X, expectedFloor, request.Origin.Z), Normal = System.Numerics.Vector3.UnitY, Converged = true }
+            : default;
+
+        f.Submit(new { action = "transport-leave-ship" });
+        // Step one update so the newly admitted exterior terrain collider settles and runs deferred arrival grounding.
+        f.Session.Update(new ProductUpdate(OuterUpdate(100), []));
+        Assert.False(f.Session.State.Transport.OnShip);
+        Assert.Equal(f.Land.ProfileKey, f.Session.Sites.ActiveProfile);
+        Assert.Null(f.Session.Sites.ReturnProfile);
+        DaggerfallExteriorCellResidencySave residency = f.Session.Exterior.CaptureExteriorResidency()!.Value;
+        Assert.Equal(boardingCell, residency.Center);
+        Assert.True(f.Session.Exterior.ExteriorResidencyInitialized);
+        WorldPoint landed = f.Session.Exterior.ExteriorSiteOriginPosition(f.Session.State.PlayerControl.Position!.Value);
+        Assert.Equal(wildsPose.X, landed.X, 2);
+        Assert.Equal(wildsPose.Z, landed.Z, 2);
+        Assert.True(landed.Y > expectedFloor, $"Expected coming ashore to stand the player above floor {expectedFloor}, got {landed.Y}.");
+    }
+
+    [Fact]
     public void Restore_rejects_unadmitted_house_and_duplicate_ship_return_authority()
     {
         using Fixture f = new(); f.OpenBank();
@@ -419,6 +461,7 @@ public sealed class PropertySessionTests
         private readonly ResolvedCompositionIdentity identity;
         private ulong step = 1;
         internal DaggerfallSession Session { get; }
+        internal SpatialFake Spatial { get; private set; } = null!;
         internal DaggerfallSiteProfile Land { get; }
         internal DaggerfallSiteProfile House { get; }
         internal DaggerfallSiteProfile Destination { get; }
@@ -480,6 +523,7 @@ public sealed class PropertySessionTests
             }
             var spatial = SpatialFake.Create(releases);
             spatial.KeepPosition = true;
+            Spatial = spatial;
             var engine = EngineContextFake.Create(content, spatial.Service,
                 new AppearanceFake(releases), random: LodgingRandom.Create());
             DaggerfallSkyMedia sky = DaggerfallSkyMedia.Read(TestSessions.Data(FullContent(TestData.RepositoryRoot)));

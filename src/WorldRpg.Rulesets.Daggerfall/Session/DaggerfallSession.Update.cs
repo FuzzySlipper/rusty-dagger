@@ -1134,8 +1134,14 @@ internal sealed partial class DaggerfallSession
     /// <summary>The court's list: the player is brought low and stands before the court where it releases them.</summary>
     private void BeginCourt(DaggerfallLegalResponseSave response)
     {
-        State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).SetCurrent(1);              // Character
-        RelocateCourtPlayer(Law.BeginCourt(response));                                            // Society; Travel, Interiors
+        DaggerfallWorldProfileKey destination = Law.CourtReleaseProfile();                        // Society
+        if (!RelocateCourtPlayer(destination, out string? failure))                               // Travel, Interiors
+        {
+            Presentation.SetOutcome(failure!);                                                    // UiProjection
+            return;
+        }
+        State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).SetCurrent(1);                // Character
+        _ = Law.BeginCourt(response, destination);                                                // Society
     }
 
     /// <summary>The judgment's list: a conviction takes the fine and the stolen property, then the sentence is served.</summary>
@@ -1152,18 +1158,24 @@ internal sealed partial class DaggerfallSession
     }
 
     /// <summary>
-    /// Prison's list: the sentence's time passes; once it is served the guards leave, the player is restored and
-    /// released where the court said, and a charge still pending opens the next case.
+    /// Prison's list: the sentence's time passes; once it is served the player is released where the court said before
+    /// the case closes and the guards leave, so a failed move leaves the case open and reports why.
     /// </summary>
     private void ServePrison(DaggerfallLegalResponseSave response)
     {
-        if (Law.Serve(response) is not { } released) return;                                     // Society, passing time
+        if (Law.AdvancePrison(response) is not { } released) return;                              // Society, passing time
+        if (!RelocateCourtPlayer(released.Profile.Require(), out string? failure))                // Travel, Interiors
+        {
+            Presentation.SetOutcome(failure!);                                                    // UiProjection
+            return;
+        }
+        Law.CompleteRelease(released);                                                            // Society
         foreach (long id in released.Guards)
         {
             if (_roster.Dynamic.ContainsKey(id))
             {
-                if (State.Actors.TryGet(id, out _)) _roster.RemoveQuestActor(id);                    // Actors
-                else RetireDetachedActor(id);                                                         // Session
+                if (State.Actors.TryGet(id, out _)) _roster.RemoveQuestActor(id);                 // Actors
+                else RetireDetachedActor(id);                                                     // Session
             }
             else if (State.Actors.TryGet(id, out ActorState? calmGuard))
             {
@@ -1171,7 +1183,7 @@ internal sealed partial class DaggerfallSession
             }
             else
             {
-                RetireDetachedActor(id);                                                              // Session
+                RetireDetachedActor(id);                                                          // Session
             }
         }
         // Out of the cell the light counts again, so magic that needs it refills to its whole maximum.
@@ -1180,7 +1192,6 @@ internal sealed partial class DaggerfallSession
         {
             var track = State.Actors.Player.Stats.GetTrack(TrackId.Parse(id)); track.SetCurrent(track.Maximum.Value);   // Character
         }
-        RelocateCourtPlayer(released.Profile.Require());                                          // Travel, Interiors
         Law.ReopenPending(released.Region);                                                       // Society
         _input.Neutralize();                                                                      // Character
         Presentation.SetOutcome(DaggerfallLaw.CourtReleaseText(released.Sentence!.Outcome));      // UiProjection
@@ -1189,15 +1200,47 @@ internal sealed partial class DaggerfallSession
     /// <summary>
     /// Places the player at the location's entrance, as the donor's <c>PositionPlayerAtLocationEntrance</c> does:
     /// an exterior receives them from a random side (at a city, its nearest start marker); a profile that is not
-    /// an exterior receives them at its start.
+    /// an exterior receives them at its start or authored anchor. Returns false with a clear message if no arrival
+    /// exists or the move fails.
     /// </summary>
-    private void RelocateCourtPlayer(DaggerfallWorldProfileKey destination)
+    private bool RelocateCourtPlayer(DaggerfallWorldProfileKey destination, out string? failure)
     {
-        var profile = destination == _activeProfileKey ? _sites.Projection.Inputs : _sites.RequireProfiles().Require(destination);
+        failure = null;
+        DaggerfallSiteProfile profile;
+        if (destination == _activeProfileKey)
+            profile = _sites.Projection.Inputs;
+        else if (_sites.Profiles?.TryGet(destination, out DaggerfallSiteProfile found) == true)
+            profile = found;
+        else
+        {
+            failure = $"The court release destination '{destination.LogicalId}' is unavailable.";
+            return false;
+        }
+        DaggerfallSiteAnchor arrival;
         if (profile.ProfileKind == DaggerfallWorldProfileKind.Exterior && profile.Site is not null)
-            _sites.TryRelocatePlayer(destination, MapPosition.Landing(profile, null, $"court:{destination.LogicalId}:{_time.Calendar.MinuteNumber}"));   // Travel, Interiors
+            arrival = MapPosition.Landing(profile, null, $"court:{destination.LogicalId}:{_time.Calendar.MinuteNumber}");   // Travel
         else if (profile.Project.PlayerPosition is WorldPoint entrance)
-            _sites.TryRelocatePlayer(destination, new("court-release", entrance, 0, 0));         // Interiors
+            arrival = new("court-release", entrance, 0, 0);
+        else if (profile.Anchors.TryGetValue(DaggerfallLocationAssembly.StartAnchor, out DaggerfallSiteAnchor? start))
+            arrival = start;
+        else if (profile.Anchors.Count > 0)
+            arrival = profile.Anchors.Values.OrderBy(anchor => anchor.Id, StringComparer.Ordinal).First();
+        else
+        {
+            failure = $"The court release destination '{destination.LogicalId}' has no arrival point.";
+            return false;
+        }
+        try
+        {
+            if (_sites.TryRelocatePlayer(destination, arrival)) return true;                      // Interiors
+            failure = $"Could not move to the court release destination '{destination.LogicalId}'.";
+            return false;
+        }
+        catch (Exception error)
+        {
+            failure = $"Could not move to the court release destination '{destination.LogicalId}': {error.Message}";
+            return false;
+        }
     }
 
     /// <summary>
@@ -1469,7 +1512,7 @@ internal sealed partial class DaggerfallSession
         if (Holdings.BoardingRefusal(context, out DaggerfallWorldProfileKey ship) is { } refused) return refused; // Economy
         _exterior.NormalizeExteriorOrigin();                                                      // Exterior
         DaggerfallWorldProfileKey land = _activeProfileKey;
-        DaggerfallTransportPose pose = new(State.PlayerControl.Position!.Value, State.PlayerControl.YawRadians, State.PlayerControl.PitchRadians,
+        DaggerfallTransportPose pose = new(_exterior.ExteriorSiteOriginPosition(State.PlayerControl.Position!.Value), State.PlayerControl.YawRadians, State.PlayerControl.PitchRadians,
             State.PlayerControl.Motion.Stance);
         // Admit the real ship projection before changing transport ownership or return state.
         if (!_sites.TryRelocate(new(ship, "start")))                                              // Interiors
@@ -1478,16 +1521,17 @@ internal sealed partial class DaggerfallSession
         return Holdings.Board(context, pose, land);                                               // Economy
     }
 
-    /// <summary>Leaving the owned ship's list: the saved land is readmitted before its return relation retires and the transport owner lets the player off.</summary>
+    /// <summary>Leaving the owned ship's list: the saved land is readmitted at the saved pose (loading its terrain and standing the player there) before its return relation retires and the transport owner lets the player off.</summary>
     private DaggerfallTransportActionResult LeavePropertyShip()
     {
-        if (State.Transport.ShipReturnProfile is not { } land || State.Transport.ShipReturnPose is null)
+        if (State.Transport.ShipReturnProfile is not { } land || State.Transport.ShipReturnPose is not { } returnPose)
             return State.Transport.LeaveShip();                                                   // Travel
-        // Retire the return relation only after the land projection has actually been readmitted.
-        if (!_sites.TryTransitionTo(land))                                                        // Interiors
+        // Retire the return relation only after the land projection has actually been readmitted at the boarding pose.
+        if (_sites.Profiles?.Contains(land) != true
+            || !_sites.TryRelocatePlayerInExteriorOriginFrame(land, new("ship-ashore", returnPose.Position, returnPose.YawRadians, returnPose.PitchRadians, returnPose.Stance)))   // Interiors
             return new(false, State.Transport.Mode, true, DaggerfallTransportRejection.ShipUnavailableAtSite, "The saved land destination is unavailable.");
         _sites.ClearReturnDestination();                                                          // Interiors
-        return State.Transport.LeaveShip();                                                       // Travel
+        return State.Transport.LeaveShip() with { Relocation = null };                            // Travel
     }
 
     /// <summary>The site's containers' list: the dungeon's population, then the property containers' stock.</summary>

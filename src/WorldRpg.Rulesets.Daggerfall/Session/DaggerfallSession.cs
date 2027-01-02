@@ -716,9 +716,20 @@ internal sealed partial class DaggerfallSession : IAutosavingGameSession, IModeA
     IReadOnlyList<long> IDaggerfallSiteTransitionHost.BeforeSiteTransition()
     {
         HomeNightRoutine?.Reset();
-        IReadOnlyList<long> boarded = OverlandParties.StagedPartyMemberIds.Count > 0 ? OverlandParties.BoardStagedPartyMembers() : [];
-        _ = OverlandParties.ReleaseDepartingTrafficVisitors(_activeProfileKey, dispatchReturnBand: false);
-        return boarded;
+        List<long> boarded = [];
+        try
+        {
+            if (OverlandParties.StagedPartyMemberIds.Count > 0)
+                _ = OverlandParties.BoardStagedPartyMembers(boarded);
+            _ = OverlandParties.ReleaseDepartingTrafficVisitors(_activeProfileKey, dispatchReturnBand: false);
+            return boarded;
+        }
+        catch
+        {
+            if (boarded.Count > 0)
+                ((IDaggerfallSiteTransitionHost)this).AfterSiteTransition(boarded);
+            throw;
+        }
     }
 
     void IDaggerfallSiteTransitionHost.AfterSiteTransition(IReadOnlyList<long> boardedPartyIds)

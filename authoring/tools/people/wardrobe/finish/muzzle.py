@@ -117,9 +117,8 @@ class Beast:
         d = less(d, egg(u, V(0.001, -0.0005, s.eye + 0.002), V(0.0125, s.open, 0.0125)), 0.0015)
         return less(d, np.linalg.norm(v, axis=1) - s.eye + 0.0012, 0.001)
 
-    def rim(s, z, upper):
+    def rim(s, z, upper, x=np.linspace(0, 0.09, 200)):
         """where the lip is at so far ahead: a point on its edge, on the side of +x"""
-        x = np.linspace(0, 0.09, 200)
         c, e = V(0, *s.corner), V(0, *(s.upper if upper else s.lower))
         y = c[1] + (e[1] - c[1]) * (z - c[2]) / (e[2] - c[2]) + (0.004 if upper else -0.004)
         d = s.whole(np.stack([x, 0 * x + y, 0 * x + z], 1))

@@ -14,14 +14,22 @@ public sealed class AdditionalControlSessionTests
     [InlineData("spell", "spells")]
     [InlineData("rest", "rest")]
     [InlineData("transport", "transport")]
-    [InlineData("logbook", "journal")]
-    [InlineData("notebook", "notebook")]
     [InlineData("use-magic-item", "magic-items")]
     public void Mapped_shortcuts_request_the_existing_panels(string intent, string panel)
     {
         using var f = new SanguineRoseSessionTests.Fixture();
         Press(f.Session, intent);
         Assert.Equal(panel, f.Session.LatestPanelRequest!.Panel);
+    }
+
+    [Theory]
+    [InlineData("logbook")]
+    [InlineData("notebook")]
+    public void Logbook_and_notebook_shortcuts_open_worlds_journal(string intent)
+    {
+        using var f = new SanguineRoseSessionTests.Fixture();
+        Press(f.Session, intent);
+        Assert.True(f.Session.WorldsUi.JournalView.IsOpen);
     }
 
     [Fact]

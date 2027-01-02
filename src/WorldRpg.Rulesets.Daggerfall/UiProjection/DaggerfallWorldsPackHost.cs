@@ -106,7 +106,8 @@ internal sealed class DaggerfallWorldsPackHost
     }
 
     internal Search Search => EnsureSearch();
-    internal bool IsOpen => _search is { IsOpen: true };
+    internal bool IsOpen => _search is { IsOpen: true }
+        && (_wagonOpen || _openToken is null || _lootUi?.OpenContainerToken is not null);
     internal bool HasOpenLoot => _search is { IsOpen: true, Showing: not null } && !_wagonOpen;
     internal bool IsWagonOpen => _wagonOpen && _search is { IsOpen: true, Showing: not null };
 
@@ -208,12 +209,13 @@ internal sealed class DaggerfallWorldsPackHost
         }
         string? liveToken = _lootUi?.OpenContainerToken;
         EntityId? liveOwner = _lootUi?.OpenContainerOwner;
-        if (liveToken is not null && liveOwner is EntityId owner)
+        if (liveToken is not null)
         {
             _wagonOpen = false;
             _openWagonOwner = null;
+            EntityId containerOwner = liveOwner ?? EmptyWagonOwner();
             if (!string.Equals(_openToken, liveToken, StringComparison.Ordinal) || _search is not { IsOpen: true })
-                OpenContainer(liveToken, owner, _lootUi!.OpenContainerTitle ?? "Loot", _lootUi.Message);
+                OpenContainer(liveToken, containerOwner, _lootUi!.OpenContainerTitle ?? "Loot", _lootUi.Message);
             else
                 _openTitle = _lootUi!.OpenContainerTitle ?? _openTitle;
             return;

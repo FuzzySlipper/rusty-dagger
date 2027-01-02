@@ -406,6 +406,28 @@ internal sealed class DaggerfallSiteCrossing : IDaggerfallExteriorSite
     }
 
     /// <summary>
+    /// Relocates the player to a pose already expressed in the destination exterior site's cell-origin frame
+    /// (such as a saved ship return pose), loading terrain around that pose and standing the player on its ground.
+    /// </summary>
+    internal bool TryRelocatePlayerInExteriorOriginFrame(DaggerfallWorldProfileKey profile, DaggerfallSiteAnchor pose)
+    {
+        profile.Validate();
+        if (profile.Kind != DaggerfallWorldProfileKind.Exterior)
+            throw new ArgumentException($"Exterior origin relocation requires an exterior profile, got '{profile.LogicalId}'.", nameof(profile));
+        if (profile != ActiveProfile) _ = RequireProfiles().Require(profile);
+        pose.Validate();
+        if (profile == ActiveProfile)
+        {
+            DaggerfallSiteProfile active = Projection.Inputs;
+            if (!_exterior.TryExteriorProfileCell(active, out DaggerfallExteriorCellId siteCell))
+                throw new InvalidOperationException($"Exterior profile '{active.ProfileKey.LogicalId}' has no normalized map-pixel identity.");
+            Vector3 frameOffset = _exterior.ExteriorProfileTranslation(active, DaggerfallExteriorWorldOrigin.At(siteCell));
+            return TryRelocatePlayer(profile, pose with { Position = DaggerfallSceneOrigin.Shift(pose.Position, -frameOffset) });
+        }
+        return TryTransitionTo(profile, pose, useReturnDestination: false, arrivalInOriginFrame: true);
+    }
+
+    /// <summary>
     /// A vampire's awakening: the player wakes inside one of the cemeteries of the region they stand in (or, with no
     /// active site, the infection's), as the donor's GetRandomCemetery collects them from the region's map table, at
     /// its enter marker or else its start, with no doorway back. <paramref name="pick"/> chooses one of that many.
@@ -472,7 +494,7 @@ internal sealed class DaggerfallSiteCrossing : IDaggerfallExteriorSite
     }
 
     private bool TryTransitionTo(DaggerfallWorldProfileKey destination, DaggerfallSiteAnchor? arrival, bool useReturnDestination,
-        bool walking = false)
+        bool walking = false, bool arrivalInOriginFrame = false)
     {
         DaggerfallSiteProfile target = RequireProfiles().Require(destination);
         PlayerControlState player = _player;
@@ -495,50 +517,16 @@ internal sealed class DaggerfallSiteCrossing : IDaggerfallExteriorSite
         CharacterStance sourceStance = player.Motion.Stance;
         bool sourceLocationLoaded = _exterior.ActiveLocationLoaded;
         DaggerfallExteriorCellId? sourceLocationCell = _exterior.LocationCell;
-        IReadOnlyList<long> boardedPartyIds = _host.BeforeSiteTransition();
-        IReadOnlySet<long> sourceDynamicActorIds = _exterior.ActiveDynamicActorIds();
-        Vector3 sourceFrameOffset = sourceProfile.Kind == DaggerfallWorldProfileKind.Exterior
-            ? _exterior.ExteriorProfileTranslation(source.Inputs)
-            : Vector3.Zero;
-        DaggerfallSiteRuntimeDelta sourceDelta;
-        DaggerfallSiteRuntimeDelta? sourceLiveActorDelta = null;
-        if (sourceLocationLoaded)
-        {
-            sourceDelta = _siteDeltas.Capture(source.Inputs, source, _roster.Dynamic,
-                sourceDynamicActorIds, sourceFrameOffset);
-        }
-        else
-        {
-            DaggerfallSiteRuntimeDelta detachedSource = _deltas.TryGetValue(sourceProfile, out DaggerfallSiteRuntimeDelta? savedSource)
-                ? savedSource
-                : throw new InvalidOperationException($"Unloaded source profile '{sourceProfile.LogicalId}' has no detached delta.");
-            (sourceDelta, sourceLiveActorDelta) = CaptureDetachedLiveActors(detachedSource, sourceDynamicActorIds, sourceFrameOffset);
-        }
-        DaggerfallExteriorCellResidencySave? sourceExterior = _exterior.CaptureExteriorResidency();
-        DaggerfallExteriorWorldOrigin? destinationOrigin = null;
-        Vector3 destinationFrameOffset = Vector3.Zero;
-        if (target.ProfileKind == DaggerfallWorldProfileKind.Exterior)
-        {
-            if (!_exterior.TryExteriorProfileCell(target, out DaggerfallExteriorCellId destinationCell))
-                throw new InvalidOperationException($"Exterior profile '{target.ProfileKey.LogicalId}' has no normalized map-pixel identity.");
-            // Travel establishes the destination cell as the local origin. Keeping
-            // the source map origin here would add a far-away map translation to the authored arrival
-            // pose in a float Vector3, irreversibly dropping sub-cell precision before the destination
-            // profile can read it back through ExteriorSitePosition. Walking preserves the admitted
-            // window's frame and the player's accepted movement instead of landing at an anchor.
-            destinationOrigin = walking && sourceExterior is { } walkingExterior
-                ? walkingExterior.WorldOrigin : DaggerfallExteriorWorldOrigin.At(destinationCell);
-            destinationFrameOffset = _exterior.ExteriorProfileTranslation(target, destinationOrigin.Value);
-        }
-        _deltas.TryGetValue(destination, out DaggerfallSiteRuntimeDelta? destinationDelta);
-        if (_exterior.CaptureResidentLocation(destination) is { } residentDelta) destinationDelta = residentDelta;
-        // A resident destination was just detached into _deltas above. Include that snapshot in
-        // rollback state so a later admission failure can restore the resident with its captured
-        // identity and values instead of recreating a fresh profile with no delta.
         Dictionary<DaggerfallWorldProfileKey, DaggerfallSiteRuntimeDelta> sourceDeltas = new(_deltas);
+        IReadOnlyList<long> boardedPartyIds = [];
+        DaggerfallSiteRuntimeDelta? sourceDelta = null;
+        DaggerfallSiteRuntimeDelta? sourceLiveActorDelta = null;
+        DaggerfallExteriorCellResidencySave? sourceExterior = null;
+        DaggerfallSiteRuntimeDelta? destinationDelta = null;
         DaggerfallSiteProjection? candidate = null;
         bool spatialReplaced = false;
         bool sourceProjectionSuspended = false;
+        bool sourceLightingSuspended = false;
         bool sourceActorsUnloaded = false;
         bool groundProfileSwitched = false;
         bool playerRelocated = false;
@@ -546,6 +534,48 @@ internal sealed class DaggerfallSiteCrossing : IDaggerfallExteriorSite
         bool adjacentLocationsRetired = false;
         try
         {
+            boardedPartyIds = _host.BeforeSiteTransition();
+            IReadOnlySet<long> sourceDynamicActorIds = _exterior.ActiveDynamicActorIds();
+            Vector3 sourceFrameOffset = sourceProfile.Kind == DaggerfallWorldProfileKind.Exterior
+                ? _exterior.ExteriorProfileTranslation(source.Inputs)
+                : Vector3.Zero;
+            if (sourceLocationLoaded)
+            {
+                sourceDelta = _siteDeltas.Capture(source.Inputs, source, _roster.Dynamic,
+                    sourceDynamicActorIds, sourceFrameOffset);
+            }
+            else
+            {
+                DaggerfallSiteRuntimeDelta detachedSource = _deltas.TryGetValue(sourceProfile, out DaggerfallSiteRuntimeDelta? savedSource)
+                    ? savedSource
+                    : throw new InvalidOperationException($"Unloaded source profile '{sourceProfile.LogicalId}' has no detached delta.");
+                (sourceDelta, sourceLiveActorDelta) = CaptureDetachedLiveActors(detachedSource, sourceDynamicActorIds, sourceFrameOffset);
+            }
+            sourceExterior = _exterior.CaptureExteriorResidency();
+            DaggerfallExteriorWorldOrigin? destinationOrigin = null;
+            Vector3 destinationFrameOffset = Vector3.Zero;
+            if (target.ProfileKind == DaggerfallWorldProfileKind.Exterior)
+            {
+                if (!_exterior.TryExteriorProfileCell(target, out DaggerfallExteriorCellId destinationCell))
+                    throw new InvalidOperationException($"Exterior profile '{target.ProfileKey.LogicalId}' has no normalized map-pixel identity.");
+                // Travel establishes the destination cell as the local origin. Keeping
+                // the source map origin here would add a far-away map translation to the authored arrival
+                // pose in a float Vector3, irreversibly dropping sub-cell precision before the destination
+                // profile can read it back through ExteriorSitePosition. Walking preserves the admitted
+                // window's frame and the player's accepted movement instead of landing at an anchor.
+                destinationOrigin = walking && sourceExterior is { } walkingExterior
+                    ? walkingExterior.WorldOrigin : DaggerfallExteriorWorldOrigin.At(destinationCell);
+                destinationFrameOffset = _exterior.ExteriorProfileTranslation(target, destinationOrigin.Value);
+            }
+            _deltas.TryGetValue(destination, out destinationDelta);
+            if (_exterior.CaptureResidentLocation(destination) is { } residentDelta)
+            {
+                destinationDelta = residentDelta;
+                // A resident destination was just detached into _deltas above. Include that snapshot in
+                // rollback state so a later admission failure can restore the resident with its captured
+                // identity and values instead of recreating a fresh profile with no delta.
+                sourceDeltas = new(_deltas);
+            }
             // A resident destination already owns these door/entity identities. Its state was
             // captured above; retire that owner before constructing the active projection.
             if (_exterior.HoldsResidentLocation(destination))
@@ -578,7 +608,11 @@ internal sealed class DaggerfallSiteCrossing : IDaggerfallExteriorSite
                 source.Suspend();
                 sourceProjectionSuspended = true;
             }
-            else source.Lighting.Suspend();
+            else
+            {
+                source.Lighting.Suspend();
+                sourceLightingSuspended = true;
+            }
             // A profile can already have its location detached while a caller still holds a
             // live spawned actor in the one canonical roster.  Capture and retire that actor at the
             // same profile boundary; otherwise the durable entity remains materialized while the
@@ -599,6 +633,7 @@ internal sealed class DaggerfallSiteCrossing : IDaggerfallExteriorSite
             // mutating player or site state so an Engine service rejection has nothing semantic
             // to roll back.
             _host.RebuildActivation();
+            bool recordDoorwayReturn = destination.Kind != DaggerfallWorldProfileKind.Exterior;
             if (walking)
             {
                 _site.Enter(destination.Site);
@@ -616,17 +651,27 @@ internal sealed class DaggerfallSiteCrossing : IDaggerfallExteriorSite
             }
             else
             {
-                // A return belongs to the departed profile, independent of which town anchored
-                // the terrain window before the player walked here.
-                _site.Enter(destination.Site, DaggerfallSceneOrigin.Shift(sourcePosition, -sourceFrameOffset),
-                    player.YawRadians, player.PitchRadians, sourceStance);
+                if (recordDoorwayReturn)
+                {
+                    // A return belongs to the departed profile, independent of which town anchored
+                    // the terrain window before the player walked here.
+                    _site.Enter(destination.Site, DaggerfallSceneOrigin.Shift(sourcePosition, -sourceFrameOffset),
+                        player.YawRadians, player.PitchRadians, sourceStance);
+                }
+                else
+                {
+                    // Arriving at an exterior (map travel, guild teleport, court release, coming ashore)
+                    // has no doorway back to the departed site.
+                    _site.Enter(destination.Site);
+                    _site.ClearReturnDestination();
+                }
                 playerRelocated = true;
                 if (arrival is { } selected)
-                    _host.RelocatePlayer(destination.Kind == DaggerfallWorldProfileKind.Exterior
+                    _host.RelocatePlayer(destination.Kind == DaggerfallWorldProfileKind.Exterior && !arrivalInOriginFrame
                         ? DaggerfallSceneOrigin.Shift(selected.Position, destinationFrameOffset)
                         : selected.Position, selected.YawRadians, selected.PitchRadians, selected.Stance);
                 else
-                    _host.RelocatePlayer(destination.Kind == DaggerfallWorldProfileKind.Exterior
+                    _host.RelocatePlayer(destination.Kind == DaggerfallWorldProfileKind.Exterior && !arrivalInOriginFrame
                         ? DaggerfallSceneOrigin.Shift(target.Project.PlayerPosition ?? sourcePosition, destinationFrameOffset)
                         : target.Project.PlayerPosition ?? sourcePosition, player.YawRadians, player.PitchRadians);
             }
@@ -653,7 +698,7 @@ internal sealed class DaggerfallSiteCrossing : IDaggerfallExteriorSite
             if (destination.Kind == DaggerfallWorldProfileKind.Exterior) _host.ReconcileArrivalPopulation();
             if (destination.Kind != DaggerfallWorldProfileKind.Exterior)
                 _footIndoors();
-            ReturnProfile = !walking && returnDestination is null ? sourceProfile : null;
+            ReturnProfile = !walking && returnDestination is null && recordDoorwayReturn ? sourceProfile : null;
             _enemyBehavior.ClearPerceptionMemory();
             Interiors.Enter(destination, target);
             _host.AfterSiteTransition(boardedPartyIds);
@@ -678,7 +723,7 @@ internal sealed class DaggerfallSiteCrossing : IDaggerfallExteriorSite
                 catch (Exception teardownFailure) { failures.Add(teardownFailure); }
                 try
                 {
-                    if (sourceLocationLoaded)
+                    if (sourceLocationLoaded && sourceDelta is not null)
                         MaterializeSiteActors(source.Inputs, sourceDelta, sourceLocationLoaded);
                     else if (sourceLiveActorDelta is not null)
                         RestoreDetachedLiveActors(sourceLiveActorDelta, source);
@@ -707,7 +752,7 @@ internal sealed class DaggerfallSiteCrossing : IDaggerfallExteriorSite
                 try { source.Resume(); }
                 catch (Exception rollbackFailure) { failures.Add(rollbackFailure); }
             }
-            else if (!sourceLocationLoaded)
+            else if (sourceLightingSuspended)
             {
                 try { source.Lighting.RestoreSky(); }
                 catch (Exception rollbackFailure) { failures.Add(rollbackFailure); }
@@ -729,15 +774,18 @@ internal sealed class DaggerfallSiteCrossing : IDaggerfallExteriorSite
             BankProvider = sourceBankProvider;
             if (sourceExterior is { } priorExterior)
             {
-                try
+                if (exteriorCleared || adjacentLocationsRetired)
                 {
-                    _exterior.RestoreAfterFailedCrossing(priorExterior, exteriorCleared, sourceLocationLoaded,
-                        sourceLocationLoaded && sourceProfile.Kind == DaggerfallWorldProfileKind.Exterior ? source.Inputs : null,
-                        sourceDelta, adjacentLocationsRetired);
+                    try
+                    {
+                        _exterior.RestoreAfterFailedCrossing(priorExterior, exteriorCleared, sourceLocationLoaded,
+                            sourceLocationLoaded && sourceProfile.Kind == DaggerfallWorldProfileKind.Exterior ? source.Inputs : null,
+                            sourceDelta!, adjacentLocationsRetired);
+                    }
+                    catch (Exception rollbackFailure) { failures.Add(rollbackFailure); }
                 }
-                catch (Exception rollbackFailure) { failures.Add(rollbackFailure); }
             }
-            else if (_exterior.ExteriorResidencyInitialized)
+            else if (exteriorCleared && _exterior.ExteriorResidencyInitialized)
             {
                 try { _exterior.ClearExteriorResidency(); }
                 catch (Exception rollbackFailure) { failures.Add(rollbackFailure); }

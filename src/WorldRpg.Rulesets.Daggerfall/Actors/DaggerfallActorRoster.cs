@@ -58,6 +58,9 @@ internal sealed class DaggerfallActorRoster
     private readonly DaggerfallCorpseLootModule _corpseLoot;
     private readonly DaggerfallActorLedger _actorLedger;
     private readonly Action<DaggerfallActorInventorySave?, DaggerfallCorpseSave?, DaggerfallActiveEffectSave[]?>? _restoreDetachedState;
+    private readonly DaggerfallActorPlacement? _placement;
+    private readonly List<(long Id, DaggerfallSiteProfile Profile, Vector3 Translation, float Side, float Along, string? DefinitionId)> _pendingHirePlacements = [];
+    private bool _startupSettled;
     private Func<DaggerfallSiteProfile, IReadOnlySet<long>>? _getSuppressedStaticSlots;
     private Func<int, DaggerfallInteriorBuilding, IReadOnlyList<string>> _sellswordsAt = (_, _) => [];
 
@@ -86,7 +89,8 @@ internal sealed class DaggerfallActorRoster
         IEnumerable<DaggerfallDynamicActorSave> restoredDynamicActors, DaggerfallActorGrounding grounding,
         Func<DaggerfallSiteProfile> profile, Func<DaggerfallSiteAppearance> appearance, Action<long> closeLoot, DaggerfallCorpseLootModule corpseLoot,
         DaggerfallActorLedger? actorLedger = null,
-        Action<DaggerfallActorInventorySave?, DaggerfallCorpseSave?, DaggerfallActiveEffectSave[]?>? restoreDetachedState = null)
+        Action<DaggerfallActorInventorySave?, DaggerfallCorpseSave?, DaggerfallActiveEffectSave[]?>? restoreDetachedState = null,
+        DaggerfallActorPlacement? placement = null)
     {
         _actors = actors ?? throw new ArgumentNullException(nameof(actors));
         _actorInventories = actorInventories ?? throw new ArgumentNullException(nameof(actorInventories));
@@ -109,6 +113,7 @@ internal sealed class DaggerfallActorRoster
         _corpseLoot = corpseLoot ?? throw new ArgumentNullException(nameof(corpseLoot));
         _actorLedger = actorLedger ?? new DaggerfallActorLedger();
         _restoreDetachedState = restoreDetachedState;
+        _placement = placement;
         _dynamicActors = (restoredDynamicActors ?? throw new ArgumentNullException(nameof(restoredDynamicActors)))
             .ToDictionary(spawned => spawned.EntityId, spawned => new DaggerfallActorId(spawned.Definition));
     }
@@ -821,17 +826,62 @@ internal sealed class DaggerfallActorRoster
             : profile.Project.PlayerPosition is { } pp
                 ? new WorldPoint(pp.X + side, pp.Y, pp.Z + along)
                 : default;
+        ActorLedgerEntry? delta = _actorLedger.TryGet(recruitId, out ActorLedgerEntry? savedDelta) ? savedDelta : null;
+        // Interior collision is admitted synchronously before MaterializeStaticNpcs on site transitions, so probe
+        // immediately whenever possible; only defer if collision is not yet live (startup or deferred arrival).
+        ActorPose? clearPose = delta?.Pose is null
+            ? TryFindInteriorPartyHirePose(profile, translation, side, along, recruitId, spec.Id)
+            : null;
+        WorldPoint placedProfilePos = clearPose is { } resolved
+            ? DaggerfallSceneOrigin.Shift(resolved.Position, -translation)
+            : basePos;
         ActorOrigin origin = ActorOrigin.Seeded(profile.ProfileKey, recruitSlotId, spec.Id,
             ActorHarmPolicyKind.LawProtectedCivilian, spec.Interaction);
-        _ = MaterializeDeterministicNpc(npc, origin, basePos, translation,
-            _actorLedger.TryGet(recruitId, out ActorLedgerEntry? delta) ? delta : null,
-            siteProfile: profile);
+        ActorState materialized = MaterializeDeterministicNpc(npc, origin, placedProfilePos, translation,
+            delta, siteProfile: profile);
+        if (clearPose is { } settled)
+            materialized.ApplyPose(settled);
+        else if (delta?.Pose is null && _placement is not null)
+        {
+            if (_grounding.FloorPending())
+                _grounding.PlaceWhenReady(materialized, live => RelocateInteriorPartyHireIfClear(live, profile, translation, side, along, spec.Id));
+            else if (!_startupSettled)
+                _pendingHirePlacements.Add((recruitId, profile, translation, side, along, spec.Id));
+        }
         if (!TryAdmitDirectionalMobileAppearance(profile, appearance, recruitId)
             && profile.BillboardSprites.TryGetValue(spriteKey, out NormalizedBillboardSprite? billboard))
         {
             appearance.AdmitActor(recruitId, billboard.Standing(spriteKey));
         }
         _npcs.Bind(recruitId, profile.ProfileKey);
+    }
+
+    private ActorPose? TryFindInteriorPartyHirePose(DaggerfallSiteProfile profile, Vector3 translation,
+        float preferredSide, float preferredAlong, long recruitId, string? definitionId)
+    {
+        if (_placement is null) return null;
+        WorldPoint[] primaryAnchors = [.. profile.StaticNpcs.Select(npc => DaggerfallSceneOrigin.Shift(npc.Position, translation))];
+        WorldPoint? entranceProfile = profile.Project.PlayerPosition
+            ?? (profile.Anchors.TryGetValue(DaggerfallLocationAssembly.StartAnchor, out DaggerfallSiteAnchor? start) ? start.Position : null);
+        WorldPoint? entrance = entranceProfile is { } ep ? DaggerfallSceneOrigin.Shift(ep, translation) : null;
+        return _placement.FindClearStandingNear(
+            primaryAnchors,
+            entrance,
+            preferredSide,
+            preferredAlong,
+            moving: new HashSet<long> { recruitId },
+            avoidEntrance: entrance,
+            definitionId: definitionId);
+    }
+
+    private void RelocateInteriorPartyHireIfClear(ActorState actor, DaggerfallSiteProfile profile, Vector3 translation,
+        float preferredSide, float preferredAlong, string? definitionId)
+    {
+        if (TryFindInteriorPartyHirePose(profile, translation, preferredSide, preferredAlong, actor.DurableId, definitionId) is not { } found)
+            return;
+        actor.ApplyPose(found);
+        if (actor.Actor.TryGet<ActorOriginComponent>(out ActorOriginComponent? origin))
+            origin.SetBaselinePose(DaggerfallSceneOrigin.Shift(found.Position, -translation));
     }
 
     private string? ResolveInteriorPartyHireSpecId(DaggerfallInteriorBuilding interior)
@@ -1755,6 +1805,7 @@ internal sealed class DaggerfallActorRoster
     /// </summary>
     internal void SettlePlaced(IEnumerable<long> placed)
     {
+        _startupSettled = true;
         foreach (long id in placed)
             if (_actors.TryGet(id, out ActorState? actor) && _definitionsByActor.TryGetValue(id, out DaggerfallActorDefinition? definition))
             {
@@ -1762,6 +1813,14 @@ internal sealed class DaggerfallActorRoster
                 if (actor.Actor.TryGet<ActorOriginComponent>(out ActorOriginComponent? placement) && placement.Origin.IsFixedPlacement)
                     placement.SetBaselinePose(actor.Position);
             }
+        if (_pendingHirePlacements.Count > 0)
+        {
+            var pending = _pendingHirePlacements.ToArray();
+            _pendingHirePlacements.Clear();
+            foreach (var entry in pending)
+                if (_actors.TryGet(entry.Id, out ActorState? live))
+                    RelocateInteriorPartyHireIfClear(live, entry.Profile, entry.Translation, entry.Side, entry.Along, entry.DefinitionId);
+        }
     }
 
     /// <summary>
@@ -2700,12 +2759,24 @@ internal sealed class DaggerfallActorGrounding(ISpatialService spatialService, S
     Action<string>? unplaced = null)
 {
     private readonly List<(long Id, ActorState Actor, float Above)> _awaitingFloor = [];
+    private readonly List<(long Id, ActorState Actor, Action<ActorState> Place)> _awaitingPlacement = [];
 
     /// <summary>
     /// Whether the floor under newly placed actors may still be on its way: a staged site change has collision held or
     /// being prepared. Such actors are settled by <see cref="GroundAwaiting"/> once it is live.
     /// </summary>
     internal Func<bool> FloorPending { get; set; } = static () => false;
+
+    /// <summary>Runs <paramref name="place"/> for <paramref name="actor"/> immediately, or once deferred site collision is live.</summary>
+    internal void PlaceWhenReady(ActorState actor, Action<ActorState> place)
+    {
+        if (FloorPending())
+        {
+            _awaitingPlacement.Add((actor.DurableId, actor, place));
+            return;
+        }
+        place(actor);
+    }
 
     /// <summary>The height of the active exterior's open ground under a point, or null where there is none (#11212).</summary>
     internal Func<WorldPoint, float?> TerrainHeight { get; set; } = static _ => null;
@@ -2741,6 +2812,10 @@ internal sealed class DaggerfallActorGrounding(ISpatialService spatialService, S
         _awaitingFloor.Clear();
         foreach ((long id, ActorState actor, float above) in awaiting)
             if (actors.TryGet(id, out ActorState live) && live.Actor.Entity == actor.Actor.Entity) Ground(actor, above);
+        (long Id, ActorState Actor, Action<ActorState> Place)[] placements = [.. _awaitingPlacement];
+        _awaitingPlacement.Clear();
+        foreach ((long id, ActorState actor, Action<ActorState> place) in placements)
+            if (actors.TryGet(id, out ActorState live) && live.Actor.Entity == actor.Actor.Entity) place(live);
     }
 
     /// <summary>

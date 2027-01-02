@@ -1,6 +1,6 @@
 // Skins that live, over any figure with a skeleton (authoring/tools/people/wardrobe/finish/living.py makes what they go by).
 // The vertex colour is where a point is on the figure at rest, in metres about its feet, and its alpha how far along a tongue of flame
-// it is; the paint's alpha is how much of the living stuff shows there.
+// it is; the paint's alpha is how much of the living stuff shows there, and none at all where something is worn over it.
 #import rusty::types::{Surface, Vertex, Caster}
 #import rusty::material::{material, albedo, albedo_sampler}
 #import rusty::view::frame
@@ -46,6 +46,11 @@ fn seam(at: vec3<f32>) -> f32 {
 // What is at its fullest, as eyes are, 0 to 1.
 fn full(alpha: f32) -> f32 {
     return smoothstep(0.97, 1.0, alpha);
+}
+
+// What is worn over the skin, as armour and cloth are, 0 or 1.
+fn worn(alpha: f32) -> f32 {
+    return step(alpha, 0.01);
 }
 
 // How much a face has of the light of its own eyes, which are at `eyes`, each side.
@@ -132,9 +137,10 @@ fn shade(surface: Surface) -> vec4<f32> {
     let ash = vec3<f32>(0.035, 0.030, 0.028) * (0.35 + 1.3 * noise(at * 60.0)) * (0.5 + form);
     // what burns gives light and takes none, so that a lamp beside it doesn't wash it out
     let burns = smoothstep(0.15, 0.55, heat);
-    lit.base = vec4<f32>(mix(colour, ash, cold * smoothstep(0.35, 0.05, heat)) * (1.0 - burns), 1.0);
-    lit.roughness = 0.9;
-    lit.emission = colour * material.parameters[0].w * burns;
+    let over = worn(paint.a) * (1.0 - surface.tint.a);
+    lit.base = vec4<f32>(mix(mix(colour, ash, cold * smoothstep(0.35, 0.05, heat)) * (1.0 - burns), paint.rgb, over), 1.0);
+    lit.roughness = mix(0.9, 0.7, over);
+    lit.emission = colour * material.parameters[0].w * burns * (1.0 - over);
     return vec4<f32>(standard_shade(lit).rgb, 1.0);
 }
 
@@ -314,16 +320,17 @@ fn shade(surface: Surface) -> vec4<f32> {
     let spark = bit * smoothstep(0.95, 1.0, turn) * step(0.80, hash(cell + 7.0)) * smoothstep(0.006, 0.0015, grain);
 
     var lit = surface;
+    let over = worn(paint.a);
     let clear = material.parameters[4].w;
     var base = paint.rgb * mix(1.0, 0.45 + 0.5 * two, clear);
     base = mix(base, vec3<f32>(0.80, 0.90, 0.95), clamp(0.55 * one * clear + 0.7 * frost + 0.85 * fresh * hurt + 0.25 * cold, 0.0, 1.0));
     base = base * (1.0 - 0.8 * max(fresh, full(paint.a)) * cold);
-    lit.base = vec4<f32>(base, 1.0);
-    lit.roughness = mix(material.parameters[5].x, 0.8, clamp(frost + 0.6 * cold, 0.0, 1.0));
-    lit.emission = ice.w * (material.parameters[2].rgb * light + material.parameters[3].rgb * (0.5 * one + 0.8 * two) * (0.12 * (1.0 - cold) + light))
+    lit.base = vec4<f32>(mix(base, paint.rgb, over), 1.0);
+    lit.roughness = mix(mix(material.parameters[5].x, 0.8, clamp(frost + 0.6 * cold, 0.0, 1.0)), 0.7, over);
+    lit.emission = (ice.w * (material.parameters[2].rgb * light + material.parameters[3].rgb * (0.5 * one + 0.8 * two) * (0.12 * (1.0 - cold) + light))
         + material.parameters[4].rgb * rim * (1.0 - 0.7 * cold)
         + vec3<f32>(0.9, 1.0, 1.1) * (spark * material.parameters[1].y + 0.3 * fresh * hurt)
-        + material.parameters[3].rgb * full(paint.a) * (1.6 + 2.0 * strike) * (1.0 - cold);
+        + material.parameters[3].rgb * full(paint.a) * (1.6 + 2.0 * strike) * (1.0 - cold)) * (1.0 - over);
     return vec4<f32>(standard_shade(lit).rgb, 1.0);
 }
 #endif

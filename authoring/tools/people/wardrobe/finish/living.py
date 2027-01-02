@@ -20,9 +20,14 @@ from remains import linear, spread
 BOX = 4.0
 
 
+# what a figure without clothes may still wear
+GEAR = re.compile(r"garment\.(plate|strap|belt|collar)|hair\.(belt|cuffs|pelt)")
+
+
 def bared(fig, closed, paint):
-    """a figure with nothing on, its skin coloured by paint(places, ways); `closed` is the surface under what it wore"""
-    fig.drop(["garment", "teeth", "hair"])
+    """a figure with only its gear on, its skin coloured by paint(places, ways); `closed` is the surface under what it wore"""
+    clothes = [n["name"] for n in fig.j["nodes"] if "mesh" in n and n["name"].startswith(("garment", "teeth", "hair")) and not GEAR.match(n["name"])]
+    fig.drop(clothes)
     body = fig.part("Character")
     fig.picture("Character", coloured(body, paint, 2048))
     fig.add("garment.bone.hips", closed, coloured(closed, paint, 1024), 0.9)
@@ -146,6 +151,27 @@ def patchwork(surfaces, o, paint, seed):
     return sewn
 
 
+def scaled(surfaces, o, paint, share, at, seed):
+    """hide in scales, each darker at its edge and lit at its top, paler and broader over the belly in `pale`"""
+    cells = Cells(surfaces, lambda q: o["size"] * (1 - 0.5 * np.maximum(share(q, "hands"), share(q, "feet"))), seed)
+    tone = np.random.default_rng(seed + 5).uniform(0.80, 1.18, (len(cells.P), 1))
+    pale = srgb(linear(o["pale"]))
+    low, high = at["pelvis"][1], at["head"][1] + 0.05
+
+    def hide(p, n):
+        a, _, far = cells.near(p + 0.004 * np.stack([noise(p * 60, seed + k) for k in (1, 2, 3)], 1), n)
+        wide = np.maximum(cells.apart[a], 1e-3)
+        belly = ease(0.25, 0.75, n[:, 2]) * ease(0.19, 0.11, np.abs(p[:, 0])) * ease(low - 0.02, low + 0.05, p[:, 1]) * ease(high, high - 0.06, p[:, 1])
+        c = paint(p, n)
+        c = c * (1 - belly[:, None]) + belly[:, None] * pale * (c / np.maximum(c.mean(0), 1e-3))
+        high_up = ((p - cells.P[a]) * [0, 1, 0]).sum(1) / wide
+        lit = 1 + 0.45 * np.clip(high_up, -0.6, 0.6)
+        edge = ease(0.24, 0.02, far / wide)
+        return c * tone[a] * (lit * (1 - 0.58 * edge))[:, None]
+
+    return hide
+
+
 class Cut:
     """a figure cut into flat faces, as crystal is"""
 
@@ -262,22 +288,38 @@ def tongues(fig, grown, coat, seed):
 
 def alive(j, buf, spans, o, seed):
     """gives a packed figure what the living skin goes by; `spans` are its parts, as `pack` put them
-    together; the skin's `heat` is patches that say how hot each place is, and nothing of it shows in the parts `cold` names"""
+    together; the skin's `heat` is patches that say how hot each place is, and `parts` how hot those are whose names it gives: nothing
+    of the skin shows in one at 0, which is worn over it"""
     p = next(p for m in j["meshes"] for p in m["primitives"] if j["materials"][p["material"]]["name"] == "packed")
     a = p["attributes"]
     get = lambda k: read(j, bytes(buf), a[k])
     P, N, uv = get("POSITION").astype(float), unit(get("NORMAL").astype(float)), get("TEXCOORD_0").astype(float)
     q = dict(J=get("JOINTS_0").astype(int), W=get("WEIGHTS_0").astype(float))
     place = np.c_[P / BOX + 0.5, np.zeros(len(P))]
-    for name, lo, hi, _ in spans:
+    dyed = []
+    for name, lo, hi, slot in spans:
         if name.startswith("garment.flame"):
             place[lo:hi] = get("COLOR_0")[lo:hi]
+        if name == "weapon":
+            # its points' colours go on the sheet, a column for each and down it from dark to light
+            c = get("COLOR_0")[lo:hi, :3].astype(float)
+            light = np.maximum(c.max(1), 1e-3)
+            hue, own = np.unique((c / light[:, None] * 8).round() / 8, axis=0, return_inverse=True)
+            dyed.append((*slot, hue))
+            uv[lo:hi] = slot[:2] + slot[2] * (1 / 32 + 15 / 16 * np.stack([(own.ravel() + 0.5) / len(hue), light], 1))
     a["COLOR_0"] = append(j, buf, place.astype("<f4"), 5126, "VEC4")
 
     t = j["materials"][p["material"]]["pbrMetallicRoughness"]["baseColorTexture"]
     image = j["images"][j["textures"][t["index"]]["source"]]
     v = j["bufferViews"][image["bufferView"]]
     sheet = Image.open(io.BytesIO(bytes(buf[v["byteOffset"] : v["byteOffset"] + v["byteLength"]]))).convert("RGB")
+    for x, y, s, hue in dyed:
+        n = round(s * sheet.size[0])
+        down = np.clip(((np.arange(n) + 0.5) / n - 1 / 32) * 16 / 15, 0, 1)[:, None, None]
+        across = np.clip((((np.arange(n) + 0.5) / n - 1 / 32) * 16 / 15 * len(hue)).astype(int), 0, len(hue) - 1)
+        sheet.paste(Image.fromarray((255 * srgb(hue[across][None] * down)).astype("u1")), (round(x * sheet.size[0]), round(y * sheet.size[0])))
+    if dyed:
+        a["TEXCOORD_0"] = append(j, buf, uv.astype("<f4"), 5126, "VEC2")
     size = sheet.size[0] // 2
     I = read(j, bytes(buf), p["indices"]).astype(int).reshape(-1, 3)
     at, tri, wa, wb = raster(uv, I, size)
@@ -286,11 +328,12 @@ def alive(j, buf, spans, o, seed):
     joints = [j["nodes"][i].get("name") for i in j["skins"][0]["joints"]]
     where = patches(j, joints, Body(j, bytes(buf)).at, o["heat"], seed)
     heat = where.look(take(P), unit(take(N)), where.share(q, take), dict(heat=0.5))["heat"]
-    full, none = np.zeros(len(P)), np.zeros(len(P))
+    full, own = np.zeros(len(P)), np.full(len(P), -1.0)
     for name, lo, hi, _ in spans:
         full[lo:hi] = name.startswith(("eye", "iris", "garment.flame"))
-        none[lo:hi] = bool(re.search(o.get("cold", "^$"), name))
-    heat = np.where(take(full) > 0.5, 1, np.where(take(none) > 0.5, 0, heat))
+        own[lo:hi] = next((v for k, v in o.get("parts", {}).items() if re.search(k, name)), -1)
+    own = take(own)
+    heat = np.where(take(full) > 0.5, 1, np.where(own > -0.5, own, np.maximum(heat, 0.05)))
     life = (np.clip(spread(size, at, heat[:, None])[..., 0], 0, 1) * 255 + 0.5).astype("u1")
     sheet.putalpha(Image.fromarray(life).resize(sheet.size, Image.BILINEAR))
     f = io.BytesIO()

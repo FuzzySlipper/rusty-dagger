@@ -465,7 +465,7 @@ internal sealed class DaggerfallLaw(
     /// Puts the case before the court: the classic table's penalty for every pending charge, fitted to the purse,
     /// or the guild's rescue. Returns the profile the court releases the player into, where the player now stands.
     /// </summary>
-    internal DaggerfallWorldProfileKey BeginCourt(DaggerfallLegalResponseSave response)
+    internal DaggerfallWorldProfileKey BeginCourt(DaggerfallLegalResponseSave response, DaggerfallWorldProfileKey? releaseProfile = null)
     {
         int draw = 0;
         DaggerfallCourtPenalty penalty = new(0, 0, false);
@@ -485,10 +485,11 @@ internal sealed class DaggerfallLaw(
         }
         var affordable = DaggerfallCourtPolicy.FitAvailableGold(new(DaggerfallCourtOutcome.Convicted, penalty.Fine, penalty.PrisonDays), gold());
         penalty = penalty with { Fine = affordable.Fine, PrisonDays = affordable.PrisonDays };
+        DaggerfallWorldProfileKey release = releaseProfile ?? CourtReleaseProfile();
         crime.SetResponse(response with { Phase = rescued ? DaggerfallLegalPhase.Sentence : DaggerfallLegalPhase.Court,
-            Profile = DaggerfallWorldProfileKeySave.Capture(CourtReleaseProfile()),
+            Profile = DaggerfallWorldProfileKeySave.Capture(release),
             Penalty = penalty, Sentence = rescued ? new(DaggerfallCourtOutcome.GuildRescue, 0, 0) : null });
-        return crime.Response(response.Region)!.Profile.Require();
+        return release;
     }
 
     /// <summary>The judgment fitted to the gold the player carries now.</summary>
@@ -508,24 +509,39 @@ internal sealed class DaggerfallLaw(
     }
 
     /// <summary>
-    /// Serves the rest of the sentence. Once it is served and the player stands, the charges cost their release
-    /// reputation and the case closes; returns the case released, else null.
+    /// Advances the remaining sentence time without closing the case. Returns the served response when time has
+    /// expired and the player stands, else null.
     /// </summary>
-    internal DaggerfallLegalResponseSave? Serve(DaggerfallLegalResponseSave response)
+    internal DaggerfallLegalResponseSave? AdvancePrison(DaggerfallLegalResponseSave response)
     {
         // The donor's court raises the clock by the sentence with no per-minute fatigue loss.
         var elapsed = passTime(response.PrisonSecondsRemaining);
         response = response with { PrisonSecondsRemaining = elapsed.RemainingSeconds };
         crime.SetResponse(response);
-        if (elapsed.RemainingSeconds > 0 || actors.Player.IsDefeated) return null;
-        // Resolve only after the shared time owners settle, including any loan, quest or disease consequences.
+        return elapsed.RemainingSeconds > 0 || actors.Player.IsDefeated ? null : response;
+    }
+
+    /// <summary>Applies the release reputation loss and closes the served court case.</summary>
+    internal void CompleteRelease(DaggerfallLegalResponseSave response)
+    {
+        // Resolve only after the shared time owners settle and the release move succeeds.
         foreach (string id in response.Sentence!.Outcome == DaggerfallCourtOutcome.Banished ? [] : response.Charges)
         {
             var charge = crime.Incidents.Single(value => value.OperationId == id);
             ChangeReputation(response.Region, DaggerfallCrimePolicy.RegionalReputationLoss(charge.Crime) / 2 - 1);
         }
         crime.ResolveResponse(response.Region, response.Sentence!.Outcome, calendar().MinuteNumber);
-        return response;
+    }
+
+    /// <summary>
+    /// Serves the rest of the sentence. Once it is served and the player stands, the charges cost their release
+    /// reputation and the case closes; returns the case released, else null.
+    /// </summary>
+    internal DaggerfallLegalResponseSave? Serve(DaggerfallLegalResponseSave response)
+    {
+        if (AdvancePrison(response) is not { } served) return null;
+        CompleteRelease(served);
+        return served;
     }
 
     /// <summary>A charge still pending in the region after a release opens the next case.</summary>
@@ -567,7 +583,7 @@ internal sealed class DaggerfallLaw(
     };
 
     /// <summary>The exterior the court releases the player into: the one they entered from, else their location's own.</summary>
-    private DaggerfallWorldProfileKey CourtReleaseProfile()
+    internal DaggerfallWorldProfileKey CourtReleaseProfile()
     {
         if (returnProfile() is { Kind: DaggerfallWorldProfileKind.Exterior } outside) return outside;
         DaggerfallWorldProfileKey active = activeProfile();

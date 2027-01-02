@@ -5,6 +5,7 @@ using Rusty.Engine;
 using Rusty.Engine.Mechanics;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Actors;
+using WorldRpg.Kit.Controls;
 using WorldRpg.Kit.World;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Crime;
@@ -153,6 +154,145 @@ public sealed class LawSessionTests
         s.ChooseLegal(revision, skill);
         using var restored = f.Restore(s.CaptureSave()); restored.ChooseLegal(revision, skill);
         Assert.Equal(before + 1, restored.State.Progression.SkillUses[skill]);
+    }
+
+    [Fact]
+    public void Court_release_falls_back_to_start_anchor_and_preserves_case_and_guards_when_relocation_fails()
+    {
+        // (1) Non-exterior profile without Project.PlayerPosition falls back to its "start" anchor.
+        DaggerfallSiteProfile source = ReadInputs(TestData.RepositoryRoot);
+        DaggerfallSiteProfile anchorOnlyRoom = new(
+            new ProjectFacts(null, new Dictionary<long, AuthoredActor>()),
+            source.Geometry, source.WorldAppearance, source.InitialLook, source.Materials,
+            new Dictionary<long, NormalizedActorSprite>(), source.MobileSprites, source.Audio,
+            source.ClassicPresentation, source.Site!.Value,
+            profileKind: DaggerfallWorldProfileKind.Interior,
+            logicalProfileId: "law-anchor-only",
+            anchors: [new DaggerfallSiteAnchor("start", new(4.5f, 2.0f, -3.5f), 0.25f, 0f)]);
+        DaggerfallSiteProfile noArrivalRoom = new(
+            new ProjectFacts(null, new Dictionary<long, AuthoredActor>()),
+            source.Geometry, source.WorldAppearance, source.InitialLook, source.Materials,
+            new Dictionary<long, NormalizedActorSprite>(), source.MobileSprites, source.Audio,
+            source.ClassicPresentation, source.Site.Value,
+            profileKind: DaggerfallWorldProfileKind.Interior,
+            logicalProfileId: "law-no-arrival",
+            anchors: []);
+
+        // Verify start-anchor fallback succeeds when serving a sentence releasing into anchorOnlyRoom.
+        {
+            using var f = new Fixture(extraProfiles: [anchorOnlyRoom, noArrivalRoom]);
+            var s = f.Session;
+            f.Guard(); f.Charge(); f.Step();
+            f.Choose("yield");
+            var current = s.State.Crime.LegalResponses.Single();
+            s.State.Crime.SetResponse(current with
+            {
+                Profile = DaggerfallWorldProfileKeySave.Capture(anchorOnlyRoom.ProfileKey),
+                Penalty = new(0, 0, false),
+            });
+            f.Choose("guilty");
+            f.Choose("accept");
+            Assert.True(s.Law.View is null, $"Expected court release to close case, outcome: '{s.Presentation.LastOutcome}'");
+            Assert.Equal(anchorOnlyRoom.ProfileKey, s.Sites.ActiveProfile);
+            Assert.Equal(new WorldPoint(4.5f, 2.0f, -3.5f), s.State.PlayerControl.Position);
+        }
+
+        // Verify a failed release relocation (missing arrival point OR thrown Spatial error) leaves case & guards intact.
+        foreach (bool throwOnReplace in new[] { false, true })
+        {
+            using var f = new Fixture(extraProfiles: [anchorOnlyRoom, noArrivalRoom]);
+            var s = f.Session;
+            long guardId = f.Guard();
+            f.Charge(); f.Step();
+            f.Choose("yield");
+            var current = s.State.Crime.LegalResponses.Single();
+            s.State.Crime.SetResponse(current with { Penalty = new(0, 2, false) });
+            f.Choose("guilty");
+            f.Choose("accept");
+            Assert.Equal("prison", s.Law.View!.Phase);
+            var imprisoned = s.State.Crime.LegalResponses.Single();
+            s.State.Crime.SetResponse(imprisoned with
+            {
+                Profile = DaggerfallWorldProfileKeySave.Capture(throwOnReplace ? anchorOnlyRoom.ProfileKey : noArrivalRoom.ProfileKey),
+            });
+            if (throwOnReplace) f.Spatial.RejectContentReplacement = true;
+
+            f.Choose("continue");
+
+            // Case stays open in prison, charge remains pending, guard is not retired, and outcome reports the refusal.
+            Assert.NotNull(s.Law.View);
+            Assert.Equal("prison", s.Law.View!.Phase);
+            Assert.Single(s.State.Crime.PendingCharges(current.Region));
+            Assert.True(s.State.Actors.TryGet(guardId, out _));
+            Assert.Contains("court release destination", s.Presentation.LastOutcome, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    [Fact]
+    public void Street_arrest_after_map_travel_releases_in_destination_town_while_indoor_arrest_releases_outside_building()
+    {
+        DaggerfallSiteProfile townA = Assembled(DaggerfallWorldProfileIds.Exterior(Charing));
+        DaggerfallSiteRecord siteB = TestPayload.Definitions.Locations.Records.First(record =>
+            record.Region == Charing.Region && record.Id != Charing
+            && record.Kind is DaggerfallSiteKind.TownCity or DaggerfallSiteKind.TownHamlet or DaggerfallSiteKind.TownVillage
+            && record.Exterior is { Buildings.Count: > 0 });
+        DaggerfallSiteProfile townB = Assembled(DaggerfallWorldProfileIds.Exterior(siteB.Id));
+        var buildingB = siteB.Exterior!.Buildings.Values.First(building => building.Source.BuildingType is >= 0 and <= 14);
+        DaggerfallSiteProfile indoorB = Assembled(DaggerfallWorldProfileIds.Interior(siteB.Id, new(buildingB.Id.BlockX, buildingB.Id.BlockY, buildingB.Id.Index)));
+
+        List<string> releases = [];
+        ContentFake content = new(releases);
+        foreach (var profile in new[] { townA, townB, indoorB })
+        {
+            PopulateContent(content, profile);
+            foreach (var tex in profile.TerrainTextures.Values) content.Add(tex.TexturePath, tex.TextureSha256);
+        }
+        SpatialFake spatial = SpatialFake.Create(releases);
+        spatial.KeepPosition = true;
+        var perception = PerceptionFake.Create();
+        perception.Responder = request => Receipt(request.Observers.ToArray().SelectMany(observer => request.Targets.ToArray()
+            .Select(target => new PerceptionPair(observer.Entity, target.Entity, 1, 1, PerceptionPairKind.Visible, 1))).ToArray());
+        var engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases), perception.Service, random: LawRandom.Create(false));
+        var tuning = DaggerfallTuning.Defaults with { Law = new(0, 0, 2, 5, 12.8f, 51.2f, 3.2) };
+        var composition = new DaggerfallSessionComposition(TestPayload.Definitions, townA, tuning) { Profiles = new([townA, townB, indoorB]) };
+
+        using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, composition);
+        session.ApplyProductMode(ProductMode.Playing);
+        ulong step = 1;
+        void Step() => session.Update(new ProductUpdate(OuterUpdate(step++), []));
+        void Choose(string key) => session.Update(new ProductUpdate(OuterUpdate(step++), [Ui(JsonSerializer.Serialize(new { action = "legal-choice", revision = session.Law.View!.Revision, key }))]));
+        void CommitAndServe(string opId)
+        {
+            long guard = session.SpawnActor(TestPayload.Definitions.Actors.Values.Single(v => v.MobileId == 146).Id.Value,
+                new(session.State.PlayerControl.Position!.Value, 0));
+            session.State.Crime.RecordIncident(new(opId, DaggerfallCrimeKind.Theft, DaggerfallCrimeStage.Completed, 1, HoldActor(1),
+                session.Site.Region!.Value, 0, DaggerfallCrimeTargetKind.Other,
+                new(DaggerfallCrimeWitnessQuery.CompletedWithWitnesses, [guard]), DaggerfallCrimeGuildCredit.None));
+            Step();
+            Choose("yield");
+            var response = session.State.Crime.LegalResponses.Single();
+            session.State.Crime.SetResponse(response with { Penalty = new(0, 0, false) });
+            Choose("guilty");
+            Choose("accept");
+            Assert.Null(session.Law.View);
+        }
+
+        // Travel from town A to town B via exterior relocation (same crossing path as expedition map travel).
+        DaggerfallSiteAnchor landingB = session.MapPosition.Landing(townB, null, "test-map-travel");
+        Assert.True(session.Sites.TryRelocatePlayer(townB.ProfileKey, landingB));
+        Assert.Equal(townB.ProfileKey, session.Sites.ActiveProfile);
+        Assert.Null(session.Sites.ReturnProfile);
+
+        // Street arrest in town B must release in town B, never back in town A.
+        CommitAndServe("street-b");
+        Assert.Equal(townB.ProfileKey, session.Sites.ActiveProfile);
+
+        // Enter a building in town B -> ReturnProfile is town B -> indoor arrest releases outside in town B.
+        Assert.True(session.TryTransitionTo(indoorB.ProfileKey));
+        Assert.Equal(indoorB.ProfileKey, session.Sites.ActiveProfile);
+        Assert.Equal(townB.ProfileKey, session.Sites.ReturnProfile);
+        CommitAndServe("indoor-b");
+        Assert.Equal(townB.ProfileKey, session.Sites.ActiveProfile);
     }
 
     [Fact]
@@ -430,9 +570,11 @@ public sealed class LawSessionTests
         private readonly DaggerfallSessionComposition composition;
         private ulong step;
         private readonly bool acquit;
-        internal Fixture(bool acquit = false, bool multipleEffects = false, bool exteriorCourt = false)
+        internal DaggerfallSiteProfile[] ExtraProfiles { get; }
+        internal Fixture(bool acquit = false, bool multipleEffects = false, bool exteriorCourt = false, DaggerfallSiteProfile[]? extraProfiles = null)
         {
             this.acquit = acquit;
+            ExtraProfiles = extraProfiles ?? [];
             var content = exteriorCourt ? FullContent(TestData.RepositoryRoot) : null;
             var source = exteriorCourt ? Assembled(DaggerfallWorldProfileIds.Interior(Charing, new(1, 1, 0))) : ReadInputs(TestData.RepositoryRoot);
             Inputs = exteriorCourt ? source : SameContentAt(source, source.Site!.Value, DaggerfallWorldProfileKind.Interior, "law-room");
@@ -443,7 +585,10 @@ public sealed class LawSessionTests
             var settings = new DaggerfallSpellEffectDefinition("touch", 4, 0, 0, 0, 1, 100, 0, 1, 10, 10, 1, 1, 1);
             var definitions = TestPayload.Definitions.ForSession([new DaggerfallSpellDefinition("custom-spell.1", -1, false, "Legal touch", 4, 1, 0, 0, multipleEffects ? [settings, settings with {Key = "second"}] : [settings]) {IsPlayerCreated = true, IsCustom = true, SpellsForSale = false}], DaggerfallSpellConstruction.ValidateDefinition);
             var tuning = DaggerfallTuning.Defaults with {Law = new(0, 0, 2, 5, 12.8f, 51.2f, 3.2)};
-            composition = new(definitions, Inputs, tuning) {Profiles = new(Outside is null ? [Inputs, Other] : [Inputs, Other, Outside])};
+            List<DaggerfallSiteProfile> admitted = [Inputs, Other];
+            if (Outside is not null) admitted.Add(Outside);
+            admitted.AddRange(ExtraProfiles);
+            composition = new(definitions, Inputs, tuning) {Profiles = new(admitted)};
             InitialEngine = Engine();
             Session = DaggerfallSession.StartNew(InitialEngine.Context, composition);
             Session.ApplyProductMode(ProductMode.Playing);
@@ -474,6 +619,7 @@ public sealed class LawSessionTests
         {
             List<string> releases = []; ContentFake content = new(releases); PopulateContent(content, Inputs); PopulateContent(content, Other);
             if (Outside is not null) PopulateContent(content, Outside);
+            foreach (var extra in ExtraProfiles) PopulateContent(content, extra);
             Spatial = SpatialFake.Create(releases); Spatial.KeepPosition = true;
             var perception = PerceptionFake.Create();
             perception.Responder = request => Receipt(request.Observers.ToArray().SelectMany(observer => request.Targets.ToArray()

@@ -1,5 +1,5 @@
 """What a living skin goes by: where each point is at rest, where a tongue of flame has its root, and how hot each place is. And the
-strange stuffs such bodies are made of: many skins sewn together, crystal cut flat, a mask in place of a head."""
+strange stuffs such bodies are made of: many skins sewn together, scales, crystal cut flat, another head in place of a person's."""
 
 import io
 import os
@@ -13,6 +13,8 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).with_name("wardrobe") / "finish"))
 os.environ.setdefault("WARDROBE_CLIPS", "")
+import arms
+import fiend
 import living
 import mask
 from glb import append, read
@@ -35,7 +37,9 @@ class LivingTests(unittest.TestCase):
         self.assertEqual("garment.flame.0", name)
         np.testing.assert_allclose((given["C"] - 0.5) * living.BOX, np.repeat(roots, 3, 0), atol=1e-9)
 
-    def test_the_rest_place_is_the_colour_and_the_heat_is_the_alpha(self):
+    def alive(self, spans, o, colours):
+        """two triangles of a packed figure, one on either half of a sheet of one colour: the file, its points' colours and places on
+        the sheet, and the sheet itself, as they are given to the shader"""
         j = {"bufferViews": [], "accessors": [], "nodes": NODES, "skins": [{"joints": [0, 1]}]}
         buf, file = bytearray(), io.BytesIO()
         Image.new("RGB", (64, 64), (90, 40, 20)).save(file, "PNG")
@@ -49,29 +53,52 @@ class LivingTests(unittest.TestCase):
         # the head's triangle on the left half of the sheet, a flame's on the right
         P = np.array([[0, 2, 0], [0.1, 2, 0], [0, 2.1, 0], [0, 2.2, 0], [0.1, 2.2, 0], [0, 2.4, 0]], "<f4")
         uv = np.array([[0, 0], [0.45, 0], [0, 1], [0.55, 0], [1, 0], [1, 1]], "<f4")
-        root = np.tile(np.array([0.5, 0.9, 0.5, 1], "<f4"), (6, 1))
         a = {
             "POSITION": append(j, buf, P, 5126, "VEC3"),
             "NORMAL": append(j, buf, np.tile(np.array([0, 0, 1], "<f4"), (6, 1)), 5126, "VEC3"),
             "TEXCOORD_0": append(j, buf, uv, 5126, "VEC2"),
-            "COLOR_0": append(j, buf, root, 5126, "VEC4"),
+            "COLOR_0": append(j, buf, np.array(colours, "<f4"), 5126, "VEC4"),
             "JOINTS_0": append(j, buf, np.tile(np.array([1, 0, 0, 0], "<u2"), (6, 1)), 5123, "VEC4"),
             "WEIGHTS_0": append(j, buf, np.tile(np.array([1, 0, 0, 0], "<f4"), (6, 1)), 5126, "VEC4"),
         }
         j["meshes"] = [{"primitives": [{"attributes": a, "indices": append(j, buf, np.arange(6, dtype="<u4"), 5125, "SCALAR"), "material": 0}]}]
 
         with mock.patch.object(living, "Body", return_value=mock.Mock(at=AT)):
-            living.alive(j, buf, [("Character", 0, 3, None), ("garment.flame.0", 3, 6, None)], {"heat": [dict(heat=0.25, rough=0)], "cold": "boots"}, 3)
-
-        place = read(j, bytes(buf), a["COLOR_0"])
-        np.testing.assert_allclose((place[:3, :3] - 0.5) * living.BOX, P[:3], atol=1e-6)
-        np.testing.assert_allclose(place[:, 3], [0, 0, 0, 1, 1, 1])
-        np.testing.assert_allclose(place[3:], root[3:])
+            living.alive(j, buf, spans, o, 3)
         v = j["bufferViews"][j["images"][0]["bufferView"]]
         sheet = np.asarray(Image.open(io.BytesIO(bytes(buf[v["byteOffset"] : v["byteOffset"] + v["byteLength"]]))))
+        return P, read(j, bytes(buf), a["COLOR_0"]), read(j, bytes(buf), a["TEXCOORD_0"]), sheet
+
+    def test_the_rest_place_is_the_colour_and_the_heat_is_the_alpha(self):
+        root = np.tile([0.5, 0.9, 0.5, 1], (6, 1))
+        P, place, _, sheet = self.alive([("Character", 0, 3, None), ("garment.flame.0", 3, 6, None)], {"heat": [dict(heat=0.25, rough=0)]}, root)
+
+        np.testing.assert_allclose((place[:3, :3] - 0.5) * living.BOX, P[:3], atol=1e-6)
+        np.testing.assert_allclose(place[:, 3], [0, 0, 0, 1, 1, 1])
+        np.testing.assert_allclose(place[3:], root[3:], atol=1e-6)
         self.assertEqual((90, 40, 20), tuple(sheet[10, 5, :3]))
         self.assertAlmostEqual(0.25, sheet[10, 5, 3] / 255, delta=0.01)
         self.assertEqual(255, sheet[20, 60, 3])
+
+    def test_only_what_is_worn_over_a_skin_has_none_of_it(self):
+        spans = [("Character", 0, 3, None), ("garment.plate.cuirass", 3, 6, None)]
+        *_, sheet = self.alive(spans, {"heat": [dict(heat=0, rough=0)], "parts": {"plate": 0}}, np.ones((6, 4)))
+        # a place of the skin itself is never so cold that the shader takes it for cloth
+        self.assertGreater(sheet[10, 5, 3], 8)
+        self.assertEqual(0, sheet[20, 60, 3])
+
+        *_, sheet = self.alive(spans, {"heat": [dict(heat=0, rough=0)], "parts": {"plate": 0.5}}, np.ones((6, 4)))
+        self.assertAlmostEqual(0.5, sheet[20, 60, 3] / 255, delta=0.01)
+
+    def test_a_weapons_own_colours_go_on_the_sheet(self):
+        # its points' colours are linear, and give way to where they rest
+        own = [[0.2, 0.1, 0.05, 1]] * 3
+        spans = [("Character", 0, 3, None), ("weapon", 3, 6, (0.5, 0.0, 0.5))]
+        P, place, uv, sheet = self.alive(spans, {"heat": [dict(heat=0.25, rough=0)], "parts": {"weapon": 0}}, [[1, 1, 1, 1]] * 3 + own)
+        np.testing.assert_allclose((place[3:, :3] - 0.5) * living.BOX, P[3:], atol=1e-6)
+        x, y = (uv[4] * 64).astype(int)
+        np.testing.assert_allclose(sheet[y, x, :3] / 255, living.srgb(np.array(own[0][:3])), atol=0.04)
+        self.assertEqual((90, 40, 20), tuple(sheet[10, 5, :3]))
 
     def test_a_cut_figure_is_flat_from_edge_to_edge(self):
         q = ball(0.3)
@@ -99,6 +126,41 @@ class LivingTests(unittest.TestCase):
         # a seam wanders, and is the black there is
         black = c.sum(1) < 0.3 * c[middle].sum(1).mean()
         self.assertGreater(black[far < 0.01].mean(), 3 * black[middle].mean())
+
+    def test_scales_are_darkest_between_them_and_pale_only_on_the_belly(self):
+        q = ball(0.15)
+        plain = lambda p, n: np.full((len(p), 3), [0.2, 0.4, 0.1])
+        at = {"pelvis": np.array([0, -0.2, 0]), "head": np.array([0, 0.3, 0])}
+        none = lambda q, part: np.zeros(len(q["P"]))
+        c = living.scaled([q], dict(size=0.04, pale="#c0b060"), plain, none, at, 3)(q["P"], q["N"])
+        far = living.Cells([q], lambda q: np.full(len(q["P"]), 0.04), 3).near(q["P"], q["N"])[2]
+        behind = q["N"][:, 2] < 0
+        self.assertLess(c[behind & (far < 0.002)].mean(), 0.8 * c[behind & (far > 0.015)].mean())
+        green = c[:, 1] / c[:, 0]
+        self.assertAlmostEqual(2, np.median(green[behind]), delta=0.01)
+        self.assertLess(np.median(green[q["N"][:, 2] > 0.9]), 1.3)
+
+    def test_a_burning_sword_gives_back_only_its_blade(self):
+        part = mock.Mock()
+        JW = np.zeros((1, 4), int), np.array([[1.0, 0, 0, 0]])
+        q = arms.brand(part, np.array([1.0, 1, 1]), np.eye(3), dict(long=0.8, wide=0.1), JW, 3)
+        far = (q["P"] - 1) @ living.unit(np.array(arms.POINTS))
+        self.assertAlmostEqual(0.855, far.max(), delta=0.01)
+        self.assertGreater(far.min(), 0.04)
+        out = np.cross(q["P"][q["I"][:, 1]] - q["P"][q["I"][:, 0]], q["P"][q["I"][:, 2]] - q["P"][q["I"][:, 0]])
+        volume = ((q["P"][q["I"][:, 0]] - 1) * out).sum() / 6
+        self.assertGreater(volume, 0)
+
+    def test_a_demon_and_a_crocodile_have_a_mouth_to_put_teeth_in_and_eyes_that_see(self):
+        for kind, make in fiend.KINDS.items():
+            head = make(np.array([0, -0.15, -0.03]), 0.06)
+            grown = head.teeth()
+            self.assertEqual(0, len(grown) % 2, kind)
+            roots = np.array([root for root, *_ in grown])
+            self.assertLess(np.abs(head.whole(np.abs(roots) * [1, 0, 1] + roots * [0, 1, 0])).max(), 0.02, kind)
+            # nothing lies before the eye
+            front = head.lids + [[0, 0, head.eye + 0.004]]
+            self.assertGreater(head.form(front)[0], 0, kind)
 
     def test_a_blade_runs_from_the_fist_past_the_index_finger(self):
         part = mock.Mock()

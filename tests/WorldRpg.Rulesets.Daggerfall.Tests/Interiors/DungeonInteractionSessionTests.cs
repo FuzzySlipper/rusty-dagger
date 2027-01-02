@@ -612,7 +612,9 @@ public sealed class DungeonInteractionSessionTests
             void Submit(object action, ulong step) => session.Update(new ProductUpdate(OuterUpdate(step), [Ui(JsonSerializer.Serialize(action))]));
 
             Submit(new { action = "inventory-use", revision = engine.PublishedNested("inventory", "revision"), item = $"stack:{stack.Value}" }, 2);
-            Assert.Equal("book", engine.PublishedNested("panelRequest", "panel"));
+            Assert.True(session.WorldsUi.JournalView.IsOpen);
+            Assert.Equal("book:59", session.WorldsUi.JournalView.Text?.Id);
+            Assert.NotNull(Assert.IsType<Dictionary<string, object?>>(engine.Published())["worldsJournal"]);
             Assert.Equal(1UL, session.State.Inventory.Read().Stacks.Single(item => item.Id == stack).Quantity);
             Submit(new { action = "notebook-add", revision = engine.PublishedNested("notebook", "revision"), text = "Remember this passage." }, 3);
             saved = DaggerfallSavePayload.Read(session.CaptureSave());

@@ -88,7 +88,7 @@ const shin = (ctx: any, x: string) => {
   return { f: frame(a, sub(b, a)), L: len(sub(b, a)) };
 };
 /** Bracers: a stiff plate or wound leather from below the elbow to the wrist, over any sleeve. `steel` straps a plate along the back of
- * leather ones, and `fur` lines them. */
+ * leather ones, `fur` lines them, and there may be `only` one. */
 export function bracers(ctx: any, o: any) {
   const s = new Sheet(),
     tops = Object.keys(ctx.meshes).filter(k => isTop(k)),
@@ -96,6 +96,7 @@ export function bracers(ctx: any, o: any) {
     steel = new Sheet(),
     lining = locks();
   SIDES.forEach((x, i) => {
+    if (o.only && o.only[0] !== x) return;
     const { f, L } = forearm(ctx, x),
       side = x === "l" ? 1 : -1;
     if (o.steel || o.fur) {
