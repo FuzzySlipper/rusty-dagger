@@ -1149,10 +1149,6 @@ def main(who, book, folder):
         skin, paint = fig.part("Character"), living.plain(o["mask"]["color"], seed)
         fig.picture("Character", living.coloured(skin, paint, 2048))
         masked(fig, man, skin, paint)
-    if "arm" in o and "bare" not in o:
-        armed(fig, o["arm"], seed)
-    if "horns" in o:
-        horns(fig, o["horns"], *seat(fig, o.get("mask", o.get("head", {}))))
     if "coat" in o:
         coated(fig, man, seed)
     if "wings" in o:
@@ -1161,6 +1157,11 @@ def main(who, book, folder):
         goblin(fig, o["goblin"], seed)
     if "bark" in o:
         bark(fig, o["bark"], seed)
+    # an animal's head and bark come in place of all that is worn, so what is grown goes on after them
+    if "arm" in o and "bare" not in o:
+        armed(fig, o["arm"], seed)
+    if "horns" in o:
+        horns(fig, o["horns"], *seat(fig, o.get("mask", o.get("head", {}))))
     if "fangs" in o:
         fangs(fig, o["fangs"])
     if "locks" in o:

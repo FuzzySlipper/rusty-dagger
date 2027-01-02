@@ -72,17 +72,27 @@ class BeastTests(unittest.TestCase):
         face = (np.abs(lines[..., 0]) < 0.03) & (lines[..., 2] > 0.06) & (lines[..., 1] < 1.68)
         self.assertLess(face.mean(), 0.02)
 
-    def test_a_weapon_is_grown_once_on_whoever_has_one_dressed_or_bare(self):
-        arm = dict(kind="brand", long=0.8, wide=0.1, color="#303030", burns="#c05020")
-        for own in ({}, {"bare": "#803020"}):
-            with tempfile.TemporaryDirectory() as folder:
-                book = Path(folder) / "book.json"
-                book.write_text(json.dumps({"people": {"1": {"seed": 1, "beast": own | {"arm": arm}}}}))
-                with mock.patch.multiple(beast, Figure=mock.DEFAULT, armed=mock.DEFAULT, sheet=mock.DEFAULT, whole=mock.DEFAULT, prune=mock.DEFAULT, write=mock.DEFAULT) as on, mock.patch.object(beast.living, "bared", return_value=[]):
-                    on["Figure"].return_value.b = bytearray()
-                    on["armed"].return_value = []
-                    beast.main("1", book, folder)
-                on["armed"].assert_called_once_with(mock.ANY, arm, 1)
+    def laid(self, **own):
+        """which of its parts a recipe's figure is given, in order"""
+        made = ["Figure", "bare", "coated", "bark", "horns", "armed", "seat", "prune", "write"]
+        with tempfile.TemporaryDirectory() as folder, mock.patch.multiple(beast, **{k: mock.DEFAULT for k in made}) as on:
+            book = Path(folder) / "book.json"
+            book.write_text(json.dumps({"people": {"1": {"beast": own}}}))
+            on["Figure"].return_value.b = bytearray()
+            on["seat"].return_value = (0, 1)
+            order = mock.Mock()
+            for k in ("bare", "coated", "bark", "horns", "armed"):
+                order.attach_mock(on[k], k)
+            beast.main("1", book, folder)
+            return [c[0] for c in order.mock_calls]
+
+    def test_horns_and_a_weapon_go_on_after_whatever_takes_the_place_of_clothes(self):
+        grown = dict(arm={"kind": "star"}, horns=[])
+        self.assertEqual(["armed", "horns"], self.laid(**grown))
+        self.assertEqual(["coated", "armed", "horns"], self.laid(coat=[], head={"kind": "boar"}, **grown))
+        self.assertEqual(["bark", "armed", "horns"], self.laid(bark={}, **grown))
+        # the bare are given theirs with their skin, which may burn on it
+        self.assertEqual(["bare", "horns"], self.laid(bare="#803020", **grown))
 
     def test_a_curve_goes_through_its_points(self):
         points = np.array([[0, 0, 0], [1, 2, 0], [2, 1, 1]], float)
