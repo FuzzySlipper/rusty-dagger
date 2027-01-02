@@ -57,6 +57,20 @@ class Demon(Beast):
         return egg(u, V(0, 0, 0), V(0.0036, 0.0110, 0.0130))
 
 
+class Tyrant(Demon):
+    """a demon's, its jaw all but shut, with two fangs outside its lips"""
+
+    lower, open = (-0.0665, 0.112), 0.0042
+    above = [(0.103, -0.0205, 0.027, 0.0040, 0.05), (0.092, 0.0010, 0.016, 0.0042, 0), (0.076, 0.0010, 0.014, 0.0042, 0), (0.061, 0.000, 0.012, 0.0040, 0)]
+    below = [(0.066, 0.0010, 0.012, 0.0038, 0)]
+
+    def hollow(s, q):
+        return s.nostrils(q)
+
+    def tongue(s, q):
+        return FAR(q)
+
+
 class Croc(Beast):
     """a crocodile's, short and very broad: eyes that stand up out of it, and a long mouth all but shut, its teeth outside its lips"""
 
@@ -111,4 +125,4 @@ class Croc(Beast):
         return [(r * m, w * m, b * m, *q) for r, w, b, *q in out for m in (V(1, 1, 1), V(-1, 1, 1))]
 
 
-KINDS = {"demon": Demon, "croc": Croc}
+KINDS = {"demon": Demon, "tyrant": Tyrant, "croc": Croc}

@@ -34,8 +34,8 @@ export function horn(s: Sheet, way: (v: number) => V, r: (v: number) => number, 
     (p, _, v) => sub(p, way(v)),
   );
 }
-/** Steel spikes standing on a plate, each from a small boss. */
-export function spikes(s: Sheet, places: [V, V][], long: number) {
+/** Steel spikes standing on a plate, each from a small boss, `stout` times as thick as a nail-like one. */
+export function spikes(s: Sheet, places: [V, V][], long: number, stout = 1) {
   places.forEach(([p, out], i) =>
     s.lathe(
       frame(p, out, [0, 0.2, 1]),
@@ -46,7 +46,7 @@ export function spikes(s: Sheet, places: [V, V][], long: number) {
         [0.006, 0.0125, 0.0125],
         [long * 0.5, 0.0068, 0.0068],
         [long, 0.0003, 0.0003],
-      ],
+      ].map(([y, a, b]) => [y, a * stout, b * stout] as V),
       [0.02 + 0.03 * (i % 30), 0.66, 0.026, 0.3],
     ),
   );

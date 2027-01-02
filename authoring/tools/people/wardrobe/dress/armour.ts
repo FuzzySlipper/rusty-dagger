@@ -300,6 +300,7 @@ export function pauldrons(ctx: any, o: any) {
             return [at(f, t, r(t, 0, v) - 0.002, mix(l.from, l.to, v)), add(sub(at(f, t, 1, 0), f.c), f.a, low ? 0.1 : 0.4)];
           }),
           o.long ?? 0.058,
+          o.stout,
         );
     });
   });

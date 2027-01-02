@@ -221,7 +221,7 @@ writes its own comparison in `local/art/review/flora/trials/506-11/`.
   `light.floor` is the share of its paint that shows in the dark: it adds to the scene's light, so keep it to a few hundredths.
   `tall` is how many times the body's own height they stand.
   A helm takes a `crest` (`wings`, `ram`, `bull` or `crescent`, in its own `color` and `size`) and hides the hair, so long hair below one is
-  the `mane` piece. A cuirass can stop `short` metres above the belt; `pauldrons` take `spikes`, in a metal of their own if `tips` names one, or sit on the `only` shoulder named, as `bracers` and `straps` may keep to one side; `bracers` take a
+  the `mane` piece. A cuirass can stop `short` metres above the belt; `pauldrons` take `spikes`, `stout` times as thick, in a metal of their own if `tips` names one, or sit on the `only` shoulder named, as `bracers` and `straps` may keep to one side; `bracers` take a
   `steel` plate with `spikes` and a `fur` lining, a belt and boot cuffs `fur` too, a staff its own `ball`
   colour, which shines if it has a `glow`, or a `head` of `claws`, `tails` an `edge` colour, `studs`, or `strips` all the way round. A `shield` rides on the left forearm. `tassets` hang plates from the belt. A `cloak` hangs in folds `deep` times as
   deep, and a larger `open` keeps its front edges off a raised arm. Print layers lie in order, later over earlier. If
@@ -261,8 +261,8 @@ writes its own comparison in `local/art/review/flora/trials/506-11/`.
   `bare` in place of a `coat` leaves a figure with nothing on, its skin one plain colour and whole from the waist to the knees, and
   `flames` grows tongues on it by the same patches as fur, as `shards` does spikes of crystal (a long one in the fist is the
   `blade`). That skin may be a `patchwork` of several sewn together, in `scales`, or cut into flat `facets`, and the plates, straps,
-  belt and `tails` of the recipe's `pieces` are worn over it. A `mask` (`skull` or `beak`, `finish/mask.py`, or `demon` or `croc`,
-  which have teeth and eyes, `finish/fiend.py`) takes the place of anyone's head. `horns` go on any head, one that keeps its own too, and
+  belt and `tails` of the recipe's `pieces` are worn over it. A `mask` (`skull` or `beak`, `finish/mask.py`, or `demon`, `tyrant` (a demon with its
+  mouth shut) or `croc`, which have teeth and eyes, `finish/fiend.py`) takes the place of anyone's head. `horns` go on any head, one that keeps its own too, and
   `locks` hang from a shaved one over whatever is worn. An `arm` is a weapon that no clip's body has (`brand` or `star`,
   `finish/arms.py`): leave `weapon` out of the `fight`, whose clips still close the hand on it. A skin that moves is the recipe's `living` (`finish/living.py`): its
   `kind`, the eight `values` the shader reads (`media/splat-enemies/living.wgsl` in the art pack, whose comments say what each is),
