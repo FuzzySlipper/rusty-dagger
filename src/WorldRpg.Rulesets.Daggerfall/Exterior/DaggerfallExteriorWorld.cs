@@ -1663,6 +1663,7 @@ internal sealed class DaggerfallExteriorWorld : IDaggerfallWaterSurface
             ? residency.Clear()
             : null;
         DropGroundCollider();
+        _groundAwaited = false;
         ReleaseExteriorWaterTriggers();
         _exteriorTerrainAppearance?.Clear();
         _exteriorGrounds?.Clear();

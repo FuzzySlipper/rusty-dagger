@@ -827,7 +827,9 @@ internal sealed class DaggerfallActorRoster
                 ? new WorldPoint(pp.X + side, pp.Y, pp.Z + along)
                 : default;
         ActorLedgerEntry? delta = _actorLedger.TryGet(recruitId, out ActorLedgerEntry? savedDelta) ? savedDelta : null;
-        ActorPose? clearPose = delta?.Pose is null && !_grounding.FloorPending()
+        // Interior collision is admitted synchronously before MaterializeStaticNpcs on site transitions, so probe
+        // immediately whenever possible; only defer if collision is not yet live (startup or deferred arrival).
+        ActorPose? clearPose = delta?.Pose is null
             ? TryFindInteriorPartyHirePose(profile, translation, side, along, recruitId, spec.Id)
             : null;
         WorldPoint placedProfilePos = clearPose is { } resolved

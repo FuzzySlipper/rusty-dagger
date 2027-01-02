@@ -140,6 +140,61 @@ public sealed class PartyHirePlacementEngineTests(ITestOutputHelper output)
         Assert.Empty(failures);
     }
 
+    [Fact]
+    public void Entering_both_knights_of_the_dragon_halls_from_daggerfall_exterior_places_hires_clear_of_walls()
+    {
+        AssembledWorld world = Shared.Value;
+        DaggerfallSiteRecord daggerfall = world.Definitions.Locations.Records.Single(record =>
+            record.Region == 17 && string.Equals(record.Name, "Daggerfall", StringComparison.OrdinalIgnoreCase)
+            && record.Kind == DaggerfallSiteKind.TownCity);
+        DaggerfallSiteProfile exterior = world.Profiles.Require(DaggerfallWorldProfileIds.Exterior(daggerfall.Id));
+        DaggerfallSiteProfile[] dragonHalls = [.. daggerfall.Exterior!.Buildings.Values
+            .Where(b => b.Source.BuildingType == 11
+                && world.Definitions.Factions.Factions.TryGetValue(b.Source.FactionId, out DaggerfallFactionDefinition? f)
+                && f.Name.Contains("Dragon", StringComparison.OrdinalIgnoreCase))
+            .OrderBy(b => b.Id.BlockY).ThenBy(b => b.Id.BlockX).ThenBy(b => b.Id.Index)
+            .Select(b => world.Profiles.Require(DaggerfallWorldProfileIds.Interior(daggerfall.Id, b.Id)))];
+        Assert.True(dragonHalls.Length >= 2);
+
+        Dictionary<string, ReadOnlyMemory<byte>> files = BuildRoomEngineContent(world, [.. world.NearbyExteriors(daggerfall.Id), .. dragonHalls]);
+        using EngineTestHost host = EngineTestHost.Create(new EngineTestHostOptions { Content = files });
+        host.Call(real =>
+        {
+            using DaggerfallSession session = StartRoomSession(world, real, exterior, files);
+            foreach (DaggerfallSiteProfile hall in dragonHalls)
+            {
+                // Reproduce world.enter: recall on the exterior (sets _groundAwaited) then enter the building.
+                DaggerfallSiteAnchor doorstep = exterior.RequireAnchor(DaggerfallLocationAssembly.StartAnchor);
+                Assert.True(session.Sites.TryRelocatePlayer(exterior.ProfileKey, doorstep));
+                DaggerfallSiteAnchor insideStart = hall.Anchors.TryGetValue(DaggerfallLocationAssembly.StartAnchor, out DaggerfallSiteAnchor? s)
+                    ? s
+                    : new("start", hall.Project.PlayerPosition ?? default, 0f, 0f);
+                Assert.True(session.Sites.TryEnterBuilding(hall.ProfileKey, insideStart));
+                Assert.False(session.Exterior.CollisionPending);
+
+                ActorState hire = Assert.Single(session.State.Actors.All, actor =>
+                    actor.DurableId != DaggerfallActorIdentity.PlayerEntityId
+                    && actor.Actor.TryGet<ActorOriginComponent>(out ActorOriginComponent? origin)
+                    && origin.Origin.SlotKey is string slot
+                    && slot.StartsWith("party-hire/", StringComparison.Ordinal));
+
+                SpatialMovementSystem spatial = session.Spatial;
+                CharacterShapeConfig shape = spatial.CurrentController.Shape;
+                Vector3 feet = hire.Position.ToVector();
+                SpatialHit floor = spatial.CastRay(feet + Vector3.UnitY * 0.6f, -Vector3.UnitY, 2.0f,
+                    ReadOnlyMemory<SpatialEntityCollider>.Empty, default);
+                Assert.True(floor.Present && !floor.StartSolid && floor.Normal.Y > 0.5f && MathF.Abs(floor.Point.Y - feet.Y) <= 0.15f,
+                    $"{hall.ProfileKey.LogicalId}: hire at {hire.Position} not on floor.");
+                Vector3 capsuleCenter = feet + Vector3.UnitY * (shape.StandingHeight * 0.5f + shape.ContactSkin + shape.ClearancePadding);
+                SpatialHit body = spatial.OverlapCapsule(capsuleCenter, shape.StandingHeight * 0.5f - shape.Radius,
+                    shape.Radius + shape.ClearancePadding, ReadOnlyMemory<SpatialEntityCollider>.Empty, default);
+                Assert.False(body.Present, $"{hall.ProfileKey.LogicalId}: hire at {hire.Position} overlaps wall/furniture at {body.Point}.");
+                output.WriteLine($"{hall.ProfileKey.LogicalId}: knight placed clear at {hire.Position}");
+                Assert.True(session.TryTransitionTo(exterior.ProfileKey));
+            }
+        });
+    }
+
     private static DaggerfallSession StartRoomSession(AssembledWorld world, IEngineContext real, DaggerfallSiteProfile room,
         IReadOnlyDictionary<string, ReadOnlyMemory<byte>> files)
     {
@@ -167,8 +222,15 @@ public sealed class PartyHirePlacementEngineTests(ITestOutputHelper output)
         foreach (DaggerfallSiteProfile room in rooms)
         {
             PopulateContent(content, room);
+            foreach (NormalizedTerrainTexture texture in room.TerrainTextures.Values)
+                content.Add(texture.TexturePath, texture.TextureSha256);
             foreach (DaggerfallRdbDoorDefinition door in room.Doors)
                 if (door.Visual is { } visual) content.Add(visual.Path, visual.Sha256);
+            foreach (DaggerfallCityGateDefinition gate in room.CityGates)
+            {
+                content.Add(gate.Open.Visual.Path, gate.Open.Visual.Sha256);
+                content.Add(gate.Closed.Visual.Path, gate.Closed.Visual.Sha256);
+            }
         }
         foreach (DaggerfallMissileVisual visual in world.Source.ClassicPresentation.WorldVisuals)
         {
