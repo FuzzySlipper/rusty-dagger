@@ -244,15 +244,25 @@ public sealed class SoundCatalogTests
         var publication = PublishFromCorpus();
         var requested = new HashSet<uint>();
         foreach (string file in Directory.EnumerateFiles(Path.Combine(pack, "quests"), "*.json"))
-        foreach (var block in System.Text.Json.JsonDocument.Parse(File.ReadAllBytes(file)).RootElement.GetProperty("blocks").EnumerateArray())
-        foreach (var source in block.GetProperty("lines").EnumerateArray())
         {
-            string[] words = source.GetString()!.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
-            if (words.Length < 3 || !words[0].Equals("play", StringComparison.OrdinalIgnoreCase)
-                || !words[1].Equals("sound", StringComparison.OrdinalIgnoreCase)) continue;
-            Assert.True(sounds.TryGetValue(words[2], out uint numericId), $"Unknown quest sound {words[2]}");
-            requested.Add(numericId);
-            Assert.Single(publication.Audio, clip => clip.SourceNumericId == numericId);
+            using var quest = System.Text.Json.JsonDocument.Parse(File.ReadAllBytes(file));
+            if (!quest.RootElement.TryGetProperty("waits", out var waits)) continue;
+            foreach (var wait in waits.EnumerateArray())
+            {
+                if (!wait.TryGetProperty("actions", out var actions)) continue;
+                foreach (var action in actions.EnumerateArray())
+                {
+                    if (!action.TryGetProperty("kind", out var kind)
+                        || !string.Equals(kind.GetString(), "play-sound", StringComparison.OrdinalIgnoreCase)
+                        || !action.TryGetProperty("targets", out var targets)
+                        || targets.GetArrayLength() == 0)
+                        continue;
+                    string soundName = targets[0].GetString()!;
+                    Assert.True(sounds.TryGetValue(soundName, out uint numericId), $"Unknown quest sound {soundName}");
+                    requested.Add(numericId);
+                    Assert.Single(publication.Audio, clip => clip.SourceNumericId == numericId);
+                }
+            }
         }
         Assert.Contains(386U, requested);
         Assert.Equal(455, Assert.Single(publication.Audio, clip => clip.SourceNumericId == 386).SourceRecordOrdinal);
