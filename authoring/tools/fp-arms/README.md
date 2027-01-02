@@ -4,7 +4,8 @@ Builds `local/data/first-person.rpak`, the 3D arms, weapons and mounts the held 
 or `heldRetro`), and is where its animations are made. The design is on the wiki page
 `wiki/rusty-dagger/first-person-held-art`.
 
-The arms are our own: parahumans (`authoring/specs/fp-arms/arms.json`) cut to arms and legs and painted by `paint.py`. The
+The arms are our own. Asset Studio's `studio motion arms` makes them from `authoring/specs/fp-arms/arms.json`, as it does for every
+Rusty Worlds game: its `docs/motion/first-person-standard.md` describes the file, and a new skin is another set in it. The
 clips are bought ones carried onto them, until the lab replaces them one by one. Arms and clips are on Asset Studio's locked
 first-person rig, `fp-view-68`, whose root is the eye.
 

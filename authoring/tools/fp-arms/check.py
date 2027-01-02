@@ -48,7 +48,7 @@ OFF_GRIP = .09  # The same for the other hand on a two-hander: some clips slide 
 NEAR_GUARD = .025  # Metres from it to the middle of the nearest finger.
 BENT = 3  # Degrees the Engine may turn a hand back.
 HANDOVER = .06  # Metres a hand may be from the idle when a strike starts: the game blends over a tenth of a second.
-FRESH = ("arms.py", "build.py", "paint.py", "glb.py", "grips.py", "build.sh")
+FRESH = ("arms.py", "build.py", "noise.py", "glb.py", "grips.py", "build.sh")
 # (check, clip): bought clips known to be wrong, waiting for a redo in the lab.
 KNOWN = {}
 STRAIGHT = 20  # Degrees a kicking leg or its foot may point aside as it lands.

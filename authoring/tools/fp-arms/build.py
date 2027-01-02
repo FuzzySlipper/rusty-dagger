@@ -31,7 +31,7 @@ from mathutils import Matrix, Quaternion, Vector
 
 sys.path.append(str(Path(__file__).parent))
 import glb  # noqa: E402
-import paint as pixel_paint  # noqa: E402
+from noise import lattice_noise  # noqa: E402
 
 action, *given = sys.argv[sys.argv.index("--") + 1:]
 given = [Path(path) for path in given]
@@ -253,9 +253,9 @@ def paint(mesh, surface, forearm, fur_ramp):
     # Both arms read alike: the left's x folded onto the right's.
     points[:, 0] = -np.abs(points[:, 0])
     down = points @ np.array(forearm).T
-    streak = pixel_paint.lattice_noise(down, np.array((.55, .55, 3.2)), 1)
-    tone = pixel_paint.lattice_noise(down, np.array((5, 5, 9)), 2)
-    patch = pixel_paint.lattice_noise(down, np.array((1.5, 1.5, 3.2)), 3)
+    streak = lattice_noise(down, np.array((.55, .55, 3.2)), 1)
+    tone = lattice_noise(down, np.array((5, 5, 9)), 2)
+    patch = lattice_noise(down, np.array((1.5, 1.5, 3.2)), 3)
     fur = np.clip(streak * .75 + tone * .55 - .27, 0, .999)
     colours = ramp(fur_ramp, fur)
     mottled = patch + (streak - .5) * .5 > .7

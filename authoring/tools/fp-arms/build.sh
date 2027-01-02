@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the held viewmodel's container, local/data/first-person.rpak (authoring/tools/fp-arms/README.md): parahuman arms
-# (arms.py, authoring/specs/fp-arms/arms.json) playing every clip the held definition names
+# (`studio motion arms`, authoring/specs/fp-arms/arms.json) playing every clip the held definition names
 # (content/worldrpg/packs/daggerfall.art-replacements/first-person/daggerfall.held.json). build.py bakes the clips from the old game's art
 # in local/inputs/fp-melee (copy-sources.sh) and `studio motion retarget --first-person` carries them onto the first-person
 # rig (fp-view-68); clips authored in the lab (lab.py) take the place of the bought ones they are named after; and every weapon
@@ -24,11 +24,11 @@ studio=${ASSET_STUDIO:-$root/../asset-studio}/bin/studio
 [[ -x $studio ]] || { echo "$studio is missing: build asset-studio (go build -o bin/studio ./cmd/studio), or set ASSET_STUDIO" >&2; exit 1; }
 # Blender's own threads fight over a bake this small.
 blend() { blender -t 4 -b --factory-startup --python-exit-code 1 --python $tools/build.py -- "$@" > "$work/$1.log" 2>&1 || { tail -30 "$work/$1.log" >&2; return 1; }; }
-rm -rf "$stage" "$work/body"
+rm -rf "$stage" "$work/body" "$work/parts"
 mkdir -p "$stage/first-person" "$work/claws"
 
 mkdir -p $work/old-body
-python3 $tools/arms.py skeleton $work/skeleton.glb & now=$!
+python3 $tools/arms.py parts $work/parts $work/skeleton.glb & now=$!
 python3 $tools/arms.py old-skeleton $work/old-body/skeleton.glb & before=$!
 wait $now; wait $before
 blend claws $work/skeleton.json $work/claws & claws=$!
@@ -44,9 +44,9 @@ wait $now; wait $before
 python3 $tools/lab.py merge $work/arms-clips.glb
 # After the merge: the shoulder is measured on the rig's clip, which may be one of the lab's.
 python3 $tools/arms.py fit $work/measure.json $work/convert.json $work/arms-clips.glb
-python3 $tools/arms.py body $work/skeleton.glb $work/body
+python3 $tools/arms.py body $work/parts $work/body
 python3 $tools/grips.py fit $work/arms-clips.glb $work/body/arms-*.glb "$stage/first-person/grips.json"
-python3 $tools/arms.py build $work/skeleton.glb $work/arms-clips.glb "$stage/first-person" & sets=$!
+python3 $tools/arms.py build $work/parts $work/arms-clips.glb "$stage/first-person" & sets=$!
 python3 $tools/arms.py claws $work/skeleton.glb $work/arms-clips.glb "$stage/first-person" $work/claws & beasts=$!
 wait $sets; wait $beasts
 # The lab shows the arms just made.

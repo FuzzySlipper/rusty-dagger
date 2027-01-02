@@ -1,7 +1,9 @@
 {
-  "about": "The first-person arms (authoring/tools/fp-arms). Each set is a parahuman recipe over `base`, and what each of its parts is painted as. `skeleton` is the set whose joints every other set is fitted to, and `scale` its size, which brings a parahuman's hand to the size the weapons' grips were made for.",
+  "schema": "first-person-arms/1",
+  "about": "Dagger's first-person arms. asset-studio's docs/motion/first-person-standard.md describes every field. The scale brings a parahuman's hand to the size the weapons' grips were made for. Skin follows the refreshed paper doll's arm, its shadows warmed.",
   "skeleton": "male-cloth",
   "scale": 1.2,
+  "sheet": 512,
   "base": {
     "schema": "parahuman/1",
     "quality": "medium",
@@ -9,22 +11,26 @@
     "mittenHands": false,
     "seed": 10493,
     "wardrobe": {"boots": "riding-cuffed-amiga"},
-    "params": {
-      "body.age": 0.4, "body.muscle": 0.62, "body.weight": 0.5, "body.height": 1.8, "body.proportions": 0.5,
-      "outfit.top": "shirt", "outfit.sleeveLength": 1.0, "outfit.bottom": "trousers", "outfit.shoes": "boots",
-      "outfit.armor": "none", "outfit.cloak": "none", "outfit.fit": 0.5, "outfit.fullness": 0.5, "style.hairStyle": "none"
-    }
+    "params": {"body.age": 0.4, "body.muscle": 0.62, "body.weight": 0.5, "body.height": 1.8, "body.proportions": 0.5, "outfit.top": "shirt", "outfit.sleeveLength": 1.0, "outfit.bottom": "trousers", "outfit.shoes": "boots", "outfit.armor": "none", "outfit.cloak": "none", "outfit.fit": 0.5, "outfit.fullness": 0.5, "style.hairStyle": "none"}
+  },
+  "materials": {
+    "skin": {"ramp": ["#2e1c16", "#4c3022", "#684630", "#845e40", "#a07654", "#ba906c", "#d4ae8c"], "tone": 0.665, "light": 0.155, "detail": 0.5, "dither": 0.1},
+    "cloth": {"ramp": ["#2c2525", "#443934", "#5c4f44", "#766755", "#8e7e67", "#a6967b", "#beb092"], "tone": 0.51, "light": 0.31, "detail": 0.3, "folds": 0.17, "dither": 0.1},
+    "wool": {"ramp": ["#1c1918", "#2a2521", "#3a332c", "#4a4237", "#5a5042"], "tone": 0.51, "light": 0.31, "detail": 0.2, "folds": 0.14, "dither": 0.1},
+    "leather": {"ramp": ["#180f0d", "#2a1a14", "#3e281c", "#543825", "#6c4b31", "#866242"], "tone": 0.51, "light": 0.31, "detail": 0.45, "folds": 0.06, "dither": 0.1},
+    "mail": {"ramp": ["#1e1e22", "#36363a", "#545458", "#767678", "#9c9c9a", "#c8c8c0"], "tone": 0.51, "light": 0.31, "detail": 0, "rings": 1, "dither": 0.1},
+    "iron": {"ramp": ["#1a1a1e", "#2e2e33", "#46464b", "#646467", "#8a8a89", "#b8b8b2"], "tone": 0.51, "light": 0.31, "detail": 0.22, "dither": 0.1}
   },
   "sets": {
     "male-cloth": {"params": {"body.gender": 1}, "wardrobe": {"bracers": "monk-cloth-wraps-amiga"},
-      "paint": {"skin": "skin", "sleeve": "cloth", "bracers": "wool", "legs": "wool", "boots": "leather"}},
+      "paint": {"skin": "skin", "garment": "cloth", "bracers": "wool", "legs": "wool", "boots": "leather"}},
     "female-cloth": {"params": {"body.gender": 0, "body.muscle": 0.45}, "wardrobe": {"bracers": "monk-cloth-wraps-amiga"},
-      "paint": {"skin": "skin", "sleeve": "cloth", "bracers": "wool", "legs": "wool", "boots": "leather"}},
+      "paint": {"skin": "skin", "garment": "cloth", "bracers": "wool", "legs": "wool", "boots": "leather"}},
     "male-leather": {"params": {"body.gender": 1}, "wardrobe": {"bracers": "alchemist-leather-amiga"},
-      "paint": {"skin": "skin", "glove": "leather", "sleeve": "cloth", "bracers": "leather", "legs": "wool", "boots": "leather"}},
+      "glove": {"paint": "leather", "fingers": "cut"}, "paint": {"skin": "skin", "garment": "cloth", "bracers": "leather", "legs": "wool", "boots": "leather"}},
     "female-leather": {"params": {"body.gender": 0, "body.muscle": 0.45}, "wardrobe": {"bracers": "alchemist-leather-amiga"},
-      "paint": {"skin": "skin", "glove": "leather", "sleeve": "cloth", "bracers": "leather", "legs": "wool", "boots": "leather"}},
+      "glove": {"paint": "leather", "fingers": "cut"}, "paint": {"skin": "skin", "garment": "cloth", "bracers": "leather", "legs": "wool", "boots": "leather"}},
     "male-chainmail": {"params": {"body.gender": 1}, "wardrobe": {"bracers": "mercenary-iron-amiga"},
-      "paint": {"skin": "skin", "glove": "mail", "sleeve": "mail", "bracers": "iron", "legs": "wool", "boots": "leather"}}
+      "glove": {"paint": "mail", "fingers": "cut"}, "paint": {"skin": "skin", "garment": "mail", "bracers": "iron", "legs": "wool", "boots": "leather"}}
   }
 }
