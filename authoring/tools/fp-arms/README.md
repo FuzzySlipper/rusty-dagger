@@ -97,6 +97,11 @@ Dagger leans toward weight, with Kingdom Come: Deliverance 2 as the reference fo
    Lab tab, shows the shared clips, before each weapon's own hands are fitted.
 5. `build.sh` bakes every spec from both folders, and prints which. Set the strike's marks
    in the definition to match, then `check.py`.
+   Then read the wrists: `studio motion wrist-check local/build/fp-arms/staging/first-person/arms-male-leather.glb --fov 65`.
+   Judge the `CLIP@ITEM` lines, each weapon's own copy with the hands fitted to its handle, since those are what the game
+   plays: the fit lays a handle squarer across the palm than the shared clip has it. A wrist may pass through a strained
+   bend but not stay in one. Ease it with `forearm` first, then by rolling the edge; an elbow raised to ease a wrist
+   fills the view with sleeve, so let a hit or a thrust keep a low elbow and a moment's strain.
 6. Capture it in the game (below), show the frames to someone who hasn't been told what changed, and post before and
    after to the Hub feed.
 
