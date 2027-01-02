@@ -676,6 +676,59 @@ public sealed class SiteTransitionSessionTests
         Assert.True(session.State.Actors.TryGet(companionId, out _));
     }
 
+    [Fact]
+    public void Failure_inside_before_site_transition_after_boarding_restores_staged_party()
+    {
+        DaggerfallSiteProfile source = Assembled(DaggerfallWorldProfileIds.Exterior(Charing));
+        DaggerfallSiteProfile destination = Assembled(DaggerfallWorldProfileIds.Dungeon(CastleNecromoghan));
+        List<string> releases = [];
+        ContentFake content = new(releases);
+        PopulateContent(content, source);
+        foreach (var tex in source.TerrainTextures.Values) content.Add(tex.TexturePath, tex.TextureSha256);
+        PopulateContent(content, destination);
+        SpatialFake spatial = SpatialFake.Create(releases);
+        spatial.KeepPosition = true;
+        EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
+        DaggerfallSessionComposition composition = new(TestPayload.Definitions, source, DaggerfallTuning.Defaults)
+            { Profiles = new([source, destination]) };
+
+        using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, composition);
+        session.State.Currency.ReceiveGold(500UL);
+        var site = session.Site.ActiveSite!;
+        long companionId = session.State.Npcs.RegisterCivilian(
+            new DaggerfallNpcSite(site.Id.Region, site.Name, string.Empty),
+            new DaggerfallNpcAppearance("breton", "Male", 0, 0, 0, 0),
+            "civilian",
+            ["talk"]);
+        WorldPoint playerPos = session.State.PlayerControl.Position!.Value;
+        WorldPoint companionPos = new(playerPos.X + 1.5f, playerPos.Y, playerPos.Z);
+        session.State.Npcs.Place(companionId, session.Sites.ActiveProfile,
+            WorldPoint.From(session.Exterior.LocalToProfile(companionPos.ToVector())));
+        _ = session.Civilians.Materialize(companionId, new ActorPose(companionPos, 0f));
+        var target = session.Dialogue.NpcTargets().Single(t => t.Identity.Value == (ulong)companionId);
+        Assert.True(session.Dialogue.ActivateNpc(new(false, target)).Applied);
+        string rev = session.ActivationPanel.View.Dialogue!.Revision;
+        session.Update(new ProductUpdate(OuterUpdate(1), [Ui(JsonSerializer.Serialize(new { action = "dialogue-topic", revision = rev, topic = "hire-companion" }))]));
+        Assert.Contains(companionId, session.OverlandParties.StagedPartyMemberIds);
+        Assert.True(session.State.Actors.TryGet(companionId, out _));
+
+        // Seed a malformed traffic-visitor ledger entry at the departing profile so ReleaseDepartingTrafficVisitors
+        // throws AFTER BoardStagedPartyMembers has unloaded the staged hire and BEFORE BeforeSiteTransition returns.
+        session.State.ActorLedger.Upsert(new ActorLedgerEntry(
+            DurableId: 999_888_777L,
+            Origin: new ActorOrigin(
+                ActorOriginKind.SeededSlot,
+                SiteProfile: new DaggerfallWorldProfileKeySave(new DaggerfallSiteIdSave(-1, -1), (int)DaggerfallWorldProfileKind.Exterior, string.Empty),
+                SlotKey: "broken-traffic-visitor"),
+            Location: ActorLocationOverride.AtSite(source.ProfileKey, detached: false, trafficVisitor: true)));
+
+        // Transition fails inside BeforeSiteTransition after boarding; host rollback must re-stage the hire.
+        Assert.ThrowsAny<Exception>(() => session.TryTransitionTo(destination.ProfileKey));
+        Assert.Equal(source.ProfileKey, session.Sites.ActiveProfile);
+        Assert.Contains(companionId, session.OverlandParties.StagedPartyMemberIds);
+        Assert.True(session.State.Actors.TryGet(companionId, out _));
+    }
+
     private static PerceptionReadoutResult PortalReceipt(PerceptionQueryRequest request, EntityId portalEntity) =>
         Receipt([.. request.Targets.Span.ToArray().Select(target => new PerceptionPair(
             1,

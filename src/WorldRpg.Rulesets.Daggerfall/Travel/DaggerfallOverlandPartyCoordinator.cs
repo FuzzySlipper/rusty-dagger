@@ -1082,9 +1082,10 @@ internal sealed class DaggerfallOverlandPartyCoordinator
     /// <summary>
     /// Returns every staged party member (driver/companion) back to <see cref="ActorLocationKind.WithParty"/>,
     /// capturing its live vitals, inventory, combat state, and active effects before unloading it from <c>EntityStore</c>
-    /// when opening the expedition map or departing camp.
+    /// when opening the expedition map or departing camp. When <paramref name="boardedOut"/> is supplied, each member's
+    /// durable ID is recorded as soon as it is boarded so a mid-loop or subsequent failure can still roll it back.
     /// </summary>
-    internal IReadOnlyList<long> BoardStagedPartyMembers()
+    internal IReadOnlyList<long> BoardStagedPartyMembers(ICollection<long>? boardedOut = null)
     {
         List<long> boarded = [];
         foreach (ActorState live in _actors.All.ToArray())
@@ -1117,6 +1118,7 @@ internal sealed class DaggerfallOverlandPartyCoordinator
                 Pose = null,
                 Social = social,
             });
+            boardedOut?.Add(actorId);
             _roster.UnloadActor(actorId);
             boarded.Add(actorId);
         }
