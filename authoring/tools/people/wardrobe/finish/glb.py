@@ -219,22 +219,33 @@ def grown(j, buf, k):
                 a[side] = getattr(v, side)(0).tolist()
 
 
-def built(j, b, broad=1.0, head=1.0):
-    """a dressed figure made `broad` times as wide and deep, and its head `head` times as large, as no human skeleton is: its
-    surface, joints and clips. Joints keep their turns, so a clip plays as it did, on limbs as much longer as they lean out."""
+def built(j, b, broad=1.0, head=1.0, legs=1.0, hands=1.0, feet=1.0):
+    """a dressed figure made `broad` times as wide and deep, its legs `legs` times as long, and its head, hands and feet that many
+    times as large, as no human skeleton is: its surface, joints and clips. Joints keep their turns, so a clip plays as it did, on limbs as much longer as they lean out."""
     buf = bytearray(b)
     nodes, skin = j["nodes"], j["skins"][0]
     par = {c: i for i, n in enumerate(nodes) for c in n.get("children", [])}
     bind = np.linalg.inv(read(j, b, skin["inverseBindMatrices"]).reshape(-1, 4, 4).transpose(0, 2, 1).astype(float))
-    at = {n: bind[k] for k, n in enumerate(skin["joints"])}
-    top = next(i for i, n in enumerate(nodes) if n.get("name") == "head")
+    at = {n: bind[k].copy() for k, n in enumerate(skin["joints"])}
+    named = {n.get("name"): i for i, n in enumerate(nodes)}
+    wide = np.diag([broad, 1, broad])
+    # the parts with a size of their own: the joint each hangs from, and how it grows about it
+    grow = {named["head"]: head * np.diag([broad**0.4, 1, broad**0.4])}
+    for name, k in (("hand", hands), ("foot", feet)):
+        if k != 1:
+            grow |= {named[f"{name}_{s}"]: k * np.diag([broad**0.4, 1, broad**0.4]) for s in "lr"}
+    # how high a place ends up: on feet of their own height, and legs of their own length
+    sole, hip = (0, 1) if legs == feet == 1 else (at[named[n]][1, 3] for n in ("foot_l", "thigh_l"))
+    steps = [0, sole, hip, hip + 9], np.cumsum([0, sole * feet, (hip - sole) * legs, 9])
 
     def under(i):
-        return i is not None and (i == top or under(par.get(i)))
+        """the part with a size of its own that a node belongs to"""
+        while i is not None and i not in grow:
+            i = par.get(i)
+        return i
 
-    wide = np.diag([broad, 1, broad])
-    large = head * np.diag([broad**0.4, 1, broad**0.4])
-    neck = at[top][:3, 3]
+    def risen(p):
+        return np.c_[p[:, 0], np.interp(p[:, 1], *steps) + np.minimum(p[:, 1], 0), p[:, 2]] if legs != 1 or feet != 1 else p
 
     def put(i, v):
         a = j["accessors"][i]
@@ -246,7 +257,15 @@ def built(j, b, broad=1.0, head=1.0):
                 a[side] = getattr(v, side)(0).tolist()
 
     def moved(p, w):
-        return (1 - w) * (p @ wide) + w * (neck @ wide + (p - neck) @ large)
+        """places, each with its share in every part that has a size of its own"""
+        out = (1 - sum(w.values()))[:, None] * (risen(p) @ wide)
+        for c, k in w.items():
+            joint = at[c][:3, 3]
+            out = out + k[:, None] * (risen(joint[None]) @ wide + (p - joint) @ grow[c])
+        return out
+
+    def turned(d, w, by):
+        return (1 - sum(w.values()))[:, None] * (d @ by(wide)) + sum(k[:, None] * (d @ by(grow[c])) for c, k in w.items())
 
     done = set()
     for p in (p for m in j["meshes"] for p in m["primitives"]):
@@ -255,31 +274,33 @@ def built(j, b, broad=1.0, head=1.0):
             continue
         done.add(a["POSITION"])
         w = read(j, b, a["WEIGHTS_0"]).astype(float)
-        held = np.array([under(n) for n in skin["joints"]])[read(j, b, a["JOINTS_0"]).astype(int)]
-        w = ((w * held).sum(1) / w.sum(1))[:, None]
+        w /= w.sum(1, keepdims=True)
+        part = np.array([-1 if under(n) is None else under(n) for n in skin["joints"]])[read(j, b, a["JOINTS_0"]).astype(int)]
+        w = {c: (w * (part == c)).sum(1) for c in grow}
         put(a["POSITION"], moved(read(j, b, a["POSITION"]).astype(float), w))
-        n = read(j, b, a["NORMAL"]).astype(float)
-        n = (1 - w) * (n / np.diag(wide)) + w * (n / np.diag(large))
+        n = turned(read(j, b, a["NORMAL"]).astype(float), w, np.linalg.inv)
         put(a["NORMAL"], n / np.linalg.norm(n, axis=1, keepdims=True))
         for t in p.get("targets", []):
-            d = read(j, b, t["POSITION"]).astype(float)
-            put(t["POSITION"], (1 - w) * (d @ wide) + w * (d @ large))
-    # what a joint's own offset becomes, in the frame of the one it hangs from
+            put(t["POSITION"], turned(read(j, b, t["POSITION"]).astype(float), w, lambda m: m))
+    for k, n in enumerate(skin["joints"]):
+        bind[k, :3, 3] = moved(bind[k, :3, 3][None], {c: np.array([float(under(n) == c)]) for c in grow})[0]
+    # what a joint's offset from the one it hangs from becomes, in that one's frame, at rest and in its clips
+    now = {n: bind[k, :3, 3] for k, n in enumerate(skin["joints"])} | {None: np.zeros(3)}
     shift = {}
-    for i in range(len(nodes)):
+    for i, n in enumerate(nodes):
         up = par.get(i)
         R = at[up][:3, :3] if up in at else np.eye(3)
-        shift[i] = R.T @ (large if under(up) else wide) @ R
-    for i, n in enumerate(nodes):
+        shift[i] = R.T @ grow.get(under(up), wide) @ R
         if "translation" in n:
-            n["translation"] = (shift[i] @ n["translation"]).tolist()
+            old = np.array(n["translation"], float)
+            new = R.T @ (now[i] - now[up]) if i in now and up in now else shift[i] @ old
+            n["translation"], shift[i] = new.tolist(), (shift[i], old, new)
     for a in j["animations"]:
         for c in a["channels"]:
             i = a["samplers"][c["sampler"]]["output"]
             if c["target"]["path"] == "translation" and i not in done:
                 done.add(i)
-                put(i, read(j, b, i).astype(float) @ shift[c["target"]["node"]].T)
-    for k, n in enumerate(skin["joints"]):
-        bind[k, :3, 3] = moved(bind[k, :3, 3], float(under(n)))
+                k, old, new = shift[c["target"]["node"]]
+                put(i, (read(j, b, i).astype(float) - old) @ k.T + new)
     put(skin["inverseBindMatrices"], np.linalg.inv(bind).transpose(0, 2, 1).reshape(-1, 16))
     return bytes(buf)

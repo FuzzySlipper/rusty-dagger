@@ -245,6 +245,11 @@ writes its own comparison in `local/art/review/flora/trials/506-11/`.
   Who goes `bare` chested has a tunic only while they are dressed: `straps` (crossed, with a boss) and `bones` (teeth and a skull
   on a cord, another skull at the `belt`) lie on the skin, and `light.torso` paints the muscle. Give them enough round the hips to
   cover the skin that is cut away there. `light.lift_skin`, below 1, keeps green skin from bleaching yellow.
+  What no dresser makes of a person is a `beast`, laid after the remains (`finish/beast.py`): `goblin` darkens the limbs and
+  reddens the ears, `claws` and `fangs` grow out of the skin, `wings` adds a pair with three joints a side, and `bark` grows the spriggan's shell, thorns, vines and root
+  hair over the whole body in place of her clothes. `build` also takes `legs`, `hands` and `feet` as shares of a person's, and
+  `race` takes `lobe`, `lean` and `nose`. A `fight` with `fly` has the flyer's clips (`perch`, `take-off`, `land`) and no
+  walking speed is measured for it. The view of `beast.glb` leaves these parts out: look at the finished `ID.glb`.
   The bones are BodyParts3D's, share-alike: a body made with them is named in `THIRD_PARTY_NOTICES.md`.
 - `authoring/tools/people/splat-variants.py` makes colour variants of a splat walker (the townspeople are wardrobe meshes now
   and take none; `splat-heraldry.py` uses its labels and recolouring): `label ID`

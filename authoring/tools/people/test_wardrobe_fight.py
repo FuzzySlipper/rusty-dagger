@@ -122,6 +122,36 @@ class FightTests(unittest.TestCase):
         np.testing.assert_allclose(out[1], [0.3, 1.6 + 0.2 * 1.2, 0.15], atol=1e-5, err_msg="the head grows from the neck")
         np.testing.assert_allclose(read(j, b, moved)[0], j["nodes"][1]["translation"], atol=1e-5)
 
+    def test_short_legs_lower_the_figure_and_its_hands_grow_from_the_wrist(self):
+        places = {"pelvis": (0, 1, 0), "thigh_l": (0.1, 0.9, 0), "calf_l": (0.1, 0.5, 0), "foot_l": (0.1, 0.1, 0)}
+        places |= {"hand_l": (0.6, 1.4, 0), "hand_r": (-0.6, 1.4, 0), "foot_r": (-0.1, 0.1, 0), "head": (0, 1.6, 0)}
+        up = {"calf_l": "thigh_l", "foot_l": "calf_l", "pelvis": None}
+        names, j, buf = list(places), {"bufferViews": [], "accessors": [], "animations": []}, bytearray()
+        points = np.array([[0.1, 0, 0.1], [0.1, 0.5, 0], [0.7, 1.4, 0], [0, 1, 0.2]], "<f4")
+        owners = np.array([[names.index(n), 0, 0, 0] for n in ("foot_l", "calf_l", "hand_l", "pelvis")], "<u2")
+        binds = np.tile(np.eye(4, dtype="<f4"), (len(names), 1, 1))
+        binds[:, 3, :3] = -np.array(list(places.values()))
+        surface, normal = (append(j, buf, v.astype("<f4"), 5126, "VEC3") for v in (points, np.tile([0, 1.0, 0], (4, 1))))
+        weights = append(j, buf, np.array([[1, 0, 0, 0]] * 4, "<f4"), 5126, "VEC4")
+        bind = append(j, buf, binds.reshape(-1, 16), 5126, "MAT4")
+        j["nodes"] = [{"name": n, "children": []} for n in names]
+        for i, n in enumerate(names):
+            above = up.get(n, "pelvis")
+            j["nodes"][i]["translation"] = np.subtract(places[n], places[above] if above else (0, 0, 0)).tolist()
+            if above:
+                j["nodes"][names.index(above)]["children"].append(i)
+        attributes = {"POSITION": surface, "NORMAL": normal, "WEIGHTS_0": weights, "JOINTS_0": append(j, buf, owners, 5123, "VEC4")}
+        j["meshes"] = [{"primitives": [{"attributes": attributes}]}]
+        j["skins"] = [{"joints": list(range(len(names))), "inverseBindMatrices": bind}]
+        b = built(j, bytes(buf), legs=0.5, hands=2, feet=1.5)
+        out = read(j, b, surface)
+        np.testing.assert_allclose(out[0], [0.1, 0, 0.15], atol=1e-5, err_msg="a larger foot still stands on the floor")
+        np.testing.assert_allclose(out[2] - out[3], [0.8, 0.4, -0.2], atol=1e-5, err_msg="above the hips only the hand grows")
+        self.assertAlmostEqual(0.15 + 0.4 + 0.1, out[3][1], places=5)
+        rests, above = -read(j, b, bind).reshape(-1, 4, 4)[:, 3, :3], {c: i for i, n in enumerate(j["nodes"]) for c in n["children"]}
+        for i, n in enumerate(j["nodes"]):
+            np.testing.assert_allclose(n["translation"], rests[i] - (rests[above[i]] if i in above else 0), atol=1e-5)
+
 
 if __name__ == "__main__":
     unittest.main()

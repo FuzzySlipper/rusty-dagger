@@ -23,7 +23,7 @@ The classic billboards of an NPC have one home, src/Daggerfall.Source.Tool/Refer
 number its flats and NpcReferenceMerges.json the numbers merged into another. This states them in the payload from there.
 
 Clips are exported from the core by the name the game plays each by (CLIPS, or a clip the core already names so) into
-animations.rpak, with the speed a walk or run travels measured from its planted feet. A final is left out, and the reason
+animations.rpak, with the speed a walk or run travels measured from its planted feet, unless it flies. A final is left out, and the reason
 said, when it has no skeleton or no idle, when its walk or run travels backwards, when its body's joints are not its core's,
 when it does not stand on y = 0, or when the Engine refuses it; whoever it would draw keeps what draws them today. A strike clip states where it coils and makes contact
 (strike_marks.py), and each body the boxes it is hit by (splat_hit_body.py). A strike clip that walks off is held over the
@@ -62,12 +62,14 @@ CLIP_FOLDER = 'splat-finals'
 # The clips a core names otherwise than the game does, the first found taken.
 CLIPS = {'idle': ('Standing-Idle', 'Seated-Idle'), 'walk': ('Meshy-Walk', 'Walk'), 'run': ('Meshy-Run',)}
 ATTACKS = ('attack-sword', 'attack-sword-2', 'attack-melee', 'attack-melee-2', 'attack-cast', 'attack-bow')
+# What a flyer has beside them: its rest on the ground, and the ways up and down.
+PERCHES = ('perch', 'take-off', 'land')
 # What each sort of figure plays, of the clips its core has.
 WALKER = ('idle', 'walk')
 STANDING = ('idle', 'look')
 # A mesh final holds only the clips made to ship, so one who stands keeps his walk for whatever moves him.
 STANDING_MESH = (*STANDING, 'walk')
-FIGHTER = ('idle', 'combat-idle', 'mage-idle', 'walk', 'run', 'look', 'hurt', 'death', *ATTACKS)
+FIGHTER = ('idle', 'combat-idle', 'mage-idle', 'walk', 'run', 'look', 'hurt', 'death', *ATTACKS, *PERCHES)
 TRAVELS = ('walk', 'run')
 # The joints that touch the ground, which a stride is measured by (stride.py), and the one that carries the body.
 FEET = ('ball_l', 'ball_r')
@@ -262,7 +264,8 @@ def publish(folder, art, references_, rusty, scratch):
     if fights and not {'attack-sword', 'attack-melee'} & set(plays):
         raise LeftOut('a fighter strikes, and it has no attack-sword or attack-melee')
     speeds = {}
-    for name in set(plays) & set(TRAVELS):
+    # a flyer's feet hang, so its clips say nothing of its speed
+    for name in set(plays) & set(TRAVELS) if 'take-off' not in plays else ():
         try:
             speeds[name] = round(stride.travel(made, made_accessor, clips[plays[name]], FEET, HIPS), 4)
         except stride.Backwards as reason:

@@ -1447,7 +1447,7 @@ def run(v, book, folder):
     t0 = time.time()
     man = json.loads(Path(book).read_text())["people"][v]
     o = man.get("light", {})
-    j, b = load(Path(folder) / ("laid.glb" if "remains" in man else "pigment.glb"))
+    j, b = load(Path(folder) / ("beast.glb" if "beast" in man else "laid.glb" if "remains" in man else "pigment.glb"))
     B = Body(j, b)
     W = worlds(j, b, "Standing-Idle", 1.0)
     sk = j["skins"]

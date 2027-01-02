@@ -70,6 +70,30 @@ class MeshFinals(unittest.TestCase):
         self.assertEqual(1, finals.paint_slot({'meshes': [{'primitives': [{'material': 3}, {'material': 1}, {}]}]}))
 
 
+class Flyers(unittest.TestCase):
+    def test_a_flyer_keeps_its_perch_and_has_no_speed_read_off_its_hanging_feet(self):
+        clips = ('idle', 'walk', 'attack-melee', 'perch', 'take-off', 'land')
+        made = {'asset': {}, 'skins': [{}], 'meshes': [{'primitives': [{'attributes': {'POSITION': 0}}]}], 'animations': [{'name': name} for name in clips]}
+        before = {'name': 'Imp', 'role': 'melee', 'bindings': [{'mobile': 1}], 'scale': 2.0}
+        art = {'splatPeople': {'characters': {}}, 'splatEnemies': {'characters': {'creature-001': before}}}
+        with tempfile.TemporaryDirectory() as scratch:
+            folder = Path(scratch) / 'creature-001'
+            folder.mkdir()
+            (folder / 'creature-001.glb').touch()
+            with mock.patch.multiple(finals, PACK=Path(scratch), rig=mock.DEFAULT, palette=mock.DEFAULT, paint_slot=mock.DEFAULT,
+                                     clip_entry=lambda name, pack: name, without_clips=lambda core, _: core), \
+                    mock.patch.multiple(finals.people, ANIMATIONS=Path(scratch), clip_pack=mock.DEFAULT, entry=mock.DEFAULT, read_glb=lambda _: ({}, b'')), \
+                    mock.patch.multiple(finals.hit_body, read_glb=lambda _: (made, lambda _: np.zeros((1, 3))), fit=mock.DEFAULT), \
+                    mock.patch.object(finals.stride, 'travel', side_effect=AssertionError('measured a flyer')), \
+                    mock.patch.object(finals.subprocess, 'run', return_value=mock.Mock(returncode=0)):
+                finals.rig.return_value = {'pelvis': np.zeros(3)}
+                finals.publish(folder, art, ({}, {}), 'rusty', Path(scratch))
+        character = art['splatEnemies']['characters']['creature-001']
+        self.assertEqual(set(clips), set(character['clips']))
+        self.assertEqual({}, character['fits'])
+        self.assertEqual(2.0, character['scale'])
+
+
 class Strikes(unittest.TestCase):
     def clip(self, folder, way):
         """A pack of one clip that moves the pelvis by way, under a root that rests turned up on end as the finals' do."""

@@ -68,6 +68,7 @@ def make(book, who, py):
     steps = {
         "dress": ["node", "--max-old-space-size=5500", HERE / "dress/run.mjs", who, BOOK, out, "full"],
         "remains": [py, HERE / "finish/remains.py", who, BOOK, out],
+        "beast": [py, HERE / "finish/beast.py", who, BOOK, out],
         "light": [py, HERE / "finish/light.py", who, BOOK, out],
         "finish": [py, HERE / "finish/finish.py", who, BOOK, out],
         "pictures": [sys.executable, HERE / "view/pictures.py", out / f"{who}.glb", out],
@@ -75,7 +76,7 @@ def make(book, who, py):
     took = []
     with (out / "build.log").open("w") as log:
         for name, command in steps.items():
-            if name == "remains" and name not in book["people"][who]:
+            if name in ("remains", "beast") and name not in book["people"][who]:
                 continue
             t = time.time()
             print(f"== {name}", file=log, flush=True)

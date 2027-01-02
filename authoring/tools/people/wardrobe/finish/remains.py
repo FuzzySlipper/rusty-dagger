@@ -78,6 +78,17 @@ class Figure:
         s.node(name).pop("weights", None)
         m["primitives"] = s._mesh(q, m["primitives"][0]["material"])["primitives"]
 
+    def move(s, name, P, N):
+        """a part's points where they are now; its triangles and the face's shapes stay"""
+        a = s.j["meshes"][s.node(name)["mesh"]]["primitives"][0]["attributes"]
+        for k, v in (("POSITION", P), ("NORMAL", N)):
+            c = s.j["accessors"][a[k]]
+            o = s.j["bufferViews"][c["bufferView"]].get("byteOffset", 0) + c.get("byteOffset", 0)
+            v = v.astype("<f4")
+            s.b[o : o + v.nbytes] = v.tobytes()
+            if "min" in c:
+                c["min"], c["max"] = v.min(0).tolist(), v.max(0).tolist()
+
     def picture(s, name, pixels=None):
         """a part's own colours, or those to give it"""
         m = s.j["materials"][s.j["meshes"][s.node(name)["mesh"]]["primitives"][0]["material"]]

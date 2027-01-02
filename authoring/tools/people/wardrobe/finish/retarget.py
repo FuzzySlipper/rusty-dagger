@@ -70,6 +70,7 @@ def joints():
     M = {"pelvis": ("Hips", None), "spine_01": ("Spine", None), "spine_02": ("Spine1", None), "spine_03": ("Spine2", None)}
     M |= {"spine_04": ("Spine2", None), "neck_01": ("Neck", None), "head": ("Head", None)}
     for x, S in SIDES:
+        M |= {f"wing_0{k}_{x}": (f"Wing_{k - 1}_{x.upper()}", f"wing_0{k + 1}_{x}") for k in (1, 2, 3)}
         for t, s, to in (
             ("clavicle", "Shoulder", None),
             ("upperarm", "Arm", "lowerarm"),
@@ -149,7 +150,7 @@ def clawed(want, tn, R0, P0):
                 i = tn[f"{f}_0{k}_{x}"]
                 turn = Ro.from_rotvec(np.cross(ahead, out) * np.radians(a))
                 fan = Ro.from_rotvec(np.cross(ahead, side / np.linalg.norm(side)) * np.radians(wide))
-                want[i] = (H * fan * turn * R0[i], want[i][1])
+                want[i] = (H * fan * turn * R0[i], None)
 
 
 def staff(want, tn, par, R0, P0, hold):
@@ -178,10 +179,11 @@ def ancestors(par, i):
         yield i
 
 
-def carry(j, b, clip, open_=0.0, close=0.0, name=None, hold=None, claws=False):
+def carry(j, b, clip, open_=0.0, close=0.0, name=None, hold=None, claws=False, fly=False):
     """times, {node:(path,values)} of a clip on j's skeleton, the file's first one unless it is named; open_ turns the upper arms
     out from the body, in degrees. A named clip keeps its own way over the ground and its feet's own rise; the other stands. With
-    `hold` the right arm carries a staff upright: the ways its upper arm and forearm point. With `claws` the hands are empty."""
+    `hold` the right arm carries a staff upright: the ways its upper arm and forearm point. With `claws` the hands are empty.
+    What can `fly` was made hunched in the air, its feet hanging: the back is bent and the feet are pointed as that one's are."""
     sj, sb = open_glb(clip)
     a = next(q for q in sj["animations"] if name in (None, q["name"]))
     T = read(sj, sb, a["samplers"][0]["input"]).ravel().astype(float)
@@ -193,19 +195,28 @@ def carry(j, b, clip, open_=0.0, close=0.0, name=None, hold=None, claws=False):
     _, sR, sP, _ = world(sj, sb, a, T)
     tn, tR0, tP0, par = world(j, b)
     mixamo = "mixamorig:Hips" in sn
-    M = {t: (sn["mixamorig:" + s if mixamo else t], to) for t, (s, to) in joints().items()}
+    M = {t: (sn.get(t if not mixamo else s if s[:4] == "Wing" else "mixamorig:" + s), to) for t, (s, to) in joints().items()}
+    # a hand with no fingers of its own is given them by `claws`, and only a flyer has wings
+    M = {t: (k, to) for t, (k, to) in M.items() if k is not None and t in tn}
+    if fly:
+        M |= {f"foot_{x}": (M[f"foot_{x}"][0], f"ball_{x}") for x in "lr"}
+        line = lambda P, n, a, b: P[n[b]][0] - P[n[a]][0]
+        back = onto(line(tP0, tn, "spine_01", "neck_01"), line(sP0, sn, "mixamorig:Spine", "mixamorig:Neck"))
+        neck = onto(line(tP0, tn, "neck_01", "head"), line(sP0, sn, "mixamorig:Neck", "mixamorig:Head"))
+        bent = {"pelvis": 0.5 * back.as_rotvec(), "spine_01": 0.7 * back.as_rotvec(), "neck_01": 0.75 * neck.as_rotvec()}
+        bent |= dict.fromkeys(("spine_02", "spine_03", "spine_04"), back.as_rotvec())
     want = {}
     for t, (k, to) in M.items():
         i = tn[t]
         D = sR[k] * sR0[k].inv()
-        A = Ro.identity()
-        if to in tn:
+        A = Ro.from_rotvec(bent[t]) if fly and t in bent else Ro.identity()
+        if to in M:
             u = tP0[tn[to]][0] - tP0[i][0]
             v = sP0[M[to][0]][0] - sP0[k][0]
             A = onto(u, v)
             if t[:5] == "hand_":
                 A = palm(t[-1], tP0, tn, sP0, {n: q for n, (q, _) in M.items()})
-            elif "_0" in t:
+            elif "_0" in t and t[:4] != "wing":
                 H = want[tn["hand_" + t[-1]]][1]
                 A = onto(H.apply(u), v) * H
         elif to:
