@@ -31,9 +31,19 @@ internal sealed record DaggerfallWaterTuning(Color Shallow, Color Deep, float De
         2, 18, 1, 2, new(100_000, 300), new(6, .05f), 3, .25f);
 
     /// <summary>
+    /// Optical transmission (linear RGB surviving <see cref="DepthMetres"/> of water) and ripple refraction for inland
+    /// rivers and flat fallback water sheets (#12716).
+    /// </summary>
+    internal static readonly Color RiverAbsorptionColor = new(0.45f, 0.78f, 0.82f, 1f);
+    internal static readonly Color SheetAbsorptionColor = new(0.40f, 0.76f, 0.88f, 1f);
+    internal const float RiverRefraction = 0.12f;
+    internal const float SheetRefraction = 0.08f;
+
+    /// <summary>
     /// The Engine material for this water, over a climate's water art, at the day's light: water's colours are its own, so
     /// they don't fall with the sun. It draws with the sea's <paramref name="shader"/>, if the art set has one, which ripples
-    /// it in place of the Engine. Rivers flow downstream along their UVs' +v axis even without the custom shader.
+    /// it in place of the Engine. Rivers flow downstream along their UVs' +v axis even without the custom shader, and both
+    /// inland rivers and flat water sheets enable optical absorption and refraction via <see cref="MaterialWater"/>.
     /// </summary>
     internal MaterialRequest Material(RenderResourceReference art, Vector3 sky, MaterialShader? shader, bool river = false)
     {
@@ -42,7 +52,8 @@ internal sealed record DaggerfallWaterTuning(Color Shallow, Color Deep, float De
         return new MaterialRequest(new Color(sky.X, sky.Y, sky.Z, Opacity), art, Roughness, new Color(1, 1, 1, 1), Vector3.Zero, 0, false, MaterialAlphaMode.Blend, 0) with
         {
             NormalScale = shader is null ? Ripple : 0,
-            Water = new MaterialWater(Shallow, Deep, DepthMetres, ShoreMetres, FoamThreshold, primary, primary, secondary, WaveMetres, default, default),
+            Water = new MaterialWater(Shallow, Deep, DepthMetres, ShoreMetres, FoamThreshold, primary, primary, secondary, WaveMetres, default, default,
+                river ? RiverAbsorptionColor : SheetAbsorptionColor, DepthMetres, river ? RiverRefraction : SheetRefraction),
             Shader = shader ?? default,
         };
     }

@@ -48,14 +48,13 @@ internal sealed class DaggerfallHorizon : IDisposable
     private readonly DaggerfallHorizonTuning _tuning;
     private readonly DaggerfallHorizonGround _ground;
     private readonly Material _sea;
-    /// <summary>The sea's shader for the sheets, the far sea, the rivers and the travel map, and its maps, where the art set has them.</summary>
-    private readonly (RenderResource Near, RenderResource Far, RenderResource River, RenderResource Overland, DaggerfallSeaMaps Maps)? _seaArt;
+    /// <summary>The sea's shader for the far sea, the rivers and the travel map, and its maps, where the art set has them.</summary>
+    private readonly (RenderResource Far, RenderResource River, RenderResource Overland, DaggerfallSeaMaps Maps)? _seaArt;
     private readonly DaggerfallMapPalette _mapPalette;
     private readonly Material _water;
     private readonly Material _river;
-    private readonly (MeshResource Mesh, Appearance Look) _sheet, _tile, _fineTile;
+    private readonly (MeshResource Mesh, Appearance Look) _sheet;
     private readonly List<(ulong Id, Vector3 At, Appearance Look)> _sheets = [];
-    private readonly DaggerfallSeaShore _shore;
     private readonly DaggerfallEngineSea _engineSea;
     private readonly DaggerfallSeaWind _wind;
     private DaggerfallSeaWind.Blowing _blowing;
@@ -113,7 +112,7 @@ internal sealed class DaggerfallHorizon : IDisposable
             RenderResource Shader(string keywords) => engine.Graphics.OpenShader(engine.Content, seaArt.Shader.Path, seaArt.Shader.Sha256, keywords);
             RenderResource MapTex(DaggerfallArtFile map) => engine.Graphics.OpenTexture(engine.Content, map.Path, map.Sha256, TextureFilter.Linear, TextureWrap.Repeat,
                 space: TextureColorSpace.Linear).Handle;
-            _seaArt = (Shader(""), Shader("FAR"), Shader("RIVER"), Shader("OVERLAND"), new(MapTex(seaArt.Ripples), MapTex(seaArt.Foam)));
+            _seaArt = (Shader("FAR"), Shader("RIVER"), Shader("OVERLAND"), new(MapTex(seaArt.Ripples), MapTex(seaArt.Foam)));
         }
         Map = new(engine, ground, mapRelief, mapPalette, mapArt, OverlandWater(), mapLandShader);
         _sea = engine.Graphics.CreateMaterial(Sea(Vector3.One));
@@ -121,9 +120,6 @@ internal sealed class DaggerfallHorizon : IDisposable
         _river = engine.Graphics.CreateMaterial(Water(default, river: true));
         _repeatMetres = repeatMetres;
         _sheet = DaggerfallSeaShore.Sheet(engine, _water, CellSize, 1, repeatMetres);
-        _tile = DaggerfallSeaShore.Sheet(engine, _water, TileMetres, 1, repeatMetres);
-        _fineTile = DaggerfallSeaShore.Sheet(engine, _water, TileMetres, FineCells, repeatMetres);
-        _shore = new(engine, ground, _water, repeatMetres);
         _engineSea = new(engine, ground);
         _rivers = rivers is null ? null : new(engine, rivers, _river, repeatMetres);
     }
@@ -201,8 +197,6 @@ internal sealed class DaggerfallHorizon : IDisposable
         {
             UpdateWaterMaterial(x, z, winter);
             _sheets.Clear();
-            _shore.Begin();
-            _shore.End();
         }
         else
         {
@@ -343,9 +337,14 @@ internal sealed class DaggerfallHorizon : IDisposable
     private MaterialRequest Sea(Vector3 sky) => new MaterialRequest(new Color(0, 0, 0, 1), default(RenderResourceReference), 1, new Color(1, 1, 1, 1),
         SeaColor(sky), 1, false) { Shader = _seaArt is { } art ? SeaShader(art.Far, art.Maps, _waterTuning.Fetch.X, 0) : default };
 
-    /// <summary>The sheets' or the rivers' water over a climate's water art. The rivers' wind blows over a short reach, and never moves their mesh.</summary>
-    private MaterialRequest Water(RenderResourceReference art, bool river) => _waterTuning.Material(art, _sky, _seaArt is not { } sea ? null
-        : river ? SeaShader(sea.River, sea.Maps, _waterTuning.Fetch.Y, 0) : SeaShader(sea.Near, sea.Maps, _waterTuning.Fetch.X, WavesReach), river);
+    /// <summary>
+    /// The rivers' or flat fallback sea sheets' water over a climate's water art (#12716). Rivers keep their downstream
+    /// flow shader (never displacing vertices) with optical absorption and refraction; flat fallback sea sheets (when
+    /// Engine ocean waves are disabled, refused by the device, or in classic art) use the non-displacing standard water
+    /// material so the surface stays level over calm swimming physics.
+    /// </summary>
+    private MaterialRequest Water(RenderResourceReference art, bool river) => _waterTuning.Material(art, _sky,
+        river && _seaArt is { } sea ? SeaShader(sea.River, sea.Maps, _waterTuning.Fetch.Y, 0) : null, river);
 
     private MaterialShader? OverlandWater() => _seaArt is { } sea
         ? _waterTuning.OverlandShader(sea.Overland, sea.Maps, _blowing, _moons, _mapPalette.Shallow, _mapPalette.Deep, (float)(DaggerfallHorizonGround.OceanMetres * DaggerfallOverlandTerrain.Scale))
@@ -373,31 +372,21 @@ internal sealed class DaggerfallHorizon : IDisposable
             _engine.Heightfield.Invalidate(new HeightfieldInvalidateRequest(_near, -NearEverywhere, -NearEverywhere, NearEverywhere, NearEverywhere));
     }
 
-    /// <summary>Stands a sheet of sea on every map pixel with water in it about the player, so inland nothing draws water at all.</summary>
+    /// <summary>Stands a flat level sheet of sea on every map pixel with water in it about the player when Engine ocean waves are inactive.</summary>
     private void ShowSea(DaggerfallExteriorWorldOrigin origin, double x, double z, bool winter)
     {
         UpdateWaterMaterial(x, z, winter);
 
         _sheets.Clear();
-        _shore.Begin();
         (int mapX, int mapY) = DaggerfallHorizonGround.MapPixel(x, z);
         for (int y = mapY - SheetReach; y <= mapY + SheetReach; y++)
         for (int column = mapX - SheetReach; column <= mapX + SheetReach; column++)
         {
             if (!_ground.HoldsSea(column, y)) continue;
             // A pixel spans x on from its X and z back from its Y; the sheet's corner is its least x and z.
-            double cornerX = column * CellSize, cornerZ = (y - 1) * CellSize;
             Vector3 corner = new((float)((column - origin.MapPixelX) * CellSize), (float)DaggerfallHorizonGround.OceanMetres, (float)((y - 1 - origin.MapPixelY) * CellSize));
-            foreach (SeaPiece piece in SeaPieces(x - cornerX, z - cornerZ))
-            {
-                (ulong id, Appearance look) = piece.Tile is not { } tile ? (DaggerfallPresentationObjectIds.Sea(column, y), _sheet.Look)
-                    : (DaggerfallPresentationObjectIds.SeaTile(column, y, tile, piece.Fine), piece.Fine ? _fineTile.Look : _tile.Look);
-                // A fine tile over shallows has its own mesh, so the waves die toward the shore.
-                if (piece.Fine) look = _shore.Look(id, cornerX + piece.Offset.X, cornerZ + piece.Offset.Z, TileMetres, FineCells) ?? look;
-                _sheets.Add((id, corner + piece.Offset + origin.Compensation, look));
-            }
+            _sheets.Add((DaggerfallPresentationObjectIds.Sea(column, y), corner + origin.Compensation, _sheet.Look));
         }
-        _shore.End();
     }
 
     /// <summary>One piece of a sea pixel: the whole sheet, or one of its tiles (fine where the waves move it), and where it stands in the pixel.</summary>
@@ -444,7 +433,6 @@ internal sealed class DaggerfallHorizon : IDisposable
     internal void CompleteSnapshot()
     {
         _rivers?.CompleteSnapshot();
-        _shore.CompleteSnapshot();
         _cover?.CompleteSnapshot();
     }
 
@@ -651,16 +639,12 @@ internal sealed class DaggerfallHorizon : IDisposable
         _cover?.Dispose();
         _cover = null;
         _rivers?.Release();
-        _shore.Release();
-        foreach ((MeshResource mesh, Appearance look) in new[] { _sheet, _tile, _fineTile })
-        {
-            look.Dispose();
-            mesh.Dispose();
-        }
+        _sheet.Look.Dispose();
+        _sheet.Mesh.Dispose();
         _water.Dispose();
         _river.Dispose();
         if (_seaArt is { } art)
-            foreach (RenderResource resource in new[] { art.Near, art.Far, art.River, art.Overland, art.Maps.Ripples, art.Maps.Foam }) resource.Dispose();
+            foreach (RenderResource resource in new[] { art.Far, art.River, art.Overland, art.Maps.Ripples, art.Maps.Foam }) resource.Dispose();
     }
 
     /// <summary>

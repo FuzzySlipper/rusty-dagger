@@ -117,10 +117,26 @@ public sealed class DaggerfallSeaTests
         Assert.Equal(0, Water.Material(default, Vector3.One, near).NormalScale);
         Assert.Equal(Water.Ripple, Water.Material(default, Vector3.One, null).NormalScale);
 
-        // Classic river fallback drifts downstream along -v; overland water binds both maps without displacing vertices.
+        // Classic river fallback drifts downstream along -v and enables optical absorption and refraction (#12716);
+        // overland water binds both maps without displacing vertices.
         MaterialRequest classicRiver = Water.Material(default, Vector3.One, null, river: true);
         Assert.Equal(0, classicRiver.Water.FoamScroll.X);
         Assert.True(classicRiver.Water.FoamScroll.Y < 0);
+        Assert.Equal(DaggerfallWaterTuning.RiverAbsorptionColor, classicRiver.Water.AbsorptionColor);
+        Assert.Equal(Water.DepthMetres, classicRiver.Water.AbsorptionDistance);
+        Assert.Equal(DaggerfallWaterTuning.RiverRefraction, classicRiver.Water.Refraction);
+
+        MaterialRequest shaderRiver = Water.Material(default, Vector3.One, river, river: true);
+        Assert.Equal(0, shaderRiver.Shader.DisplacementBound);
+        Assert.True(shaderRiver.Water.AbsorptionDistance > 0f);
+        Assert.True(shaderRiver.Water.Refraction > 0f);
+
+        MaterialRequest flatSheet = Water.Material(default, Vector3.One, null, river: false);
+        Assert.Equal(default, flatSheet.Shader);
+        Assert.Equal(0, flatSheet.Shader.DisplacementBound);
+        Assert.Equal(DaggerfallWaterTuning.SheetAbsorptionColor, flatSheet.Water.AbsorptionColor);
+        Assert.Equal(Water.DepthMetres, flatSheet.Water.AbsorptionDistance);
+        Assert.Equal(DaggerfallWaterTuning.SheetRefraction, flatSheet.Water.Refraction);
 
         DaggerfallMapPalette palette = DaggerfallMapPalette.Default;
         MaterialShader overland = Water.OverlandShader(shader, maps, gale, new(.75f, .25f, 0, 0), palette.Shallow, palette.Deep, .0408f);
@@ -252,6 +268,90 @@ public sealed class DaggerfallSeaTests
         Assert.Equal(calm, DaggerfallExteriorWorld.ApplyOceanSample(calm, null));
         Assert.Equal(calm, DaggerfallExteriorWorld.ApplyOceanSample(calm, crest with { Wet = false }));
         Assert.Equal(calm, DaggerfallExteriorWorld.ApplyOceanSample(calm, crest with { Share = 0f }));
+    }
+
+    [Fact]
+    public void Horizon_flat_sea_fallback_never_displaces_and_rivers_enable_optical_water()
+    {
+        List<string> releases = [];
+        AppearanceFake graphics = new(releases);
+        EngineContextFake fake = EngineContextFake.Create(new ContentFake([]), SpatialFake.Create([]).Service, graphics);
+        DaggerfallTerrainSet coastal = CoastalTerrain(width: 8, height: 8, seaColumns: 3);
+        DaggerfallHorizonGround ground = new(coastal, (_, _) => 231, DaggerfallHorizonTuning.Default, DaggerfallGroundTuning.Default,
+            new Dictionary<DaggerfallExteriorCellId, DaggerfallSiteExterior>());
+        // Seed _seaPixels via WalkedGrid so ShowSea knows pixels (1,4)/(2,4) hold sea.
+        _ = ground.WalkedGrid(1.0 * Pixel, 3.0 * Pixel, 64, 32);
+
+        const string media = "worldrpg/packs/daggerfall.art-replacements/media/";
+        ContentSha256 sha = new(1, 2, 3, 4);
+        DaggerfallSeaArt seaArt = new(new($"{media}sea/sea.wgsl", sha), new($"{media}sea/ripples.png", sha), new($"{media}sea/foam.png", sha));
+        Dictionary<int, float> density = new() { [500] = 1f };
+        using DaggerfallHorizon horizon = new(
+            fake.Context, ground, DaggerfallHorizonTuning.Default, Water, 6.4f, rivers: null,
+            new DaggerfallFloraField(fake.Context, ground, DaggerfallFloraTuning.Default, DaggerfallSpritesTuning.Default, density),
+            new DaggerfallFarForest(fake.Context, ground, DaggerfallFloraTuning.Default, DaggerfallSpritesTuning.Default, density),
+            seaArt, mapRelief: 4, DaggerfallMapPalette.Default, mapArt: null);
+
+        // No material created by DaggerfallHorizon ever displaces vertices; river & flat sheet water enable absorption & refraction.
+        Assert.All(graphics.MaterialRequests.Values, req => Assert.Equal(0f, req.Shader.DisplacementBound));
+        MaterialRequest[] waterMaterials = [.. graphics.MaterialRequests.Values.Where(req => req.Water.DepthScale > 0f)];
+        Assert.Equal(2, waterMaterials.Length);
+        Assert.All(waterMaterials, req =>
+        {
+            Assert.True(req.Water.AbsorptionDistance > 0f);
+            Assert.True(req.Water.Refraction > 0f);
+        });
+        // Flat sheet material has no displacing vertex shader; river keeps its non-displacing river shader.
+        Assert.Contains(waterMaterials, req => req.Shader == default);
+        Assert.Contains(waterMaterials, req => req.Shader != default && req.Shader.DisplacementBound == 0f);
+
+        using SpatialSession session = fake.Context.Spatial.CreateSession(new SpatialSessionConfig(1f, 16, VoxelSurfaceMode.GreedyCubes));
+        DaggerfallExteriorWorldOrigin origin = DaggerfallExteriorWorldOrigin.At(new(3, 4));
+        DaggerfallWeatherConditions weather = new(DaggerfallWeatherKind.Sunny, 0f, 0.3f, 90f, 0f, 0f);
+        List<DaggerfallGroundLayers> openedLayers = [];
+        DaggerfallGroundLayers Layers(int archive)
+        {
+            DaggerfallArtSurface[] surfaces = [.. DaggerfallGroundLayers.Records(archive)
+                .Select((_, i) => new DaggerfallArtSurface(new($"{media}ground/{archive}/{i}.png", sha), 64, 64))];
+            DaggerfallGroundLayers layer = new(fake.Context.AuthoredContent, graphics, fake.Context.Content, archive, surfaces, new(1f, 6.4f, 0f));
+            openedLayers.Add(layer);
+            return layer;
+        }
+
+        // Waves ON: Engine ocean active, seabed keeps real paint, no flat sheets emitted.
+        horizon.UseSeaWaves(true);
+        horizon.Show(session, origin, Vector3.Zero, winter: false, Vector3.One, Vector4.Zero, weather, 12, seen: true, far: true, Layers, (_, _) => null);
+        Assert.True(horizon.EngineSeaActive);
+        Assert.True(ground.UseEngineOcean);
+        List<AppearanceFact> facts = [];
+        horizon.AppendFacts(facts);
+        Assert.Empty(facts);
+
+        // Waves OFF: Engine ocean hidden, swimming sampling returns null, level whole sheets emitted with non-displacing material.
+        horizon.UseSeaWaves(false);
+        horizon.Show(session, origin, Vector3.Zero, winter: false, Vector3.One, Vector4.Zero, weather, 12, seen: true, far: true, Layers, (_, _) => null);
+        Assert.False(horizon.EngineSeaActive);
+        Assert.False(ground.UseEngineOcean);
+        Assert.Null(horizon.SampleSea(Vector3.Zero));
+        facts.Clear();
+        horizon.AppendFacts(facts);
+        Assert.NotEmpty(facts);
+        Assert.All(facts, fact => Assert.Equal((float)DaggerfallHorizonGround.OceanMetres, fact.Transform.Translation.Y, 3));
+        Assert.Contains(facts, fact => fact.ObjectId == DaggerfallPresentationObjectIds.Sea(2, 4));
+        Assert.All(graphics.MaterialUpdates, update => Assert.Equal(0f, update.Replacement.Shader.DisplacementBound));
+
+        // Device OceanRefusal with Waves ON also falls back to flat non-displacing sheets.
+        horizon.UseSeaWaves(true);
+        fake.OceanRefusal = RendererSettingRefusal.UnsupportedAdapter;
+        horizon.Show(session, origin, Vector3.Zero, winter: false, Vector3.One, Vector4.Zero, weather, 12, seen: true, far: true, Layers, (_, _) => null);
+        Assert.False(horizon.EngineSeaActive);
+        Assert.Null(horizon.SampleSea(Vector3.Zero));
+        facts.Clear();
+        horizon.AppendFacts(facts);
+        Assert.Contains(facts, fact => fact.ObjectId == DaggerfallPresentationObjectIds.Sea(2, 4));
+
+        horizon.ReleaseSea();
+        foreach (DaggerfallGroundLayers layer in openedLayers) layer.Dispose();
     }
 
     private static DaggerfallTerrainSet CoastalTerrain(int width, int height, int seaColumns)
