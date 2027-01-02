@@ -53,7 +53,6 @@ internal sealed partial class DaggerfallSiteAppearance
     private DaggerfallTransportMode? mounted;
     // Whether the arms drawn are only there to hold the reins.
     private bool reinArms;
-    private const string ReinsFamily = "reins";
 
     // Where the view's light comes from, and the tweens that carry it to the sprites; null in a session with no Engine view.
     private (ITweenService Tween, DaggerfallViewLight Light)? viewLight;
@@ -102,6 +101,9 @@ internal sealed partial class DaggerfallSiteAppearance
         heldShowing = true;
         return held;
     }
+
+    /// <summary>The arm set the player wears now; null before any is known.</summary>
+    internal string? ArmsWorn => heldArms;
 
     /// <summary>The 3D weapon drawn now, in play or in the workbench's view; null when the sprites are drawn.</summary>
     internal DaggerfallHeldViewmodel? DrawnHeld => heldShowing ? held : null;
@@ -292,7 +294,7 @@ internal sealed partial class DaggerfallSiteAppearance
         }
         else if (mount is not null && !reinArms && held is null && !heldViewed && viewmodel is null && heldArt is { } chosen)
         {
-            held = NewHeld(Dressed(new DaggerfallHeldDrawing(ReinsFamily, null, DaggerfallHeldDrawing.Steel)));
+            held = NewHeld(Dressed(new DaggerfallHeldDrawing(DaggerfallHeldArt.ReinsFamily, null, DaggerfallHeldDrawing.Steel)));
             held.Rest(0);
             heldShowing = true;
             reinArms = true;

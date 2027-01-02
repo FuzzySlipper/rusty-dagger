@@ -1,0 +1,21 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "claws_guard",
+ "name": "Claws_Guard",
+ "family": "claws",
+ "description": "The claws held up in front, forearms covering, breathing",
+ "fps": 60,
+ "duration": 4,
+ "loop": true,
+ "stance": "relaxed",
+ "layers": [],
+ "mainHand": {
+  "from": "Unarmed_Guard",
+  "curl": 0.35
+ },
+ "offHand": {
+  "from": "Unarmed_Guard",
+  "curl": 0.35
+ }
+}

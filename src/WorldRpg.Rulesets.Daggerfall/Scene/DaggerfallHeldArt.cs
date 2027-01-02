@@ -94,6 +94,12 @@ internal sealed class DaggerfallHeldArt
     /// <summary>The prefix of an item template's look id in the workbench (<c>item.120</c>).</summary>
     internal const string ItemLookPrefix = "item.";
 
+    /// <summary>The classic weapon visual of a transformed player's claws.</summary>
+    internal const string BeastLook = "weapon.werecreature";
+
+    /// <summary>The family that holds the reins, which a beast rides with too.</summary>
+    internal const string ReinsFamily = "reins";
+
     /// <summary>The family that draws the classic weapon visual <paramref name="resourceId"/>, or null when none does.</summary>
     internal string? Family(string resourceId) =>
         Document.Families.FirstOrDefault(family => family.Value.Weapons.Contains(resourceId, StringComparer.Ordinal)).Key;
@@ -132,6 +138,13 @@ internal sealed class DaggerfallHeldArt
 
     /// <summary>The arm set that draws the player transformed into <paramref name="beast"/>.</summary>
     internal string Arms(DaggerfallRacialKind beast) => beast == DaggerfallRacialKind.Wereboar ? Document.ArmsBeast.Wereboar : Document.ArmsBeast.Werewolf;
+
+    /// <summary>
+    /// Whether the arm set <paramref name="arms"/> has the clips of <paramref name="look"/>: a beast's arms have only the
+    /// claws' and the reins', and nobody else's have the claws'.
+    /// </summary>
+    internal bool Plays(string arms, string look) => Look(look)?.Family == ReinsFamily
+        || (look == BeastLook) == (arms == Document.ArmsBeast.Werewolf || arms == Document.ArmsBeast.Wereboar);
 
     /// <summary>The models of the arm set <paramref name="arms"/>; with none named, of the set the rig was measured on.</summary>
     internal DaggerfallHeldArmSet ArmSet(string? arms) =>

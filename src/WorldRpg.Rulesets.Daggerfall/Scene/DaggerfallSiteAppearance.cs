@@ -942,7 +942,7 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
 
     private (NormalizedClassicWeapon? Weapon, UniqueInventoryItem? Item) SelectPlayerWeapon(EquipmentRead equipment, bool weaponDrawn)
     {
-        string? resource = playerBeastForm() is not null ? "weapon.werecreature" : null;
+        string? resource = playerBeastForm() is not null ? DaggerfallHeldArt.BeastLook : null;
         UniqueInventoryItem? wielded = null;
         foreach (string slot in new[] { "right-hand", "left-hand" })
             if (resource is null && equipment.TryGet(new EquipmentSlotId(slot), out UniqueInventoryItem item)

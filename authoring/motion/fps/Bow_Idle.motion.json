@@ -1,0 +1,28 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "bow_idle",
+ "name": "Bow_Idle",
+ "family": "bow",
+ "description": "The bow carried low at the left, the other hand out of view",
+ "fps": 60,
+ "duration": 2,
+ "loop": true,
+ "stance": "relaxed",
+ "layers": [],
+ "bow": {
+  "keys": [
+   {"t": 0, "at": [-0.208, -0.3, 0.317], "face": [0.42, -0.2, 0.85], "top": [0.22, 0.9, 0.2], "forearm": [-0.29, 0, -0.96], "curl": 0.68, "ease": "inOut"},
+   {"t": 0.5, "at": [-0.206, -0.3, 0.317], "face": [0.42, -0.2, 0.85], "top": [0.22, 0.9, 0.2], "forearm": [-0.29, 0, -0.96], "curl": 0.68, "ease": "inOut"},
+   {"t": 1, "at": [-0.208, -0.299, 0.317], "face": [0.42, -0.2, 0.85], "top": [0.22, 0.9, 0.2], "forearm": [-0.29, 0, -0.96], "curl": 0.68, "ease": "inOut"},
+   {"t": 1.5, "at": [-0.21, -0.3, 0.317], "face": [0.42, -0.2, 0.85], "top": [0.22, 0.9, 0.2], "forearm": [-0.29, 0, -0.96], "curl": 0.68, "ease": "inOut"},
+   {"t": 2, "at": [-0.208, -0.3, 0.317], "face": [0.42, -0.2, 0.85], "top": [0.22, 0.9, 0.2], "forearm": [-0.29, 0, -0.96], "curl": 0.68, "ease": "inOut"}
+  ]
+ },
+ "mainHand": {
+  "keys": [
+   {"t": 0, "at": [0.2, -0.51, 0.18], "fingers": [-0.1, 0.5, 0.85], "palm": [-0.65, 0.65, -0.35], "forearm": [-0.06, -0.18, -0.98], "curl": 0.12, "ease": "inOut"},
+   {"t": 2, "at": [0.2, -0.51, 0.18], "fingers": [-0.1, 0.5, 0.85], "palm": [-0.65, 0.65, -0.35], "forearm": [-0.06, -0.18, -0.98], "curl": 0.12, "ease": "inOut"}
+  ]
+ }
+}

@@ -1,0 +1,35 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "bow_loose",
+ "name": "Bow_Loose",
+ "family": "bow",
+ "description": "The string let go, the hand following through, then the bow lowered",
+ "fps": 60,
+ "duration": 1,
+ "loop": false,
+ "stance": "relaxed",
+ "marks": {
+  "start": 0,
+  "strike": 0.02,
+  "recover": 0.06,
+  "end": 1
+ },
+ "layers": [],
+ "bow": {
+  "keys": [
+   {"t": 0, "at": [-0.042, -0.117, 0.45], "face": [0, 0, 1], "top": [0.21, 1, 0], "forearm": [-0.31, -0.21, -0.93], "curl": 0.68, "ease": "inOut"},
+   {"t": 0.3, "at": [-0.042, -0.117, 0.45], "face": [0, 0, 1], "top": [0.21, 1, 0], "forearm": [-0.31, -0.21, -0.93], "curl": 0.68, "ease": "inOut"},
+   {"t": 1, "idle": true, "ease": "inOut"}
+  ]
+ },
+ "mainHand": {
+  "keys": [
+   {"t": 0, "at": [-0.0325, -0.159, 0.081], "fingers": [-0.12, 0.57, 0.81], "palm": [-0.63, 0.59, -0.51], "forearm": [0.05, -0.76, -0.65], "curl": 0.68, "ease": "inOut"},
+   {"t": 0.06, "at": [-0.0325, -0.159, 0.022], "fingers": [-0.12, 0.57, 0.81], "palm": [-0.63, 0.59, -0.51], "forearm": [-0.13, -0.66, -0.74], "curl": 0.12, "ease": "out"},
+   {"t": 0.25, "at": [-0.0325, -0.159, 0.022], "fingers": [-0.12, 0.57, 0.81], "palm": [-0.63, 0.59, -0.51], "forearm": [-0.13, -0.66, -0.74], "curl": 0.12, "ease": "inOut"},
+   {"t": 0.75, "at": [0.2, -0.51, 0.18], "fingers": [-0.1, 0.5, 0.85], "palm": [-0.65, 0.65, -0.35], "forearm": [-0.06, -0.18, -0.98], "curl": 0.12, "ease": "inOut"},
+   {"t": 1, "idle": true, "ease": "inOut"}
+  ]
+ }
+}

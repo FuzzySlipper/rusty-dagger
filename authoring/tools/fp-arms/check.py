@@ -6,22 +6,20 @@ Checks the built first-person arms against the held definition. Exits 1 with a l
                             and which light strikes of a family look alike as they hit
 
 What it holds to:
-  - every clip the definition names is in every human set of arms, and the build is newer than what it was made from;
+  - every clip the definition names is in the arms that play it, the beasts' in theirs and the rest in every human set, and the build is newer than what it was made from;
   - the game's eye is the clips' own: `arms.shoulder` is where the rig's clip has the shoulder in this build;
-  - no hand or finger is shrunk to a point, and no cuff is wrung round;
   - every weapon has its own fit of every clip it plays (grips.py), made from the `grip` and `hold` the definition still has, and
     held so, the game draws it where the shared clip has it;
   - an item sits in the hand: the fingers close on its handle, and a two-hander's other hand is on it too;
   - a weapon with a guard is held up against it, as a sword is, not down by its pommel;
-  - no clip made in the lab bends a wrist past its range (the definition's `rig.wrist`), or the game would turn the hand
+  - no clip bends a wrist past its range (the definition's `rig.wrist`), or the game would turn the hand
     back, weapon and all, and draw another swing than the one that was made;
   - a clip starts where the idle leaves the hands, and a held guard starts where raising it ends and is let down from there;
-  - a kick lands with the foot straight and stays out, a spell leaves an open palm facing ahead, and no clip of ours shows
+  - a kick lands with the foot straight and stays out, a spell leaves an open palm facing ahead, and no clip shows
     where an arm or leg is cut off;
-  - nothing Git tracks holds the bought art or anything drawn from it.
+  - no built arms are in Git.
 
-`KNOWN` lists faults in the bought clips that are waiting to be redone. A fault there is reported and does not fail; one
-that has gone away does, so the list stays true. How a strike reads is a matter of taste, so --strikes never fails.
+How a strike reads is a matter of taste, so --strikes never fails.
 How deep a weapon sits in the skin is `grips.py check`, which takes longer. None of it replaces looking: play it in the game, and show the frames to someone who hasn't been told what changed.
 """
 import argparse
@@ -37,20 +35,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import glb  # noqa: E402
 import grips as fits  # noqa: E402
 import lab  # noqa: E402
-from arms import ROOT, shoulder_of, turned  # noqa: E402
+from arms import CLAW_SETS, ROOT, played, shoulder_of, turned  # noqa: E402
 
 # How far a fitted weapon may be drawn from where the shared clip has it, at its grip and in its turn.
 MOVED, TURNED = .002, .5
-ROLL = 200  # Degrees a hand may roll about its forearm. The halberd's recovery comes near it out of view.
 EYE_OFF = .002  # Metres the definition's shoulder may be from the built one.
 GRIP = .075  # Metres from an item's handle line to the middle of the curled fingers.
 OFF_GRIP = .09  # The same for the other hand on a two-hander: some clips slide it.
 NEAR_GUARD = .025  # Metres from it to the middle of the nearest finger.
 BENT = 3  # Degrees the Engine may turn a hand back.
 HANDOVER = .06  # Metres a hand may be from the idle when a strike starts: the game blends over a tenth of a second.
-FRESH = ("arms.py", "build.py", "noise.py", "glb.py", "grips.py", "build.sh")
-# (check, clip): bought clips known to be wrong, waiting for a redo in the lab.
-KNOWN = {}
+FRESH = ("arms.py", "claws.py", "noise.py", "glb.py", "grips.py", "build.sh")
 STRAIGHT = 20  # Degrees a kicking leg or its foot may point aside as it lands.
 KICK_HELD = .1  # Seconds a kick stays out after it lands, within a tenth of its reach.
 OPEN = .7  # How squarely a spell's palm faces ahead as it leaves: the cosine.
@@ -113,17 +108,13 @@ def at_guards(held, arms, faults):
 
 
 def wrists(held, arms, named, faults):
-    """No clip of ours asks a wrist for more than the Engine allows. The bought ones that do are listed."""
-    limits, ours, bought = lab.wrist_range(held), lab.specs(), []
+    """No clip asks a wrist for more than the Engine allows."""
+    limits = lab.wrist_range(held)
     for clip in sorted(named):
         world = arms.world(clip, np.arange(round(arms.length(clip) * 60) + 1) / 60)
         back = max(lab.turned_back(world, side, limits).max() for side in "rl")
-        if back > BENT and clip in ours:
+        if back > BENT:
             faults.append(("wrist", clip, f"bends a wrist {back:.0f}° past its range, so the game draws another swing: turn the key's `forearm` or ease its aim"))
-        elif back > 20:
-            bought.append(f"{clip} {back:.0f}°")
-    if bought:
-        print(f"bought clips the game bends back into the wrist's range: {', '.join(bought)}")
 
 
 def drawn(world, palm, said):
@@ -286,14 +277,12 @@ def strikes(held, arms):
 
 
 def tracked(faults):
-    """The licence: nothing bought, and nothing drawn from it, is in Git."""
+    """Built arms ship in the container, never in Git."""
     listed = subprocess.run(["git", "ls-files", "-c", "-o", "--exclude-standard"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
     for path in listed:
         name = Path(path).name
-        if name == "first-person.rpak" or (name.endswith((".fbx", ".glb")) and (name.startswith(("arms-", "FPP_", "BOW_", "CHANM_")) or "fp-melee" in path)):
-            faults.append(("licence", path, "bought art, or made from it, must stay in local/"))
-        elif path.endswith(".motion.json") and "traced from the bought clip" in (ROOT / path).read_text():
-            faults.append(("licence", path, "a traced draft must stay in local/authoring/fp-lab until its keys are our own"))
+        if name == "first-person.rpak" or name.startswith("arms-") and name.endswith(".glb"):
+            faults.append(("tracked", path, "is built art, which must stay in local/"))
 
 
 def main():
@@ -307,40 +296,32 @@ def main():
     held = lab.definition()
     lab.setup()
     named = lab.clips_played(held)
-    for name in lab.SETS:
-        missing = [c for c in named if c not in glb.Clips(lab.ARMS / f"arms-{name}.glb").clips]
+    for name in (*lab.SETS, *CLAW_SETS):
+        missing = [c for c in named if c in played(name in CLAW_SETS) and c not in glb.Clips(lab.ARMS / f"arms-{name}.glb").clips]
         faults += [("missing", c, f"{named[c]} names it, and arms-{name} hasn't got it") for c in missing]
+        if held["rig"]["clip"] not in glb.Clips(lab.ARMS / f"arms-{name}.glb").clips:
+            faults.append(("missing", held["rig"]["clip"], f"rig.clip names it, which every set needs, and arms-{name} hasn't got it"))
     built = (lab.ARMS / "arms-male-leather.glb").stat().st_mtime
-    sources = [*(Path(__file__).parent / n for n in FRESH), ROOT / "authoring/specs/fp-arms/arms.json", *(p for p, _ in lab.specs().values())]
+    sources = [*(Path(__file__).parent / n for n in FRESH), ROOT / "authoring/specs/fp-arms/arms.json", lab.READY, *(p for p, _ in lab.specs().values())]
     faults += [("stale", str(p.relative_to(ROOT)), "changed since the arms were built: run build.sh") for p in sources if p.stat().st_mtime > built]
-    for clip in json.loads((lab.WORK / "convert.json").read_text())["clips"]:
-        if clip["collapsed"]:
-            faults.append(("collapsed", clip["name"], f"shrinks {', '.join(clip['collapsed'])} to a point"))
-        if clip["forearmRollDeg"] > ROLL:
-            faults.append(("roll", clip["name"], f"rolls a hand {clip['forearmRollDeg']}° about its forearm"))
-        if clip["knuckleErrorMm"] > .5:
-            faults.append(("knuckle", clip["name"], f"moves a hand {clip['knuckleErrorMm']} mm from where the bought clip has it"))
     arms = glb.Clips(lab.LAB / "arms/male-leather.glb")
+    # Every clip there is, whoever plays it.
+    clips = glb.Clips(fits.OUT / "clips.glb")
     if not any(kind == "missing" for kind, _, _ in faults):
         eyes(held, faults)
         fitted(held, faults)
     if not any(kind in ("missing", "fit") for kind, _, _ in faults):
         grips(held, arms, faults)
         at_guards(held, arms, faults)
-        handovers(held, arms, named, faults)
-        kicks_and_casts(held, arms, faults)
-        wrists(held, arms, named, faults)
+        handovers(held, clips, named, faults)
+        kicks_and_casts(held, clips, faults)
+        wrists(held, clips, named, faults)
         if args.strikes:
             strikes(held, arms)
-    found = {(kind, where) for kind, where, _ in faults}
-    for kind, where, what in faults:
-        print(f"{'known' if (kind, where) in KNOWN else 'FAULT'}: {where}: {what}" + (f" ({KNOWN[kind, where]})" if (kind, where) in KNOWN else ""))
-    gone = [k for k in KNOWN if k not in found]
-    for kind, where in gone:
-        print(f"FAULT: {where}: its known {kind} fault is gone, so take it off KNOWN")
-    bad = [f for f in faults if (f[0], f[1]) not in KNOWN] + gone
-    print(f"{len(named)} clips, {len(lab.held_items(held))} items: {'ok' if not bad else f'{len(bad)} faults'}")
-    return 1 if bad else 0
+    for _, where, what in faults:
+        print(f"FAULT: {where}: {what}")
+    print(f"{len(named)} clips, {len(lab.held_items(held))} items: {'ok' if not faults else f'{len(faults)} faults'}")
+    return 1 if faults else 0
 
 
 if __name__ == "__main__":

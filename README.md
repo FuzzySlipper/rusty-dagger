@@ -57,7 +57,7 @@ the one ignored folder. Its folders say what may be deleted:
 
 | Folder | Holds | Lifecycle |
 | --- | --- | --- |
-| `local/inputs/` | `arena2`, `fp-melee` (purchased art) | supplied, never regenerated: keep a copy |
+| `local/inputs/` | `arena2` | supplied, never regenerated: keep a copy |
 | `local/data/` | `daggerfall-data.rpak`, `music.rpak`, `first-person.rpak`, `animations.rpak` | what the game opens; rebuilt by the import, `authoring/tools/music/build.sh`, `authoring/tools/fp-arms/build.sh` and `authoring/tools/people/splat-people.py`, or pulled by `scripts/data-sync.sh` |
 | `local/build/` | import staging and records, the fp-arms build, verify stamps | regenerable |
 | `local/art/` | `reference/` exports, `generated/` finals and studies, `review/` pages | the art pipeline's working files ([authoring/README.md](authoring/README.md)) |
@@ -163,10 +163,9 @@ The art pack's binaries are ignored too, though they sit in `content/`: see the 
 - The store and `data-sync` carry `classic-art.rpak` with each revision's other
   containers, and `status` prints its revision: a developer's checkout has every
   container, so it runs exactly what a player has and can still compare.
-- `local/data/first-person.rpak` is optional: 3D first-person arms playing
-  purchased clips, built by `authoring/tools/fp-arms/build.sh`. Without it a 3D `viewmodel.style`
-  draws the classic weapon sprites, with a warning. It ships with the game packed,
-  never as the raw art in `local/inputs/fp-melee`, so it is the one file in the
+- `local/data/first-person.rpak` is optional: 3D first-person arms and
+  their clips, built by `authoring/tools/fp-arms/build.sh`. Without it a 3D `viewmodel.style`
+  draws the classic weapon sprites, with a warning. It is a file in the
   store's `ship/` root (beside `lan/`), which holds what ships but lives outside
   GitHub, finals only. `pull` and `link` take it from there; after a rebuild,
   `scripts/data-sync.sh ship first-person.rpak` replaces it there for every checkout.

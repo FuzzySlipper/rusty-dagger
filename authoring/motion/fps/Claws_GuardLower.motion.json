@@ -1,0 +1,21 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "claws_guardlower",
+ "name": "Claws_GuardLower",
+ "family": "claws",
+ "description": "The claws let down from the guard",
+ "fps": 60,
+ "duration": 0.35,
+ "loop": false,
+ "stance": "relaxed",
+ "layers": [],
+ "mainHand": {
+  "from": "Unarmed_GuardLower",
+  "curl": 0.35
+ },
+ "offHand": {
+  "from": "Unarmed_GuardLower",
+  "curl": 0.35
+ }
+}

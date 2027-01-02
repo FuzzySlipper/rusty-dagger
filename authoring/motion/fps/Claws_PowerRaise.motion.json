@@ -1,0 +1,35 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "claws_powerraise",
+ "name": "Claws_PowerRaise",
+ "family": "claws",
+ "description": "Both claws sink, then rise spread to either side of the view",
+ "fps": 60,
+ "duration": 0.6,
+ "loop": false,
+ "stance": "relaxed",
+ "marks": {
+  "start": 0,
+  "strike": 0.5,
+  "recover": 0.6,
+  "end": 0.6
+ },
+ "layers": [],
+ "mainHand": {
+  "keys": [
+   {"t": 0, "idle": true, "ease": "inOut"},
+   {"t": 0.16, "at": [0.18, -0.25, 0.33], "fingers": [-0.2, 0.45, 0.87], "palm": [-0.75, -0.6, 0.1], "forearm": [0.35, -0.5, -0.79], "curl": 0.5, "ease": "inOut"},
+   {"t": 0.5, "at": [0.25, -0.007, 0.33], "fingers": [0.05, 0.93, 0.37], "palm": [-0.45, -0.2, 0.87], "forearm": [0.2, -0.88, -0.43], "curl": 0.1, "ease": "inOut"},
+   {"t": 0.6, "at": [0.25, -0.015, 0.33], "fingers": [0.05, 0.93, 0.37], "palm": [-0.45, -0.2, 0.87], "forearm": [0.2, -0.88, -0.43], "curl": 0.1, "ease": "inOut"}
+  ]
+ },
+ "offHand": {
+  "keys": [
+   {"t": 0, "idle": true, "ease": "inOut"},
+   {"t": 0.16, "at": [-0.18, -0.25, 0.33], "fingers": [0.2, 0.45, 0.87], "palm": [0.75, -0.6, 0.1], "forearm": [-0.35, -0.5, -0.79], "curl": 0.5, "ease": "inOut"},
+   {"t": 0.5, "at": [-0.25, -0.007, 0.33], "fingers": [-0.05, 0.93, 0.37], "palm": [0.45, -0.2, 0.87], "forearm": [-0.2, -0.88, -0.43], "curl": 0.1, "ease": "inOut"},
+   {"t": 0.6, "at": [-0.25, -0.015, 0.33], "fingers": [-0.05, 0.93, 0.37], "palm": [0.45, -0.2, 0.87], "forearm": [-0.2, -0.88, -0.43], "curl": 0.1, "ease": "inOut"}
+  ]
+ }
+}

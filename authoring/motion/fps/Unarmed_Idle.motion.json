@@ -1,0 +1,31 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "unarmed_idle",
+ "name": "Unarmed_Idle",
+ "family": "unarmed",
+ "description": "Bare fists held low and loose in front, the left a little ahead, breathing",
+ "fps": 60,
+ "duration": 3.2,
+ "loop": true,
+ "stance": "relaxed",
+ "layers": [],
+ "mainHand": {
+  "keys": [
+   {"t": 0.0, "at": [0.17, -0.22, 0.36], "fingers": [-0.22, 0.62, 0.75], "palm": [-0.88, -0.35, 0.05], "forearm": [0.28, -0.62, -0.73], "curl": 0.9, "ease": "inOut"},
+   {"t": 0.9, "at": [0.17, -0.215, 0.36], "fingers": [-0.22, 0.62, 0.75], "palm": [-0.88, -0.35, 0.05], "forearm": [0.28, -0.62, -0.73], "curl": 0.9, "ease": "inOut"},
+   {"t": 1.92, "at": [0.17, -0.224, 0.36], "fingers": [-0.22, 0.62, 0.75], "palm": [-0.88, -0.35, 0.05], "forearm": [0.28, -0.62, -0.73], "curl": 0.9, "ease": "inOut"},
+   {"t": 2.62, "at": [0.17, -0.218, 0.36], "fingers": [-0.22, 0.62, 0.75], "palm": [-0.88, -0.35, 0.05], "forearm": [0.28, -0.62, -0.73], "curl": 0.9, "ease": "inOut"},
+   {"t": 3.2, "at": [0.17, -0.22, 0.36], "fingers": [-0.22, 0.62, 0.75], "palm": [-0.88, -0.35, 0.05], "forearm": [0.28, -0.62, -0.73], "curl": 0.9, "ease": "inOut"}
+  ]
+ },
+ "offHand": {
+  "keys": [
+   {"t": 0.0, "at": [-0.15, -0.2, 0.4], "fingers": [0.22, 0.62, 0.75], "palm": [0.88, -0.35, 0.05], "forearm": [-0.28, -0.62, -0.73], "curl": 0.9, "ease": "inOut"},
+   {"t": 0.9, "at": [-0.15, -0.196, 0.4], "fingers": [0.22, 0.62, 0.75], "palm": [0.88, -0.35, 0.05], "forearm": [-0.28, -0.62, -0.73], "curl": 0.9, "ease": "inOut"},
+   {"t": 1.92, "at": [-0.15, -0.2032, 0.4], "fingers": [0.22, 0.62, 0.75], "palm": [0.88, -0.35, 0.05], "forearm": [-0.28, -0.62, -0.73], "curl": 0.9, "ease": "inOut"},
+   {"t": 2.62, "at": [-0.15, -0.1984, 0.4], "fingers": [0.22, 0.62, 0.75], "palm": [0.88, -0.35, 0.05], "forearm": [-0.28, -0.62, -0.73], "curl": 0.9, "ease": "inOut"},
+   {"t": 3.2, "at": [-0.15, -0.2, 0.4], "fingers": [0.22, 0.62, 0.75], "palm": [0.88, -0.35, 0.05], "forearm": [-0.28, -0.62, -0.73], "curl": 0.9, "ease": "inOut"}
+  ]
+ }
+}

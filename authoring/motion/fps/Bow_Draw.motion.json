@@ -1,0 +1,33 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "bow_draw",
+ "name": "Bow_Draw",
+ "family": "bow",
+ "description": "The bow comes up to the aim as the right hand finds the string, then draws it to the cheek",
+ "fps": 60,
+ "duration": 1,
+ "loop": false,
+ "stance": "relaxed",
+ "marks": {
+  "start": 0,
+  "strike": 0.98,
+  "recover": 1,
+  "end": 1
+ },
+ "layers": [],
+ "bow": {
+  "keys": [
+   {"t": 0, "idle": true, "ease": "inOut"},
+   {"t": 0.4, "at": [-0.042, -0.117, 0.45], "face": [0, 0, 1], "top": [0.21, 1, 0], "forearm": [-0.31, -0.21, -0.93], "curl": 0.68, "ease": "inOut"},
+   {"t": 1, "at": [-0.042, -0.117, 0.45], "face": [0, 0, 1], "top": [0.21, 1, 0], "forearm": [-0.31, -0.21, -0.93], "curl": 0.68, "ease": "inOut"}
+  ]
+ },
+ "mainHand": {
+  "keys": [
+   {"t": 0, "idle": true, "ease": "inOut"},
+   {"t": 0.4, "at": [-0.0325, -0.159, 0.281], "fingers": [-0.12, 0.57, 0.81], "palm": [-0.63, 0.59, -0.51], "forearm": [0.56, -0.7, -0.44], "curl": 0.68, "ease": "inOut"},
+   {"t": 1, "at": [-0.0325, -0.159, 0.081], "fingers": [-0.12, 0.57, 0.81], "palm": [-0.63, 0.59, -0.51], "forearm": [0.05, -0.76, -0.65], "curl": 0.68, "ease": "inOut"}
+  ]
+ }
+}

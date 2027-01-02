@@ -37,7 +37,7 @@ internal sealed class DaggerfallHeldWorkbench(DaggerfallHeldArt? art, Daggerfall
 
     private string? look;
     private string? strike;
-    // The arm set shown; null for the one the player wears.
+    // The arm set chosen; null for the one the player wears.
     private string? arms;
     private bool enchanted;
     private int key = -1;
@@ -61,8 +61,13 @@ internal sealed class DaggerfallHeldWorkbench(DaggerfallHeldArt? art, Daggerfall
     /// <summary>The strikes the shown look's family has clips for (the first look's before one is shown), in the classic order.</summary>
     internal IReadOnlyList<string> Strikes => art is null ? [] : StrikesOf(look ?? Looks[0]);
 
-    private DaggerfallHeldDrawing Drawing => art!.Look(look!)! with { Arms = arms, Enchanted = enchanted };
+    private DaggerfallHeldDrawing Drawing => art!.Look(look!)! with { Arms = ArmsFor(look!), Enchanted = enchanted };
     private string Family => Drawing.Family;
+
+    // The arm set a look is shown in: the one chosen or worn, or one that has its clips where that has not.
+    private string? ArmsFor(string shown) => (arms ?? appearance().ArmsWorn) is not { } set || art!.Plays(set, shown)
+        ? arms
+        : shown == DaggerfallHeldArt.BeastLook ? art.Document.ArmsBeast.Werewolf : art.Document.ArmsWorn.Male.Leather;
     private ArmClip Clip => art!.Document.Families[Family].Strikes[strike!];
 
     /// <summary>Shows a look's family at rest with one of its strikes, and lists the strike's marks.</summary>
@@ -73,7 +78,7 @@ internal sealed class DaggerfallHeldWorkbench(DaggerfallHeldArt? art, Daggerfall
         if (!art.Document.Families[drawing.Family].Strikes.ContainsKey(action))
             return Failure($"'{action}' has no clip for {heldLook}. Strikes with clips: {string.Join(", ", StrikesOf(heldLook))}; the others play their sprites.");
         if (AttackTiming(heldLook, action) is null) return Failure($"The rules don't time '{action}'.");
-        if (appearance().ViewHeld(drawing with { Arms = arms, Enchanted = enchanted }) is not { } viewed) return Failure("The current site draws no 3D weapon.");
+        if (appearance().ViewHeld(drawing with { Arms = ArmsFor(heldLook), Enchanted = enchanted }) is not { } viewed) return Failure("The current site draws no 3D weapon.");
         (look, strike, key) = (heldLook, action, -1);
         viewed.Rest(0);
         publish();
@@ -217,6 +222,7 @@ internal sealed class DaggerfallHeldWorkbench(DaggerfallHeldArt? art, Daggerfall
         if (Unavailable is { } unavailable) return Failure(unavailable);
         if (look is null || strike is null) return Unshown();
         if (set != WornArms && !art!.Document.ArmSets.ContainsKey(set)) return Failure($"No arm set '{set}'. Sets: {WornArms}, {string.Join(", ", art.Document.ArmSets.Keys)}.");
+        if (set != WornArms && !art!.Plays(set, look)) return Failure($"The arms '{set}' have no clips for {look}.");
         arms = set == WornArms ? null : set;
         return Show(look, strike);
     }

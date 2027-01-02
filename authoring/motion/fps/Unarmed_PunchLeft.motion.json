@@ -1,0 +1,10 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "unarmed_punchleft",
+ "name": "Unarmed_PunchLeft",
+ "family": "unarmed",
+ "description": "The straight punch with the left",
+ "fps": 60,
+ "mirrorOf": "Unarmed_Punch"
+}

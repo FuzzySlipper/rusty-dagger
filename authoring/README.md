@@ -165,7 +165,7 @@ writes its own comparison in `local/art/review/flora/trials/506-11/`.
 
 - `horse.py`, then `rusty asset check`, then `player.ride horse` in the game.
 - The reins meet the hands: `REINS_AHEAD` (`horse.py`), `FIST` and `REINS_END` (`cart.py`) change together with
-  `RIDE_HAND` in `authoring/tools/fp-arms/build.py`.
+  `authoring/motion/fps/Reins_Idle.motion.json`.
 
 ## Animated people
 

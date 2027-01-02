@@ -1,0 +1,26 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "claws_cast",
+ "name": "Claws_Cast",
+ "family": "claws",
+ "description": "The left claw gathers the spell, then throws it off an open palm",
+ "fps": 60,
+ "duration": 0.62,
+ "loop": false,
+ "stance": "relaxed",
+ "marks": {
+  "start": 0,
+  "strike": 0.3,
+  "recover": 0.32,
+  "end": 0.62
+ },
+ "layers": [],
+ "offHand": {
+  "from": "FPP_sns_Magic1"
+ },
+ "mainHand": {
+  "from": "Unarmed_Cast",
+  "curl": 0.35
+ }
+}

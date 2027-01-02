@@ -1,0 +1,10 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "claws_rakeleft",
+ "name": "Claws_RakeLeft",
+ "family": "claws",
+ "description": "The same rake with the left claw",
+ "fps": 60,
+ "mirrorOf": "Claws_Rake"
+}

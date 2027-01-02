@@ -1,0 +1,31 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "claws_powerhold",
+ "name": "Claws_PowerHold",
+ "family": "claws",
+ "description": "Both claws held high, trembling with the strain",
+ "fps": 60,
+ "duration": 1,
+ "loop": true,
+ "stance": "relaxed",
+ "layers": [],
+ "mainHand": {
+  "keys": [
+   {"t": 0, "at": [0.25, -0.015, 0.33], "fingers": [0.05, 0.93, 0.37], "palm": [-0.45, -0.2, 0.87], "forearm": [0.2, -0.88, -0.43], "curl": 0.1, "ease": "inOut"},
+   {"t": 0.25, "at": [0.25, -0.011, 0.33], "fingers": [0.05, 0.93, 0.37], "palm": [-0.45, -0.2, 0.87], "forearm": [0.2, -0.88, -0.43], "curl": 0.1, "ease": "inOut"},
+   {"t": 0.5, "at": [0.25, -0.017, 0.33], "fingers": [0.05, 0.93, 0.37], "palm": [-0.45, -0.2, 0.87], "forearm": [0.2, -0.88, -0.43], "curl": 0.1, "ease": "inOut"},
+   {"t": 0.75, "at": [0.25, -0.01, 0.33], "fingers": [0.05, 0.93, 0.37], "palm": [-0.45, -0.2, 0.87], "forearm": [0.2, -0.88, -0.43], "curl": 0.1, "ease": "inOut"},
+   {"t": 1, "at": [0.25, -0.015, 0.33], "fingers": [0.05, 0.93, 0.37], "palm": [-0.45, -0.2, 0.87], "forearm": [0.2, -0.88, -0.43], "curl": 0.1, "ease": "inOut"}
+  ]
+ },
+ "offHand": {
+  "keys": [
+   {"t": 0, "at": [-0.25, -0.015, 0.33], "fingers": [-0.05, 0.93, 0.37], "palm": [0.45, -0.2, 0.87], "forearm": [-0.2, -0.88, -0.43], "curl": 0.1, "ease": "inOut"},
+   {"t": 0.25, "at": [-0.25, -0.017, 0.33], "fingers": [-0.05, 0.93, 0.37], "palm": [0.45, -0.2, 0.87], "forearm": [-0.2, -0.88, -0.43], "curl": 0.1, "ease": "inOut"},
+   {"t": 0.5, "at": [-0.25, -0.01, 0.33], "fingers": [-0.05, 0.93, 0.37], "palm": [0.45, -0.2, 0.87], "forearm": [-0.2, -0.88, -0.43], "curl": 0.1, "ease": "inOut"},
+   {"t": 0.75, "at": [-0.25, -0.016, 0.33], "fingers": [-0.05, 0.93, 0.37], "palm": [0.45, -0.2, 0.87], "forearm": [-0.2, -0.88, -0.43], "curl": 0.1, "ease": "inOut"},
+   {"t": 1, "at": [-0.25, -0.015, 0.33], "fingers": [-0.05, 0.93, 0.37], "palm": [0.45, -0.2, 0.87], "forearm": [-0.2, -0.88, -0.43], "curl": 0.1, "ease": "inOut"}
+  ]
+ }
+}

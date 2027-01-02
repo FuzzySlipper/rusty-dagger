@@ -7,8 +7,7 @@ does (asset-studio docs/motion/first-person-standard.md). This puts Dagger's cli
   arms.py old-skeleton OUT.glb                the same arms on the body the lab's first clips were solved on
   arms.py body DIR OUT_DIR                    the set grips are solved on (grips.py), with no clips
   arms.py build DIR CLIPS.glb OUT_DIR         every set with the clips, as OUT_DIR/arms-SET.glb
-  arms.py claws SKELETON.glb CLIPS.glb OUT_DIR MESHES   the claw arms build.py grew into MESHES, with the same clips open-handed
-  arms.py fit MEASURE.json CONVERT.json CLIPS.glb   turns what build.py measured into the parahuman hand's terms, in place
+  arms.py claws SKELETON.glb CLIPS.glb OUT_DIR MESHES   the claw arms claws.py grew into MESHES, with the clips a beast plays
 
 Needs asset-studio and rusty-parahuman beside this checkout, or ASSET_STUDIO and RUSTY_PARAHUMAN.
 """
@@ -40,9 +39,9 @@ OLD_RIG = "mpfb-57-fps"
 STUDIO = Path(os.environ.get("ASSET_STUDIO") or ROOT.parent / "asset-studio") / "bin/studio"
 PARAHUMAN = Path(os.environ.get("RUSTY_PARAHUMAN") or ROOT.parent / "rusty-parahuman")
 FINGERS = ("index", "middle", "ring", "pinky", "thumb")
-# How far each joint of a claw arm's fingers curls, knuckle first, and how far the knuckles spread (degrees).
-CLAW_CURL, CLAW_SPREAD = (8, 28, 22), 9
 CLAW_SETS = ("claws", "claws-boar")
+# The families a beast plays: its own, and the reins if it rides.
+BEASTLY = ("claws", "reins")
 LEG = ("thigh", "calf", "foot", "ball")
 # A beast's leg, for its kicks: how far down the thigh it starts, its sides, and its radii (metres) down thigh, knee, shin,
 # ankle, ball and toe.
@@ -151,8 +150,22 @@ def png(image):
     return out.getvalue()
 
 
-def add_clips(doc, builder, clips, fingers=None):
-    """Every clip onto the arms in `doc`, their fingers held at `fingers` if given."""
+def played(beast):
+    """Every clip a beast's arms can be asked for, or everyone else's: `armsBeast` draws the claws, and the reins if it rides."""
+    definition = json.loads(DEFINITION.read_text())
+    families = {name: family for name, family in definition["families"].items() if (name in BEASTLY if beast else name != BEASTLY[0])}
+    return clips_in([families, {} if beast else definition["shield"]])
+
+
+def clips_in(node):
+    """Every clip named anywhere in part of the definition."""
+    if isinstance(node, dict):
+        return {node["clip"]} | clips_in(list(node.values())) if isinstance(node.get("clip"), str) else clips_in(list(node.values()))
+    return set().union(*map(clips_in, node)) if isinstance(node, list) else set()
+
+
+def add_clips(doc, builder, clips, names):
+    """The clips of these names onto the arms in `doc`, and every weapon's own of them (grips.py)."""
     node, copied = {n["name"]: i for i, n in enumerate(doc["nodes"])}, {}
 
     def copy(index):
@@ -162,27 +175,22 @@ def add_clips(doc, builder, clips, fingers=None):
         return copied[index]
 
     doc["animations"] = []
-    held = {joint: builder.add(np.array([turn], dtype=np.float32), "VEC4") for joint, turn in (fingers or {}).items()}
-    start = builder.add(np.zeros((1, 1), dtype=np.float32), "SCALAR", bounds=True) if held else None
     for clip in clips.clips.values():
-        if held and "@" in clip["name"]:
-            continue  # A weapon's own (grips.py), and these hands hold nothing.
+        if clip["name"].split("@")[0] not in names:
+            continue
         samplers, channels = [], []
         for channel in clip["channels"]:
             joint, path = clips.names[channel["target"]["node"]], channel["target"]["path"]
-            if joint not in node or joint in held:
+            if joint not in node:
                 continue
             sampler = clip["samplers"][channel["sampler"]]
             channels.append({"sampler": len(samplers), "target": {"node": node[joint], "path": path}})
             samplers.append({"input": copy(sampler["input"]), "output": copy(sampler["output"]), "interpolation": "LINEAR"})
-        for joint, turn in held.items():
-            channels.append({"sampler": len(samplers), "target": {"node": node[joint], "path": "rotation"}})
-            samplers.append({"input": start, "output": turn, "interpolation": "LINEAR"})
         doc["animations"].append({"name": clip["name"], "samplers": samplers, "channels": channels})
 
 
-def write_arms(out, skeleton, mesh, image, clips, name, fingers):
-    """One GLB: the skeleton, `mesh` on it drawn with `image`, and every clip, its fingers held at `fingers`."""
+def write_arms(out, skeleton, mesh, image, clips, name):
+    """One GLB: the skeleton, `mesh` on it drawn with `image`, and a beast's clips."""
     doc, builder = {"asset": {"version": "2.0", "generator": "authoring/tools/fp-arms/arms.py", "extras": skeleton.extras}, "scene": 0}, glb.Builder()
     add_skeleton(doc, builder, skeleton.order, skeleton.parent, skeleton.at, skeleton.turn)
     top = np.argsort(-mesh["weights"], axis=1)[:, :4]
@@ -199,17 +207,17 @@ def write_arms(out, skeleton, mesh, image, clips, name, fingers):
     doc["textures"] = [{"sampler": 0, "source": 0}]
     doc["materials"] = [{"name": name, "doubleSided": True, "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicFactor": 0, "roughnessFactor": .85}}]
     doc["scenes"] = [{"nodes": [skeleton.order.index(n) for n in skeleton.order if n not in skeleton.parent] + [len(doc["nodes"]) - 1]}]
-    add_clips(doc, builder, clips, fingers)
+    add_clips(doc, builder, clips, played(True))
     doc["bufferViews"], doc["accessors"] = builder.views, builder.accessors
     glb.write(out, doc, builder.blob)
 
 
 def build_set(name, parts, clips_path, out):
-    """One set the studio built, playing every clip."""
+    """One set the studio built, with every clip people play."""
     doc, blob = glb.read(parts / f"{name}.glb")
     builder = glb.Builder()
     builder.blob, builder.views, builder.accessors = bytearray(blob), doc["bufferViews"], doc["accessors"]
-    add_clips(doc, builder, glb.Clips(clips_path))
+    add_clips(doc, builder, glb.Clips(clips_path), played(False))
     glb.write(out / f"arms-{name}.glb", doc, builder.blob)
     return f"arms-{name}: {len(doc['animations'])} clips"
 
@@ -220,25 +228,6 @@ def copy_body(parts, out):
     name = next(n for n, files in definition["armSets"].items() if files["model"] == definition["rig"]["model"])
     out.mkdir(parents=True, exist_ok=True)
     shutil.copy(parts / f"{name}.glb", out / f"arms-{name}.glb")
-
-
-def open_hand(skeleton):
-    """The claw arms' fingers, by joint: each curled a little toward the palm and spread, whatever a clip's hands grip."""
-    held = {}
-    for side in "lr":
-        chain = lambda finger: [skeleton.at[f"{finger}_0{i}_{side}"] for i in (1, 2, 3)]
-        bends = [unit(b[2] - b[1]) - unit(b[1] - b[0]) for b in (chain(f) for f in FINGERS[:4])]
-        for finger in FINGERS:
-            joints = chain(finger)
-            bend = unit(sum(bends)) if finger != "thumb" else unit(unit(joints[2] - joints[1]) - unit(joints[1] - joints[0]))
-            for i, curl in enumerate(CLAW_CURL):
-                ahead = unit(joints[min(i, 1) + 1] - joints[min(i, 1)])
-                turn = about(np.cross(ahead, bend), curl)
-                if i == 0 and finger != "middle":
-                    turn = turn @ about(np.cross(ahead, joints[0] - chain("middle")[0]), CLAW_SPREAD)
-                joint = f"{finger}_0{i + 1}_{side}"
-                held[joint] = glb.quaternion_of(skeleton.stored(joint, turn))
-    return held
 
 
 def beast_legs(skeleton):
@@ -271,7 +260,7 @@ def beast_legs(skeleton):
 
 
 def build_claws(skeleton_path, clips_path, out, meshes):
-    """The claw arms build.py grew on the shared skeleton, as they were painted there, with a beast's legs and the clips."""
+    """The claw arms claws.py grew on the shared skeleton, as they were painted there, with a beast's legs and clips."""
     skeleton, clips = Skeleton(skeleton_path), glb.Clips(clips_path)
     legs = beast_legs(skeleton)
     for name in CLAW_SETS:
@@ -293,9 +282,9 @@ def build_claws(skeleton_path, clips_path, out, meshes):
         rows = np.concatenate([mesh["at"], mesh["normal"], mesh["uv"]], axis=1)
         _, first, back = np.unique(rows.round(6), axis=0, return_index=True, return_inverse=True)
         mesh = {key: value[first] for key, value in mesh.items()} | {"faces": back.reshape(-1, 3)}
-        write_arms(out / f"arms-{name}.glb", skeleton, mesh, sheet, clips, f"arms-{name}", open_hand(skeleton))
+        write_arms(out / f"arms-{name}.glb", skeleton, mesh, sheet, clips, f"arms-{name}")
         half = sheet.reshape(tall // 2, 2, size // 2, 2, 3).mean(axis=(1, 3))
-        write_arms(out / f"arms-{name}-retro.glb", skeleton, mesh, half, clips, f"arms-{name}", open_hand(skeleton))
+        write_arms(out / f"arms-{name}-retro.glb", skeleton, mesh, half, clips, f"arms-{name}")
         print(f"arms-{name}: {len(mesh['faces'])} triangles")
 
 
@@ -312,13 +301,6 @@ def degrees_of(turn):
     return [round(math.degrees(a), 2) for a in (math.asin(np.clip(-z[1], -1, 1)), math.atan2(z[0], z[2]), math.atan2(x[1], y[1]))]
 
 
-def reseat(seat, hand):
-    """A seat on the pack's hand joint, which is in cm, as one on the parahuman's: `hand` is where the pack's sits in it."""
-    turn = glb.turn_of(hand["quaternion"])
-    return {"at": (np.array(hand["position"]) + turn @ np.array(seat["at"]) / 100).round(4).tolist(),
-            "turn": degrees_of(turn @ turned(seat["turn"])), "scale": round(seat["scale"] / 100, 4)}
-
-
 def shoulder_of(clips, definition):
     """Where the right upper arm sits from the eye as the rig's clip starts. The game puts it at `arms.shoulder`, and every
     clip goes with it, so if the two differ the whole view is off by as much."""
@@ -326,20 +308,9 @@ def shoulder_of(clips, definition):
     return (clips.world(definition["rig"]["clip"], [0])["upperarm_r"][0, :3, 3] * (-1, 1, -1)).round(4).tolist()
 
 
-def fit(measure_path, convert_path, clips_path):
-    measure, hands = json.loads(measure_path.read_text()), json.loads(convert_path.read_text())["hands"]
-    clips = glb.Clips(clips_path)
-    definition = json.loads(DEFINITION.read_text())
-    measure["shoulder"] = shoulder_of(clips, definition)
-    measure["palm"][1] = round(measure["palm"][1] - hands["r"]["sourceKnuckleM"] + hands["r"]["targetKnuckleM"], 4)
-    measure["bowSeat"] = reseat(measure["bowSeat"], hands["l"]["sourceHandInTarget"])
-    measure["handInParahuman"] = hands
-    measure_path.write_text(json.dumps(measure, indent=1))
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("action", choices=("parts", "old-skeleton", "body", "build", "claws", "fit"))
+    parser.add_argument("action", choices=("parts", "old-skeleton", "body", "build", "claws"))
     parser.add_argument("paths", nargs="+", type=Path)
     args = parser.parse_args()
     if args.action == "parts":
@@ -348,8 +319,6 @@ def main():
         write_old_skeleton(*args.paths)
     elif args.action == "body":
         copy_body(*args.paths)
-    elif args.action == "fit":
-        fit(*args.paths)
     elif args.action == "claws":
         build_claws(*args.paths)
     else:

@@ -47,7 +47,8 @@ internal sealed partial class DaggerfallSiteAppearance
 
     private void DrawCastArms()
     {
-        if (held is not null || viewmodel is not null || heldViewed || heldArt is not { } chosen || classicPresentation.UnarmedVisual is not { } bare
+        if (held is not null || viewmodel is not null || heldViewed || heldArt is not { } chosen
+            || (playerBeastForm() is null ? classicPresentation.UnarmedVisual : DaggerfallHeldArt.BeastLook) is not { } bare
             || chosen.Art.Drawing(bare, null, DaggerfallHeldDrawing.Steel) is not { } drawing) return;
         held = NewHeld(Dressed(drawing));
         heldShowing = true;

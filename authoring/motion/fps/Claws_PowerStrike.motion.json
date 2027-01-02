@@ -1,0 +1,41 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "claws_powerstrike",
+ "name": "Claws_PowerStrike",
+ "family": "claws",
+ "description": "Both claws tear down and across each other",
+ "fps": 60,
+ "duration": 0.85,
+ "loop": false,
+ "stance": "relaxed",
+ "marks": {
+  "start": 0,
+  "strike": 0.1,
+  "recover": 0.3,
+  "end": 0.85
+ },
+ "layers": [],
+ "mainHand": {
+  "keys": [
+   {"t": 0, "at": [0.25, -0.015, 0.33], "fingers": [0.05, 0.93, 0.37], "palm": [-0.45, -0.2, 0.87], "forearm": [0.2, -0.88, -0.43], "curl": 0.1, "ease": "inOut"},
+   {"t": 0.03, "at": [0.25, -0.003, 0.33], "fingers": [0.05, 0.93, 0.37], "palm": [-0.45, -0.2, 0.87], "forearm": [0.2, -0.88, -0.43], "curl": 0.1, "ease": "inOut"},
+   {"t": 0.1, "at": [0.13, -0.07, 0.36], "fingers": [-0.25, 0.68, 0.69], "palm": [-0.75, -0.5, 0.35], "forearm": [0.45, -0.63, -0.63], "curl": 0.3, "ease": "in"},
+   {"t": 0.15, "at": [-0.02, -0.16, 0.37], "fingers": [-0.55, 0.35, 0.76], "palm": [-0.62, -0.78, -0.05], "forearm": [0.58, -0.45, -0.68], "curl": 0.55, "ease": "linear"},
+   {"t": 0.34, "at": [-0.06, -0.2, 0.35], "fingers": [-0.66, 0.22, 0.72], "palm": [-0.5, -0.83, -0.2], "forearm": [0.64, -0.38, -0.67], "curl": 0.62, "ease": "out"},
+   {"t": 0.56, "at": [0.08, -0.28, 0.34], "fingers": [-0.4, 0.4, 0.82], "palm": [-0.65, -0.75, 0], "forearm": [0.48, -0.48, -0.73], "curl": 0.45, "ease": "inOut"},
+   {"t": 0.85, "idle": true, "ease": "inOut"}
+  ]
+ },
+ "offHand": {
+  "keys": [
+   {"t": 0, "at": [-0.25, -0.015, 0.33], "fingers": [-0.05, 0.93, 0.37], "palm": [0.45, -0.2, 0.87], "forearm": [-0.2, -0.88, -0.43], "curl": 0.1, "ease": "inOut"},
+   {"t": 0.03, "at": [-0.25, -0.003, 0.33], "fingers": [-0.05, 0.93, 0.37], "palm": [0.45, -0.2, 0.87], "forearm": [-0.2, -0.88, -0.43], "curl": 0.1, "ease": "inOut"},
+   {"t": 0.1, "at": [-0.13, -0.07, 0.44], "fingers": [0.25, 0.68, 0.69], "palm": [0.75, -0.5, 0.35], "forearm": [-0.45, -0.63, -0.63], "curl": 0.3, "ease": "in"},
+   {"t": 0.15, "at": [0.02, -0.16, 0.45], "fingers": [0.55, 0.35, 0.76], "palm": [0.62, -0.78, -0.05], "forearm": [-0.58, -0.45, -0.68], "curl": 0.55, "ease": "linear"},
+   {"t": 0.34, "at": [0.06, -0.2, 0.43], "fingers": [0.66, 0.22, 0.72], "palm": [0.5, -0.83, -0.2], "forearm": [-0.64, -0.38, -0.67], "curl": 0.62, "ease": "out"},
+   {"t": 0.56, "at": [-0.08, -0.28, 0.34], "fingers": [0.4, 0.4, 0.82], "palm": [0.65, -0.75, 0], "forearm": [-0.48, -0.48, -0.73], "curl": 0.45, "ease": "inOut"},
+   {"t": 0.85, "idle": true, "ease": "inOut"}
+  ]
+ }
+}

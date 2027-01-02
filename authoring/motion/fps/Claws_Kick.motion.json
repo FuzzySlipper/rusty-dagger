@@ -1,0 +1,30 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "claws_kick",
+ "name": "Claws_Kick",
+ "family": "claws",
+ "description": "A beast's front kick, claws thrown wide",
+ "fps": 60,
+ "duration": 0.77,
+ "loop": false,
+ "stance": "relaxed",
+ "marks": {
+  "start": 0,
+  "strike": 0.25,
+  "recover": 0.37,
+  "end": 0.77
+ },
+ "layers": [],
+ "leg": {
+  "from": "FPP_sns_Kick"
+ },
+ "mainHand": {
+  "from": "Unarmed_Kick",
+  "curl": 0.35
+ },
+ "offHand": {
+  "from": "Unarmed_Kick",
+  "curl": 0.35
+ }
+}

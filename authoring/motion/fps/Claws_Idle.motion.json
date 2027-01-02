@@ -1,0 +1,31 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "claws_idle",
+ "name": "Claws_Idle",
+ "family": "claws",
+ "description": "A beast's claws hang open before it, rising and falling with its breath",
+ "fps": 60,
+ "duration": 2.6,
+ "loop": true,
+ "stance": "relaxed",
+ "layers": [],
+ "mainHand": {
+  "keys": [
+   {"t": 0.0, "at": [0.19, -0.21, 0.34], "fingers": [-0.25, 0.55, 0.8], "palm": [-0.75, -0.6, 0.1], "forearm": [0.35, -0.55, -0.76], "curl": 0.35, "ease": "inOut"},
+   {"t": 0.73, "at": [0.19, -0.201, 0.34], "fingers": [-0.25, 0.55, 0.8], "palm": [-0.75, -0.6, 0.1], "forearm": [0.35, -0.55, -0.76], "curl": 0.35, "ease": "inOut"},
+   {"t": 1.56, "at": [0.19, -0.2172, 0.34], "fingers": [-0.25, 0.55, 0.8], "palm": [-0.75, -0.6, 0.1], "forearm": [0.35, -0.55, -0.76], "curl": 0.35, "ease": "inOut"},
+   {"t": 2.13, "at": [0.19, -0.2064, 0.34], "fingers": [-0.25, 0.55, 0.8], "palm": [-0.75, -0.6, 0.1], "forearm": [0.35, -0.55, -0.76], "curl": 0.35, "ease": "inOut"},
+   {"t": 2.6, "at": [0.19, -0.21, 0.34], "fingers": [-0.25, 0.55, 0.8], "palm": [-0.75, -0.6, 0.1], "forearm": [0.35, -0.55, -0.76], "curl": 0.35, "ease": "inOut"}
+  ]
+ },
+ "offHand": {
+  "keys": [
+   {"t": 0.0, "at": [-0.17, -0.225, 0.37], "fingers": [0.25, 0.55, 0.8], "palm": [0.75, -0.6, 0.1], "forearm": [-0.35, -0.55, -0.76], "curl": 0.35, "ease": "inOut"},
+   {"t": 0.73, "at": [-0.17, -0.218, 0.37], "fingers": [0.25, 0.55, 0.8], "palm": [0.75, -0.6, 0.1], "forearm": [-0.35, -0.55, -0.76], "curl": 0.35, "ease": "inOut"},
+   {"t": 1.56, "at": [-0.17, -0.2306, 0.37], "fingers": [0.25, 0.55, 0.8], "palm": [0.75, -0.6, 0.1], "forearm": [-0.35, -0.55, -0.76], "curl": 0.35, "ease": "inOut"},
+   {"t": 2.13, "at": [-0.17, -0.2222, 0.37], "fingers": [0.25, 0.55, 0.8], "palm": [0.75, -0.6, 0.1], "forearm": [-0.35, -0.55, -0.76], "curl": 0.35, "ease": "inOut"},
+   {"t": 2.6, "at": [-0.17, -0.225, 0.37], "fingers": [0.25, 0.55, 0.8], "palm": [0.75, -0.6, 0.1], "forearm": [-0.35, -0.55, -0.76], "curl": 0.35, "ease": "inOut"}
+  ]
+ }
+}

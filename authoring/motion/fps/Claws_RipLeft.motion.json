@@ -1,0 +1,10 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "claws_ripleft",
+ "name": "Claws_RipLeft",
+ "family": "claws",
+ "description": "The same rip with the left claw",
+ "fps": 60,
+ "mirrorOf": "Claws_Rip"
+}

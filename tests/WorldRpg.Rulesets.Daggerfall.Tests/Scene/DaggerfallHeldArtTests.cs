@@ -868,6 +868,43 @@ public sealed class DaggerfallHeldArtTests
     }
 
     [Fact]
+    public void A_beasts_cast_with_the_claws_away_plays_on_the_claws()
+    {
+        DaggerfallHeldArt art = Read(Document());
+        (DaggerfallSiteAppearance presentation, _, _) = Viewing([], arms: () => art.Arms(DaggerfallRacialKind.Werewolf), beast: () => DaggerfallRacialKind.Werewolf);
+        using (presentation)
+        {
+            presentation.UpdateRightHandEquipment(RightHand("iron-dagger"), weaponDrawn: false);
+
+            presentation.React(new PlayerCastMotionFact(0, new(.3d, .02d, .3d), 1, 1));
+
+            Assert.Equal(("claws", "claws"), (presentation.DrawnHeld!.Drawing.Family, presentation.DrawnHeld!.Drawing.Arms));
+        }
+    }
+
+    [Theory]
+    [InlineData("weapon.werecreature", "claws", "claws-boar", "male-leather")]
+    [InlineData("weapon.dagger.steel", "male-leather", "female-cloth", "claws")]
+    public void The_workbench_shows_a_look_on_arms_that_have_its_clips(string look, string shown, string fitting, string unfitting)
+    {
+        (DaggerfallSiteAppearance presentation, _, _) = Viewing([], arms: () => "male-leather");
+        using (presentation)
+        {
+            presentation.UpdateRightHandEquipment(RightHand("iron-dagger"), weaponDrawn: true);
+            DaggerfallHeldWorkbench workbench = new(Read(Document()), DaggerfallAttackTuning.Default, DaggerfallViewmodelStyle.Held, () => presentation, () => { });
+
+            Assert.True(workbench.Show(look, "fastA").Succeeded);
+            Assert.Equal(shown, presentation.DrawnHeld!.Drawing.Arms);
+
+            Assert.True(workbench.Arms(fitting).Succeeded);
+            Assert.Equal(fitting, presentation.DrawnHeld!.Drawing.Arms);
+
+            Assert.Contains($"'{unfitting}' have no clips", workbench.Arms(unfitting).Message, StringComparison.Ordinal);
+            Assert.Equal(fitting, presentation.DrawnHeld!.Drawing.Arms);
+        }
+    }
+
+    [Fact]
     public void A_weapon_drawn_during_a_sheathed_cast_takes_over_from_its_arms()
     {
         List<string> releases = [];
