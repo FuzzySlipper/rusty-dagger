@@ -40,6 +40,18 @@ class Travel(unittest.TestCase):
                      'channels': [{'sampler': at, 'target': {'node': at + 1, 'path': 'translation'}} for at in (0, 1)]}
         self.assertAlmostEqual(1.0, stride.travel(gltf, data.__getitem__, animation, ('left', 'right'), 'hips'))
 
+    def test_a_foot_lowest_as_it_swings_forward_is_planted_where_it_slides_back(self):
+        """A trotting hoof, whose joint dips 3 cm under where it is planted as it lands."""
+        gltf, data, animation, feet, hips = clip(-1.0)
+        keys = [np.array([[0.0], [0.6], [0.8], [1.0]]), np.array([[0.0, -1.0, 0.3], [0.0, -1.0, -0.3], [0.0, -1.03, 0.0], [0.0, -1.0, 0.3]])]
+        animation['samplers'][1] = {'input': 3, 'output': 4}
+        stands = np.array([[0.0], [1.0]]), np.array([[0.0, -1.0, 1.0], [0.0, -1.0, 0.0]])
+        gltf['nodes'][0]['children'], gltf['nodes'][1:] = [1, 2, 3], [{'name': 'hoof'}, {'name': 'other'}, {'name': 'third'}]
+        animation['samplers'] += [{'input': 5, 'output': 6}]
+        animation['channels'] += [{'sampler': 2, 'target': {'node': at, 'path': 'translation'}} for at in (2, 3)]
+        every = [*(data(at) for at in range(3)), *keys, *stands]
+        self.assertAlmostEqual(1.0, stride.travel(gltf, every.__getitem__, animation, ('hoof', 'other', 'third'), hips))
+
 
 if __name__ == '__main__':
     unittest.main()

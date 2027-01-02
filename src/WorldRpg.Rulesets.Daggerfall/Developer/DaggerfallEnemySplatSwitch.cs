@@ -412,7 +412,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
             string moveClip = Clip(moveKey, rest);
             // Its feet hold the ground at the speed it chases at, at the size it draws at.
             float moveRate = enemy.Fits.TryGetValue(moveKey, out DaggerfallSplatClipFit? mfit) && mfit.Speed is > 0
-                ? Math.Clamp(chaseSpeed / (mfit.Speed.Value * enemy.Scale), .6F, 1.6F)
+                ? Math.Clamp(chaseSpeed / (mfit.Speed.Value * enemy.Scale), .5F, 1.6F)
                 : 1F;
             (string blow, string other) = enemy.Blows is { } blows ? (blows[0], blows[1])
                 : isCaster ? ("attack-melee", "attack-melee-2") : ("attack-sword", "attack-sword-2");

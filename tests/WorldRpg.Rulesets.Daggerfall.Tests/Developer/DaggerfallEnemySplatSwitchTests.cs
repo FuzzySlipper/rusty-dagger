@@ -89,7 +89,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
         }
 
         // A creature (creature-NNN) is the classic monster of mobile NNN, of either gender, the domestic animals apart. The undead
-        // are finished meshes as the classes are (#13408), and so are the orcs, the imp, the spriggan, the were-creatures, the atronachs and the daedra (#13432, #13443, #13452, #13458, #13469, #13482). Another humanoid one, on the Mixamo bones, has its gaussians and core
+        // are finished meshes as the classes are (#13408), and so are the orcs, the imp, the spriggan, the were-creatures, the atronachs, the daedra, the giant, the gargoyle and the centaur (#13432, #13443, #13452, #13458, #13469, #13482, #13487). Another humanoid one, on the Mixamo bones, has its gaussians and core
         // bodies and every combat clip fitted; one on its own rig its gaussians and its own walk.
         string[] creatures = [.. enemies.Characters.Where(pair => pair.Key.StartsWith("creature-", StringComparison.Ordinal) && pair.Value.Scenery is null)
             .Select(pair => pair.Key)];
@@ -122,37 +122,37 @@ public sealed class DaggerfallEnemySplatSwitchTests
     public void A_creature_draws_its_hybrid_body_or_without_one_its_gaussians_at_its_chosen_scale_and_fights_with_the_shared_clips()
     {
         DaggerfallSplatEnemies shipped = Art().SplatEnemies!;
-        // The Giant (mobile 16) ships a hybrid body (#11347); without one, the tuning's hybrid variant falls back to its gaussians.
-        DaggerfallSplatEnemy withHybrid = shipped.Characters["creature-016"];
+        // The Nymph (mobile 10) ships a hybrid body (#11392); without one, the tuning's hybrid variant falls back to its gaussians.
+        DaggerfallSplatEnemy withHybrid = shipped.Characters["creature-010"];
         Assert.True(withHybrid.Bodies.ContainsKey("hybrid"));
         DaggerfallSplatEnemies enemies = shipped with
         {
             Characters = new Dictionary<string, DaggerfallSplatEnemy>(shipped.Characters, StringComparer.Ordinal)
             {
-                ["creature-016"] = withHybrid with { Bodies = withHybrid.Bodies.Where(body => body.Key != "hybrid").ToDictionary(StringComparer.Ordinal) },
+                ["creature-010"] = withHybrid with { Bodies = withHybrid.Bodies.Where(body => body.Key != "hybrid").ToDictionary(StringComparer.Ordinal) },
             },
         };
         AnimationRecorder animation = AnimationRecorder.Create();
         animation.Clips = Clips(enemies);
         using DaggerfallEnemySplatSwitch sw = Switch(enemies, animation);
 
-        // The Giant draws larger than its 1.8 m bake, at the scale the art pack chose for it; a human enemy at its own size.
-        EnemySplatDrawn giant = Assert.NotNull(sw.Show(400, 40, 16, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
-        Assert.Equal(enemies.Characters["creature-016"].Scale, giant.Scale);
-        Assert.True(giant.Scale > 1.5F);
+        // The Nymph draws larger than her bake, at the scale the art pack chose for it; a human enemy at its own size.
+        EnemySplatDrawn nymph = Assert.NotNull(sw.Show(400, 40, 10, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
+        Assert.Equal(enemies.Characters["creature-010"].Scale, nymph.Scale);
+        Assert.True(nymph.Scale > 1F);
         Assert.Equal(1F, Assert.NotNull(sw.Show(401, 41, 146, "Male", null, Doing(ActorActivityKind.Idle, 0), false, null, null)).Scale);
         sw.Publishing();
         sw.Settle();
-        Assert.Equal(enemies.Characters["creature-016"].Bodies["gaussians"].Path, animation.OpenedPaths[0]);
+        Assert.Equal(enemies.Characters["creature-010"].Bodies["gaussians"].Path, animation.OpenedPaths[0]);
         Assert.Equal("combat-idle", animation.Playbacks[^1].Clip);
         // Its strikes stay over its feet: a fitted strike keeps only its pelvis's rise and fall, while a move walks in place
         // and an idle keeps its sway (#11354).
-        float k = enemies.Characters["creature-016"].Fits["attack-sword-2"].Scale;
+        float k = enemies.Characters["creature-010"].Fits["attack-sword-2"].Scale;
         Assert.Equal(new Vector3(0F, k, 0F), animation.Fits.First(fit => fit.Clip == "attack-sword-2").Scale);
         Assert.Equal(0F, animation.Fits.First(fit => fit.Clip == "run").Scale.Z);
         Assert.NotEqual(0F, animation.Fits.First(fit => fit.Clip == "combat-idle").Scale.Z);
 
-        Assert.NotNull(sw.Show(400, 40, 16, null, null, Doing(ActorActivityKind.Strike, 1), false, null, null));
+        Assert.NotNull(sw.Show(400, 40, 10, null, null, Doing(ActorActivityKind.Strike, 1), false, null, null));
         sw.Publishing();
         sw.Settle();
         Assert.StartsWith("attack-sword", animation.Playbacks[^1].Clip, StringComparison.Ordinal);
@@ -161,7 +161,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
         AnimationRecorder hybridAnimation = AnimationRecorder.Create();
         hybridAnimation.Clips = Clips(shipped);
         using DaggerfallEnemySplatSwitch hybridSwitch = Switch(shipped, hybridAnimation);
-        Assert.NotNull(hybridSwitch.Show(402, 42, 16, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
+        Assert.NotNull(hybridSwitch.Show(402, 42, 10, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
         Assert.Equal(withHybrid.Bodies["hybrid"].Path, hybridAnimation.OpenedPaths[0]);
     }
 
@@ -552,23 +552,23 @@ public sealed class DaggerfallEnemySplatSwitchTests
         animation.Clips = Clips(enemies);
         using DaggerfallEnemySplatSwitch sw = Switch(enemies, animation);
 
-        // The giant (mobile 16) draws his hybrid body by default, in the tuning's hybrid look: on a 2 px grid,
-        // keeping 0.05 of his paint in the dark, casting as its base mesh, his splats drawing over it by the surface and close
+        // The nymph (mobile 10) draws her hybrid body by default, in the tuning's hybrid look: on a 2 px grid,
+        // keeping 0.05 of her paint in the dark, casting as its base mesh, her splats drawing over it by the surface and close
         // bias, their material read, light wrapped.
-        Appearance? hybrid = sw.Show(200, 10, 16, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null)?.Appearance;
+        Appearance? hybrid = sw.Show(200, 10, 10, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null)?.Appearance;
         Assert.NotNull(hybrid);
-        Assert.Equal([enemies.Characters["creature-016"].Bodies["hybrid"].Path], animation.OpenedPaths);
+        Assert.Equal([enemies.Characters["creature-010"].Bodies["hybrid"].Path], animation.OpenedPaths);
         SplatAppearanceRequest look = animation.Splats[^1];
         Assert.Equal((2U, .05F, SplatShadowCaster.None, .03F, .08F, true, .6F),
             (look.PixelGrid, look.LightFloor, look.ShadowCaster, look.SurfaceBias, look.CloseBias, look.Material, look.DiffuseWrap));
         sw.Publishing();
         sw.Settle();
 
-        // His gaussians draw in the plain look.
+        // Her gaussians draw in the plain look.
         Assert.True(sw.EnemiesSplatVariant("gaussians").Succeeded);
-        Appearance? gaussians = sw.Show(200, 10, 16, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null)?.Appearance;
+        Appearance? gaussians = sw.Show(200, 10, 10, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null)?.Appearance;
         Assert.NotSame(hybrid, gaussians);
-        Assert.Equal(enemies.Characters["creature-016"].Bodies["gaussians"].Path, animation.OpenedPaths[^1]);
+        Assert.Equal(enemies.Characters["creature-010"].Bodies["gaussians"].Path, animation.OpenedPaths[^1]);
         look = animation.Splats[^1];
         Assert.Equal((3U, .05F, SplatShadowCaster.Ellipsoids, 0F, false, .6F),
             (look.PixelGrid, look.LightFloor, look.ShadowCaster, look.SurfaceBias, look.Material, look.DiffuseWrap));
@@ -578,10 +578,10 @@ public sealed class DaggerfallEnemySplatSwitchTests
 
         // Switching to core opens the core GLB and disposes of the superseded gaussians appearance after Settle.
         Assert.True(sw.EnemiesSplatVariant("core").Succeeded);
-        Appearance? core = sw.Show(200, 10, 16, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null)?.Appearance;
+        Appearance? core = sw.Show(200, 10, 10, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null)?.Appearance;
         Assert.NotNull(core);
         Assert.NotSame(gaussians, core);
-        Assert.Equal(enemies.Characters["creature-016"].Bodies["core"].Path, animation.OpenedPaths[^1]);
+        Assert.Equal(enemies.Characters["creature-010"].Bodies["core"].Path, animation.OpenedPaths[^1]);
         sw.Publishing();
         sw.Settle();
         Assert.Equal(2, animation.ReleasedAppearances);
@@ -591,7 +591,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
 
         // enemies.splat off drops back to classic sprites (null) and releases the active instance (2 total including ReplaceInstance) & appearance.
         Assert.True(sw.EnemiesSplat("off").Succeeded);
-        Assert.Null(sw.Show(200, 10, 16, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
+        Assert.Null(sw.Show(200, 10, 10, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
         sw.Publishing();
         Assert.Equal(3, animation.ReleasedInstances);
         sw.Settle();
@@ -643,7 +643,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
     [Fact]
     public void An_enemy_with_a_staff_painted_in_hand_holds_that_arm_at_its_rest_turns()
     {
-        DaggerfallSplatEnemies enemies = With(Art().SplatEnemies!, "creature-016", giant => giant with { HeldArm = "Right" });
+        DaggerfallSplatEnemies enemies = With(Art().SplatEnemies!, "creature-010", nymph => nymph with { HeldArm = "Right" });
         Assert.Null(enemies.Characters["creature-021"].HeldArm);
         AnimationRecorder animation = AnimationRecorder.Create();
         animation.Clips = Clips(enemies);
@@ -653,7 +653,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
         using DaggerfallEnemySplatSwitch sw = Switch(enemies, animation);
 
         Assert.NotNull(sw.Show(500, 50, 21, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
-        Assert.NotNull(sw.Show(501, 51, 16, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
+        Assert.NotNull(sw.Show(501, 51, 10, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
         sw.Publishing();
         sw.Settle();
 
@@ -682,15 +682,15 @@ public sealed class DaggerfallEnemySplatSwitchTests
         using DaggerfallEnemySplatSwitch sw = Switch(enemies, animation);
         Assert.True(sw.EnemiesSplatVariant("gaussians").Succeeded);
         Appearance? rat = sw.Show(300, 30, 0, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null)?.Appearance;
-        Assert.NotNull(sw.Show(301, 31, 16, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
+        Assert.NotNull(sw.Show(301, 31, 10, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
         sw.Publishing();
         sw.Settle();
 
-        // Back on hybrid, the giant's gaussians go once a snapshot drew his hybrid body; the rat, with no hybrid body,
+        // Back on hybrid, the nymph's gaussians go once a snapshot drew her hybrid body; the rat, with no hybrid body,
         // still draws its gaussians, so they stay open.
         Assert.True(sw.EnemiesSplatVariant("hybrid").Succeeded);
         Assert.Same(rat, sw.Show(300, 30, 0, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null)?.Appearance);
-        Assert.NotNull(sw.Show(301, 31, 16, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
+        Assert.NotNull(sw.Show(301, 31, 10, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
         sw.Publishing();
         sw.Settle();
         Assert.Equal(1, animation.ReleasedAppearances);
@@ -701,6 +701,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
     /// the clip carries legs like its own, at the size it draws at (#12343).</summary>
     [Theory]
     [InlineData(7, null)]
+    [InlineData(8, null)]
     [InlineData(16, null)]
     [InlineData(146, "Male")]
     public void A_fighter_runs_at_the_pace_that_holds_its_feet_to_the_ground(int mobile, string? gender)

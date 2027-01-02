@@ -48,5 +48,6 @@ def travel(gltf, accessor, animation, feet, hips):
     lower = np.median(np.take_along_axis(leaves, lifts.argmin(0)[None], 0))
     if lower <= 0:
         raise Backwards(f'its planted feet slide forward at {-lower:.2f} m/s, so it travels backwards')
-    # A low step swings a foot forward within PLANTED of the ground: that foot is not planted.
-    return float(np.mean([np.median(leave[(lift < PLANTED) & (leave > 0)]) for leave, lift in zip(leaves, lifts)]))
+    # A foot swinging forward is not planted, however low: a trotting hoof's joint is lowest as it lands.
+    return float(np.mean([np.median(leave[back][lift[back] < lift[back].min() + PLANTED])
+                          for leave, lift in zip(leaves, lifts) for back in [leave > 0]]))

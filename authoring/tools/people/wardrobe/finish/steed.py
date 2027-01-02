@@ -27,7 +27,7 @@ ROUND = np.array([-1.0, 1, -1])
 # what comes off it
 HEAD = re.compile("neck|head")
 NAME = "steed_{}"
-GAIT = {"walk": "Walk", "run": "Gallop"}
+GAIT = {"walk": "Walk", "run": "Trot"}
 FORE, HIND = ("lf", "rf"), ("lh", "rh")
 
 
@@ -257,7 +257,7 @@ def mounted(fig, o, seed):
 
 def ridden(j, b, name, T, out):
     """a clip of the person's, which `out` gives for each node as retarget.carry does, set on the horse's back, with what the horse does
-    meanwhile: it paces or gallops, stands, rears for the second blow and falls on its side in death"""
+    meanwhile: it paces or trots, stands, rears for the second blow and falls on its side in death"""
     horse = Horse()
     n, R0, P0, par = retarget.world(j, b)
     at = {x[len("steed_") :]: P0[i][0] for x, i in n.items() if x and x.startswith("steed_")}
