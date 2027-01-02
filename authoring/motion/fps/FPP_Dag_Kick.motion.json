@@ -26,9 +26,9 @@
    "label": "Front kick, driven straight up the middle and left out there, the weapon swung aside",
    "keys": [
     {"t": 0, "idle": true, "ease": "inOut"},
-    {"t": 0.13, "pos": [36, -14, 0.33], "aim": [0, 54], "edgeDir": [-0.4, 0, 0.9], "forearm": [0.3, -0.7, -0.65], "ease": "out"},
-    {"t": 0.27, "pos": [44, -24, 0.33], "aim": [34, 42], "edgeDir": [-0.4, 0, 0.9], "forearm": [0.3, -0.7, -0.65], "ease": "in"},
-    {"t": 0.47, "pos": [43, -22, 0.33], "aim": [30, 44], "edgeDir": [-0.4, 0, 0.9], "forearm": [0.3, -0.7, -0.65], "ease": "inOut"},
+    {"t": 0.13, "pos": [36.7, -13.9, 0.327], "aim": [4.9, 56.4], "edgeDir": [-0.804, -0.296, 0.516], "forearm": [0.82, -0.31, -0.48], "ease": "out"},
+    {"t": 0.27, "pos": [44.2, -24.5, 0.329], "aim": [34.4, 42.3], "edgeDir": [-0.66, -0.237, 0.713], "forearm": [0.63, -0.34, -0.7], "ease": "in"},
+    {"t": 0.47, "pos": [42.8, -22.3, 0.328], "aim": [31.0, 44.2], "edgeDir": [-0.732, -0.19, 0.654], "forearm": [0.66, -0.34, -0.67], "ease": "inOut"},
     {"t": 0.77, "idle": true, "ease": "inOut"}
    ]
   }

@@ -20,8 +20,8 @@
    "label": "Dagger set across, fist out and the blade barring the way",
    "keys": [
     {"t": 0, "idle": true, "ease": "inOut"},
-    {"t": 0.18, "pos": [17, -6, 0.34], "aim": [-78, 17], "edgeDir": [0.2, 0.8, 0.6], "forearm": [0.5, -0.75, -0.45], "ease": "out"},
-    {"t": 0.3, "pos": [20.0, -10.0, 0.31], "aim": [-70, 22], "edgeDir": [0.2, 0.8, 0.6], "forearm": [0.5, -0.75, -0.45], "ease": "inOut"}
+    {"t": 0.18, "pos": [17.3, -7.3, 0.331], "aim": [-79.0, 13.9], "edgeDir": [0.301, 0.823, 0.482], "forearm": [-0.1, -0.75, -0.66], "ease": "out"},
+    {"t": 0.3, "pos": [20.2, -12.1, 0.311], "aim": [-72.9, 19.1], "edgeDir": [0.423, 0.786, 0.451], "forearm": [-0.12, -0.61, -0.78], "ease": "inOut"}
    ]
   }
  ]

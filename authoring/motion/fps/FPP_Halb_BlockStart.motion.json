@@ -22,8 +22,8 @@
    "label": "Staff set across the body, butt at the left hip and the length of it over the right shoulder",
    "keys": [
     {"t": 0, "idle": true, "ease": "inOut"},
-    {"t": 0.18, "pos": [-8, -12, 0.43], "aim": [70, 30], "edgeDir": [-0.45, 0.6, 0.65], "forearm": [0.5, -0.65, -0.55], "offForearm": [-0.5, -0.65, -0.55], "ease": "out"},
-    {"t": 0.3, "pos": [-6.0, -18.0, 0.4], "aim": [62, 34], "edgeDir": [-0.45, 0.6, 0.65], "forearm": [0.5, -0.65, -0.55], "offForearm": [-0.5, -0.65, -0.55], "ease": "inOut"}
+    {"t": 0.18, "pos": [-5.4, -15.9, 0.432], "aim": [69.7, 27.9], "edgeDir": [-0.516, 0.425, 0.744], "forearm": [0.32, -0.8, -0.51], "offForearm": [0.37, -0.33, -0.87], "ease": "out"},
+    {"t": 0.3, "pos": [-6.1, -18.7, 0.41], "aim": [61.6, 29.6], "edgeDir": [-0.607, 0.336, 0.721], "forearm": [0.66, -0.64, -0.41], "offForearm": [0.29, -0.34, -0.89], "ease": "inOut"}
    ]
   }
  ]

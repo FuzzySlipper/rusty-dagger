@@ -20,7 +20,7 @@
    "lockOffHand": true,
    "label": "Two-handed parry, the sword set across from the left hip to over the right shoulder",
    "keys": [
-    {"t": 0, "pos": [-4.0, -24.0, 0.4], "aim": [62, 38], "edgeDir": [-0.45, 0.6, 0.65], "forearm": [0.5, -0.65, -0.55], "offForearm": [-0.5, -0.65, -0.55], "ease": "inOut"},
+    {"t": 0, "pos": [-5.0, -24.7, 0.399], "aim": [62.9, 32.9], "edgeDir": [-0.661, 0.543, 0.518], "forearm": [0.42, -0.67, -0.61], "offForearm": [0.45, -0.43, -0.78], "ease": "inOut"},
     {"t": 0.35, "idle": true, "ease": "inOut"}
    ]
   }
