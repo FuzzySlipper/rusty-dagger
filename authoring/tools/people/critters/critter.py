@@ -38,6 +38,9 @@ OUT = ROOT / "local/art/generated/people/critters"
 VIEWS = ("front", "left", "back")
 # the lights were set for figures about so large
 TALL = 2.4
+# how far ahead of where it stands a beast's nose rests at the most: the game stops it a stride short of whoever it strikes,
+# and a longer one's head would pass through them
+NOSE = 0.8
 
 
 def paracritter(src, moves, folder):
@@ -284,9 +287,9 @@ def assembled(j, b, parts, skin, man):
     j["meshes"] = [{"primitives": [{"attributes": a, "indices": I, "material": 0}]}]
     node |= {"name": "Character", "mesh": 0}
     if "moves" in man:
-        # paracritter stands it by its forelegs; here it stands by its middle, as what it strikes expects, and on its claws
+        # it stands on its claws, by its middle or, if it is long, further forward
         lo, hi = parts[0]["P"].min(0), parts[0]["P"].max(0)
-        off = np.array([0, -lo[1], -(lo[2] + hi[2]) / 2])
+        off = np.array([0, -lo[1], min(-(lo[2] + hi[2]) / 2, NOSE - hi[2])])
         root = next(n for n in j["nodes"] if n.get("name") == "root")
         root["translation"] = (np.array(root.get("translation", [0, 0, 0])) + off).tolist()
         bind = read(j, bytes(buf), j["skins"][0]["inverseBindMatrices"]).reshape(-1, 4, 4).astype(float).copy()
