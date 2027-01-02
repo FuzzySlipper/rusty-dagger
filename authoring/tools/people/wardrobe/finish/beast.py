@@ -12,7 +12,9 @@ import numpy as np
 
 import fur
 import living
+import mask
 import muzzle
+import retarget
 from glb import append, prune, read, write
 from scipy.ndimage import gaussian_filter, maximum_filter, zoom
 from scipy.spatial import cKDTree
@@ -821,11 +823,22 @@ def coated(fig, man, seed):
         grown = [(body, way, coat.look(body["P"], body["N"], coat.share(body)))]
     if "tail" in o:
         grown.append(tail(fig, o, seed + 2))
+    haired(fig, grown, seed)
+
+
+def haired(fig, grown, seed, dye=None):
+    """tufts on surfaces, each given with the way its hair lies and what that is like; on a skin that lives a point's colour is its
+    place, so there the picture has the hair's own, from root to tip"""
     hair = [t for n, g in enumerate(grown) if (t := fur.tufts(*g, seed + 20 + n))]
     if hair:
         first = np.cumsum([0] + [len(x["P"]) for x in hair])
         hair = {c: np.concatenate([x[c] + (first[n] if c == "I" else 0) for n, x in enumerate(hair)]) for c in hair[0]}
-        fig.add("garment.fur", hair, fur.strands(seed=seed), 0.95)
+        picture = fur.strands(seed=seed)
+        if dye:
+            hair["C"] = np.ones_like(hair["P"])
+            down = np.linspace(0, 1, len(picture))[:, None, None]
+            picture = picture * mix(*(srgb(linear(c)) for c in dye), down)
+        fig.add("garment.fur", hair, picture, 0.95)
 
 
 def animal(fig, man, coat, seed):
@@ -929,6 +942,69 @@ def smooth(P, I, where):
     return np.where(np.linalg.norm(N, axis=1, keepdims=True) > 0.5, N, UP)
 
 
+def bare(fig, o, seed):
+    """a figure with nothing on, of one stuff or `patchwork`, whole or cut into `facets`, and what grows from it"""
+    closed = sheet(whole(fig, fig.part("Character")), 1024)
+    paint = living.plain(o["bare"], seed)
+    surfaces = [fig.part("Character"), closed]
+    if "patchwork" in o:
+        paint = living.patchwork(surfaces, o["patchwork"], paint, seed)
+    if "facets" in o:
+        cut = living.Cut(surfaces, o["facets"]["size"], fig.share, seed)
+        paint = cut.paint(paint)
+        body, closed = (cut.flat(q) for q in surfaces)
+        fig.move("Character", body["P"], body["N"])
+    grown = living.bared(fig, closed, paint)
+    if "mask" in o:
+        grown.append(masked(fig, o["mask"], grown[0], living.plain(o["mask"]["color"], seed) if "color" in o["mask"] else paint, o.get("facets")))
+    if "flames" in o:
+        living.tongues(fig, grown, living.patches(fig.j, fig.names, fig.at.at, o["flames"], seed), seed + 40)
+    if "fur" in o:
+        coat = living.patches(fig.j, fig.names, fig.at.at, o["fur"], seed)
+        haired(fig, [(q, coat.flow(q), coat.look(q["P"], q["N"], coat.share(q))) for q in grown], seed, o["dye"])
+    if "shards" in o:
+        part = Part(fig)
+        living.shards(part, grown, living.patches(fig.j, fig.names, fig.at.at, o["shards"], seed), seed + 40)
+        if "blade" in o:
+            at, hand = retarget.fist([fig.at[n][None] for n in fig.names], {n: i for i, n in enumerate(fig.names)})
+            JW = np.array([[fig.names.index("hand_r"), 0, 0, 0]]), np.array([[1.0, 0, 0, 0]])
+            living.blade(part, at, hand, o["blade"], JW, seed + 41)
+        root, tip = (srgb(linear(c)) for c in (o["bare"], "#eefaff"))
+        ice = lambda p, kind, t, n: mix(root, tip, ease(0.0, 0.9, t[:, 0] + 0.10 * noise(p * 60, seed))[:, None]) * (1 + 0.25 * ease(0.34, 0.5, np.abs(t[:, 1] - 0.5))[:, None])
+        part.finish("garment.bone.shards", ice, 1024, 0.25)
+
+
+def masked(fig, o, body, paint, facets=None):
+    """a head of some other stuff for the person's, which comes off at the neck; what shines in its eyes is a part of its own"""
+    B = fig.at
+    fig.drop(["teeth", "eye", "hair.main", "hair.scalp", "hair.beard"])
+    mid = B["head"] + np.array(o.get("at", [0, 0.065, 0.015]))
+    k = o.get("size", 1)
+    # its neck is as thick as the one it goes on
+    top = B["neck_01"][1] + 0.04
+    ring = body["P"][np.abs(body["P"][:, 1] - top) < 0.006]
+    axis = (ring.min(0) + ring.max(0)) / 2
+    head = mask.KINDS[o["kind"]]((axis - mid) / k, np.hypot(*(ring - axis)[:, [0, 2]].T).mean() / k)
+    fig.put("Character", cut_along(body | {"P0": body["P"]}, top - body["P"][:, 1]))
+
+    P, I = muzzle.skinned(head.form, np.array([-0.13, head.neck[1] - 0.02, -0.15]), np.array([0.13, 0.15, 0.17]), head.step)
+    q = dict(P=mid + k * P, N=normals(P, I), I=I)
+    down = ease(B["head"][1] + 0.02, B["neck_01"][1], q["P"][:, 1]) * ease(0.03, -0.02, P[:, 2])
+    q["J"] = np.tile([fig.names.index("head"), fig.names.index("neck_01"), 0, 0], (len(P), 1))
+    q["W"] = np.stack([1 - down, down, 0 * down, 0 * down], 1)
+    if facets:
+        cut = living.Cut([q], 0.5 * facets["size"], lambda q, part: ease(0.01, 0.05, q["P"][:, 2] - mid[2]) * ease(0.06, 0.03, q["P"][:, 1] - mid[1]), 7)
+        q, paint = cut.flat(q), cut.paint(paint)
+    deep = ((head.whole(muzzle.both(P)) < -0.006) & (P[:, 1] > -0.024))[I].all(1)
+    q["N"] = np.where(np.isfinite(q["N"]), q["N"], UP)
+    lit, q = sheet(q | {"I": I[deep]}, 512), sheet(q | {"I": I[~deep]}, 2048)
+    shut = lambda p: np.maximum(head.shut(p), ease(-0.002, -0.006, head.whole(muzzle.both(p))))
+    dark = lambda p, n: paint(p, n) * (1 - 0.9 * shut((p - mid) / k))[:, None]
+    fig.add("garment.bone.head", q, living.coloured(q, dark, 2048), 0.5)
+    fig.add("iris.hollow", lit, np.ones((64, 64, 3)), 0.31)
+    return q
+
+
 def main(who, book, folder):
     man = json.loads(Path(book).read_text())["people"][who]
     o, folder = man["beast"], Path(folder)
@@ -937,9 +1013,11 @@ def main(who, book, folder):
     if "limbs" in o:
         stretched(fig, o["limbs"])
     if "bare" in o:
-        grown = living.bared(fig, sheet(whole(fig, fig.part("Character")), 1024), o["bare"], seed)
-        if "flames" in o:
-            living.tongues(fig, grown, living.patches(fig.j, fig.names, fig.at.at, o["flames"], seed), seed + 40)
+        bare(fig, o, seed)
+    elif "mask" in o:
+        skin, paint = fig.part("Character"), living.plain(o["mask"]["color"], seed)
+        fig.picture("Character", living.coloured(skin, paint, 2048))
+        masked(fig, o["mask"], skin, paint)
     if "coat" in o:
         coated(fig, man, seed)
     if "wings" in o:

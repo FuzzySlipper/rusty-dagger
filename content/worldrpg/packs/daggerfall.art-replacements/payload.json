@@ -212445,8 +212445,8 @@
    },
    "livingShader": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/living.wgsl",
-    "byteLength": 6740,
-    "sha256": "7daacfe8b0bebef4e8473f3ebda01bcf7646d973d4eaad96ce90bb52b8d55593"
+    "byteLength": 17405,
+    "sha256": "089d4dfde67ee4f26aec91cd6baf7ef2c3117f7a994206ad70e1ad1faafea5dd"
    }
   },
   "effectWisp": {

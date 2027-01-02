@@ -259,9 +259,12 @@ writes its own comparison in `local/art/review/flora/trials/506-11/`.
   the place of both, and a `tail` goes with either. `limbs` makes an arm's or a leg's bones longer and thicker. A `fight` with
   `prowl` has the four clips of one that goes hunched, and `stoop` bends it over further.
   `bare` in place of a `coat` leaves a figure with nothing on, its skin one plain colour and whole from the waist to the knees, and
-  `flames` grows tongues on it by the same patches as fur. A skin that moves is the recipe's `living` (`finish/living.py`): its
+  `flames` grows tongues on it by the same patches as fur, as `shards` does spikes of crystal (a long one in the fist is the
+  `blade`). That skin may be a `patchwork` of several sewn together, or cut into flat `facets`. A `mask` (`skull` or `beak`,
+  `finish/mask.py`) takes the place of anyone's head. A skin that moves is the recipe's `living` (`finish/living.py`): its
   `kind`, the eight `values` the shader reads (`media/splat-enemies/living.wgsl` in the art pack, whose comments say what each is),
-  the `pace` it flares, settles and goes out at, in seconds, and `heat`, patches that say how much of it shows where. Such a body's
+  the `pace` it flares, settles and goes out at, in seconds, and `heat`, patches that say how much of it shows where
+  (none does in the parts that `cold` names). Such a body's
   vertex colours are where its points are at rest, so no livery tints it, and only fighters draw one. The dungeon's bloom is far
   stronger than a plain viewer's: judge the colours in the game.
   The bones are BodyParts3D's, share-alike: a body made with them is named in `THIRD_PARTY_NOTICES.md`.

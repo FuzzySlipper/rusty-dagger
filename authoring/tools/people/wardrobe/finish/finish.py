@@ -449,7 +449,8 @@ def main(who, book, folder):
     # the blink shapes are read off the figure before they are dropped
     shaped = copy.deepcopy(src)
     dead = man.get("remains", {})
-    if "bones" in dead or "head" in man.get("beast", {}):
+    beast = man.get("beast", {})
+    if "bones" in dead or "head" in beast or "mask" in beast:
         moved, eyelids = blob, {}
     else:
         moved, eyelids = lids(shaped, blob)
@@ -457,7 +458,7 @@ def main(who, book, folder):
     figure = bare(shaped)
     # bones alone are all there is to see; under skin they may be fewer
     most = MOST if "flesh" in dead else MOST | {"garment.bone": 42000} if "bones" in dead else dict.fromkeys(dead.get("rags", []), TORN)
-    if "head" in man.get("beast", {}):
+    if "head" in beast:
         # most of the skin is under fur
         most = most | {"Character": 15000}
     figure, moved = lean(figure, moved, most)
@@ -473,7 +474,7 @@ def main(who, book, folder):
     onemesh(figure)
     buf = bytearray(moved)
     if "living" in man:
-        living.alive(figure, buf, spans, man["living"]["heat"], man["seed"])
+        living.alive(figure, buf, spans, man["living"], man["seed"])
     if "fight" in man:
         fight(src, blob, figure, buf, eyelids, man)
     else:

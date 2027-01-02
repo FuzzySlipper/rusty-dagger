@@ -8374,6 +8374,936 @@
         "claws": true,
         "open": 14
       }
+    },
+    "creature-036": {
+      "body": "atronach",
+      "concept": "creature-036",
+      "face": "Lorenzo",
+      "name": "Iron Atronach: cracked plate over a furnace, skull helm, rust-red fur at the joints",
+      "seed": 36,
+      "skin": "#1c1a1e",
+      "iris": "#ffb060",
+      "dials": {
+        "age": 0.5,
+        "stubble": 0,
+        "flush": 0,
+        "lips": 0,
+        "sallow": 0,
+        "brows": 0,
+        "wear": 0,
+        "dirt": 0
+      },
+      "features": {},
+      "look": {},
+      "hair": {
+        "style.hairStyle": "bald",
+        "style.hairColor": "#17141a"
+      },
+      "wear": [
+        "tunic",
+        "boots"
+      ],
+      "set": {
+        "outfit.fullness": 0.12,
+        "outfit.hemFlare": 0,
+        "outfit.hemLength": -0.06,
+        "outfit.neckline": "crew",
+        "outfit.sleeveLength": 1.35
+      },
+      "dye": {
+        "accent": "brown",
+        "bottom": "#1d1b20",
+        "shoe": "#33313a",
+        "top": "#1d1b20"
+      },
+      "cut": {
+        "blouse": 0,
+        "chest": 0.1,
+        "deep": 0.005,
+        "drop": 0.035,
+        "folds": 12,
+        "hem": {
+          "count": 22,
+          "deep": 0.02
+        },
+        "sleeveGap": 0.006,
+        "waist": 0.05
+      },
+      "pieces": {
+        "belt": {
+          "color": "#34323a",
+          "half": 0.03,
+          "fur": {
+            "color": "#c8571a",
+            "dark": "#5a1c08"
+          }
+        },
+        "hose": {
+          "color": "#1d1b20"
+        },
+        "cuirass": {
+          "color": "#47454e"
+        },
+        "pauldrons": {
+          "color": "#47454e",
+          "size": 1.24,
+          "lames": 3
+        },
+        "cops": {
+          "color": "#47454e"
+        },
+        "bracers": {
+          "color": "#47454e",
+          "from": 0.2,
+          "to": 0.95,
+          "plate": true,
+          "fur": {
+            "color": "#c8571a",
+            "dark": "#5a1c08"
+          }
+        },
+        "cuisses": {
+          "color": "#47454e",
+          "from": 0.3
+        },
+        "tassets": {
+          "color": "#34323a",
+          "drop": 0.2
+        },
+        "pelt": {
+          "color": "#c8571a",
+          "dark": "#5a1c08",
+          "end": "#8a3510",
+          "deep": [
+            [
+              0,
+              0.03
+            ],
+            [
+              90,
+              0.05
+            ],
+            [
+              180,
+              0.06
+            ],
+            [
+              270,
+              0.05
+            ]
+          ]
+        }
+      },
+      "beast": {
+        "mask": {
+          "kind": "skull",
+          "color": "#57555f"
+        }
+      },
+      "living": {
+        "kind": "iron",
+        "pace": [
+          0.35,
+          0.9,
+          2.5
+        ],
+        "values": [
+          [
+            9,
+            0.085,
+            0.13,
+            1.3
+          ],
+          [
+            0.75,
+            0.65,
+            1.1,
+            0.56
+          ],
+          [
+            0.35,
+            0.03,
+            0.004,
+            0
+          ],
+          [
+            1.0,
+            0.2,
+            0.02,
+            0
+          ],
+          [
+            1.6,
+            0.85,
+            0.25,
+            0
+          ],
+          [
+            0.45,
+            0.42,
+            2.2,
+            0
+          ],
+          [
+            0.03,
+            1.628,
+            0.108,
+            2.6
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "cold": "fur|hair|tunic|shirt|hose",
+        "heat": [
+          {
+            "heat": 0.5,
+            "rough": 0.5
+          },
+          {
+            "on": "spine|clav|pec|trap",
+            "heat": 0.8
+          },
+          {
+            "on": "hand|index|middle|ring|pinky|thumb",
+            "heat": 0.62
+          },
+          {
+            "on": "calf|foot|ball",
+            "heat": 0.3
+          },
+          {
+            "on": "head|neck",
+            "heat": 0.16
+          }
+        ]
+      },
+      "build": {
+        "broad": 1.1,
+        "head": 1.04,
+        "hands": 1.25,
+        "feet": 1.1
+      },
+      "light": {
+        "gloss_cloth": 0.5,
+        "lift": 0.4,
+        "floor": 0.04,
+        "shade": 0.3,
+        "skin": [
+          1,
+          1,
+          1
+        ],
+        "mid_skin": 0.2,
+        "lift_skin": 0.3
+      },
+      "stand": {
+        "clip": "idle",
+        "open": 16
+      },
+      "tall": 1.0,
+      "fight": {
+        "clips": "longsword",
+        "claws": true,
+        "open": 16
+      }
+    },
+    "creature-037": {
+      "body": "atronach",
+      "bare": true,
+      "dials": {
+        "age": 0.5,
+        "stubble": 0,
+        "flush": 0,
+        "lips": 0,
+        "sallow": 0,
+        "brows": 0,
+        "wear": 0,
+        "dirt": 0
+      },
+      "look": {
+        "scowl": 0.9
+      },
+      "hair": {
+        "style.hairStyle": "bald",
+        "style.hairColor": "#17141a"
+      },
+      "wear": [
+        "tunic"
+      ],
+      "set": {
+        "outfit.fullness": 0.2,
+        "outfit.hemLength": -0.2,
+        "outfit.neckline": "crew",
+        "outfit.sleeveLength": 0.45,
+        "outfit.shoes": "barefoot"
+      },
+      "dye": {
+        "accent": "brown",
+        "bottom": "#3a120c",
+        "shoe": "bark",
+        "top": "#3a120c"
+      },
+      "cut": {
+        "blouse": 0,
+        "chest": 0.1,
+        "deep": 0.004,
+        "folds": 12,
+        "sleeveless": -0.02,
+        "waist": 0.05
+      },
+      "hang": [
+        0.1,
+        0.95
+      ],
+      "stand": {
+        "clip": "idle",
+        "open": 14
+      },
+      "tall": 1.0,
+      "pieces": {},
+      "concept": "creature-037",
+      "face": "Victor",
+      "name": "Flesh Atronach: many skins stitched into one",
+      "seed": 44,
+      "skin": "#b9763c",
+      "iris": "#e0a040",
+      "features": {
+        "browDepth": 5,
+        "socketDepth": 5,
+        "masseter": 3,
+        "buccal": -5,
+        "cheekHeight": 3,
+        "cheekWidth": 4,
+        "jawWidth": 3,
+        "chinDepth": 3,
+        "noseLength": -4,
+        "noseWidth": -2,
+        "lowerLip": -4
+      },
+      "beast": {
+        "bare": "#b9763c",
+        "mask": {
+          "kind": "skull"
+        },
+        "dye": [
+          "#4a2e14",
+          "#b8884a"
+        ],
+        "fur": [
+          {
+            "long": 0.01,
+            "bare": 1,
+            "rough": 0.5
+          },
+          {
+            "on": "spine|pelvis|hipside|glute|thigh|groin",
+            "between": [
+              "pelvis",
+              "spine_02",
+              -0.15,
+              0.35
+            ],
+            "facing": [
+              [
+                0,
+                0,
+                1
+              ],
+              0.75,
+              0.35
+            ],
+            "long": 0.06,
+            "wide": 0.016,
+            "lift": 0.5,
+            "dense": 1.3,
+            "bare": 0,
+            "way": [
+              0.3,
+              -1,
+              0
+            ]
+          }
+        ],
+        "patchwork": {
+          "size": 0.15,
+          "skins": [
+            [
+              "#a56a3c",
+              0.58
+            ],
+            [
+              "#525a30",
+              0.15
+            ],
+            [
+              "#54464c",
+              0.09
+            ],
+            [
+              "#7d3d28",
+              0.13
+            ],
+            [
+              "#8a5048",
+              0.05
+            ]
+          ],
+          "thread": "#d9ccb0"
+        }
+      },
+      "living": {
+        "kind": "flesh",
+        "pace": [
+          0.3,
+          0.7,
+          2.0
+        ],
+        "values": [
+          [
+            8,
+            0.13,
+            0.85,
+            0.16
+          ],
+          [
+            0.28,
+            0.012,
+            0.012,
+            0.9
+          ],
+          [
+            0.34,
+            0.2,
+            0.32,
+            0.9
+          ],
+          [
+            0.75,
+            0.05,
+            0.04,
+            0.55
+          ],
+          [
+            0.58,
+            0,
+            0,
+            0
+          ],
+          [
+            0.62,
+            0.27,
+            0.05,
+            0
+          ],
+          [
+            0.03,
+            1.632,
+            0.109,
+            2.0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "heat": [
+          {
+            "heat": 0.5,
+            "rough": 0.5
+          },
+          {
+            "on": "spine|clav|pec",
+            "heat": 0.85
+          },
+          {
+            "on": "arm|elbow|hand",
+            "heat": 0.7
+          },
+          {
+            "on": "head|neck",
+            "heat": 0.55
+          },
+          {
+            "on": "foot|ball",
+            "heat": 0.3
+          },
+          {
+            "on": "pelvis|groin|glute|hipside",
+            "heat": 0.05
+          }
+        ]
+      },
+      "build": {
+        "broad": 1.12,
+        "head": 1.02,
+        "hands": 1.25,
+        "feet": 1.15
+      },
+      "light": {
+        "gloss_cloth": 0.5,
+        "lift": 0.55,
+        "floor": 0.04,
+        "shade": 0,
+        "skin": [
+          1,
+          1,
+          1
+        ],
+        "lift_skin": 0.3,
+        "torso": 0.55
+      },
+      "fight": {
+        "clips": "longsword",
+        "claws": true,
+        "open": 14
+      }
+    },
+    "creature-038": {
+      "body": "atronach",
+      "bare": true,
+      "dials": {
+        "age": 0.5,
+        "stubble": 0,
+        "flush": 0,
+        "lips": 0,
+        "sallow": 0,
+        "brows": 0,
+        "wear": 0,
+        "dirt": 0
+      },
+      "look": {
+        "scowl": 1
+      },
+      "hair": {
+        "style.hairStyle": "bald",
+        "style.hairColor": "#17141a"
+      },
+      "wear": [
+        "tunic"
+      ],
+      "set": {
+        "outfit.fullness": 0.2,
+        "outfit.hemLength": -0.2,
+        "outfit.neckline": "crew",
+        "outfit.sleeveLength": 0.45,
+        "outfit.shoes": "barefoot"
+      },
+      "dye": {
+        "accent": "brown",
+        "bottom": "#3a120c",
+        "shoe": "bark",
+        "top": "#3a120c"
+      },
+      "cut": {
+        "blouse": 0,
+        "chest": 0.1,
+        "deep": 0.004,
+        "folds": 12,
+        "sleeveless": -0.02,
+        "waist": 0.05
+      },
+      "hang": [
+        0.1,
+        0.95
+      ],
+      "stand": {
+        "clip": "idle",
+        "open": 14
+      },
+      "tall": 1.0,
+      "pieces": {},
+      "concept": "creature-038",
+      "face": "Lorenzo",
+      "name": "Ice Atronach: a figure of cut ice, bristling with shards",
+      "seed": 38,
+      "skin": "#8fb0c0",
+      "iris": "#e8fbff",
+      "features": {},
+      "beast": {
+        "bare": "#3f7288",
+        "facets": {
+          "size": 0.095
+        },
+        "blade": {
+          "long": 0.62,
+          "wide": 0.075
+        },
+        "mask": {
+          "kind": "beak",
+          "color": "#5b8da2"
+        },
+        "shards": [
+          {
+            "long": 0.01,
+            "wide": 0.03,
+            "lift": 0.8,
+            "dense": 0.6,
+            "loose": 0.15,
+            "bare": 1,
+            "way": [
+              0,
+              1,
+              0
+            ],
+            "rough": 0.5
+          },
+          {
+            "near": [
+              "upperarm_l",
+              [
+                0,
+                0.07,
+                -0.03
+              ],
+              0.06,
+              0.14
+            ],
+            "long": 0.34,
+            "wide": 0.085,
+            "lift": 0.75,
+            "bare": 0,
+            "dense": 3,
+            "way": [
+              0.9,
+              1,
+              -0.3
+            ]
+          },
+          {
+            "near": [
+              "upperarm_r",
+              [
+                0,
+                0.07,
+                -0.03
+              ],
+              0.06,
+              0.14
+            ],
+            "long": 0.34,
+            "wide": 0.085,
+            "lift": 0.75,
+            "bare": 0,
+            "dense": 3,
+            "way": [
+              0.9,
+              1,
+              -0.3
+            ]
+          },
+          {
+            "on": "head",
+            "facing": [
+              [
+                0,
+                0.55,
+                -0.45
+              ],
+              0.0,
+              0.5
+            ],
+            "long": 0.1,
+            "wide": 0.034,
+            "lift": 0.9,
+            "bare": 0,
+            "dense": 0.8,
+            "way": [
+              0.2,
+              1,
+              -0.3
+            ]
+          },
+          {
+            "on": "head",
+            "near": [
+              "head",
+              [
+                0,
+                0.17,
+                -0.01
+              ],
+              0.02,
+              0.05
+            ],
+            "long": 0.24,
+            "wide": 0.06,
+            "lift": 0.5,
+            "bare": 0,
+            "dense": 1.6,
+            "way": [
+              0,
+              1,
+              -0.25
+            ]
+          },
+          {
+            "on": "arm|elbow",
+            "between": [
+              "upperarm",
+              "lowerarm",
+              0.3,
+              1.1
+            ],
+            "facing": [
+              [
+                0,
+                0.2,
+                -1
+              ],
+              0.0,
+              0.6
+            ],
+            "long": 0.1,
+            "wide": 0.03,
+            "bare": 0,
+            "way": [
+              0.6,
+              0.5,
+              -0.8
+            ]
+          },
+          {
+            "on": "arm|elbow",
+            "between": [
+              "lowerarm",
+              "hand",
+              0.1,
+              0.9
+            ],
+            "facing": [
+              [
+                0,
+                0.1,
+                -1
+              ],
+              0.0,
+              0.6
+            ],
+            "long": 0.12,
+            "wide": 0.032,
+            "bare": 0,
+            "way": [
+              0.5,
+              0.5,
+              -0.8
+            ]
+          },
+          {
+            "on": "(thigh|ham|glute|hipside).*_l$",
+            "between": [
+              "thigh",
+              "calf",
+              -0.1,
+              0.6
+            ],
+            "facing": [
+              [
+                1,
+                0,
+                -0.1
+              ],
+              0.5,
+              0.85
+            ],
+            "long": 0.085,
+            "wide": 0.032,
+            "bare": 0,
+            "way": [
+              1,
+              0.6,
+              -0.2
+            ]
+          },
+          {
+            "on": "(thigh|ham|glute|hipside).*_r$",
+            "between": [
+              "thigh",
+              "calf",
+              -0.1,
+              0.6
+            ],
+            "facing": [
+              [
+                -1,
+                0,
+                -0.1
+              ],
+              0.5,
+              0.85
+            ],
+            "long": 0.085,
+            "wide": 0.032,
+            "bare": 0,
+            "way": [
+              1,
+              0.6,
+              -0.2
+            ]
+          },
+          {
+            "on": "calf|shin",
+            "between": [
+              "calf",
+              "foot",
+              0.0,
+              0.35
+            ],
+            "facing": [
+              [
+                0,
+                0,
+                -1
+              ],
+              0.2,
+              0.7
+            ],
+            "long": 0.08,
+            "wide": 0.03,
+            "bare": 0,
+            "way": [
+              0.5,
+              0.7,
+              -0.8
+            ]
+          },
+          {
+            "on": "spine|scap|lat|back",
+            "facing": [
+              [
+                0,
+                0.1,
+                -1
+              ],
+              0.5,
+              0.85
+            ],
+            "long": 0.2,
+            "wide": 0.055,
+            "bare": 0,
+            "dense": 0.55,
+            "way": [
+              0.35,
+              0.7,
+              -1
+            ]
+          }
+        ]
+      },
+      "living": {
+        "kind": "ice",
+        "pace": [
+          0.2,
+          0.7,
+          1.5
+        ],
+        "values": [
+          [
+            9,
+            0.018,
+            0.06,
+            0.5
+          ],
+          [
+            0.16,
+            0.8,
+            0.22,
+            1.6
+          ],
+          [
+            0.06,
+            0.36,
+            0.6,
+            0
+          ],
+          [
+            0.3,
+            0.8,
+            1.0,
+            0
+          ],
+          [
+            0.03,
+            0.07,
+            0.1,
+            0.5
+          ],
+          [
+            0.28,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "heat": [
+          {
+            "heat": 0.25,
+            "rough": 0.5
+          },
+          {
+            "on": "spine|clav|pec",
+            "near": [
+              "spine_04",
+              [
+                0,
+                0.02,
+                0.05
+              ],
+              0.03,
+              0.24
+            ],
+            "heat": 0.95
+          },
+          {
+            "on": "head",
+            "heat": 0.5
+          },
+          {
+            "on": "hand|index|middle|ring|pinky|thumb",
+            "heat": 0.5
+          }
+        ]
+      },
+      "build": {
+        "broad": 1.08,
+        "head": 1.0,
+        "hands": 1.15,
+        "feet": 1.05
+      },
+      "light": {
+        "gloss_cloth": 0.5,
+        "lift": 0.5,
+        "floor": 0.04,
+        "shade": 0,
+        "skin": [
+          1,
+          1,
+          1
+        ],
+        "lift_skin": 0.3,
+        "torso": 0.5
+      },
+      "fight": {
+        "clips": "longsword",
+        "open": 14
+      }
     }
   },
   "pieces": {
