@@ -1,0 +1,18 @@
+scripts/route.py main: FAILED (product): scripts/verify.sh failed
+rusty-dagger verify at 26264d19786b786e5095a927d27ff52db1aa44e0 FAILED in 26.5 min
+verify on den-k8, 26.5 min, FAIL: /home/agent/dev/rusty-dagger/local/build/route/main-26264d19786b-20270102T032104/verify.log
+    lane: run f5f29765d9f73e18305d1373283e1229 of verify on den-k8 at 26264d19786b786e5095a927d27ff52db1aa44e0 (0 s)
+    lane: tooling took 13 s, peak memory 44 MiB
+    skipped authoring/tools/paper-doll tests: local/art/reference/items is absent; run `dotnet run --project src/Daggerfall.Source.Tool -- export-items`
+    Passed!  - Failed:     0, Passed:    13, Skipped:     0, Total:    13, Duration: 414 ms - WorldRpg.Architecture.Tests.dll (net10.0)
+    skipped suite tests/Daggerfall.Import.Tests: nothing it runs changed since its last green run on this machine (stamp 4f2179fce828); --import runs it
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DungeonInteractionSessionTests.Contextual_activation_opens_the_current_corpse_with_one_visibility_query [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DungeonInteractionSessionTests.Session_book_use_opens_a_retained_reader_and_persists_its_notes_through_restore [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.AdditionalControlSessionTests.Mapped_shortcuts_request_the_existing_panels(intent: "logbook", panel: "journal") [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.AdditionalControlSessionTests.Mapped_shortcuts_request_the_existing_panels(intent: "notebook", panel: "notebook") [2 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.OfficeDepositionExileAndRestorationTests.Shipped_nobility_quests_depose_restore_and_declare_regency_through_normal_quest_progression_and_save_load [6 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallHeldArtTests.Arms_open_the_set_worn_and_a_change_waits_for_rest_and_holds_the_pose [14 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.ActorLifecycleSessionTests.Retiring_an_actor_with_open_loot_closes_the_interaction_without_throwing [2 s]
+    Failed!  - Failed:     7, Passed:  5101, Skipped:     6, Total:  5114, Duration: 24 m 2 s - WorldRpg.Rulesets.Daggerfall.Tests.dll (net10.0)
+    lane: verify took 1546 s, peak memory 11553 MiB
+    lane: verify failed (exit 1)
