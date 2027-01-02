@@ -1,6 +1,9 @@
 using System.Numerics;
 using System.Text.Json;
 using Rusty.Engine;
+using Rusty.Engine.Testing;
+using WorldRpg.Kit.Controls;
+using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Presentation;
 using WorldRpg.Rulesets.Daggerfall.World;
 using Xunit;
@@ -138,5 +141,124 @@ public sealed class DaggerfallSeaTests
         Assert.Equal(Water, DaggerfallWaterTuning.Read(payload.RootElement.GetProperty("water")));
         Assert.Throws<ArgumentException>(() => (Water with { BuildHours = 0 }).Validate());
         Assert.Throws<ArgumentException>(() => (Water with { Fetch = new(-1, 300) }).Validate());
+    }
+
+    [Fact]
+    public void Engine_ocean_sets_outer_and_fine_coast_samples_live_waves_and_hides_inland()
+    {
+        using EngineTestHost host = EngineTestHost.Create(new EngineTestHostOptions());
+        using SpatialSession session = host.Engine.Spatial.CreateSession(new SpatialSessionConfig(1f, 16, VoxelSurfaceMode.GreedyCubes));
+
+        // Sea west of pixel 3, land rising east of it.
+        DaggerfallTerrainSet coastal = CoastalTerrain(width: 8, height: 8, seaColumns: 3);
+        DaggerfallHorizonGround coastalGround = new(coastal, (_, _) => 231, DaggerfallHorizonTuning.Default, DaggerfallGroundTuning.Default,
+            new Dictionary<DaggerfallExteriorCellId, DaggerfallSiteExterior>());
+        DaggerfallExteriorWorldOrigin origin = DaggerfallExteriorWorldOrigin.At(new(3, 4));
+        double playerX = 3.0 * Pixel, playerZ = 4.0 * Pixel;
+        DaggerfallSeaWind.Blowing breeze = new(0f, 8f);
+
+        using (DaggerfallEngineSea sea = new(host.Engine, coastalGround))
+        {
+            Assert.True(sea.Show(session, origin, playerX, playerZ, breeze, climate: 231));
+            Assert.True(sea.IsActive);
+
+            // Offshore point west of pixel 3 is wet sea with full share and surface near OceanMetres.
+            Vector3 offshore = new((float)(-1.2 * Pixel), (float)DaggerfallHorizonGround.OceanMetres, 0f);
+            OceanSample s0 = Assert.NotNull(sea.Sample(offshore));
+            Assert.True(s0.Wet);
+            Assert.Equal(1f, s0.Share, 3);
+            Assert.InRange(s0.Surface, (float)DaggerfallHorizonGround.OceanMetres - 6f, (float)DaggerfallHorizonGround.OceanMetres + 6f);
+
+            // Advancing time moves the wave surface at the same spot.
+            float minSurface = s0.Surface, maxSurface = s0.Surface;
+            for (int step = 0; step < 8; step++)
+            {
+                sea.Passed(0.6f);
+                OceanSample next = Assert.NotNull(sea.Sample(offshore));
+                minSurface = MathF.Min(minSurface, next.Surface);
+                maxSurface = MathF.Max(maxSurface, next.Surface);
+            }
+            Assert.True(maxSurface - minSurface > 0.01f, $"Expected live wave motion over time, got range {minSurface:F4}..{maxSurface:F4}");
+
+            // Deep inland point east of the coast is dry.
+            Vector3 inland = new((float)(3.5 * Pixel), (float)DaggerfallHorizonGround.OceanMetres + 50f, 0f);
+            OceanSample dry = Assert.NotNull(sea.Sample(inland));
+            Assert.False(dry.Wet);
+
+            // Hiding stops ocean sampling and marks inactive.
+            sea.Hide();
+            Assert.False(sea.IsActive);
+            Assert.Null(sea.Sample(offshore));
+        }
+
+        // All-land terrain with no sea anywhere hides the ocean so inland places pay no ocean GPU cost.
+        DaggerfallTerrainSet allLand = CoastalTerrain(width: 8, height: 8, seaColumns: 0);
+        DaggerfallHorizonGround inlandGround = new(allLand, (_, _) => 231, DaggerfallHorizonTuning.Default, DaggerfallGroundTuning.Default,
+            new Dictionary<DaggerfallExteriorCellId, DaggerfallSiteExterior>());
+        using DaggerfallEngineSea inlandSea = new(host.Engine, inlandGround);
+        Assert.True(inlandSea.Show(session, origin, playerX, playerZ, breeze, climate: 231));
+        Assert.False(inlandSea.IsActive);
+    }
+
+    [Fact]
+    public void Engine_sea_selects_water_look_by_climate_and_falls_back_on_refusal()
+    {
+        Assert.Equal(OceanWater.Tropical, DaggerfallEngineSea.WaterKind(224));
+        Assert.Equal(OceanWater.Tropical, DaggerfallEngineSea.WaterKind(225));
+        Assert.Equal(OceanWater.Tropical, DaggerfallEngineSea.WaterKind(228));
+        Assert.Equal(OceanWater.Tropical, DaggerfallEngineSea.WaterKind(229));
+        Assert.Equal(OceanWater.Temperate, DaggerfallEngineSea.WaterKind(226));
+        Assert.Equal(OceanWater.Temperate, DaggerfallEngineSea.WaterKind(231));
+        Assert.Equal(OceanWater.Temperate, DaggerfallEngineSea.WaterKind(232));
+
+        EngineContextFake fake = EngineContextFake.Create(new ContentFake([]), SpatialFake.Create([]).Service, new AppearanceFake([]));
+        DaggerfallTerrainSet coastal = CoastalTerrain(width: 8, height: 8, seaColumns: 3);
+        DaggerfallHorizonGround ground = new(coastal, (_, _) => 231, DaggerfallHorizonTuning.Default, DaggerfallGroundTuning.Default,
+            new Dictionary<DaggerfallExteriorCellId, DaggerfallSiteExterior>());
+        using SpatialSession session = fake.Context.Spatial.CreateSession(new SpatialSessionConfig(1f, 16, VoxelSurfaceMode.GreedyCubes));
+        DaggerfallExteriorWorldOrigin origin = DaggerfallExteriorWorldOrigin.At(new(3, 4));
+
+        using DaggerfallEngineSea sea = new(fake.Context, ground);
+        Assert.True(sea.Show(session, origin, 3.0 * Pixel, 4.0 * Pixel, new(0f, 6f), climate: 231));
+        Assert.True(sea.IsActive);
+        Assert.True(fake.OceanShown);
+        Assert.Equal(1, fake.OceanOuterCoastCalls);
+        Assert.Equal(1, fake.OceanCoastCalls);
+
+        // Device refusal cleanly hides the ocean and signals caller to fall back to flat sheets.
+        fake.OceanRefusal = RendererSettingRefusal.UnsupportedAdapter;
+        Assert.False(sea.Show(session, origin, 3.0 * Pixel, 4.0 * Pixel, new(0f, 6f), climate: 231));
+        Assert.False(sea.IsActive);
+        Assert.False(fake.OceanShown);
+    }
+
+    [Fact]
+    public void Exterior_sea_volume_blends_surface_to_sampled_ocean_waves_by_sea_share()
+    {
+        CharacterWaterVolume calm = new(100UL, new Vector3(0f, 0f, 0f), new Vector3(64f, 40.8f, 64f));
+
+        // Full sea share tracks the live wave crest directly.
+        OceanSample crest = new(true, true, false, true, Share: 1f, Surface: 42.1f, Bed: 30f, Depth: 12.1f,
+            Vector3.UnitY, Vector3.Zero, 1f, 0f, 1d);
+        CharacterWaterVolume atCrest = DaggerfallExteriorWorld.ApplyOceanSample(calm, crest);
+        Assert.Equal(42.1f, atCrest.Maximum.Y, 4);
+
+        // Partial share at a river mouth blends smoothly between calm and wave height.
+        OceanSample mouth = crest with { Share = 0.5f, Surface = 42.0f };
+        CharacterWaterVolume blended = DaggerfallExteriorWorld.ApplyOceanSample(calm, mouth);
+        Assert.Equal(41.4f, blended.Maximum.Y, 4);
+
+        // Dry or null sample leaves the calm volume untouched.
+        Assert.Equal(calm, DaggerfallExteriorWorld.ApplyOceanSample(calm, null));
+        Assert.Equal(calm, DaggerfallExteriorWorld.ApplyOceanSample(calm, crest with { Wet = false }));
+        Assert.Equal(calm, DaggerfallExteriorWorld.ApplyOceanSample(calm, crest with { Share = 0f }));
+    }
+
+    private static DaggerfallTerrainSet CoastalTerrain(int width, int height, int seaColumns)
+    {
+        byte[] heights = new byte[width * height], samples = new byte[width * height * 25];
+        for (int cell = 0; cell < heights.Length; cell++)
+            heights[cell] = cell % width < seaColumns ? (byte)0 : (byte)(40 + ((cell % width) * 8));
+        return new DaggerfallTerrainSet(width, height, heights, () => samples);
     }
 }

@@ -1057,6 +1057,7 @@ internal sealed partial class DaggerfallSession
                 _sites.Projection.Lighting.SkyLight / _tuning.SiteLighting.ViewFull, DaggerfallMoons.LitBySlot(_time.Calendar.Sky),
                 LocalWeather.Conditions, _time.AbsoluteGameSeconds / (DaggerfallCalendar.SecondsPerMinute * DaggerfallCalendar.MinutesPerHour), LocalWeather.Current is DaggerfallWeatherKind.Sunny or DaggerfallWeatherKind.Cloudy or DaggerfallWeatherKind.Overcast,
                 !_classicArt, _exterior.GroundLayers, _exterior.FloraLook);                        // Exterior
+            _horizon.AdvanceSea((float)seconds);                                                  // Exterior: advance ocean wave clock for swimming samples
             // The travel map's land streams hidden about the player, so it stands when the map opens.
             DaggerfallTravelMapPixel here = MapPosition.Position();                               // Travel
             (double mapX, double mapZ) = DaggerfallOverlandView.Metres(here.X + .5, here.Y + .5);
@@ -1617,6 +1618,7 @@ internal sealed partial class DaggerfallSession
     {
         _playerTime.Select(Options.ActionDrivenTime);                                             // Time
         _horizon.UseGroundCover(Options.GroundCover.Grows, Options.GroundCover.Distance);         // Exterior
+        _horizon.UseSeaWaves(Options.SeaWaves);                                                   // Exterior
     }
 
     /// <summary>The input's list: one update's input slice, observed by each owner that reads it.</summary>

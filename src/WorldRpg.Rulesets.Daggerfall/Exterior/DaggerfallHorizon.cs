@@ -56,8 +56,10 @@ internal sealed class DaggerfallHorizon : IDisposable
     private readonly (MeshResource Mesh, Appearance Look) _sheet, _tile, _fineTile;
     private readonly List<(ulong Id, Vector3 At, Appearance Look)> _sheets = [];
     private readonly DaggerfallSeaShore _shore;
+    private readonly DaggerfallEngineSea _engineSea;
     private readonly DaggerfallSeaWind _wind;
     private DaggerfallSeaWind.Blowing _blowing;
+    private bool _seaWavesEnabled = true;
     private readonly DaggerfallRiverWater? _rivers;
     private readonly DaggerfallFloraField _flora;
     /// <summary>Forest on the far hills, standing on far ground in the backdrop.</summary>
@@ -122,6 +124,7 @@ internal sealed class DaggerfallHorizon : IDisposable
         _tile = DaggerfallSeaShore.Sheet(engine, _water, TileMetres, 1, repeatMetres);
         _fineTile = DaggerfallSeaShore.Sheet(engine, _water, TileMetres, FineCells, repeatMetres);
         _shore = new(engine, ground, _water, repeatMetres);
+        _engineSea = new(engine, ground);
         _rivers = rivers is null ? null : new(engine, rivers, _river, repeatMetres);
     }
 
@@ -173,6 +176,7 @@ internal sealed class DaggerfallHorizon : IDisposable
         Follow(x, z, winter, far);
         if (Map.Shown)
         {
+            _engineSea.Hide();
             HideNear();
             _flora.Hide();
             _cover?.HideTufts();
@@ -191,7 +195,20 @@ internal sealed class DaggerfallHorizon : IDisposable
             _flora.Hide();
             _cover?.Hide();
         }
-        ShowSea(origin, x, z, winter);
+        bool engineSea = far && _seaWavesEnabled && _engineSea.Show(session, origin, x, z, _blowing, _ground.ClimateAt(x, z));
+        SetUseEngineOcean(engineSea);
+        if (engineSea)
+        {
+            UpdateWaterMaterial(x, z, winter);
+            _sheets.Clear();
+            _shore.Begin();
+            _shore.End();
+        }
+        else
+        {
+            _engineSea.Hide();
+            ShowSea(origin, x, z, winter);
+        }
         _rivers?.Follow(origin, x, z);
         if (far)
         {
@@ -339,16 +356,27 @@ internal sealed class DaggerfallHorizon : IDisposable
 
     private Vector3 SeaColor(Vector3 sky) => new Vector3(_tuning.Sea.R, _tuning.Sea.G, _tuning.Sea.B) * sky;
 
+    private void UpdateWaterMaterial(double x, double z, bool winter)
+    {
+        int archive = _ground.GroundArchive(x, z, winter);
+        if (archive == _waterArchive) return;
+        _waterArchive = archive;
+        _engine.Graphics.UpdateMaterial(new(_water, Water(_waterArt[archive], river: false)));
+        _engine.Graphics.UpdateMaterial(new(_river, Water(_waterArt[archive], river: true)));
+    }
+
+    private void SetUseEngineOcean(bool active)
+    {
+        if (_ground.UseEngineOcean == active) return;
+        _ground.UseEngineOcean = active;
+        if (_near is not null)
+            _engine.Heightfield.Invalidate(new HeightfieldInvalidateRequest(_near, -NearEverywhere, -NearEverywhere, NearEverywhere, NearEverywhere));
+    }
+
     /// <summary>Stands a sheet of sea on every map pixel with water in it about the player, so inland nothing draws water at all.</summary>
     private void ShowSea(DaggerfallExteriorWorldOrigin origin, double x, double z, bool winter)
     {
-        int archive = _ground.GroundArchive(x, z, winter);
-        if (archive != _waterArchive)
-        {
-            _waterArchive = archive;
-            _engine.Graphics.UpdateMaterial(new(_water, Water(_waterArt[archive], river: false)));
-            _engine.Graphics.UpdateMaterial(new(_river, Water(_waterArt[archive], river: true)));
-        }
+        UpdateWaterMaterial(x, z, winter);
 
         _sheets.Clear();
         _shore.Begin();
@@ -443,9 +471,31 @@ internal sealed class DaggerfallHorizon : IDisposable
         return cover;
     }
 
+    /// <summary>Whether the Engine's ocean waves are enabled by the player's video option (#12716).</summary>
+    internal void UseSeaWaves(bool enabled)
+    {
+        if (_seaWavesEnabled == enabled) return;
+        _seaWavesEnabled = enabled;
+        if (!enabled)
+        {
+            _engineSea.Hide();
+            SetUseEngineOcean(false);
+        }
+    }
+
+    /// <summary>Whether the Engine's ocean is currently active and drawn.</summary>
+    internal bool EngineSeaActive => _engineSea.IsActive;
+
+    /// <summary>Advances the Engine ocean's step clock used for wave-height swimming samples.</summary>
+    internal void AdvanceSea(float seconds) => _engineSea.Passed(seconds);
+
+    /// <summary>Samples the Engine's ocean at an Engine-local scene position for wave-height swimming, or null when inactive.</summary>
+    internal OceanSample? SampleSea(Vector3 localPosition) => _engineSea.Sample(localPosition);
+
     /// <summary>Takes the ground down, keeping its tiles for the next time outdoors.</summary>
     internal void Hide()
     {
+        _engineSea.Hide();
         _sheets.Clear();
         _wind.Release();
         _flora.Hide();
@@ -587,6 +637,7 @@ internal sealed class DaggerfallHorizon : IDisposable
         _flora.Dispose();
         _farForest.Dispose();
         _cover?.DropTufts();
+        _engineSea.Dispose();
         Map.Dispose();
         Hide();
         DropNear();

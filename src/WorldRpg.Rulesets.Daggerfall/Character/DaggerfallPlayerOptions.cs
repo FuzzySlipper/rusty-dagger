@@ -76,10 +76,17 @@ internal sealed class DaggerfallPlayerOptions : IDisposable
     internal static readonly RangeOption ReliefDistanceOption = Share("reliefDistance", "Relief distance", 50, 2000, 25, 1, Buildings,
         "How far from you walls, doors and roofs keep their relief before it fades flat, against its usual distance. Farther costs more to draw.");
 
+    internal static readonly ToggleOption SeaWavesOption = new("seaWaves", "Waves on the sea", start: true)
+    {
+        Tab = Video, Group = World,
+        Description = "The sea moves with wind and swell and breaks on the shore. Without waves it lies still and costs less.",
+    };
+
     private static readonly PlayerOption[] Always =
     [
         ActionDrivenTimeOption, AutosaveOption, ModestyOption, LampShadowsOption, ShadowSectorsOption, OutdoorLampShadowsOption,
         InteriorExtrudeOption, InteriorExtrudeDepthOption, InteriorExtrudeCutoffOption, InteriorExtrudeDistanceOption,
+        SeaWavesOption,
     ];
     private static readonly PlayerOption[] WithRefreshedArt =
         [GroundCoverGrowsOption, GroundCoverOption, ExteriorExtrudeOption, SurfaceReliefOption, ReliefDistanceOption];
@@ -123,6 +130,9 @@ internal sealed class DaggerfallPlayerOptions : IDisposable
     internal bool InteriorExtrude { get; private set; }
     internal DaggerfallInteriorExtrudeTuning InteriorExtrudeTuning { get; private set; }
 
+    /// <summary>Whether the Engine's ocean waves are drawn on the sea (#12716).</summary>
+    internal bool SeaWaves { get; private set; } = true;
+
     /// <summary>Takes in what the player has chosen since the last read.</summary>
     /// <returns>Whether anything has changed.</returns>
     internal bool Read()
@@ -136,6 +146,7 @@ internal sealed class DaggerfallPlayerOptions : IDisposable
         LampShadows = new(_options.Get(LampShadowsOption), _options.Get(ShadowSectorsOption), _options.Get(OutdoorLampShadowsOption));
         InteriorExtrude = _options.Get(InteriorExtrudeOption);
         InteriorExtrudeTuning = new(Share(InteriorExtrudeDepthOption), Share(InteriorExtrudeCutoffOption), Share(InteriorExtrudeDistanceOption));
+        SeaWaves = _options.Get(SeaWavesOption);
         if (!_refreshedArt) return true;
         GroundCover = (_options.Get(GroundCoverGrowsOption), Share(GroundCoverOption));
         ExteriorExtrude = _options.Get(ExteriorExtrudeOption);

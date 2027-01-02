@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Reflection;
 using Rusty.Engine;
 using WorldRpg.Tests.Shared;
@@ -58,6 +59,14 @@ internal class EngineContextFake : DispatchProxy
         get => ((RendererSettingsFake)(object)rendererSettings).VolumetricClouds;
         set => ((RendererSettingsFake)(object)rendererSettings).VolumetricClouds = value;
     }
+    internal RendererSettingRefusal OceanRefusal
+    {
+        get => ((RendererSettingsFake)(object)rendererSettings).OceanRefusal;
+        set => ((RendererSettingsFake)(object)rendererSettings).OceanRefusal = value;
+    }
+    internal bool OceanShown => ((OceanServiceFake)(object)ocean).Shown;
+    internal int OceanCoastCalls => ((OceanServiceFake)(object)ocean).CoastCalls;
+    internal int OceanOuterCoastCalls => ((OceanServiceFake)(object)ocean).OuterCoastCalls;
     /// <summary>The player's options and keys, which a test chooses through.</summary>
     internal readonly PlayerOptionsFake PlayerOptions = new();
     internal readonly GameplayTimeFake GameplayTime = new();
@@ -99,6 +108,7 @@ internal class EngineContextFake : DispatchProxy
     /// <summary>Whether the travel map's land has been made and draws, as the last call left it.</summary>
     internal bool MapLandVisible => ((HeightfieldServiceFake)(object)heightfield).MapVisible;
     private readonly IHeightfieldService heightfield = ServiceProxy<IHeightfieldService, HeightfieldServiceFake>.Create();
+    private readonly IOceanService ocean = ServiceProxy<IOceanService, OceanServiceFake>.Create();
     private readonly IVegetationService vegetation = ServiceProxy<IVegetationService, VegetationServiceFake>.Create();
     private readonly IWeatherService weather = ServiceProxy<IWeatherService, WeatherServiceFake>.Create();
     /// <summary>Whether refreshed flora's field has been made and draws, as the last call left it.</summary>
@@ -179,6 +189,7 @@ internal class EngineContextFake : DispatchProxy
         "get_Persistence" => persistence,
         "get_WorldOrigin" => worldOrigin,
         "get_Heightfield" => heightfield,
+        "get_Ocean" => ocean,
         "get_Vegetation" => vegetation,
         "get_Weather" => weather,
         "get_AuthoredContent" => authored,
@@ -581,10 +592,11 @@ internal class EngineContextFake : DispatchProxy
             get => _requested.VolumetricClouds;
             set => _requested = _requested with { VolumetricClouds = value };
         }
+        internal RendererSettingRefusal OceanRefusal { get; set; }
 
         protected override object? Invoke(MethodInfo? method, object?[]? arguments) => method?.Name switch
         {
-            nameof(IRendererSettingsService.Read) => Readout(_requested),
+            nameof(IRendererSettingsService.Read) => Readout(_requested, OceanRefusal),
             nameof(IRendererSettingsService.Set) => Apply((RendererSettingsRequest)arguments![0]!),
             _ => throw new NotSupportedException(method?.Name),
         };
@@ -592,11 +604,54 @@ internal class EngineContextFake : DispatchProxy
         private RendererSettingsReadout Apply(RendererSettingsRequest request)
         {
             _requested = request;
-            return Readout(_requested);
+            return Readout(_requested, OceanRefusal);
         }
 
-        private static RendererSettingsReadout Readout(RendererSettingsRequest settings) =>
-            new(settings, settings, default, default, default, default, default, default, default, default, default, default, default, default, default, default, default, default, default, default);
+        private static RendererSettingsReadout Readout(RendererSettingsRequest settings, RendererSettingRefusal oceanRefusal) =>
+            new RendererSettingsReadout(settings, settings, default, default, default, default, default, default, default, default, default, default, default, default, default, default, default, default, default, default)
+                with { OceanRefusal = oceanRefusal };
+    }
+
+    private class OceanServiceFake : DispatchProxy
+    {
+        private ulong _nextHandle = 1;
+        internal bool Shown { get; private set; }
+        internal int CoastCalls { get; private set; }
+        internal int OuterCoastCalls { get; private set; }
+
+        protected override object? Invoke(MethodInfo? method, object?[]? arguments) => method?.Name switch
+        {
+            nameof(IOceanService.PresetConditions) => new OceanConditions(0, new Vector2(5, 0), 40_000, 0.5f, 8f, Vector2.UnitX, 0.8f),
+            nameof(IOceanService.PresetLook) => new OceanLook(new Color(0.05f, 0.15f, 0.25f, 1), new Color(0.4f, 0.1f, 0.05f, 1), new Color(0.2f, 0.5f, 0.5f, 1), new Color(0.9f, 0.95f, 1f, 1), 1f),
+            nameof(IOceanService.Create) => new Ocean(new OceanHandle(_nextHandle++), () => { }),
+            nameof(IOceanService.SetCoast) => RecordCoast(outer: false),
+            nameof(IOceanService.SetOuterCoast) => RecordCoast(outer: true),
+            nameof(IOceanService.SetConditions) => EmptyReadout(),
+            nameof(IOceanService.Show) => SetShown(true),
+            nameof(IOceanService.Hide) => SetShown(false),
+            nameof(IOceanService.Read) => EmptyReadout(),
+            nameof(IOceanService.Sample) => Sample(arguments!),
+            _ => throw new NotSupportedException(method?.Name),
+        };
+
+        private static OceanReadout EmptyReadout() => new(Vector3.Zero, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+
+        private OceanReadout RecordCoast(bool outer)
+        {
+            if (outer) OuterCoastCalls++; else CoastCalls++;
+            return EmptyReadout();
+        }
+
+        private object? SetShown(bool shown) { Shown = shown; return null; }
+
+        private static ReadOnlyMemory<OceanSample> Sample(object?[] arguments)
+        {
+            OceanSampleRequest request = (OceanSampleRequest)arguments[0]!;
+            OceanSample[] result = new OceanSample[request.Points.Length];
+            for (int i = 0; i < result.Length; i++)
+                result[i] = new OceanSample(false, true, false, true, 1f, 0f, -10f, 10f, Vector3.UnitY, Vector3.Zero, 1f, 0f, 0d);
+            return result;
+        }
     }
 
     private class DiagnosticsServiceFake : DispatchProxy

@@ -329,6 +329,9 @@ internal sealed class DaggerfallExteriorEnvironment
     /// <summary>A river box's depth under its surface: past any channel's bed, which the ground stops at anyway.</summary>
     private const float RiverVolumeDepth = 12;
 
+    /// <summary>Whether a water trigger belongs to an inland river volume rather than the sea.</summary>
+    internal bool IsRiverVolume(ulong trigger) => _riverBoxes.Contains(trigger);
+
     /// <summary>
     /// The water someone at a local position is really in, given the volume they are inside. A river's box takes the river's own
     /// surface at that position, however steep it falls and whichever way they came, and past its banks there is none.

@@ -324,10 +324,29 @@ internal sealed class DaggerfallExteriorWorld : IDaggerfallWaterSurface
             water.Values.OrderBy(value => value.Trigger).ToArray());
     }
 
-    /// <summary>The water someone at a position is really in, given the volume they are inside; none past a river's banks.</summary>
-    internal CharacterWaterVolume? WaterAt(CharacterWaterVolume? volume, Vector3 position) =>
-        volume is { } water && _exteriorResidency is { IsInitialized: true } residency && _exteriorEnvironment is { IsInitialized: true } environment
-            ? environment.AtSurface(water, position, ActiveOrigin(residency)) : volume;
+    /// <summary>The water someone at a position is really in, given the volume they are inside; none past a river's banks.
+    /// In the exterior sea, when the Engine's ocean is active (#12716), the surface blends to the sampled wave height.</summary>
+    internal CharacterWaterVolume? WaterAt(CharacterWaterVolume? volume, Vector3 position)
+    {
+        if (volume is not { } water) return null;
+        if (_exteriorResidency is not { IsInitialized: true } residency || _exteriorEnvironment is not { IsInitialized: true } environment)
+            return water;
+        CharacterWaterVolume? resolved = environment.AtSurface(water, position, ActiveOrigin(residency));
+        if (resolved is not { } surface || environment.IsRiverVolume(surface.Trigger)) return resolved;
+        return ApplyOceanSample(surface, _sampleSea?.Invoke(position));
+    }
+
+    internal static CharacterWaterVolume ApplyOceanSample(CharacterWaterVolume surface, OceanSample? sample)
+    {
+        if (sample is not { Wet: true, Share: > 0f } ocean) return surface;
+        float waveSurface = float.Lerp(surface.Maximum.Y, ocean.Surface, ocean.Share);
+        float minY = MathF.Min(surface.Minimum.Y, waveSurface - 0.5f);
+        return surface with { Minimum = surface.Minimum with { Y = minY }, Maximum = surface.Maximum with { Y = waveSurface } };
+    }
+
+    private Func<Vector3, OceanSample?>? _sampleSea;
+
+    internal void SampleSeaWith(Func<Vector3, OceanSample?>? sample) => _sampleSea = sample;
 
     private static ulong LocationPlacementId(DaggerfallWorldProfileKey profile, DaggerfallSiteSpatialPart part) =>
         StableHash.NonZeroFnv1a64($"daggerfall.location-artifact.v1|{profile.LogicalId}|{part.Id}");

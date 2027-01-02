@@ -1626,6 +1626,7 @@ internal sealed partial class DaggerfallSession
                 composition.ArtReplacements?.TravelMap, definitions.BuildingNames.RegionNames, definitions.WorldNames);
             partiallyConstructed.Add(_overland);
             _exterior.DrawSeaWith(_horizon.AppendFacts, _horizon.CompleteSnapshot, _horizon.ReleaseSea);
+            _exterior.SampleSeaWith(_horizon.SampleSea);
             if (composition.ArtReplacements?.GroundCover is { } cover)
                 _horizon.UseGroundCover(cover, tuning.GroundCover, DaggerfallGroundCover.TuftGrounds(definitions.Grids.Climate.Values),
                     new DaggerfallFloraField(engine, ground, tuning.Flora, tuning.Sprites, new Dictionary<int, float>(),

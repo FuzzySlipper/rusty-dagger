@@ -79,6 +79,22 @@ internal sealed class DaggerfallHorizonGround : IHeightfieldSampler
     private (int X, int Y)? _groundsAbout;
     private readonly System.Collections.Concurrent.ConcurrentDictionary<(int X, int Y), float> _cellMeans = new();
     private readonly System.Collections.Concurrent.ConcurrentDictionary<(int X, int Y), byte> _seaPixels = new();
+    private bool _useEngineOcean;
+
+    /// <summary>Whether the Engine's ocean draws the exterior sea; when true, near seabed cells keep their sand/shore paint.</summary>
+    internal bool UseEngineOcean
+    {
+        get => Volatile.Read(ref _useEngineOcean);
+        set => Volatile.Write(ref _useEngineOcean, value);
+    }
+
+    internal DaggerfallTerrainSet Terrain => _terrain;
+
+    internal int ClimateAt(double x, double z)
+    {
+        (int mapX, int mapY) = MapPixel(x, z);
+        return Climate(mapX, mapY);
+    }
 
     /// <param name="climate">The climate value at an in-bounds map pixel.</param>
     /// <param name="locations">The locations by the map pixel they stand on: all ground levels under them and near ground wears their tiles.</param>
@@ -466,12 +482,14 @@ internal sealed class DaggerfallHorizonGround : IHeightfieldSampler
         int heightSide = tile.HeightSide, side = tile.Side;
         double[] ground = WalkedHeights(tile, offsetX, offsetZ);
         SetHeights(samples, ground, heightSide, side);
+        bool engineOcean = UseEngineOcean;
         for (int j = 0; j < side; j++)
         for (int i = 0; i < side; i++)
         {
             double x = tile.SampleX(i) + offsetX, z = tile.SampleZ(j) + offsetZ, height = ground[((j + 1) * heightSide) + i + 1];
-            // Past the sea's sheet and the rivers' ribbons the outer ring's bed shows, so it wears far ground's sea.
-            Draw(samples, i, j, tile.CellSize > Spacing && (height < OceanMetres || InChannel(x, z, tile.CellSize * 2)) ? new(materials.Sea, new(1, 0, 0, 0))
+            // Past the sea's sheet and the rivers' ribbons the outer ring's bed shows, so it wears far ground's sea unless
+            // the Engine's ocean draws over the seabed itself (#12716).
+            Draw(samples, i, j, tile.CellSize > Spacing && ((!engineOcean && height < OceanMetres) || InChannel(x, z, tile.CellSize * 2)) ? new(materials.Sea, new(1, 0, 0, 0))
                 : PaintNear(x, z, height, Slope(ground, heightSide, i, j, tile.CellSize), now.Winter, materials));
         }
     }
@@ -704,6 +722,17 @@ internal sealed class DaggerfallHorizonGround : IHeightfieldSampler
 
     /// <summary>The walked ground's height at a point, before any location flattens it.</summary>
     internal double Height(double x, double z) => Height(x, z, Spacing * 2, []);
+
+    /// <summary>Coarse continental ground heights at <paramref name="stepMetres"/> spacing from map (0, 0), without river carving.</summary>
+    internal double[] OuterHeights(double stepMetres, int width, int height)
+    {
+        double[] result = new double[width * height];
+        Dictionary<(int X, int Y), DaggerfallTerrainWindow> windows = [];
+        for (int j = 0; j < height; j++)
+        for (int i = 0; i < width; i++)
+            result[(j * width) + i] = Height(i * stepMetres, j * stepMetres, stepMetres * 2, windows, carveRivers: false);
+        return result;
+    }
 
     /// <summary>A height as the horizon draws it: ground is lifted above its own valley floor, more with distance.</summary>
     internal double Lifted(double height, double x, double z, Frame frame)
