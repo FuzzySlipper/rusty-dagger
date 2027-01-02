@@ -232,24 +232,43 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
     /// <summary>Whether an active outdoor walker is currently stepping out of a building doorway onto the street.</summary>
     internal bool IsEmerging(long actorId) => _emergingWalkers.ContainsKey(actorId);
 
-    /// <summary>Shifts transient staged retirement and emergence goals when the exterior local origin rebases.</summary>
+    /// <summary>Shifts transient staged retirement, emergence, and actor wander goals when the exterior local origin rebases.</summary>
     internal void RebaseTransient(Vector3 delta)
     {
         if (delta == Vector3.Zero)
             return;
+        HashSet<long> rebased = [];
         foreach ((long actorId, RetiringWalkerState state) in _retiringWalkers)
         {
             state.GoalLocal = WorldPoint.From(state.GoalLocal.ToVector() + delta);
             state.DoorPlaneLocal = WorldPoint.From(state.DoorPlaneLocal.ToVector() + delta);
             state.InsideDoorLocal = WorldPoint.From(state.InsideDoorLocal.ToVector() + delta);
             if (actors.TryGet(actorId, out ActorState? actor) && actor.Actor.Has<WanderMemoryComponent>())
+            {
                 actor.Wander.Stage([state.GoalLocal]);
+                rebased.Add(actorId);
+            }
         }
         foreach ((long actorId, EmergingWalkerState state) in _emergingWalkers)
         {
             state.Shift(delta);
             if (actors.TryGet(actorId, out ActorState? actor) && actor.Actor.Has<WanderMemoryComponent>())
+            {
                 actor.Wander.Stage([state.GoalLocal]);
+                rebased.Add(actorId);
+            }
+        }
+        foreach (ActorState actor in actors.All)
+        {
+            if (rebased.Contains(actor.DurableId) || !actor.Actor.Has<WanderMemoryComponent>())
+                continue;
+            if (actor.Wander.Route is { Count: > 0 } route)
+            {
+                WorldPoint[] shifted = new WorldPoint[route.Count];
+                for (int i = 0; i < route.Count; i++)
+                    shifted[i] = WorldPoint.From(route[i].ToVector() + delta);
+                actor.Wander.Stage(shifted);
+            }
         }
     }
 
@@ -1343,7 +1362,8 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
         WorldPoint postLocal = profileToLocal(placement.Position);
         IReadOnlyList<WorldPoint>? currentRoute = actor.Wander.Route;
         if (currentRoute is not [var existingPoint]
-            || existingPoint.HorizontalDistanceTo(postLocal) > GateOfficerPostToleranceMeters)
+            || existingPoint.HorizontalDistanceTo(postLocal) > GateOfficerPostToleranceMeters
+            || MathF.Abs(existingPoint.Y - postLocal.Y) > GateOfficerPostToleranceMeters)
         {
             actor.Wander.Stage([postLocal]);
         }

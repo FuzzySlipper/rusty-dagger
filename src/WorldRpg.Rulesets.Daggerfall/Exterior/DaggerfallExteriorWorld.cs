@@ -1537,6 +1537,22 @@ internal sealed class DaggerfallExteriorWorld : IDaggerfallWaterSurface
         position - LocalCompensation - ActiveExteriorFrameOffset();
 
     /// <summary>
+    /// Inverse of <see cref="SiteFromLocal"/> / <see cref="ProfilePosition"/>: converts a point in the active profile's
+    /// own frame into scene-local coordinates, including any cell-origin translation accumulated by walking from another
+    /// exterior site.
+    /// </summary>
+    internal WorldPoint SiteToLocal(WorldPoint position) => ActiveProfile.Kind == DaggerfallWorldProfileKind.Exterior
+        && _exteriorResidency is { IsInitialized: true }
+        ? DaggerfallSceneOrigin.Shift(position, ExteriorProfileTranslation(Projection.Inputs))
+        : ProfileToLocal(position);
+
+    /// <summary>Inverse of <see cref="SiteToLocal"/>: converts a scene-local point into the active profile's own frame.</summary>
+    internal Vector3 SiteFromLocal(Vector3 position) => ActiveProfile.Kind == DaggerfallWorldProfileKind.Exterior
+        && _exteriorResidency is { IsInitialized: true }
+        ? position - ExteriorProfileTranslation(Projection.Inputs)
+        : LocalToProfile(position);
+
+    /// <summary>
     /// A scene-local point in the active profile's own frame, as a relocation takes it. Exterior profiles author poses
     /// in the site's local frame (<see cref="ExteriorSitePosition"/>); <see cref="LocalToProfile"/> is the map-global
     /// projection live population and map reads use, so feeding it back to a relocation would resolve an impossible

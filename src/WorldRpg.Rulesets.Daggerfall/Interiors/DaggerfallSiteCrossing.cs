@@ -365,7 +365,7 @@ internal sealed class DaggerfallSiteCrossing : IDaggerfallExteriorSite
             ActorState actor = _actors.TryGet(destination.ActorId, out ActorState? live)
                 ? live
                 : throw new InvalidOperationException($"Actor {destination.ActorId} is not live in the active profile.");
-            actor.ApplyPose(new ActorPose(_exterior.ProfileToLocal(anchor.Position), anchor.YawRadians));
+            actor.ApplyPose(new ActorPose(_exterior.SiteToLocal(anchor.Position), anchor.YawRadians));
             return true;
         }
         return TryRelocatePlayer(destination.Profile, anchor);
@@ -395,7 +395,7 @@ internal sealed class DaggerfallSiteCrossing : IDaggerfallExteriorSite
         pose.Validate();
         if (profile == ActiveProfile)
         {
-            _host.RelocatePlayer(_exterior.ProfileToLocal(pose.Position), pose.YawRadians, pose.PitchRadians, pose.Stance);
+            _host.RelocatePlayer(_exterior.SiteToLocal(pose.Position), pose.YawRadians, pose.PitchRadians, pose.Stance);
             if (profile.Kind == DaggerfallWorldProfileKind.Exterior) _exterior.FollowRecall();
             _exterior.StandArrivingPlayer();
             if (profile.Kind == DaggerfallWorldProfileKind.Exterior) _host.ReconcileArrivalPopulation();
