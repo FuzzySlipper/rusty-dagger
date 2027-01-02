@@ -377,6 +377,9 @@ internal sealed class DaggerfallEnemyNoticing
         };
         Influences influences = new();
         Influencing.Sight(watcher, subject, d, influences);
+        // Hostile combatants keep watch like sentries (Worlds' Influencing.Open) so plain-sight foes are spotted across bow range (~51m).
+        if (context.EnemyHostile)
+            influences.Add("sentry", 2f);
         influences.Add("weather", WeatherSightFactor(context.Weather));
         influences.Add("stealth", StealthSightFactor(context.StealthSkill));
         return influences.All;
@@ -451,9 +454,9 @@ internal sealed class DaggerfallEnemyNoticing
             }
             else if (physicalVisible && sightBrings > DefaultTaking.Fades)
             {
-                if (!sneaking && sightBrings >= 0.12f)
+                if (!sneaking)
                 {
-                    // Plain sight in open light without sneaking notices immediately.
+                    // Plain sight in open light without sneaking notices immediately anywhere inside Worlds' sight floor.
                     memory.AwarenessProgress = 1f;
                     inSight = true;
                 }

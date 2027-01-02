@@ -25,8 +25,14 @@ public sealed class DaggerfallClimbingPolicyTests
         DaggerfallLocomotionStep forward = Forward();
         List<DaggerfallSkillUse> uses = [];
 
-        DaggerfallClimbStep start = policy.BeginStep(Vector3.Zero, PlayerBody, -Vector3.UnitZ, forward,
+        // Brief grounded contact against a wall does not start climbing; sustained push for StartCheckSeconds takes hold.
+        DaggerfallClimbStep brief = policy.BeginStep(Vector3.Zero, PlayerBody, -Vector3.UnitZ, forward,
             default(CharacterMotion) with { Grounded = true }, canMove: true, stats, khajiit: false, enhancedClimbing: false, 0.2f);
+        Assert.False(brief.Climbing);
+
+        DaggerfallClimbStep start = policy.BeginStep(Vector3.Zero, PlayerBody, -Vector3.UnitZ, forward,
+            default(CharacterMotion) with { Grounded = true }, canMove: true, stats, khajiit: false, enhancedClimbing: false,
+            DaggerfallClimbingTuning.Classic.StartCheckSeconds);
         Assert.True(start.Climbing);
         Assert.NotNull(start.Movement);
         Assert.Equal(CharacterMovementMode.Climbing, start.Movement!.Value.Mode);
@@ -71,11 +77,13 @@ public sealed class DaggerfallClimbingPolicyTests
         DaggerfallClimbingPolicy master = new(DaggerfallClimbingTuning.Classic, query);
 
         DaggerfallClimbStep noviceStep = novice.BeginStep(Vector3.Zero, PlayerBody, -Vector3.UnitZ, Forward(),
-            default(CharacterMotion) with { Grounded = true }, true, Stats(climbing: 5, fatigue: 200), khajiit: false, enhancedClimbing: false, 0.5f);
+            default(CharacterMotion) with { Grounded = true }, true, Stats(climbing: 5, fatigue: 200), khajiit: false, enhancedClimbing: false,
+            DaggerfallClimbingTuning.Classic.StartCheckSeconds);
         novice.CompleteStep(noviceStep, ClimbReceipt(0.5f, attached: true), _ => { });
 
         DaggerfallClimbStep masterStep = master.BeginStep(Vector3.Zero, PlayerBody, -Vector3.UnitZ, Forward(),
-            default(CharacterMotion) with { Grounded = true }, true, Stats(climbing: 70, fatigue: 200), khajiit: true, enhancedClimbing: true, 0.5f);
+            default(CharacterMotion) with { Grounded = true }, true, Stats(climbing: 70, fatigue: 200), khajiit: true, enhancedClimbing: true,
+            DaggerfallClimbingTuning.Classic.StartCheckSeconds);
         master.CompleteStep(masterStep, ClimbReceipt(0.5f, attached: true), _ => { });
 
         Assert.True(master.EffectiveGrip > novice.EffectiveGrip, "Higher Climbing skill + Khajiit + Enhance Climbing should yield stronger grip.");
@@ -94,7 +102,8 @@ public sealed class DaggerfallClimbingPolicyTests
         StatsComponent stats = Stats(climbing: 10, fatigue: 200);
 
         DaggerfallClimbStep first = policy.BeginStep(Vector3.Zero, PlayerBody, -Vector3.UnitZ, Forward(),
-            default(CharacterMotion) with { Grounded = true }, true, stats, false, false, 0.2f);
+            default(CharacterMotion) with { Grounded = true }, true, stats, false, false,
+            DaggerfallClimbingTuning.Classic.StartCheckSeconds);
         policy.CompleteStep(first, ClimbReceipt(0.2f, attached: true), _ => { });
         Assert.True(policy.IsAttached);
 

@@ -93,7 +93,8 @@ public sealed class SteppingAsideSessionEngineTests(ITestOutputHelper output)
                 long stands = session.SpawnActor("encounter-warrior", new ActorPose(WorldPoint.From(Door), 0F));
                 session.EnemyBehavior.Overrides.SetPassive(stands, true);
                 Vector3 behind = Door + Vector3.UnitX * 3F;
-                long comes = session.SpawnActor("rat", new ActorPose(WorldPoint.From(behind), ActorHeading.Yaw(Door - behind)));
+                // Use an intelligent melee pursuer (orc) that pushes straight through the doorway; beasts circle around blocked lanes.
+                long comes = session.SpawnActor("orc", new ActorPose(WorldPoint.From(behind), ActorHeading.Yaw(Door - behind)));
                 session.EnemyBehavior.MakeHostile(comes);
                 session.EnemyBehavior.Provoke(comes, session.Calendar.MinuteNumber);
                 return session.State.Actors.Get(stands);

@@ -681,6 +681,7 @@ public sealed class OverlandBandContinuityTests
 
             TwoTownFixture holder = new(null!, composition, origin, destination, originRecord, destinationRecord);
             DaggerfallSession session = DaggerfallSession.StartNew(holder.CreateEngine().Context, composition);
+            session.LocalWeather.State.Force(DaggerfallWeatherKind.Sunny);
             session.Update(new ProductUpdate(OuterUpdate(1), []));
             return new(session, composition, origin, destination, originRecord, destinationRecord);
         }

@@ -23,10 +23,12 @@ internal sealed class DaggerfallClimbingPolicy : IClimbRules
     private static readonly StatId LuckStat = StatId.Parse(DaggerfallMechanicsIds.Luck.Value);
 
     private readonly DaggerfallClimbingTuning _tuning;
+    private readonly IClimbHoldQuery _holdQuery;
     private readonly ClimbStamina _stamina;
     private readonly Climbing _climbing;
 
     private bool _rappelling;
+    private float _startSeconds;
     private float _climbedSinceSkillCheck;
     private long _operationSequence;
     private long _completedOperationSequence;
@@ -40,6 +42,7 @@ internal sealed class DaggerfallClimbingPolicy : IClimbRules
     internal DaggerfallClimbingPolicy(DaggerfallClimbingTuning tuning, IClimbHoldQuery? holdQuery = null)
     {
         _tuning = (tuning ?? throw new ArgumentNullException(nameof(tuning))).Validate();
+        _holdQuery = holdQuery ?? NullHoldQuery.Instance;
         _stamina = new ClimbStamina(new ClimbStaminaTuning
         {
             Maximum = 100f,
@@ -50,7 +53,7 @@ internal sealed class DaggerfallClimbingPolicy : IClimbRules
             PoorestGrip = 0.1f,
         });
         _climbing = new Climbing(
-            holdQuery ?? NullHoldQuery.Instance,
+            _holdQuery,
             new ClimbTuning
             {
                 Speed = 2.5f,
@@ -99,6 +102,7 @@ internal sealed class DaggerfallClimbingPolicy : IClimbRules
         if (!canMove || input.CrouchHeld || input.JumpRequested)
         {
             _rappelling = false;
+            _startSeconds = 0f;
             _climbing.Release();
             _stepCanClimb = false;
             ClimbPlan released = _climbing.Prepare(feet, body, forward, 0f, seconds, in motion, jumpPressed: input.JumpRequested, aside: true);
@@ -131,9 +135,33 @@ internal sealed class DaggerfallClimbingPolicy : IClimbRules
                 ? Math.Clamp(input.ForwardIntent, -1f, 1f)
                 : input.UpHeld ? 1f : input.DownHeld ? -1f : 0f;
 
-        // Walk-into-wall grab: moving forward into a climbable wall (or falling backward onto a ledge) opens Worlds' take-hold window.
-        if (!_climbing.Attached && (wantsForward || startRappel))
-            _climbing.RequestClimb();
+        // Walk-into-wall grab: airborne grabs and ledge rappels take hold at once; while grounded, pushing into a
+        // climbable hold for StartCheckSeconds starts climbing so brief contact with interior/dungeon walls stays on the floor.
+        if (!_climbing.Attached)
+        {
+            if (startRappel || (wantsForward && !motion.Grounded))
+            {
+                _startSeconds = 0f;
+                _climbing.RequestClimb();
+            }
+            else if (wantsForward && _holdQuery.FindHold(new ClimbQueryContext(feet, body, motion.Stance, probeForward, verticalIntent, ClimbGrip.Taking)).Holdable)
+            {
+                _startSeconds += seconds;
+                if (_startSeconds >= _tuning.StartCheckSeconds)
+                {
+                    _startSeconds = 0f;
+                    _climbing.RequestClimb();
+                }
+            }
+            else
+            {
+                _startSeconds = 0f;
+            }
+        }
+        else
+        {
+            _startSeconds = 0f;
+        }
 
         // Letting go while grounded on a wall cleanly releases rather than gluing the player to the face.
         if (_climbing.Attached && motion.Grounded && MathF.Abs(verticalIntent) < 0.05f)
@@ -206,6 +234,7 @@ internal sealed class DaggerfallClimbingPolicy : IClimbRules
         _stamina.Restore(new ClimbStaminaState(saved.StaminaCurrent, saved.StaminaMaximum, saved.StaminaBlocked));
         _climbing.Restore(new ClimbSaveState(saved.Attached, saved.TakeHoldSeconds, saved.LastGrip, (ClimbStop)saved.LastStop));
         _rappelling = saved.Attached && saved.Rappelling;
+        _startSeconds = 0f;
         _climbedSinceSkillCheck = 0f;
     }
 
@@ -213,6 +242,7 @@ internal sealed class DaggerfallClimbingPolicy : IClimbRules
     {
         _climbing.Place(attached: false);
         _rappelling = false;
+        _startSeconds = 0f;
         _climbedSinceSkillCheck = 0f;
     }
 

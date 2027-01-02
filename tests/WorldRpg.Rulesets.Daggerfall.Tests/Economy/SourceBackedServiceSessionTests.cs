@@ -74,6 +74,7 @@ public sealed class SourceBackedServiceSessionTests
 
         // Exterior civilians follow the donor's day gate. The normal admitted update reconciles the
         // source pool after this elapsed interval; no test-side RegisterCivilian or Place is used.
+        session.LocalWeather.State.Force(DaggerfallWeatherKind.Sunny);
         session.AdvanceElapsedTime(6 * 60 * 60);
         session.Update(new ProductUpdate(OuterUpdate(1), []));
 

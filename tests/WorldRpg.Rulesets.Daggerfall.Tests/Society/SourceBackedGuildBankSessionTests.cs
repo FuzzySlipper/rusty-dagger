@@ -451,7 +451,9 @@ internal sealed class SourceBackedGuildBankSessionFixture : IDisposable
         SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases), random: Random, video: Video);
         DaggerfallSessionComposition composition = _composition with { StartSite = profile };
-        return DaggerfallSession.StartNew(engine.Context, configure?.Invoke(composition) ?? composition);
+        DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, configure?.Invoke(composition) ?? composition);
+        session.LocalWeather.State.Force(DaggerfallWeatherKind.Sunny);
+        return session;
     }
 
     internal DaggerfallSession Restore(RulesetSavePayload saved)

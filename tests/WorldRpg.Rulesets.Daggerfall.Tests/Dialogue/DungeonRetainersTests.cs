@@ -141,6 +141,7 @@ public sealed class DungeonRetainersTests
                 Profiles = Profiles,
             };
             DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, composition);
+            session.LocalWeather.State.Force(DaggerfallWeatherKind.Sunny);
             session.ApplyProductMode(ProductMode.Playing);
             return session;
         }

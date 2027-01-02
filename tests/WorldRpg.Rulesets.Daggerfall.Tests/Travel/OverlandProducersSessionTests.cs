@@ -536,6 +536,7 @@ public sealed class OverlandProducersSessionTests
             };
             EngineContextFake engine = BuildEngine(origin, destination);
             DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, composition);
+            session.LocalWeather.State.Force(DaggerfallWeatherKind.Sunny);
             session.Update(new ProductUpdate(OuterUpdate(1), []));
             return new(session, composition, origin, destination, engine);
         }

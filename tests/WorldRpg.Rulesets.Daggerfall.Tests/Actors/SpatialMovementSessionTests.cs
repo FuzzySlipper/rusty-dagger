@@ -346,7 +346,8 @@ public sealed class SpatialMovementSessionTests
         DaggerfallSavePayload saved = DaggerfallSavePayload.Read(session.CaptureSave());
         Assert.True(saved.Climbing.Attached);
         Assert.Equal(1, saved.SkillUses.Counters.Single(counter => counter.Skill == "climbing").Uses);
-        Assert.Contains(spatial.StepRequests, request => request.Config.Vertical.Gravity == 0f && request.Motion.ControlledVelocity.Y > 0f);
+        Assert.Contains(spatial.StepRequests, request =>
+            request.Command.Movement is { Mode: CharacterMovementMode.Climbing, GravityScale: 0f, Speed: > 0f, VerticalIntent: > 0f });
 
         ContentFake resumedContent = new(releases);
         PopulateContent(resumedContent, inputs);

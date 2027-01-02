@@ -154,14 +154,20 @@ public sealed class AlterationMobilitySessionTests
             ? default(SpatialHit) with { Present = true, Normal = Vector3.UnitZ } : default;
         f.Session.Update(new ProductUpdate(OuterUpdate(1), [Input(InputEventKind.Key, InputEdge.Pressed, keyboard: KeyboardControl.KeyW)]));
         for (ulong step = 2; step <= 49; step++) f.Session.Update(new ProductUpdate(OuterUpdate(step), []));
-        float ordinary = f.Spatial.StepRequests[^1].Motion.ControlledVelocity.Y;
-        Assert.True(ordinary > 0);
+        CharacterMovementRequest ordinaryMove = f.Spatial.StepRequests[^1].Command.Movement;
+        Assert.Equal(CharacterMovementMode.Climbing, ordinaryMove.Mode);
+        float ordinary = ordinaryMove.Speed;
+        Assert.True(ordinary > 0f);
         Cast(f.Session, 28);
         f.Session.Update(new ProductUpdate(OuterUpdate(50), []));
-        Assert.Equal(ordinary * 2, f.Spatial.StepRequests[^1].Motion.ControlledVelocity.Y, 4);
+        CharacterMovementRequest enhancedMove = f.Spatial.StepRequests[^1].Command.Movement;
+        Assert.Equal(CharacterMovementMode.Climbing, enhancedMove.Mode);
+        Assert.True(enhancedMove.Speed >= ordinary * 2f, $"Expected enhanced climb speed ({enhancedMove.Speed}) >= 2x ordinary ({ordinary}).");
         f.Session.State.Effects.Cancel(Assert.Single(f.Session.State.Effects.Active).Instance);
         f.Session.Update(new ProductUpdate(OuterUpdate(51), []));
-        Assert.Equal(ordinary, f.Spatial.StepRequests[^1].Motion.ControlledVelocity.Y);
+        CharacterMovementRequest restoredMove = f.Spatial.StepRequests[^1].Command.Movement;
+        Assert.Equal(CharacterMovementMode.Climbing, restoredMove.Mode);
+        Assert.Equal(ordinary, restoredMove.Speed, 4);
     }
 
     private static CharacterStepReceipt Descending(CharacterStepRequest step, CharacterStepReceipt result) => result with

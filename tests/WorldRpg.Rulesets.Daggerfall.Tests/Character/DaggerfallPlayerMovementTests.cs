@@ -117,7 +117,7 @@ public sealed class DaggerfallPlayerMovementTests
             Normal = new Vector3(0f, normalY, MathF.Sqrt(1f - normalY * normalY)),
             Distance = 0.4f,
         };
-        ProductUpdateState update = new(0.1f);
+        ProductUpdateState update = new(DaggerfallTuning.Defaults.Climbing.StartCheckSeconds);
         DaggerfallPlayerStep step = Begun(stage, update);
         step.Locomotion = step.Locomotion with { ForwardIntent = 1f };
 
@@ -162,7 +162,7 @@ public sealed class DaggerfallPlayerMovementTests
             Normal = new Vector3(0f, normalY, MathF.Sqrt(1f - normalY * normalY)),
             Distance = 0.4f,
         };
-        ProductUpdateState update = new(0.1f);
+        ProductUpdateState update = new(DaggerfallTuning.Defaults.Climbing.StartCheckSeconds);
         DaggerfallPlayerStep step = Begun(stage, update);
         step.Locomotion = step.Locomotion with
         {

@@ -305,6 +305,7 @@ public sealed class GuardContinuitySessionTests
             Session = DaggerfallSession.StartNew(BuildEngine().Context, _composition);
             Session.ApplyProductMode(ProductMode.Playing);
             _activeSession = Session;
+            Session.LocalWeather.State.Force(DaggerfallWeatherKind.Sunny);
             Session.AdvanceElapsedTime(8 * 60 * 60); // Daytime so population is admitted.
             Session.Population.Reconcile();
 

@@ -19,19 +19,21 @@ public sealed class EnemyMotorSessionTests
     {
         using var fixture = new Fixture(strafe);
         var session = fixture.Session;
-        var actor = session.State.Actors.Get(HoldActor(40));
+        // Use an intelligent Privateer's Hold enemy (orc) since beasts use the direct Beast preset rather than EnemyMotor.
+        long enemy = HoldActor(4);
+        var actor = session.State.Actors.Get(enemy);
         actor.ApplyPose(new(new(0, 0, -2), 0));
         session.State.PlayerControl.MoveTo(Vector3.Zero);
         session.State.PlayerControl.YawRadians = 0;
         session.State.WeaponDrawn = true;
         actor.Actor.Get<DaggerfallEnemyPerceptionMemory>().SetForcedHostile(true);
-        fixture.Perception.Receipt = Receipt(new PerceptionPair((ulong)HoldActor(40), 1, 2, 1, PerceptionPairKind.Visible, 1));
+        fixture.Perception.Receipt = Receipt(new PerceptionPair((ulong)enemy, 1, 2, 1, PerceptionPairKind.Visible, 1));
         // A walker sets off on the update after the one it first asks in. A second later it has backed off at the enemies' own
         // pace, or gone a good way round the player without coming nearer or going off.
         for (ulong step = 1; step <= 60; step++)
         {
             session.Update(new ProductUpdate(OuterUpdate(step), []));
-            Assert.Equal(strafe ? EnemyBehaviorState.Strafe : EnemyBehaviorState.Retreat, session.EnemyBehavior.LastEvidence[HoldActor(40)].State);
+            Assert.Equal(strafe ? EnemyBehaviorState.Strafe : EnemyBehaviorState.Retreat, session.EnemyBehavior.LastEvidence[enemy].State);
         }
         Vector3 now = actor.Position.ToVector();
         if (strafe)

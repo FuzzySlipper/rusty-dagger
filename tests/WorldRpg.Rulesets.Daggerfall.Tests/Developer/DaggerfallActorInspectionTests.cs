@@ -23,7 +23,8 @@ public sealed class DaggerfallActorInspectionTests : IDisposable
     private readonly PerceptionFake _perception = PerceptionFake.Create();
     private readonly SpatialFake _spatial;
     private readonly IDeveloperActorCommands _commands;
-    private readonly long _enemy = HoldActor(40);
+    // Use an intelligent Privateer's Hold enemy (orc) so EnemyMotor spacing gates (Strafe/Retreat) are exercised.
+    private readonly long _enemy = HoldActor(4);
     private ulong _step;
 
     public DaggerfallActorInspectionTests()
@@ -116,9 +117,9 @@ public sealed class DaggerfallActorInspectionTests : IDisposable
         string[] gates = [.. decision.GetProperty("gates").EnumerateArray().Select(gate => $"{gate.GetProperty("policy").GetString()}.{gate.GetProperty("gate").GetString()}")];
         Assert.Equal("target.select", gates[0]);
         Assert.Contains("perception.senses", gates);
+        Assert.Contains(gates, gate => gate.StartsWith("tactic.", StringComparison.Ordinal));
         Assert.Contains("motor.maneuver", gates);
         Assert.Contains("attack.physical", gates);
-        Assert.Contains(gates, gate => gate.StartsWith("spell.", StringComparison.Ordinal));
         JsonElement senses = decision.GetProperty("gates").EnumerateArray().First(gate => gate.GetProperty("policy").GetString() == "perception");
         Assert.Equal("Passed", senses.GetProperty("outcome").GetString());
         Assert.Equal(2, senses.GetProperty("values").GetProperty("distance").GetDouble());

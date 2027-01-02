@@ -85,6 +85,7 @@ public sealed class DaggerfallExpeditionSessionTests
     public void The_travel_map_draws_its_land_under_its_own_camera_and_the_player_camera_and_far_ground_return_when_it_closes()
     {
         using Fixture fixture = new();
+        fixture.Session.LocalWeather.State.Force(DaggerfallWeatherKind.Sunny);
         fixture.Step();
         ulong player = fixture.Engine.ActiveCamera!.Value;
         Assert.True(fixture.Engine.HeightfieldVisible);

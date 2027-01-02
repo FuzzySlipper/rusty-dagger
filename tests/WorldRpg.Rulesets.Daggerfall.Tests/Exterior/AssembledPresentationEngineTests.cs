@@ -220,16 +220,24 @@ public sealed class AssembledPresentationEngineTests(ITestOutputHelper output)
         AssembledWorldRun run = OnGround(host, host.Call(engine => world.Start(engine, files)));
         RulesetSavePayload save;
         Dictionary<long, float> saved;
+        DaggerfallWorldProfileKey courtKey = DaggerfallWorldProfileIds.Exterior(court.Id);
         try
         {
             host.Call(_ => run.Travel(court));
             OnGround(host, run);
-            host.Call(_ => run.AdvanceToHour(12));
+            host.Call(_ =>
+            {
+                run.Session.LocalWeather.State.Force(DaggerfallWeatherKind.Sunny);
+                run.AdvanceToHour(12);
+            });
             Steps(host, run, 60);
             Assert.NotEqual(Vector3.Zero, run.Session.Exterior.LocalCompensation);
             saved = host.Call(_ => run.Session.State.Actors.All
-                .Where(actor => actor.Actor.TypeId.Value == DaggerfallActorKinds.Civilian)
+                .Where(actor => actor.Actor.TypeId.Value == DaggerfallActorKinds.Civilian
+                    && run.Session.State.Npcs.TryGet(actor.DurableId, out DaggerfallNpc? npc)
+                    && npc.Profile == courtKey)
                 .ToDictionary(actor => actor.DurableId, actor => actor.Position.Y));
+            Assert.NotEmpty(saved);
             save = host.Call(_ => run.Session.CaptureSave());
         }
         finally
@@ -240,8 +248,11 @@ public sealed class AssembledPresentationEngineTests(ITestOutputHelper output)
         AssembledWorldRun restored = OnGround(host, host.Call(engine => world.Restore(engine, files, save)));
         try
         {
-            ActorState[] townspeople = [.. restored.Session.State.Actors.All.Where(actor => actor.Actor.TypeId.Value == DaggerfallActorKinds.Civilian)];
-            Assert.NotEmpty(townspeople);
+            ActorState[] townspeople = [.. restored.Session.State.Actors.All.Where(actor =>
+                actor.Actor.TypeId.Value == DaggerfallActorKinds.Civilian
+                && restored.Session.State.Npcs.TryGet(actor.DurableId, out DaggerfallNpc? npc)
+                && npc.Profile == courtKey)];
+            Assert.Equal(saved.Count, townspeople.Length);
             // The Engine's ground navigation leads a townsperson across the ground, not up off it.
             Vector3 at = townspeople[0].Position.ToVector();
             NavigationStepResult step = host.Call(_ => restored.Engine.Context.Spatial.EvaluateNavigationStep(new NavigationStepRequest(

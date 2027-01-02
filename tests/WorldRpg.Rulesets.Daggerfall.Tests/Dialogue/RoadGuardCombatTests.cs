@@ -119,6 +119,7 @@ public sealed class RoadGuardCombatTests
 
     private static DaggerfallNpc HireRoadGuardInTown(DaggerfallSession session)
     {
+        session.LocalWeather.State.Force(DaggerfallWeatherKind.Sunny);
         session.AdvanceElapsedTime(10 * 3600);
         session.State.Currency.ReceiveGold(300UL);
         DaggerfallNpc candidate = session.State.Npcs.All.First(npc =>
