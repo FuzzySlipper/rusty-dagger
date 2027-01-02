@@ -1,4 +1,4 @@
-using WorldRpg.Politics;
+using RustyWorlds.Politics;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using Xunit;
 
@@ -25,7 +25,7 @@ public sealed class ConquestOccupationTests
             board.OpenWar(wayrest, daggerfall, WarAim.Conquest);
         board.AdjustInfluence(target, wayrest, 2);
         board.AdjustControl(target, -target.Control);
-        string lord = session.OfficeHolders.ResolveRegionalRuler(target.CatalogRegion)!.DisplayName;
+        string lord = session.OfficeHolders.ResolveRegionalRuler(target.RegionIndex)!.DisplayName;
         int exilesBefore = session.OfficeLedger.ExileCount;
 
         board.Schedule(new PendingMove($"{board.Turn}-wayrest", "wayrest", conquer, [target.Id], target.Borders.First(border => board.Region(border).Allegiance == "wayrest"),
@@ -35,7 +35,7 @@ public sealed class ConquestOccupationTests
 
         // The lord is in exile and a noble of Wayrest's court governs, as the ledger holds it.
         Assert.True(session.OfficeLedger.ExileCount > exilesBefore);
-        DaggerfallOfficeHolder governor = session.OfficeHolders.ResolveRegionalRuler(target.CatalogRegion)!;
+        DaggerfallOfficeHolder governor = session.OfficeHolders.ResolveRegionalRuler(target.RegionIndex)!;
         Assert.True(governor.HasLivingHolder);
         Assert.NotEqual(lord, governor.DisplayName);
         Assert.Equal("Governor", governor.Title);
@@ -44,7 +44,7 @@ public sealed class ConquestOccupationTests
         // The region is occupied: the conqueror's crackdown, and the notice boards and the news name the governor.
         // The board was advanced ahead of the calendar, so the tokens are read on the day of its last turn.
         static int LastTurnDay(DaggerfallSession of) => checked((int)(of.PoliticalBoard!.NextTurnDay - DaggerfallPoliticalBoard.DaysPerWeek));
-        DaggerfallWorldConditionToken Occupation(DaggerfallSession of) => Assert.Single(of.WorldConditions.ActiveForRegion(target.CatalogRegion, LastTurnDay(of)),
+        DaggerfallWorldConditionToken Occupation(DaggerfallSession of) => Assert.Single(of.WorldConditions.ActiveForRegion(target.RegionIndex, LastTurnDay(of)),
             token => token.SubjectTag == DaggerfallPoliticalBoard.OccupationTag);
         DaggerfallWorldConditionToken token = Occupation(session);
         Assert.Equal(DaggerfallWorldConditionKind.CrimeCrackdown, token.Kind);
@@ -54,15 +54,15 @@ public sealed class ConquestOccupationTests
         // A save mid-occupation keeps the occupation and the governor.
         using DaggerfallSession restored = fixture.Restore(session.CaptureSave());
         Assert.Equal(token.Headline, Occupation(restored).Headline);
-        Assert.Equal(governor.DisplayName, restored.OfficeHolders.ResolveRegionalRuler(target.CatalogRegion)!.DisplayName);
+        Assert.Equal(governor.DisplayName, restored.OfficeHolders.ResolveRegionalRuler(target.RegionIndex)!.DisplayName);
 
         // Thirteen weeks on, the occupation lifts and the governor's court is the region's court.
         DaggerfallPoliticalBoard later = restored.PoliticalBoard!;
         for (int week = 0; week < DaggerfallPoliticalBoard.OccupationWeeks; week++)
             later.AdvanceToDay(later.NextTurnDay, () => []);
-        Assert.DoesNotContain(restored.WorldConditions.ActiveForRegion(target.CatalogRegion, LastTurnDay(restored)),
+        Assert.DoesNotContain(restored.WorldConditions.ActiveForRegion(target.RegionIndex, LastTurnDay(restored)),
             held => held.SubjectTag == DaggerfallPoliticalBoard.OccupationTag);
-        Assert.Equal(governor.DisplayName, restored.OfficeHolders.ResolveRegionalRuler(target.CatalogRegion)!.DisplayName);
+        Assert.Equal(governor.DisplayName, restored.OfficeHolders.ResolveRegionalRuler(target.RegionIndex)!.DisplayName);
     }
 
     [Fact]
@@ -89,14 +89,14 @@ public sealed class ConquestOccupationTests
         political.AdvanceToDay(political.NextTurnDay, () => []);
 
         Region ceded = Assert.Single(board.Regions, region => before[region.Id] == "daggerfall" && region.Allegiance == "wayrest");
-        DaggerfallOfficeHolder governor = session.OfficeHolders.ResolveRegionalRuler(ceded.CatalogRegion)!;
+        DaggerfallOfficeHolder governor = session.OfficeHolders.ResolveRegionalRuler(ceded.RegionIndex)!;
         Assert.Equal("Governor", governor.Title);
         Assert.DoesNotContain(board.Queued, nudge => nudge is HolderChanged);
         int turnDay = checked((int)(political.NextTurnDay - DaggerfallPoliticalBoard.DaysPerWeek));
-        Assert.Contains(session.WorldConditions.ActiveForRegion(ceded.CatalogRegion, turnDay), token => token.SubjectTag == DaggerfallPoliticalBoard.OccupationTag);
+        Assert.Contains(session.WorldConditions.ActiveForRegion(ceded.RegionIndex, turnDay), token => token.SubjectTag == DaggerfallPoliticalBoard.OccupationTag);
 
         using DaggerfallSession restored = fixture.Restore(session.CaptureSave());
-        Assert.Contains(restored.WorldConditions.ActiveForRegion(ceded.CatalogRegion, turnDay), token => token.SubjectTag == DaggerfallPoliticalBoard.OccupationTag);
-        Assert.Equal(governor.DisplayName, restored.OfficeHolders.ResolveRegionalRuler(ceded.CatalogRegion)!.DisplayName);
+        Assert.Contains(restored.WorldConditions.ActiveForRegion(ceded.RegionIndex, turnDay), token => token.SubjectTag == DaggerfallPoliticalBoard.OccupationTag);
+        Assert.Equal(governor.DisplayName, restored.OfficeHolders.ResolveRegionalRuler(ceded.RegionIndex)!.DisplayName);
     }
 }

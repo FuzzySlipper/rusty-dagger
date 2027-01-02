@@ -25,14 +25,14 @@ internal sealed class DaggerfallRealmsMap(DaggerfallDefinitions definitions, Dag
     internal DaggerfallRealmsView? Read()
     {
         if (definitions.PoliticalCanon is not { } canon) return null;
-        HashSet<int> boardRegions = [.. canon.Setup.Regions.Select(region => region.CatalogRegion)];
+        HashSet<int> boardRegions = [.. canon.Setup.Regions.Select(region => region.RegionIndex)];
         _outlines ??= [.. DaggerfallRegionOutlines.Trace(definitions.Grids.Politic, DaggerfallTravelMapPixel.Width, DaggerfallTravelMapPixel.Height)
             .Where(outline => boardRegions.Contains(outline.Region))];
         DaggerfallHeraldry heraldry = arms.Heraldry;
         List<DaggerfallRealmShade> shades = [];
-        foreach (var region in canon.Setup.Regions.OrderBy(region => region.CatalogRegion))
-            if (arms.Of(region.CatalogRegion) is { } shown)
-                shades.Add(new(region.CatalogRegion, shown.Id, DaggerfallHeraldry.Hex(heraldry.Colour(shown.Livery)), arms.LiegeSeatOf(region.CatalogRegion) is not null));
+        foreach (var region in canon.Setup.Regions.OrderBy(region => region.RegionIndex))
+            if (arms.Of(region.RegionIndex) is { } shown)
+                shades.Add(new(region.RegionIndex, shown.Id, DaggerfallHeraldry.Hex(heraldry.Colour(shown.Livery)), arms.LiegeSeatOf(region.RegionIndex) is not null));
         DaggerfallRealmKey[] key = [.. canon.Setup.Seats
             .Select(seat => (seat, crown: arms.OfSeat(seat.Id)))
             .Where(pair => pair.crown is { } crown && shades.Any(shade => shade.Liege && shade.Arms == crown.Id))

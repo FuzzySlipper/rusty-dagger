@@ -1,7 +1,7 @@
 using System.Numerics;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Actors;
-using WorldRpg.Politics;
+using RustyWorlds.Politics;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Crime;
 using WorldRpg.Rulesets.Daggerfall.Modules.Interaction;
@@ -380,7 +380,7 @@ public sealed class OfficeDepositionExileAndRestorationTests
         // 1. Peaceful Annexation keeps the regional lord (suzerainty: NO deposition!).
         board.AdjustControl(targetRegion, -targetRegion.Control);
         board.AdjustInfluence(targetRegion, wayrest, 3);
-        int annexRegionCatalog = targetRegion.CatalogRegion;
+        int annexRegionCatalog = targetRegion.RegionIndex;
         List<DaggerfallOfficeChangedNotification> events = [];
         session.OfficeLedger.OfficeChanged += events.Add;
 
@@ -408,9 +408,9 @@ public sealed class OfficeDepositionExileAndRestorationTests
         Assert.Equal(wayrest.Id, conquerTarget.Allegiance);
         // The lord is deposed, then a governor from Wayrest's court takes the seat (#11143), both by the board's own cause.
         DaggerfallOfficeChangedNotification conquestEvent = events.First(
-            e => e.Region == conquerTarget.CatalogRegion && e.Cause == DaggerfallOfficeChangeCause.CardMove);
+            e => e.Region == conquerTarget.RegionIndex && e.Cause == DaggerfallOfficeChangeCause.CardMove);
         Assert.True(conquestEvent.ChangeKind is DaggerfallOfficeChangeKind.HolderDeposed or DaggerfallOfficeChangeKind.VacancyOpened);
-        Assert.All(events.Where(e => e.Region == conquerTarget.CatalogRegion), e => Assert.Equal(DaggerfallOfficeChangeCause.CardMove, e.Cause));
+        Assert.All(events.Where(e => e.Region == conquerTarget.RegionIndex), e => Assert.Equal(DaggerfallOfficeChangeCause.CardMove, e.Cause));
         Assert.DoesNotContain(board.Queued, n => n is HolderChanged);
 
         // 3. Severe court crisis (HostageTreaty via demand-hostages card on a crown seat) places that seat under

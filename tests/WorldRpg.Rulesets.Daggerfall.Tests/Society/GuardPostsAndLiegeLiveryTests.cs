@@ -5,7 +5,7 @@ using Rusty.Engine.Debugging;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Controls;
-using WorldRpg.Politics;
+using RustyWorlds.Politics;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Presentation;
 using WorldRpg.Rulesets.Daggerfall.World;
@@ -756,8 +756,8 @@ public sealed class GuardPostsAndLiegeLiveryTests
         Assert.Equal(44, boardRegions.Count);
         foreach (var region in boardRegions)
         {
-            DaggerfallGuardLiveryResolution local = session.GuardPosts.ResolveLivery(null, region.CatalogRegion, DaggerfallGuardPostKind.StreetWatch);
-            DaggerfallGuardLiveryResolution officer = session.GuardPosts.ResolveLivery(null, region.CatalogRegion, DaggerfallGuardPostKind.PalaceGuard);
+            DaggerfallGuardLiveryResolution local = session.GuardPosts.ResolveLivery(null, region.RegionIndex, DaggerfallGuardPostKind.StreetWatch);
+            DaggerfallGuardLiveryResolution officer = session.GuardPosts.ResolveLivery(null, region.RegionIndex, DaggerfallGuardPostKind.PalaceGuard);
             Assert.NotNull(local.Palette);
             Assert.Null(local.LiveryTint);
             Assert.NotNull(officer.Palette);

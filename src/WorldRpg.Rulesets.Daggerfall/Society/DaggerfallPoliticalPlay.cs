@@ -1,4 +1,4 @@
-using WorldRpg.Politics;
+using RustyWorlds.Politics;
 
 namespace WorldRpg.Rulesets.Daggerfall;
 

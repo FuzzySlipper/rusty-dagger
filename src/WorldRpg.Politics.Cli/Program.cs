@@ -1,5 +1,5 @@
 using System.Globalization;
-using WorldRpg.Politics;
+using RustyWorlds.Politics;
 
 return PoliticsCommand.Run(args, Console.Out, Console.Error);
 
@@ -54,8 +54,8 @@ internal static class PoliticsCommand
         IReadOnlyList<ScheduledNudge> nudges;
         try
         {
-            setup = boardFile is null ? BoardSetup.Canon() : BoardSetup.Load(boardFile);
-            cards = cardsFile is null ? CardSet.Canon() : CardSet.Load(cardsFile);
+            setup = BoardSetup.Load(boardFile ?? Path.Combine(AppContext.BaseDirectory, "canon", "iliac-bay.board.json"));
+            cards = CardSet.Load(cardsFile ?? Path.Combine(AppContext.BaseDirectory, "canon", "iliac-bay.cards.json"));
             board = loadFile is null ? Board.Create(setup, cards, seed) : Board.Load(setup, cards, BoardSave.FromJson(File.ReadAllText(loadFile), loadFile));
             nudges = nudgesFile is null ? [] : ScheduledNudge.ReadLines(nudgesFile);
         }

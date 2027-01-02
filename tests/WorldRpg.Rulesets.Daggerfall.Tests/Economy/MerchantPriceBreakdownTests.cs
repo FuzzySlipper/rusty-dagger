@@ -1,7 +1,7 @@
 using Rusty.Engine;
 using WorldRpg.Kit.Inventory;
 using WorldRpg.Kit.World;
-using WorldRpg.Politics;
+using RustyWorlds.Politics;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Guilds;
 using WorldRpg.Rulesets.Daggerfall.Policies;

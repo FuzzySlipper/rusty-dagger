@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using WorldRpg.Kit;
-using WorldRpg.Politics;
+using RustyWorlds.Politics;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Travel;
 using Xunit;
@@ -51,7 +51,7 @@ public sealed class PoliticalBoardTests
     {
         JsonObject sections = TestPayload.Sections("politicalBoard");
         JsonObject board = sections["politicalBoard"]!.AsObject();
-        board["regions"]!.AsArray().First(region => region!["id"]!.GetValue<string>() == "betony")!["catalogRegion"] = 99;
+        board["regions"]!.AsArray().First(region => region!["id"]!.GetValue<string>() == "betony")!["regionIndex"] = 99;
         JsonNode persona = board["personas"]!["king-gothryd"]!.DeepClone();
         board["personas"]!["king-nobody"] = persona;
         JsonObject extra = board["seats"]!.AsArray().First(seat => seat!["id"]!.GetValue<string>() == "balfiera")!.DeepClone().AsObject();
@@ -108,14 +108,14 @@ public sealed class PoliticalBoardTests
         foreach ((Region region, RegionCondition condition) in held)
         {
             string id = condition.Detail is null ? $"board:{region.Id}:{Slug(condition.Kind)}" : $"board:{region.Id}:{Slug(condition.Kind)}:{condition.Detail}";
-            DaggerfallWorldConditionToken token = Assert.Single(conditions.ActiveForRegion(region.CatalogRegion, day), active => active.TokenId == id);
-            Assert.Equal(region.CatalogRegion, token.Region);
+            DaggerfallWorldConditionToken token = Assert.Single(conditions.ActiveForRegion(region.RegionIndex, day), active => active.TokenId == id);
+            Assert.Equal(region.RegionIndex, token.Region);
             Assert.Equal(board.TurnDay(condition.Start), token.StartedDay);
             Assert.InRange(token.Severity, DaggerfallWorldConditionToken.MinSeverity, DaggerfallWorldConditionToken.MaxSeverity);
         }
         // Nothing else of the board's shows: each token stands for a condition held, a region cut off, a crown's court
         // condition (in its capital) or a succession under way (#11120: every condition shows).
-        int shown = board.Board.Regions.Select(region => region.CatalogRegion).Distinct()
+        int shown = board.Board.Regions.Select(region => region.RegionIndex).Distinct()
             .Sum(region => conditions.ActiveForRegion(region, day).Count(token => token.TokenId.StartsWith(DaggerfallPoliticalBoard.TokenPrefix, StringComparison.Ordinal)));
         int successions = board.Board.Arcs.Count(arc => arc.Kind == ArcKind.Succession && board.Board.Seat(arc.Subjects[0]).Home is not null);
         int cut = board.Board.Regions.Count(region => region.Cut);
@@ -133,7 +133,7 @@ public sealed class PoliticalBoardTests
         DaggerfallPoliticalBoardSave saved = board.Capture();
         DaggerfallPoliticalBoard reloaded = NewBoard(conditions, saved: saved);
 
-        DaggerfallWorldConditionToken token = Assert.Single(reloaded.TokensFor(region.CatalogRegion), active => active.TokenId == "board:betony:war-front:daggerfall,sentinel");
+        DaggerfallWorldConditionToken token = Assert.Single(reloaded.TokensFor(region.RegionIndex), active => active.TokenId == "board:betony:war-front:daggerfall,sentinel");
         Assert.Equal(DaggerfallWorldConditionKind.BorderTension, token.Kind);
         Assert.Equal(2, token.Severity);
         Assert.True(TestPayload.Definitions.BoardSeats.TryGetBySeatId("daggerfall", out DaggerfallBoardSeatBinding? daggerfall));
@@ -153,10 +153,10 @@ public sealed class PoliticalBoardTests
         region = board.Board.Region("betony");
         const string id = "board:betony:monster-surge:orcs";
 
-        DaggerfallConditionMutationOutcome eased = conditions.WeakenOrStrip(id, region.CatalogRegion, checked((int)board.LastTurnDay))!;
+        DaggerfallConditionMutationOutcome eased = conditions.WeakenOrStrip(id, region.RegionIndex, checked((int)board.LastTurnDay))!;
         Assert.Equal(2, eased.Updated!.Severity);
         DaggerfallConditionCounterplayRecord record = new("cp-1", DaggerfallConditionCounterplayKind.LairCleared, id, DaggerfallWorldConditionKind.MonsterSurge,
-            region.CatalogRegion, 3, 2, false, checked((int)board.LastTurnDay), 0, eased.Original.StartedDay, SubjectTag: "orcs");
+            region.RegionIndex, 3, 2, false, checked((int)board.LastTurnDay), 0, eased.Original.StartedDay, SubjectTag: "orcs");
         // The authored-token record the board did not lay is passed over.
         DaggerfallConditionCounterplayRecord authored = record with { RecordId = "cp-2", TokenId = "cond:monster-surge:r17" };
 
@@ -190,7 +190,7 @@ public sealed class PoliticalBoardTests
             DaggerfallPoliticalNewsItem item = Assert.Single(news, item => item.EventId == $"politics:{arc.Turn}:arc:{arc.Key}:{arc.Phase}");
             Assert.Equal(board.TurnDay(arc.Turn) * 24 * 60, item.Minute);
             if (arc.Kind == ArcKind.Blockade)
-                Assert.Equal(board.Board.Region(arc.Subjects[0]).CatalogRegion, item.Origin.Id.Region);
+                Assert.Equal(board.Board.Region(arc.Subjects[0]).RegionIndex, item.Origin.Id.Region);
         }
         HashSet<string> secret = [.. Canon.Cards.Cards.Where(card => card.Visibility == Visibility.Secret).Select(card => card.Name)];
         Assert.DoesNotContain(news, item => secret.Any(name => item.Headline.Contains(name, StringComparison.Ordinal)));
@@ -384,10 +384,10 @@ public sealed class PoliticalBoardTests
         Seat daggerfall = board.Board.Seat("daggerfall");
         Assert.Equal(("lord-bridwell", "king-gothryd"), (daggerfall.Holder, daggerfall.PlaysAs));
         Assert.Contains(board.LatestTrace!.Chronicle, arc => arc is { Kind: ArcKind.Succession, Phase: ArcPhase.Peak, Subjects: ["daggerfall"] });
-        Assert.Contains(conditions.ActiveForRegion(board.Board.Region("daggerfall").CatalogRegion, checked((int)board.LastTurnDay)),
+        Assert.Contains(conditions.ActiveForRegion(board.Board.Region("daggerfall").RegionIndex, checked((int)board.LastTurnDay)),
             token => token.Kind == DaggerfallWorldConditionKind.SuccessionCrisis && token.SubjectTag == "daggerfall");
         // While the world shows its own crisis for the vacant throne, the board's is left out, so it is told once.
-        int home = board.Board.Region("daggerfall").CatalogRegion;
+        int home = board.Board.Region("daggerfall").RegionIndex;
         conditions.RaiseSuccessionCrisis(DaggerfallOfficeLedger.FactionOfficeKey(FactionOf("daggerfall")), home, FactionOf("daggerfall"), 10);
         Assert.Single(conditions.ActiveForRegion(home, checked((int)board.LastTurnDay)), token => token.Kind == DaggerfallWorldConditionKind.SuccessionCrisis);
         conditions.ClearSuccessionCrisis(DaggerfallOfficeLedger.FactionOfficeKey(FactionOf("daggerfall")));
@@ -426,15 +426,15 @@ public sealed class PoliticalBoardTests
         int mages = FactionOf("mages-guild");
         Region open = board.Board.Regions.First(region => region.InfluenceOf("mages-guild") == 0);
 
-        board.ObserveQuestSettled(mages, succeeded: false, open.CatalogRegion);
-        board.ObserveQuestSettled(0, succeeded: true, open.CatalogRegion);
+        board.ObserveQuestSettled(mages, succeeded: false, open.RegionIndex);
+        board.ObserveQuestSettled(0, succeeded: true, open.RegionIndex);
         Assert.Empty(board.Board.Queued);
 
-        board.ObserveQuestSettled(mages, succeeded: true, open.CatalogRegion);
+        board.ObserveQuestSettled(mages, succeeded: true, open.RegionIndex);
         AssertQuest(Assert.Single(board.Board.Queued), [open.Id], new CardEffect(CardEffectKind.Influence, 1));
 
         // A quest given by a faction under the seat's counts for the seat; one in a region off the board gives favour.
-        int boardless = Enumerable.Range(0, 62).First(classic => board.Board.Regions.All(held => held.CatalogRegion != classic));
+        int boardless = Enumerable.Range(0, 62).First(classic => board.Board.Regions.All(held => held.RegionIndex != classic));
         int underMages = TestPayload.Definitions.Factions.Factions.Values.First(faction => faction.Parent == mages).Id;
         board.ObserveQuestSettled(underMages, succeeded: true, boardless);
         AssertQuest(board.Board.Queued[^1], [], new CardEffect(CardEffectKind.Gain, 1, Resource.Favour));

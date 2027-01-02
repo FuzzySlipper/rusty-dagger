@@ -1,6 +1,6 @@
 using WorldRpg.Kit;
 using WorldRpg.Kit.Actors;
-using WorldRpg.Politics;
+using RustyWorlds.Politics;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Crime;
 using WorldRpg.Rulesets.Daggerfall.Modules.Behavior;

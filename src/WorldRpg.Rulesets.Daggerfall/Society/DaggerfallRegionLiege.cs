@@ -1,4 +1,4 @@
-using WorldRpg.Politics;
+using RustyWorlds.Politics;
 using WorldRpg.Rulesets.Daggerfall.Content;
 
 namespace WorldRpg.Rulesets.Daggerfall;
@@ -29,7 +29,7 @@ internal sealed class DaggerfallRegionLiege
     internal void Bind(Board board)
     {
         _board = board ?? throw new ArgumentNullException(nameof(board));
-        _boardRegions = board.Regions.ToDictionary(region => region.CatalogRegion);
+        _boardRegions = board.Regions.ToDictionary(region => region.RegionIndex);
     }
 
     /// <summary>The board's region for classic region <paramref name="region"/>, or null where the board has none (or no board is bound).</summary>

@@ -1,10 +1,10 @@
 using System.Text.Json;
 using Rusty.Engine.Debugging;
 using WorldRpg.Kit;
-using WorldRpg.Politics;
+using RustyWorlds.Politics;
 using WorldRpg.Rulesets.Daggerfall.Travel;
 using WorldRpg.Rulesets.Daggerfall.World;
-using BoardSeat = WorldRpg.Politics.Seat;
+using BoardSeat = RustyWorlds.Politics.Seat;
 
 namespace WorldRpg.Rulesets.Daggerfall;
 
@@ -187,7 +187,7 @@ internal sealed class DaggerfallBoardInspection(Func<DaggerfallPoliticalBoard?> 
                 w.WriteStartObject();
                 w.WriteString("id", region.Id);
                 w.WriteString("name", region.Name);
-                w.WriteNumber("catalogRegion", region.CatalogRegion);
+                w.WriteNumber("regionIndex", region.RegionIndex);
                 w.WriteBoolean("capital", region.Capital);
                 w.WriteString("allegiance", region.Allegiance);
                 w.WriteNumber("control", region.Control);

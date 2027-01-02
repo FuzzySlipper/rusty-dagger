@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Rusty.Engine.Debugging;
 using WorldRpg.Kit;
-using WorldRpg.Politics;
+using RustyWorlds.Politics;
 using Xunit;
 using static WorldRpg.Rulesets.Daggerfall.Tests.TestSessions;
 
@@ -220,7 +220,7 @@ public sealed class DaggerfallBoardInspectionTests
 
         Assert.True(commands.Allegiance("glenpoint", "wayrest").Succeeded);
         Assert.Equal("wayrest", board.Region("glenpoint").Allegiance);
-        Assert.Equal("seat:wayrest", session.RealmArms.Of(board.Region("glenpoint").CatalogRegion)!.Id);
+        Assert.Equal("seat:wayrest", session.RealmArms.Of(board.Region("glenpoint").RegionIndex)!.Id);
         Assert.True(commands.Allegiance("glenpoint", "none").Succeeded);
         Assert.Null(board.Region("glenpoint").Allegiance);
         Assert.False(commands.Allegiance("daggerfall", "wayrest").Succeeded);

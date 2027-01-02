@@ -1,6 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using WorldRpg.Politics;
+using RustyWorlds.Politics;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Travel;
 
@@ -263,7 +263,7 @@ internal sealed class DaggerfallPoliticalBoard
     internal DaggerfallSiteRecord? Town(string region)
     {
         if (_towns.TryGetValue(region, out DaggerfallSiteRecord? town)) return town;
-        int catalogRegion = _board.Region(region).CatalogRegion;
+        int catalogRegion = _board.Region(region).RegionIndex;
         town = _sites
             .Where(site => site.Id.Region == catalogRegion && site.Exterior is not null
                 && site.Kind is DaggerfallSiteKind.TownCity or DaggerfallSiteKind.TownHamlet or DaggerfallSiteKind.TownVillage)
@@ -307,7 +307,7 @@ internal sealed class DaggerfallPoliticalBoard
     internal void ObserveQuestSettled(int factionId, bool succeeded, int? region)
     {
         if (!succeeded || SeatOfFaction(factionId) is not { } seat) return;
-        string? boardRegion = region is int catalogRegion ? _board.Regions.FirstOrDefault(held => held.CatalogRegion == catalogRegion)?.Id : null;
+        string? boardRegion = region is int catalogRegion ? _board.Regions.FirstOrDefault(held => held.RegionIndex == catalogRegion)?.Id : null;
         QuestOutcome influence = new(seat, boardRegion is null ? [] : [boardRegion], [new CardEffect(CardEffectKind.Influence, 1)]);
         _board.Queue(boardRegion is not null && Nudges.Problem(_board, influence) is null && _board.PiecesLeft(_board.Seat(seat)) > 0
             ? influence
@@ -316,7 +316,7 @@ internal sealed class DaggerfallPoliticalBoard
 
     /// <summary>
     /// The political plays the live board offers <paramref name="seat"/> in the board region of catalog region
-    /// <paramref name="catalogRegion"/>, where its questgiver stands (#11121): none without an opportunity there, or with
+    /// <paramref name="regionIndex"/>, where its questgiver stands (#11121): none without an opportunity there, or with
     /// no piece left to place. The opportunity sets the seat against a rival: the enemy whose war front it is, else a
     /// foe of a feud present there, else the seat that leads it in influence over the seat, where the seat reaches it.
     /// Carrying the seat's word is always offered; undermining the rival while it has influence there; winning over
@@ -324,7 +324,7 @@ internal sealed class DaggerfallPoliticalBoard
     /// </summary>
     internal IReadOnlyList<DaggerfallPoliticalPlay> PoliticalPlays(string seat, int catalogRegion)
     {
-        if (!_board.HasSeat(seat) || _board.Regions.FirstOrDefault(held => held.CatalogRegion == catalogRegion) is not { } region) return [];
+        if (!_board.HasSeat(seat) || _board.Regions.FirstOrDefault(held => held.RegionIndex == catalogRegion) is not { } region) return [];
         Seat sponsor = _board.Seat(seat);
         if (_board.PiecesLeft(sponsor) == 0 || PoliticalRival(sponsor, region) is not { } rival) return [];
         List<DaggerfallPoliticalPlay> plays = [new(DaggerfallPoliticalPlayKind.CarryWord, seat, region.Id, rival, null)];
@@ -481,7 +481,7 @@ internal sealed class DaggerfallPoliticalBoard
                 Region conquered = _board.Region(change.Subject);
                 string victorName = _board.HasSeat(change.To) ? _board.Seat(change.To).Name : change.To;
                 DaggerfallOfficeOverrideSave? deposed = _officeLedger!.DeposeRegionalRuler(
-                    conquered.CatalogRegion,
+                    conquered.RegionIndex,
                     DaggerfallOfficeChangeCause.CardMove,
                     day,
                     $"was deposed in the conquest of {conquered.Name} by {victorName}",
@@ -495,8 +495,8 @@ internal sealed class DaggerfallPoliticalBoard
                 // A governor from the conqueror's court takes the seat, and the region is occupied (#11143). Written with
                 // the board's own cause, so the board never hears it back.
                 string? governor = null;
-                if (_board.HasSeat(change.To) && _officeLedger.TrySelectConquestGovernorCandidate(change.To, conquered.CatalogRegion) is { } candidate
-                    && _liege.ProvinceOf(conquered.CatalogRegion) is { } province)
+                if (_board.HasSeat(change.To) && _officeLedger.TrySelectConquestGovernorCandidate(change.To, conquered.RegionIndex) is { } candidate
+                    && _liege.ProvinceOf(conquered.RegionIndex) is { } province)
                     governor = _officeLedger.SetFactionOfficeHolder(province.Id, DaggerfallOfficeKind.Ruler, null, candidate.Cast.Id, null, null,
                         DaggerfallOfficeChangeCause.CardMove, day, $"governs {conquered.Name} for {victorName}", title: "Governor",
                         currentMinute: minute).HolderDisplayName;
@@ -562,7 +562,7 @@ internal sealed class DaggerfallPoliticalBoard
                 DaggerfallSiteRecord[] towns = [.. Trade.RationRoute(_board, deal, giver).Select(region => Town(region.Id)).OfType<DaggerfallSiteRecord>()];
                 // Its road keeps out of every region the grain may not pass, not only between its stops.
                 int[] avoid = [.. _board.Regions.Where(region => !Trade.Passable(_board, region, _board.Seat(giver), _board.Seat(deal.Other(giver))))
-                    .Select(region => region.CatalogRegion).Distinct()];
+                    .Select(region => region.RegionIndex).Distinct()];
                 if (_convoys.Dispatch(deal.Id, giver, _board.Seat(giver).Name, Faction(giver), deal.Other(giver), towns, avoid, _board.Turn) is { } convoy)
                     sent.Add(convoy);
             }
@@ -584,7 +584,7 @@ internal sealed class DaggerfallPoliticalBoard
                     || binding!.Sellswords is not { } spec) continue;
                 string partner = deal.Other(seat);
                 int[] regions = [.. _board.Regions.Where(region => region.Allegiance == seat || region.Allegiance == partner)
-                    .Select(region => region.CatalogRegion).Distinct()];
+                    .Select(region => region.RegionIndex).Distinct()];
                 deals.Add(new DaggerfallSellswordDeal(seat, _board.Seat(seat).Name, binding.OfficeFactionId, _board.Seat(partner).Name, spec,
                     regions, given.Amount, given.EveryWeeks));
             }
@@ -653,7 +653,7 @@ internal sealed class DaggerfallPoliticalBoard
             foreach (RegionCondition condition in region.Conditions)
             {
                 if (Token(region, condition) is not { } token) continue;
-                Add(region.CatalogRegion, token);
+                Add(region.RegionIndex, token);
                 _tokenConditions[token.TokenId] = (region.Id, condition.Kind, condition.Detail);
             }
         }
@@ -661,10 +661,10 @@ internal sealed class DaggerfallPoliticalBoard
         foreach (Region region in _board.Regions.Where(region => region.Cut))
         {
             (string headline, string body) = DaggerfallBoardConditionWords.CutOff(region, region.CutWeeks);
-            Add(region.CatalogRegion, new DaggerfallWorldConditionToken(
+            Add(region.RegionIndex, new DaggerfallWorldConditionToken(
                 $"{TokenPrefix}{region.Id}:{CutOffTag}",
                 DaggerfallWorldConditionKind.GrainShortage,
-                Region: region.CatalogRegion,
+                Region: region.RegionIndex,
                 SubjectTag: CutOffTag,
                 Severity: Math.Clamp(1 + region.CutWeeks / Supply.CutWeeks, DaggerfallWorldConditionToken.MinSeverity, DaggerfallWorldConditionToken.MaxSeverity),
                 StartedDay: Day(_board.Turn - region.CutWeeks + 1),
@@ -676,10 +676,10 @@ internal sealed class DaggerfallPoliticalBoard
         {
             Region region = _board.Region(occupation.Region);
             (string headline, string body) = DaggerfallBoardConditionWords.Governor(_board, occupation);
-            Add(region.CatalogRegion, new DaggerfallWorldConditionToken(
+            Add(region.RegionIndex, new DaggerfallWorldConditionToken(
                 $"{TokenPrefix}{region.Id}:{OccupationTag}",
                 DaggerfallWorldConditionKind.CrimeCrackdown,
-                Region: region.CatalogRegion,
+                Region: region.RegionIndex,
                 SourceFactionId: Faction(occupation.Seat),
                 SubjectTag: OccupationTag,
                 Severity: 2,
@@ -695,10 +695,10 @@ internal sealed class DaggerfallPoliticalBoard
             {
                 (string headline, string body) = DaggerfallBoardConditionWords.Court(_board, seat, capital, condition);
                 string tag = CourtTag(condition.Kind);
-                Add(capital.CatalogRegion, new DaggerfallWorldConditionToken(
+                Add(capital.RegionIndex, new DaggerfallWorldConditionToken(
                     $"{TokenPrefix}{capital.Id}:{tag}:{condition.Source}",
                     DaggerfallWorldConditionKind.Decree,
-                    Region: capital.CatalogRegion,
+                    Region: capital.RegionIndex,
                     SourceFactionId: Faction(seat.Id),
                     TargetFactionId: condition.Kind == CourtConditionKind.HostageTreaty ? Faction(condition.Source) : null,
                     SubjectTag: tag,
@@ -712,7 +712,7 @@ internal sealed class DaggerfallPoliticalBoard
         {
             Seat seat = _board.Seat(arc.Subjects[0]);
             if (seat.Home is not { } home) continue;
-            int catalogRegion = _board.Region(home).CatalogRegion;
+            int catalogRegion = _board.Region(home).RegionIndex;
             Add(catalogRegion, new DaggerfallWorldConditionToken(
                 $"{TokenPrefix}{home}:succession:{seat.Id}",
                 DaggerfallWorldConditionKind.SuccessionCrisis,
@@ -758,7 +758,7 @@ internal sealed class DaggerfallPoliticalBoard
             : $"{TokenPrefix}{region.Id}:{Slug(condition.Kind)}:{condition.Detail}";
         (string Headline, string Body)? words = DaggerfallBoardConditionWords.Of(_board, region, condition);
         return new DaggerfallWorldConditionToken(id, token.kind,
-            Region: region.CatalogRegion,
+            Region: region.RegionIndex,
             SourceFactionId: token.source,
             TargetFactionId: token.target,
             SubjectTag: token.tag,

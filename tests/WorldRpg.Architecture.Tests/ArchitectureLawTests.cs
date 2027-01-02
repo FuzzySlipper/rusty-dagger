@@ -14,7 +14,7 @@ public sealed class ArchitectureLawTests
         AssertProjectReferences("Daggerfall.Import", []);
         // Rusty Worlds comes as a package; the project is for a build against a local checkout of it, and never without one.
         AssertProjectReferences("WorldRpg.Kit", ["RustyWorlds"]);
-        AssertProjectReferences("WorldRpg.Rulesets.Daggerfall", ["RustyWorlds.Presentation", "WorldRpg.Kit", "WorldRpg.Politics"]);
+        AssertProjectReferences("WorldRpg.Rulesets.Daggerfall", ["RustyWorlds.Presentation", "WorldRpg.Kit"]);
         foreach (string project in new[] { "WorldRpg.Kit", "WorldRpg.Rulesets.Daggerfall" })
             Assert.Equal("'$(WorldsSource)' != ''", XDocument.Load(ProjectFile(project)).Descendants("ProjectReference")
                 .Single(reference => ((string?)reference.Attribute("Include"))!.Contains("RustyWorlds", StringComparison.Ordinal)).Attribute("Condition")?.Value);
@@ -22,20 +22,8 @@ public sealed class ArchitectureLawTests
 
         foreach (string project in ActiveRuntimeProjects()) AssertPackageReference(project, "Rusty.Engine");
 
-        // The political board game stands alone: it runs and is tested without the Engine, the Kit or the ruleset,
-        // and its CLI reaches nothing else. The ruleset drives it.
-        AssertProjectReferences("WorldRpg.Politics", []);
-        Assert.Empty(XDocument.Load(ProjectFile("WorldRpg.Politics")).Descendants("PackageReference"));
-        AssertProjectReferences("WorldRpg.Politics.Cli", ["WorldRpg.Politics"]);
-        Assert.Empty(XDocument.Load(ProjectFile("WorldRpg.Politics.Cli")).Descendants("PackageReference"));
-        // Each politics project has its own Directory.Build.props, which imports nothing, so MSBuild never reaches the
-        // repository's props and their Engine pair requirement: the board restores and builds where the Engine is absent.
-        foreach (string folder in new[] { "src/WorldRpg.Politics", "src/WorldRpg.Politics.Cli", "tests/WorldRpg.Politics.Tests" })
-        {
-            string props = Path.Combine(RepositoryRoot, folder, "Directory.Build.props");
-            Assert.True(File.Exists(props), $"{folder} has no Directory.Build.props of its own and inherits the Engine pair requirement");
-            Assert.Empty(XDocument.Load(props).Descendants("Import"));
-        }
+        // The political board CLI consumes RustyWorlds.Politics directly without referencing the Kit or the ruleset.
+        AssertProjectReferences("WorldRpg.Politics.Cli", ["RustyWorlds"]);
     }
 
     [Fact]

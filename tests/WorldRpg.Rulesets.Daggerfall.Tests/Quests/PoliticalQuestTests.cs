@@ -1,4 +1,4 @@
-using WorldRpg.Politics;
+using RustyWorlds.Politics;
 using Xunit;
 using static WorldRpg.Rulesets.Daggerfall.Tests.TestSessions;
 
@@ -28,7 +28,7 @@ public sealed class PoliticalQuestTests
         // At war with Sentinel, Daggerfall's plays on a front are set against Sentinel.
         board.OpenWar(board.Seat("daggerfall"), board.Seat("sentinel"), WarAim.Conquest);
         Region front = board.Regions.First(region => Wars.Against(board, board.Seat("daggerfall"), region) is not null);
-        IReadOnlyList<DaggerfallPoliticalPlay> war = political.PoliticalPlays("daggerfall", front.CatalogRegion);
+        IReadOnlyList<DaggerfallPoliticalPlay> war = political.PoliticalPlays("daggerfall", front.RegionIndex);
         Assert.Contains(war, play => play.Kind == DaggerfallPoliticalPlayKind.CarryWord);
         Assert.All(war, play => Assert.Equal(("sentinel", front.Id), (play.Rival, play.Region)));
 
@@ -39,7 +39,7 @@ public sealed class PoliticalQuestTests
         board.AdjustInfluence(contested, board.Seat("mages-guild"), 1);
         board.AdjustInfluence(contested, board.Seat("thieves-guild"), Board.InfluenceLimit);
         board.SetOffice(contested, Office.Hall, board.Seat("mages-guild"));
-        IReadOnlyList<DaggerfallPoliticalPlay> plays = political.PoliticalPlays("mages-guild", contested.CatalogRegion);
+        IReadOnlyList<DaggerfallPoliticalPlay> plays = political.PoliticalPlays("mages-guild", contested.RegionIndex);
         Assert.All(plays, play => Assert.Equal(("thieves-guild", contested.Id), (play.Rival, play.Region)));
         Assert.Contains(plays, play => play.Kind == DaggerfallPoliticalPlayKind.UndermineRival);
         Assert.Equal([.. Enum.GetValues<Office>().Where(office => Card.MayTakeOffice(board, board.Seat("mages-guild"), contested, office))],
@@ -48,7 +48,7 @@ public sealed class PoliticalQuestTests
 
         // Leading it, the Mages Guild has no rival there and nothing to play.
         board.AdjustInfluence(contested, board.Seat("thieves-guild"), -Board.InfluenceLimit);
-        Assert.Empty(political.PoliticalPlays("mages-guild", contested.CatalogRegion));
+        Assert.Empty(political.PoliticalPlays("mages-guild", contested.RegionIndex));
     }
 
     [Fact]
@@ -82,7 +82,7 @@ public sealed class PoliticalQuestTests
         DaggerfallNpc giver = Assert.Single(session.State.Npcs.All, npc => npc.Kind == DaggerfallNpcKind.Static
             && npc.Presence == DaggerfallNpcPresence.Active && npc.Services.Contains("quests"));
         Board board = session.PoliticalBoard!.Board;
-        Region region = Assert.Single(board.Regions, held => held.CatalogRegion == giver.Site.Region);
+        Region region = Assert.Single(board.Regions, held => held.RegionIndex == giver.Site.Region);
         board.AdjustInfluence(region, board.Seat("mages-guild"), 1);
         board.AdjustInfluence(region, board.Seat("thieves-guild"), Board.InfluenceLimit);
         board.AdjustRelation(board.Seat("mages-guild"), board.Seat("necromancers"), Supply.Hostile - board.Relation("mages-guild", "necromancers"));
@@ -133,7 +133,7 @@ public sealed class PoliticalQuestTests
         DaggerfallNpc giver = Assert.Single(session.State.Npcs.All, npc => npc.Kind == DaggerfallNpcKind.Static
             && npc.Presence == DaggerfallNpcPresence.Active && npc.Services.Contains("quests"));
         Board board = session.PoliticalBoard!.Board;
-        Region region = Assert.Single(board.Regions, held => held.CatalogRegion == giver.Site.Region);
+        Region region = Assert.Single(board.Regions, held => held.RegionIndex == giver.Site.Region);
         DaggerfallPoliticalQuests political = session.PoliticalQuests!;
 
         foreach (DaggerfallPoliticalPlayKind kind in Enum.GetValues<DaggerfallPoliticalPlayKind>())

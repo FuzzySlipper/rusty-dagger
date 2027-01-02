@@ -1,4 +1,4 @@
-using WorldRpg.Politics;
+using RustyWorlds.Politics;
 using WorldRpg.Rulesets.Daggerfall.Content;
 
 namespace WorldRpg.Rulesets.Daggerfall;
@@ -48,7 +48,7 @@ internal sealed class DaggerfallOfficeAllegiance(
     internal IReadOnlyList<DaggerfallOfficeAllegianceView> All(DaggerfallSiteRecord site)
     {
         ArgumentNullException.ThrowIfNull(site);
-        Region? region = board.Board.Regions.FirstOrDefault(held => held.CatalogRegion == site.Id.Region && board.Town(held.Id)?.Id == site.Id);
+        Region? region = board.Board.Regions.FirstOrDefault(held => held.RegionIndex == site.Id.Region && board.Town(held.Id)?.Id == site.Id);
         if (region is null) return [];
         return [.. region.Offices.Where(held => held.Value != region.Allegiance).Select(held => new DaggerfallOfficeAllegianceView(Kind(held.Key), held.Value, board.Board.Seat(held.Value).Name,
             seats.TryGetBySeatId(held.Value, out DaggerfallBoardSeatBinding? binding) ? binding!.OfficeFactionId : null, region.Covert.Contains(held.Key)))];
@@ -78,7 +78,7 @@ internal sealed class DaggerfallOfficeAllegiance(
     internal IReadOnlyList<DaggerfallReactionShiftCause> DescribeReactionShifts(DaggerfallNpc npc)
     {
         ArgumentNullException.ThrowIfNull(npc);
-        if (board.Board.Regions.FirstOrDefault(held => held.CatalogRegion == npc.Site.Region) is not { } region
+        if (board.Board.Regions.FirstOrDefault(held => held.RegionIndex == npc.Site.Region) is not { } region
             || board.Town(region.Id) is not { } town || !string.Equals(town.Name, npc.Site.Location, StringComparison.Ordinal))
             return [];
         IReadOnlyList<DaggerfallLocalOffice> offices = officeLedger.ResolveLocalOffices(town);

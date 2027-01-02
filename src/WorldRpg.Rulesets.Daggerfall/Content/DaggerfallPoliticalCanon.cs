@@ -1,5 +1,5 @@
 using System.Text.Json;
-using WorldRpg.Politics;
+using RustyWorlds.Politics;
 
 namespace WorldRpg.Rulesets.Daggerfall.Content;
 
@@ -41,8 +41,8 @@ internal static partial class DaggerfallBaseContent
 
         foreach (string problem in cards.Problems(setup)) diagnostics.Add($"Political cards: {problem}");
         foreach (RegionSetup region in setup.Regions)
-            if (region.CatalogRegion is < 0 or > LastClassicRegion)
-                diagnostics.Add($"Political board region '{region.Id}' names catalog region {region.CatalogRegion}, which is no classic region.");
+            if (region.RegionIndex is < 0 or > LastClassicRegion)
+                diagnostics.Add($"Political board region '{region.Id}' names catalog region {region.RegionIndex}, which is no classic region.");
         foreach (SeatSetup seat in setup.Seats)
             if (!seats.TryGetBySeatId(seat.Id, out _))
                 diagnostics.Add($"Political board seat '{seat.Id}' has no board-seat binding to an office faction.");

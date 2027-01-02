@@ -1,4 +1,4 @@
-using WorldRpg.Politics;
+using RustyWorlds.Politics;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using Xunit;
 using static WorldRpg.Rulesets.Daggerfall.Tests.TestSessions;

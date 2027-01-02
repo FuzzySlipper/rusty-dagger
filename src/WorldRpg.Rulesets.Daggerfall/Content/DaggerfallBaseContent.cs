@@ -173,7 +173,7 @@ internal static partial class DaggerfallBaseContent
             DaggerfallPoliticalCanon? politicalCanon = ReadPoliticalCanon(root, boardSeats, actorCatalog, diagnostics);
             DaggerfallHeraldry heraldry = politicalCanon is { } canon && root.TryGetProperty("heraldry", out JsonElement heraldrySection)
                 ? DaggerfallHeraldry.Read(heraldrySection, [.. canon.Setup.Seats.Select(seat => seat.Id)], [.. canon.Setup.Regions.Select(region => region.Id)],
-                    canon.Setup.Seats.Where(seat => seat.Kind == WorldRpg.Politics.SeatKind.Crown && seat.Home is not null)
+                    canon.Setup.Seats.Where(seat => seat.Kind == RustyWorlds.Politics.SeatKind.Crown && seat.Home is not null)
                         .ToDictionary(seat => seat.Home!, seat => seat.Id, StringComparer.Ordinal), diagnostics)
                 : DaggerfallHeraldry.Empty;
             List<DaggerfallHudResourceDefinition> hud = ReadHud(root, diagnostics);

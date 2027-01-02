@@ -13,6 +13,9 @@
     <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../WorldRpg.Politics/WorldRpg.Politics.csproj" />
+    <PackageReference Include="RustyWorlds" Version="[$(WorldsVersion)]" Condition="'$(WorldsSource)' == ''" />
+    <ProjectReference Include="$(WorldsSource)/src/RustyWorlds/RustyWorlds.csproj" Condition="'$(WorldsSource)' != ''" />
+    <None Include="../../content/worldrpg/packs/daggerfall.base/world/iliac-bay.board.json" Link="canon/iliac-bay.board.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../content/worldrpg/packs/daggerfall.base/world/iliac-bay.cards.json" Link="canon/iliac-bay.cards.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

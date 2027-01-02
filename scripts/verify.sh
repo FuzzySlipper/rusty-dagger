@@ -180,7 +180,6 @@ else
 fi
 dotnet test tests/WorldRpg.Kit.Tests/WorldRpg.Kit.Tests.csproj
 dotnet test tests/WorldRpg.Host.Tests/WorldRpg.Host.Tests.csproj
-dotnet test tests/WorldRpg.Politics.Tests/WorldRpg.Politics.Tests.csproj
 
 dotnet msbuild src/WorldRpg.Host/WorldRpg.Host.csproj -t:StageRustyEngineCoreClrProduct -p:Configuration=Release
 

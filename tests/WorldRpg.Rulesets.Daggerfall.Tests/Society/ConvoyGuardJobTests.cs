@@ -1,6 +1,6 @@
 using WorldRpg.Kit;
 using WorldRpg.Kit.Actors;
-using WorldRpg.Politics;
+using RustyWorlds.Politics;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Travel;
 using WorldRpg.Rulesets.Daggerfall.World;

@@ -1,6 +1,6 @@
 using System.Numerics;
 using Rusty.Engine;
-using WorldRpg.Politics;
+using RustyWorlds.Politics;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Presentation;
 using Xunit;
@@ -40,29 +40,29 @@ public sealed class HeraldryTests
         Region glenpoint = board.Region("glenpoint"), betony = board.Region("betony"), daggerfall = board.Region("daggerfall");
         DaggerfallHeraldry heraldry = TestPayload.Definitions.Heraldry;
 
-        Assert.Same(heraldry.Seats["daggerfall"], arms.Of(betony.CatalogRegion));
-        Assert.Same(heraldry.Seats["daggerfall"], arms.Of(daggerfall.CatalogRegion));
+        Assert.Same(heraldry.Seats["daggerfall"], arms.Of(betony.RegionIndex));
+        Assert.Same(heraldry.Seats["daggerfall"], arms.Of(daggerfall.RegionIndex));
         Assert.Null(glenpoint.Allegiance);
-        Assert.Same(heraldry.Regions["glenpoint"], arms.Of(glenpoint.CatalogRegion));
+        Assert.Same(heraldry.Regions["glenpoint"], arms.Of(glenpoint.RegionIndex));
 
-        DaggerfallGuardLiveryResolution Palace() => session.GuardPosts.ResolveLivery(null, glenpoint.CatalogRegion, DaggerfallGuardPostKind.PalaceGuard);
-        DaggerfallGuardLiveryResolution watch = session.GuardPosts.ResolveLivery(null, glenpoint.CatalogRegion, DaggerfallGuardPostKind.StreetWatch);
-        Assert.Equal(($"region:{glenpoint.CatalogRegion}", $"watch:region:{glenpoint.CatalogRegion}"), (Palace().LiveryKey, watch.LiveryKey));
+        DaggerfallGuardLiveryResolution Palace() => session.GuardPosts.ResolveLivery(null, glenpoint.RegionIndex, DaggerfallGuardPostKind.PalaceGuard);
+        DaggerfallGuardLiveryResolution watch = session.GuardPosts.ResolveLivery(null, glenpoint.RegionIndex, DaggerfallGuardPostKind.StreetWatch);
+        Assert.Equal(($"region:{glenpoint.RegionIndex}", $"watch:region:{glenpoint.RegionIndex}"), (Palace().LiveryKey, watch.LiveryKey));
         Assert.Null(watch.LiveryTint);
         DaggerfallRealmsView before = new DaggerfallRealmsMap(TestPayload.Definitions, arms).Read()!;
-        DaggerfallRealmShade Shade(DaggerfallRealmsView view) => view.Regions.Single(shade => shade.Region == glenpoint.CatalogRegion);
+        DaggerfallRealmShade Shade(DaggerfallRealmsView view) => view.Regions.Single(shade => shade.Region == glenpoint.RegionIndex);
         Assert.False(Shade(before).Liege);
 
         // Wayrest annexes Glenpoint: its palace guards take Wayrest's livery, its street watch keeps the region's, and
         // the Realms view shades it Wayrest's colour with Wayrest in the key.
         board.SetAllegiance(glenpoint, board.Seat("wayrest"));
-        Assert.Same(heraldry.Seats["wayrest"], arms.Of(glenpoint.CatalogRegion));
+        Assert.Same(heraldry.Seats["wayrest"], arms.Of(glenpoint.RegionIndex));
         Assert.Equal("crown:wayrest", Palace().LiveryKey);
-        Assert.NotEqual(before.Regions.Single(shade => shade.Region == glenpoint.CatalogRegion).Colour, Shade(new DaggerfallRealmsMap(TestPayload.Definitions, arms).Read()!).Colour);
+        Assert.NotEqual(before.Regions.Single(shade => shade.Region == glenpoint.RegionIndex).Colour, Shade(new DaggerfallRealmsMap(TestPayload.Definitions, arms).Read()!).Colour);
         DaggerfallRealmsView after = new DaggerfallRealmsMap(TestPayload.Definitions, arms).Read()!;
         Assert.Equal(("seat:wayrest", true), (Shade(after).Arms, Shade(after).Liege));
         Assert.Contains(after.Key, line => line.Arms == "seat:wayrest" && line.Name == board.Seat("wayrest").Name);
-        Assert.Equal(session.GuardPosts.ResolveLivery(null, glenpoint.CatalogRegion, DaggerfallGuardPostKind.StreetWatch).LiveryKey, watch.LiveryKey);
+        Assert.Equal(session.GuardPosts.ResolveLivery(null, glenpoint.RegionIndex, DaggerfallGuardPostKind.StreetWatch).LiveryKey, watch.LiveryKey);
     }
 
     [Fact]
@@ -70,7 +70,7 @@ public sealed class HeraldryTests
     {
         using DaggerfallSession session = FreshSession();
         DaggerfallRealmsView realms = new DaggerfallRealmsMap(TestPayload.Definitions, session.RealmArms).Read()!;
-        HashSet<int> boardRegions = [.. TestPayload.Definitions.PoliticalCanon!.Setup.Regions.Select(region => region.CatalogRegion)];
+        HashSet<int> boardRegions = [.. TestPayload.Definitions.PoliticalCanon!.Setup.Regions.Select(region => region.RegionIndex)];
         Assert.Equal(boardRegions.Order(), realms.Outlines.Select(outline => outline.Region).Order());
         Assert.Equal(boardRegions.Order(), realms.Regions.Select(shade => shade.Region).Order());
         Assert.All(realms.Outlines, outline => Assert.Matches(@"^(M\d+ \d+(L\d+ \d+)+Z)+$", outline.Path));
