@@ -618,6 +618,43 @@ public sealed class DaggerfallPeopleSwitchTests
     }
 
     [Fact]
+    public void TrimUnused_releases_only_undrawn_characters_after_settle_and_reopens_on_return()
+    {
+        AnimationRecorder animation = AnimationRecorder.Create();
+        animation.Clips = Clips(SplatArt().SplatPeople!);
+        Dictionary<long, string?> worn = new() { [10] = "npc-385", [11] = "npc-386" };
+        using ActorsState actors = new();
+        using DaggerfallPeopleSwitch people = new(SplatArt().SplatPeople, Shipped(), new(() => animation.Service),
+            () => new ContentFake([]), () => new AppearanceFake([]), WalkerSpeed, DaggerfallSplatPeopleTuning.Default, actors, Stage(actors), [385, 386], id => worn[id], _ => 0, () => true, _ => { });
+        Assert.NotNull(people.Show(100, 10, 1.7F, walking: true));
+        Assert.NotNull(people.Show(101, 11, 1.7F, walking: true));
+        people.Publishing();
+        people.Settle();
+        Assert.Equal(2, animation.OpenedPaths.Count);
+        Assert.Equal(0, animation.ReleasedAppearances);
+
+        // Leaving to a place that draws only actor 10 releases actor 11's body/appearance on Settle, keeping actor 10 open.
+        people.TrimUnused();
+        Assert.NotNull(people.Show(100, 10, 1.7F, walking: true));
+        people.Publishing();
+        Assert.Equal(0, animation.ReleasedAppearances);
+        people.Settle();
+        Assert.Equal(1, animation.ReleasedAppearances);
+
+        // Entering an empty interior (no townspeople drawn) releases actor 10 as well.
+        people.TrimUnused();
+        people.Publishing();
+        people.Settle();
+        Assert.Equal(2, animation.ReleasedAppearances);
+
+        // Returning to town re-opens actor 11 cleanly.
+        Assert.NotNull(people.Show(101, 11, 1.7F, walking: true));
+        people.Publishing();
+        people.Settle();
+        Assert.Equal(3, animation.OpenedPaths.Count);
+    }
+
+    [Fact]
     public void A_character_that_will_not_open_leaves_its_walkers_their_sprites_said_once()
     {
         AnimationRecorder animation = AnimationRecorder.Create();

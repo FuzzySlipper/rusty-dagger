@@ -267,6 +267,12 @@ internal sealed class DaggerfallEnemySplatSwitch(
         if (light.Move(place)) Restyle(style => style);
     }
 
+    /// <summary>
+    /// Marks cached enemy and static-NPC bodies and appearances not drawn by the next accepted snapshot for release (#12634),
+    /// freeing GPU textures and rest skin data after leaving a site.
+    /// </summary>
+    internal void TrimUnused() => letGo = true;
+
     /// <summary>Changes the look of every variant, hybrid or not, for the run, and finishes every open character again.</summary>
     private void Restyle(Func<DaggerfallSplatLook, DaggerfallSplatLook> change)
     {
@@ -299,8 +305,9 @@ internal sealed class DaggerfallEnemySplatSwitch(
     private void LetGo()
     {
         letGo = false;
+        HashSet<EnemySplatFigure> drawn = [.. crowd?.DrawnFigures ?? []];
         List<Exception>? failures = null;
-        foreach (var (key, opened) in characters.Where(p => !enabled || p.Key.Variant != Drawn(splats!.Characters[p.Key.Id])).ToArray())
+        foreach (var (key, opened) in characters.Where(p => !enabled || !drawn.Contains(p.Value.Figure) || p.Key.Variant != Drawn(splats!.Characters[p.Key.Id])).ToArray())
         {
             characters.Remove(key);
             try { opened.Appearance.Dispose(); }

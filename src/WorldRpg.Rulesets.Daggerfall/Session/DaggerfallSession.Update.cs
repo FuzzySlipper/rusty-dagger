@@ -2193,6 +2193,8 @@ internal sealed partial class DaggerfallSession
         Casting.ClearTransient();                                                                 // Magic
         _enemyMagic.Clear();                                                                      // Actors
         _enemyBehavior.ClearEnemyMagic();                                                         // Actors
+        _people.TrimUnused();                                                                     // Developer: release undrawn bodies after the new site settles (#12634)
+        _enemySplats.TrimUnused();                                                                // Developer: release undrawn enemy/NPC bodies after the new site settles (#12634)
         Music.ChangeSite();                                                                       // Scene
         if (_site.ActiveSite is { } offerSite) State.Quests.EnterOfferSite(offerSite.Id, _activeProfileKey.Kind == DaggerfallWorldProfileKind.Dungeon);   // Quests
         Law.ReconcileSite();                                                                      // Society

@@ -174,6 +174,9 @@ public sealed class EnemySplatCrowd(SplatObjects objects, SplatFalls? falls = nu
     /// <summary>How many enemies the last settled snapshot drew as splats.</summary>
     public int Count => shown.Count;
 
+    /// <summary>The figures drawn by at least one enemy in the last published snapshot.</summary>
+    public IEnumerable<EnemySplatFigure> DrawnFigures => shown.Values.Select(enemy => enemy.Figure).Distinct();
+
     /// <summary>Whether figures with something to cover are drawn covered (<see cref="EnemySplatFigure.Modesty"/>).</summary>
     public bool Modest { get; set; }
 

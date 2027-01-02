@@ -598,6 +598,43 @@ public sealed class DaggerfallEnemySplatSwitchTests
         Assert.Equal(3, animation.ReleasedAppearances);
     }
 
+    [Fact]
+    public void TrimUnused_releases_only_undrawn_enemy_bodies_after_settle_and_reopens_on_return()
+    {
+        DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
+        AnimationRecorder animation = AnimationRecorder.Create();
+        animation.Clips = Clips(enemies);
+        using DaggerfallEnemySplatSwitch sw = Switch(enemies, animation);
+
+        // Open two distinct enemies (giant mobile 16 and rat mobile 0) in a dungeon.
+        Assert.NotNull(sw.Show(200, 10, 16, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
+        Assert.NotNull(sw.Show(201, 11, 0, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
+        sw.Publishing();
+        sw.Settle();
+        Assert.Equal(2, animation.OpenedPaths.Count);
+        Assert.Equal(0, animation.ReleasedAppearances);
+
+        // Site change to a place with only mobile 16 releases mobile 0 after Settle and keeps mobile 16 open.
+        sw.TrimUnused();
+        Assert.NotNull(sw.Show(200, 10, 16, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
+        sw.Publishing();
+        Assert.Equal(0, animation.ReleasedAppearances);
+        sw.Settle();
+        Assert.Equal(1, animation.ReleasedAppearances);
+
+        // Site change to a peaceful town/bank with no enemies releases mobile 16 as well.
+        sw.TrimUnused();
+        sw.Publishing();
+        sw.Settle();
+        Assert.Equal(2, animation.ReleasedAppearances);
+
+        // Returning to a dungeon re-opens mobile 0 cleanly.
+        Assert.NotNull(sw.Show(201, 11, 0, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
+        sw.Publishing();
+        sw.Settle();
+        Assert.Equal(3, animation.OpenedPaths.Count);
+    }
+
     /// <summary>
     /// An enemy whose content names a held arm (#11370: a staff painted in hand swung back over the shoulder in the shared run)
     /// holds that arm as painted while it rests: each joint from the shoulder to the hand at its rest turn within its parent,

@@ -312,6 +312,12 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallSplatPeople? splats, Dagg
         if (light.Move(place)) Restyle(style => style);
     }
 
+    /// <summary>
+    /// Marks cached townsperson bodies and appearances not drawn by the next accepted snapshot for release (#12634),
+    /// freeing GPU textures and rest skin data after leaving a site.
+    /// </summary>
+    internal void TrimUnused() => letGo = true;
+
     /// <summary>Changes the look of both bodies, plain and hybrid, for the run, and finishes every open character again.</summary>
     private void Restyle(Func<DaggerfallSplatLook, DaggerfallSplatLook> change)
     {
@@ -366,9 +372,10 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallSplatPeople? splats, Dagg
     {
         letGo = false;
         // A walker drawn as its own character keeps the figure it is shown as (people.splat-hybrid opens new ones under it).
-        HashSet<SplatFigure> spawned = [.. splatCrowd?.Assigned.Values ?? [], .. splatCrowd?.Drawn ?? []];
+        HashSet<SplatFigure> kept = [.. splatCrowd?.Assigned.Values ?? [], .. splatCrowd?.Drawn ?? []];
+        if (splatCrowd?.Figure is { } forced) kept.Add(forced);
         List<Exception>? failures = null;
-        foreach (var (key, opened) in characters.Where(opened => !spawned.Contains(opened.Value.Figure)).ToArray())
+        foreach (var (key, opened) in characters.Where(opened => !kept.Contains(opened.Value.Figure)).ToArray())
         {
             characters.Remove(key);
             try { opened.Appearance.Dispose(); }
