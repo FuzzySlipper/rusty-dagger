@@ -204,13 +204,14 @@ internal sealed record DaggerfallSplatHitBox(string Joint, Vector3 Centre, Quate
 /// states what the game's modesty setting covers (<paramref name="Modesty"/>, as asset-pipeline marked it in its GLB's
 /// asset.extras.modesty), or none. One that is a mesh without splats states the material slot its paint is in
 /// (<paramref name="PaintSlot"/>), which a livery tints, and how its skin lives (<paramref name="Living"/>) where it does.
+/// One that <paramref name="FallsByClip"/> dies by its own death clip rather than as a ragdoll, as a beast on four legs does (#13495).
 /// </summary>
 internal sealed record DaggerfallSplatEnemy(string Name, string Role, IReadOnlyList<DaggerfallSplatEnemyBinding> Bindings,
     IReadOnlyDictionary<string, DaggerfallArtFile> Bodies, IReadOnlyDictionary<string, DaggerfallSplatClipFit> Fits,
     IReadOnlyList<Color> Palette, SplatSkirt? Skirt = null, IReadOnlyDictionary<string, DaggerfallArtFile>? Clips = null, float Scale = 1F,
     IReadOnlyList<(int Archive, int Record)>? Scenery = null, IReadOnlyList<DaggerfallSplatHitBox>? HitBody = null, string? HeldArm = null,
     IReadOnlyDictionary<string, DaggerfallStrikeMarks>? Strikes = null, string? Rest = null, SplatModesty? Modesty = null, string? Move = null,
-    IReadOnlyList<string>? Blows = null, uint? PaintSlot = null, DaggerfallLivingSkin? Living = null)
+    IReadOnlyList<string>? Blows = null, uint? PaintSlot = null, DaggerfallLivingSkin? Living = null, bool FallsByClip = false)
 {
     /// <summary>Whether it has a clip named <paramref name="clip"/> to play.</summary>
     internal bool Plays(string clip) => Clips?.ContainsKey(clip) ?? Fits.ContainsKey(clip);
@@ -1278,7 +1279,8 @@ internal sealed class DaggerfallArtReplacements
                     own is null ? null : Strikes($"splat enemy {character.Name}'s", character.Value.GetProperty("clips")),
                     Stated("rest", character.Name, character.Value, own, fits), Modesty(character.Name, character.Value),
                     own is null ? Stated("move", character.Name, character.Value, own, fits) : null,
-                    own is null ? Blows(character.Name, character.Value, fits) : null, PaintSlot(character.Value), Living($"splat enemy {character.Name}", character.Value));
+                    own is null ? Blows(character.Name, character.Value, fits) : null, PaintSlot(character.Value), Living($"splat enemy {character.Name}", character.Value),
+                    FallsByClip(character.Name, character.Value, own));
             }, StringComparer.Ordinal);
             return new(clips, splats.GetProperty("joint").GetString()!, splats.GetProperty("producer").GetString()!,
                 splats.GetProperty("license").GetString()!, characters, strikes);
@@ -1295,6 +1297,11 @@ internal sealed class DaggerfallArtReplacements
                         : throw new InvalidOperationException($"Content pack '{packId}' states {owner} strike clip {clip.Name} coiling at {marks.Coil} and making contact at {marks.Contact}, not coiling before contact within the clip.");
                 }, StringComparer.Ordinal);
 
+
+            // One without the clip would die standing.
+            bool FallsByClip(string id, JsonElement stated, IReadOnlyDictionary<string, DaggerfallArtFile>? own) =>
+                stated.TryGetProperty("fallsByClip", out JsonElement falls) && falls.GetBoolean()
+                && (own?.ContainsKey("death") == true ? true : throw new InvalidOperationException($"Content pack '{packId}' has splat enemy {id} fall by its death clip, which it does not have."));
 
             // The clip it rests or moves in, in place of its idle or its run: one of its own, or of the shared clips it is fitted
             // to. A figure with no such clip would stand or move in no clip at all.

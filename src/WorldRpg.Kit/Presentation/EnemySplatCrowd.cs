@@ -121,6 +121,8 @@ public sealed record EnemySplatFigure(
     public SplatHitRig? HitRig { get; init; }
     /// <summary>What it covers while the crowd is modest (<see cref="EnemySplatCrowd.Modest"/>); none: it draws as baked either way.</summary>
     public SplatModesty? Modesty { get; init; }
+    /// <summary>Whether it dies by its death clip though it has a ragdoll, and lies as that leaves it: a beast on four legs, which a ragdoll folds.</summary>
+    public bool FallsByClip { get; init; }
     /// <summary>How fast its living skin follows what it does; none: its skin is only painted.</summary>
     public LivingSkinPace? Living { get; init; }
 }
@@ -396,7 +398,7 @@ public sealed class EnemySplatCrowd(SplatObjects objects, SplatFalls? falls = nu
     }
 
     /// <summary>
-    /// The dead: one laid before is drawn as it lay; one with a ragdoll and none yet, posed by the Engine since it died, falls
+    /// The dead: one laid before is drawn as it lay; one that falls by its clip is laid as that left it; one with a ragdoll and none yet, posed by the Engine since it died, falls
     /// as one from where it stood; while any falls, each body lying stands in the world as it lies, for it to land on; then
     /// the world steps, and each fallen body at rest, or fallen as long as it may, is laid.
     /// </summary>
@@ -408,6 +410,12 @@ public sealed class EnemySplatCrowd(SplatObjects objects, SplatFalls? falls = nu
             if (laid.TryGetValue(entry.Actor, out SplatLay? lay))
             {
                 Draw(entry, lay);
+                continue;
+            }
+            if (entry.Figure.FallsByClip)
+            {
+                entry.Dying += elapsed;
+                if (falls is not null && entry.Dying >= falls.LongestFallSeconds) LayDown(entry);
                 continue;
             }
             // A ragdoll takes the pose the Engine drew for the instance, so it falls once the Engine has drawn one.
@@ -811,6 +819,8 @@ public sealed class EnemySplatCrowd(SplatObjects objects, SplatFalls? falls = nu
         internal bool RestRefused { get; set; }
         /// <summary>When its fall began, on the crowd's fall clock.</summary>
         internal float Fell { get; set; }
+        // Seconds since it died, for one that falls by its clip.
+        internal float Dying { get; set; }
         /// <summary>Whether its falling ragdoll's links are still damped by their drives.</summary>
         internal bool Damped { get; set; }
         /// <summary>Whether it is drawn as it lies, held by pose overrides.</summary>

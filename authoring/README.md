@@ -278,6 +278,18 @@ writes its own comparison in `local/art/review/flora/trials/506-11/`.
   ships them, and a townsperson may wear one as a fighter does. The dungeon's bloom is far
   stronger than a plain viewer's: judge the colours in the game.
   The bones are BodyParts3D's, share-alike: a body made with them is named in `THIRD_PARTY_NOTICES.md`.
+- The beasts that are no kind of person are plain painted meshes too, from `authoring/specs/people/critters.json`: an approved
+  sculpt of ours, bound afresh, painted by the Studio's painter over clay views, with fur that wears the paint under it, and
+  clips from the Studio's paracritter. Build with the wardrobe's own Python, a few minutes each and a few seconds again once painted:
+
+  ```bash
+  local/build/wardrobe/venv/bin/python authoring/tools/people/critters/critter.py make creature-004
+  ```
+
+  It lands in `local/art/generated/people/critters/ID/` and ships as the wardrobe's do. `coat` is the wardrobe's fur, in metres of a figure
+  2.4 m long; what is shorter than 15 mm is only painted. `moves.clips` names the game's clip and then the species' own, or `species:clip` for
+  another's: a species has one way to strike, and its `attack`, `bite` and `rear` are the same clip. One without `moves` (bat, spider) keeps its
+  own joints and today's clips, as large as `size` says. Before shipping, look at it from the side for a step at the hips, and at the end of its fall.
 - `authoring/tools/people/splat-variants.py` makes colour variants of a splat walker (the townspeople are wardrobe meshes now
   and take none; `splat-heraldry.py` uses its labels and recolouring): `label ID`
   finds each garment named in `authoring/specs/people/garment-variants.json` (SAM3 on the lab ComfyUI), `make ID`

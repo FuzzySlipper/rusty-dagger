@@ -1471,21 +1471,28 @@ def lamp_on(N, front, P, occ, jit, n):
     return key
 
 
-def furred(q, C, occ, jit, o):
-    """tufts of fur lit point by point, for their colours are their points' own; `occ` is what throws a shadow on them, and other tufts do not"""
-    N = unit(np.einsum("vab,vb->va", q["M"], q["N"]))
-    P = q["X"] + N * 0.010
+def toned(N, P, occ, jit, want):
+    """how light each place is under the lamp and the sky, the middle of them `want`; `occ` is what throws a shadow on them"""
     sky = sky_on(N, P, occ)
     key = lamp_on(N, ease(-0.30, 0.30, N[:, 2]), P, occ, jit * 0.14, 8)
     tone = 0.58 * key + 0.42 * sky - 0.12 * np.maximum(-N[:, 1], 0)
     lo, mid, hi = np.quantile(tone, [0.04, 0.5, 0.985])
-    want = o.get("mid_fur", 0.46)
-    tone = np.where(tone < mid, want * np.clip((tone - lo) / (mid - lo), 0.12, 1), want + (0.92 - want) * np.clip((tone - mid) / (hi - mid), 0, 1.1))
-    a, t = srgb(C[:, :3]), tone[:, None]
+    return np.where(tone < mid, want * np.clip((tone - lo) / (mid - lo), 0.12, 1), want + (0.92 - want) * np.clip((tone - mid) / (hi - mid), 0, 1.1))
+
+
+def warmed(a, tone, lift=1.0):
+    """colours as that light leaves them: deep and warm in the shade, and pale where it falls full"""
+    t = tone[:, None]
     deep = np.power(a, 1.2) * np.array([0.50, 0.43, 0.38])
-    lite = a + (1 - a) * np.array([0.20, 0.16, 0.10]) * o.get("lift_fur", 1.0)
-    col = np.where(t < 0.5, deep + (a - deep) * ease(0, 0.5, t), a + (lite - a) * ease(0.5, 1, t))
-    return np.c_[np.power(col, 2.2), np.ones(len(col))]
+    lite = a + (1 - a) * np.array([0.20, 0.16, 0.10]) * lift
+    return np.where(t < 0.5, deep + (a - deep) * ease(0, 0.5, t), a + (lite - a) * ease(0.5, 1, t))
+
+
+def furred(q, C, occ, jit, o):
+    """tufts of fur lit point by point, for their colours are their points' own; other tufts throw no shadow on them"""
+    N = unit(np.einsum("vab,vb->va", q["M"], q["N"]))
+    tone = toned(N, q["X"] + N * 0.010, occ, jit, o.get("mid_fur", 0.46))
+    return np.c_[np.power(warmed(srgb(C[:, :3]), tone, o.get("lift_fur", 1.0)), 2.2), np.ones(len(C))]
 
 
 def run(v, book, folder):

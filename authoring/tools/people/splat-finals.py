@@ -71,9 +71,8 @@ STANDING = ('idle', 'look')
 STANDING_MESH = (*STANDING, 'walk')
 FIGHTER = ('idle', 'combat-idle', 'mage-idle', 'walk', 'run', 'look', 'hurt', 'death', *ATTACKS, *PERCHES)
 TRAVELS = ('walk', 'run')
-# The joints that touch the ground, which a stride is measured by (stride.py), and the one that carries the body.
-FEET = ('ball_l', 'ball_r')
-HOOVES = ('steed_lf_4', 'steed_rf_4', 'steed_lh_4', 'steed_rh_4')
+# The joints that touch the ground, which a stride is measured by (stride.py), for each sort of body, and the one that carries it.
+FEET = (('steed_lf_4', 'steed_rf_4', 'steed_lh_4', 'steed_rh_4'), ('front_paw_l', 'front_paw_r', 'hind_paw_l', 'hind_paw_r'), ('ball_l', 'ball_r'))
 # what carries one on a horse's legs, whose own pelvis rides on it
 HAUNCHES = 'steed_hips'
 HIPS = 'pelvis'
@@ -224,8 +223,13 @@ def held_in_place(pack):
     nodes, animation = gltf['nodes'], gltf['animations'][0]
     parent = {child: index for index, node in enumerate(nodes) for child in node.get('children', [])}
     named = {node.get('name'): index for index, node in enumerate(nodes)}
-    hips = named.get(HAUNCHES, named[HIPS])
     moves = {(channel['target'].get('node'), channel['target']['path']): channel['sampler'] for channel in animation['channels']}
+    hips = named.get(HAUNCHES, named.get(HIPS))
+    if hips is None:
+        # a beast with neither is carried by the joint above all others that move
+        hips = next(iter(moves))[0]
+        while any((parent.get(hips), path) in moves for path in ('translation', 'rotation')):
+            hips = parent[hips]
     turn, above = np.eye(3), parent.get(hips)
     while above is not None:
         if any((above, path) in moves for path in ('translation', 'rotation', 'scale')) or 'scale' in nodes[above]:
@@ -291,16 +295,16 @@ def publish(folder, art, references_, rusty, scratch):
     for name in WALKER if walker else FIGHTER if fights else STANDING if manifest else STANDING_MESH:
         if found := next((clip for clip in (name, *CLIPS.get(name, ())) if clip in clips), None):
             plays[name] = found
-    if 'idle' not in plays:
+    if 'idle' not in plays and 'perch' not in plays:
         raise LeftOut('it has no idle')
     if walker and 'walk' not in plays:
         raise LeftOut('a townsperson walks, and it has no walk')
     if fights and not {'attack-sword', 'attack-melee'} & set(plays):
         raise LeftOut('a fighter strikes, and it has no attack-sword or attack-melee')
     speeds = {}
+    feet = next((feet for feet in FEET if {node.get('name') for node in made['nodes']} >= set(feet)), None)
     # a flyer's feet hang, so its clips say nothing of its speed
-    for name in set(plays) & set(TRAVELS) if 'take-off' not in plays else ():
-        feet = HOOVES if {node.get('name') for node in made['nodes']} >= set(HOOVES) else FEET
+    for name in set(plays) & set(TRAVELS) if feet and 'take-off' not in plays else ():
         try:
             speeds[name] = round(stride.travel(made, made_accessor, clips[plays[name]], feet, HIPS), 4)
         except stride.Backwards as reason:
@@ -350,6 +354,8 @@ def publish(folder, art, references_, rusty, scratch):
     character |= {'clips': packs, 'fits': fits, 'palette': colours, 'hitBody': hit_body.fit(body)}
     if worn := skirt(gltf):
         character['skirt'] = worn
+    if gltf['asset'].get('extras', {}).get('fallsByClip'):
+        character['fallsByClip'] = True
     if not manifest:
         character['paintSlot'] = paint_slot(gltf)
     if skin:

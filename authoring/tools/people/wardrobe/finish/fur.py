@@ -169,8 +169,8 @@ def planted(P, N, I, room, seed):
 
 def tufts(q, way, o, seed):
     """solid tufts over a surface whose points have a way for the hair and a look; each is a strip that comes to a point and follows
-    the skin. Gives a part whose points carry their own colours, to go under the picture `strands` draws, or None
-    where no hair is long enough."""
+    the skin. Gives a part whose points carry their own colours, to go under the picture `strands` draws, and the triangle each grows
+    `from`, or None where no hair is long enough."""
     P, N, I = q["P"], q["N"], q["I"]
     with np.errstate(divide="ignore"):
         room = o["wide"] * 0.84 / np.sqrt(o["dense"] * np.maximum(1 - o["bare"], 0) * (o["long"] > SHORT))
@@ -197,7 +197,7 @@ def tufts(q, way, o, seed):
     tree = cKDTree(P)
     rows = np.clip(np.ceil(long / 0.038).astype(int), 2, 5)
     strip = r.integers(0, 8, m)
-    out = {k: [] for k in ("P", "N", "uv", "C", "J", "W", "I")}
+    out = {k: [] for k in ("P", "N", "uv", "C", "J", "W", "I", "from")}
     first = 0
     for R in np.unique(rows):
         s = np.flatnonzero(rows == R)
@@ -251,6 +251,7 @@ def tufts(q, way, o, seed):
             out["N"].append(NN.reshape(-1, 3))
             out["uv"].append(uv.reshape(-1, 2))
             out["C"].append(np.clip(C, 0, 1).reshape(-1, 3))
+            out["from"].append(np.repeat(t[S], n_))
             out["J"].append(np.repeat(q["J"][best], n_, 0))
             out["W"].append(np.repeat(q["W"][best], n_, 0))
             out["I"].append((np.array(f)[None] + (first + np.arange(len(z)) * n_)[:, None, None]).reshape(-1, 3))

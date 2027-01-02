@@ -325,6 +325,27 @@ public sealed class EnemySplatFallTests
         Assert.Equal(0, fakes.Dynamics.Worlds); // The world is let go with it.
     }
 
+    [Fact]
+    public void One_that_falls_by_its_clip_has_no_ragdoll_and_is_laid_as_the_clip_leaves_it()
+    {
+        Fakes fakes = new();
+        using EnemySplatCrowd crowd = new(new(() => fakes.Animation.Service), fakes.Falls());
+        EnemySplatFigure figure = Figure() with { FallsByClip = true };
+        void Update()
+        {
+            crowd.Show(10, 1, figure, Doing(ActorActivityKind.Dead), defeated: true);
+            crowd.Publishing();
+            crowd.Advance(1F);
+            crowd.Settle();
+        }
+
+        for (int second = 0; second < 5; second++) Update();
+        Assert.Null(crowd.Lay(1));
+        for (int second = 0; second < 2; second++) Update();
+        Assert.Equal(Joints.Length, crowd.Lay(1)!.Joints.Count);
+        Assert.Empty(fakes.Dynamics.Ragdolls);
+    }
+
     private readonly EnemySplatFigure drawn = Figure();
 
     /// <summary>One update of the crowd drawing each (figure id, actor, dead).</summary>

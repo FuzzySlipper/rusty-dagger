@@ -17,7 +17,7 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <c>splatPeople.hybrid</c> says so, and their gaussians otherwise or where that body will not open, in the tuning's look for each. Each drawn one is hit
 /// by the boxes on its joints where its skeleton was drawn (<see cref="Posed"/>), stood where <paramref name="standing"/> says its actor stands now; a sprite keeps its actor's box. With
 /// <paramref name="falls"/>, one with a hit body falls as a ragdoll built on its own skeleton when it dies, and lies as it
-/// came to rest, which its corpse saves (<see cref="LaySave"/>, <see cref="Lie"/>); one without plays its death clip. A hurt
+/// came to rest, which its corpse saves (<see cref="LaySave"/>, <see cref="Lie"/>); one without, or stated to, plays its death clip. A hurt
 /// one with a hit body rests while its body springs away from the side the blow came from, as
 /// <paramref name="hitReactions"/> says; one without plays its hurt clip. One that states a modesty is drawn covered
 /// while <paramref name="modest"/> (the player's modesty setting) says so, read as each is shown. One drawn for a mobile
@@ -439,6 +439,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
                 AttackStrike = openedBody.Strikes.TryGetValue(attackClip, out StrikeClip strike) ? strike : null,
                 AlternateAttackStrike = openedBody.Strikes.TryGetValue(altAttackClip, out StrikeClip alternate) ? alternate : null,
                 Modesty = enemy.Modesty,
+                FallsByClip = enemy.FallsByClip,
                 Living = enemy.Living?.Pace,
                 HitRig = openedBody.HitBody is { } hitBoxes && openedBody.RestPose.Length == openedBody.Rig.Length
                     ? SplatHitRig.From(openedBody.Rig.Span, hitBoxes, openedBody.RestPose.Span) : null,

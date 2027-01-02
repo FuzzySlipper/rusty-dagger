@@ -1,0 +1,93 @@
+{
+  "creature-000": {
+    "name": "Rat",
+    "seed": 1,
+    "sculpt": "work/c000/A/bound-anymove/rig.glb",
+    "moves": {"species": "rat", "clips": {"idle": "idle", "walk": "walk", "run": "run", "attack-sword": "attack", "attack-sword-2": "cat:attack", "hurt": "hit", "death": "death"}},
+    "triangles": 24000,
+    "sheet": 2048,
+    "who": "a giant rat crouched low, with coarse dark brown shaggy fur, pink bare ears, glowing orange-red eyes, a grey-pink snout with bared yellow fangs, bare clawed hands and feet, and a long bare ringed grey-pink tail",
+    "head": [0, 0.235, 0.34, 0.15],
+    "coat": [
+      {"long": 0.045, "wide": 0.016, "lift": 0.3},
+      {"on": "spine|chest|neck|scapula", "facing": [[0, 1, 0], 0.0, 0.7], "long": 0.06, "wide": 0.018, "lift": 0.36},
+      {"on": "head$", "long": 0.026, "wide": 0.01, "lift": 0.2},
+      {"near": ["head", [0, -0.06, 0.28], 0.16, 0.24], "bare": 1},
+      {"near": ["head", [0.1, 0.1, 0.0], 0.07, 0.1], "bare": 1, "rough": 0.1},
+      {"on": "tail_0[1-5]", "bare": 1},
+      {"on": "paw|metacarpus|metatarsus|forearm", "bare": 1, "rough": 0.2}
+    ]
+  },
+  "creature-003": {
+    "name": "Giant Bat",
+    "seed": 3,
+    "sculpt": "work/c003/A/bound-flyer/rig.glb",
+    "size": 1.2287626,
+    "clips": ["walk", "attack-melee", "hurt", "perch", "take-off", "land"],
+    "triangles": 22000,
+    "sheet": 2048,
+    "who": "a giant bat with a brown furry body, tall pointed ears pink inside, small yellow eyes, an open fanged mouth, dark clawed feet, and wide leathery wings of rust-orange membrane stretched between dark brown finger bones, the same rust-orange on both sides of the wing",
+    "head": [0, 0.15, 0.18, 0.13],
+    "nose": "head",
+    "coat": [
+      {"long": 0.05, "wide": 0.016, "lift": 0.32},
+      {"on": "shoulder|forewing|hand|shin", "bare": 1},
+      {"on": "head", "long": 0.03, "wide": 0.01, "lift": 0.25},
+      {"near": ["head", [0, 0.0, 0.11], 0.1, 0.15], "bare": 1},
+      {"near": ["head", [0.08, 0.16, 0.0], 0.1, 0.13], "bare": 1, "rough": 0.1}
+    ]
+  },
+  "creature-004": {
+    "name": "Grizzly Bear",
+    "seed": 4,
+    "shade": 0.5,
+    "dark": 0.86,
+    "sculpt": "work/c004/A/bound-anymove/rig.glb",
+    "moves": {"species": "bear", "clips": {"idle": "idle", "walk": "walk", "run": "run", "attack-sword": "cheetah:attack", "attack-sword-2": "horse:rear", "hurt": "hit", "death": "death"}},
+    "triangles": 30000,
+    "sheet": 4096,
+    "who": "a big grizzly bear with shaggy rich orange-brown fur, darker brown on the legs and belly, a pale tan muzzle, a black nose, small dark brown eyes and long pale claws",
+    "head": [0, 0.98, 1.16, 0.36],
+    "coat": [
+      {"long": 0.055, "wide": 0.02, "lift": 0.26, "dense": 0.5},
+      {"on": "chest|scapula|neck|spine_02", "long": 0.075, "wide": 0.024, "lift": 0.34},
+      {"on": "forearm|shin|metacarpus|metatarsus", "long": 0.045, "wide": 0.016, "lift": 0.24},
+      {"on": "head$", "long": 0.036, "wide": 0.013, "lift": 0.22},
+      {"near": ["head", [0, -0.02, 0.22], 0.15, 0.22], "bare": 1},
+      {"near": ["head", [0.19, 0.19, 0.0], 0.08, 0.11], "bare": 1, "rough": 0.1},
+      {"on": "paw", "bare": 1, "rough": 0.2}
+    ]
+  },
+  "creature-005": {
+    "name": "Sabertooth Tiger",
+    "seed": 5,
+    "shade": 0.5,
+    "sculpt": "work/c005/A/bound-anymove/rig.glb",
+    "moves": {"species": "lion", "clips": {"idle": "idle", "walk": "walk", "run": "run", "attack-sword": "attack", "attack-sword-2": "cheetah:attack", "hurt": "hit", "death": "death"}},
+    "triangles": 30000,
+    "sheet": 4096,
+    "who": "a lean sabertooth tiger with golden orange fur, bold black-brown stripes round its body, legs and tail, a cream belly, throat and muzzle, a white tuft on its chin, small yellow eyes, a pink nose, a dark red open mouth and two long curved ivory sabre fangs",
+    "head": [0, 0.66, 1.36, 0.33],
+    "coat": [
+      {"long": 0.012, "wide": 0.012, "lift": 0.16},
+      {"on": "neck|chest|scapula", "long": 0.045, "wide": 0.016, "lift": 0.28},
+      {"on": "neck", "facing": [[0, -1, 0], 0.0, 0.6], "long": 0.07, "wide": 0.018, "lift": 0.4},
+      {"on": "tail_0[45]", "long": 0.05, "wide": 0.016, "lift": 0.35},
+      {"on": "head$", "long": 0.02, "wide": 0.009, "lift": 0.16},
+      {"near": ["head", [0, -0.12, 0.24], 0.2, 0.27], "bare": 1},
+      {"on": "paw", "bare": 1, "rough": 0.2}
+    ]
+  },
+  "creature-006": {
+    "name": "Spider",
+    "seed": 6,
+    "sculpt": "work/c006/A/bound-tripo/rig.glb",
+    "size": 1.741003,
+    "clips": ["walk", "idle", "attack-melee", "hurt"],
+    "triangles": 30000,
+    "sheet": 4096,
+    "rough": 0.45,
+    "who": "a giant spider with a big round glossy blue-black abdomen mottled with rust-orange patches, a dark blue-black armoured head with a cluster of small red eyes and two large black fangs, and eight long jointed olive-green spiny legs with orange-red rings at the joints",
+    "head": [0, 0.36, 0.3, 0.26]
+  }
+}

@@ -161,18 +161,23 @@ class Gaits(unittest.TestCase):
 
     def test_a_flyer_keeps_its_perch_and_has_no_speed_read_off_its_hanging_feet(self):
         clips = ('idle', 'walk', 'attack-melee', 'perch', 'take-off', 'land')
-        character = self.published(clips, finals.FEET, AssertionError('measured a flyer'))
+        character = self.published(clips, finals.FEET[-1], AssertionError('measured a flyer'))
         self.assertEqual(set(clips), set(character['clips']))
         self.assertEqual({}, character['fits'])
         self.assertEqual(2.0, character['scale'])
 
-    def test_a_steeds_speed_is_read_off_its_hooves(self):
+    def test_a_beasts_speed_is_read_off_the_feet_it_has(self):
         read = []
         travel = lambda gltf, accessor, clip, feet, hips: read.append(feet) or 1.5
-        for joints, feet in ((finals.FEET, finals.FEET), (finals.FEET + finals.HOOVES, finals.HOOVES)):
+        hooves, paws, soles = finals.FEET
+        for joints, feet in ((soles, soles), (paws, paws), (soles + hooves, hooves)):
             character = self.published(('idle', 'walk', 'attack-melee'), joints, travel)
             self.assertEqual(feet, read.pop())
             self.assertEqual(1.5, character['fits']['walk']['speed'])
+
+    def test_one_with_no_known_feet_ships_with_no_speed(self):
+        character = self.published(('idle', 'walk', 'attack-melee'), ('leg',), AssertionError('measured a spider'))
+        self.assertEqual({}, character['fits'])
 
 
 class Strikes(unittest.TestCase):
@@ -209,6 +214,14 @@ class Strikes(unittest.TestCase):
             gltf['nodes'][1]['name'] = finals.HAUNCHES
             gltf['nodes'][1]['children'] = [2]
             gltf['nodes'].append({'name': finals.HIPS})
+            finals.people.write_glb(pack, gltf, data)
+            self.assertTrue(finals.held_in_place(pack))
+
+    def test_a_beast_without_a_pelvis_is_held_by_the_joint_that_carries_it(self):
+        with tempfile.TemporaryDirectory() as folder:
+            pack = self.clip(folder, [(0, .1, .9), (.9, -2.4, .95)])
+            gltf, data = finals.people.read_glb(pack)
+            gltf['nodes'][1]['name'] = 'Spine_0'
             finals.people.write_glb(pack, gltf, data)
             self.assertTrue(finals.held_in_place(pack))
 
