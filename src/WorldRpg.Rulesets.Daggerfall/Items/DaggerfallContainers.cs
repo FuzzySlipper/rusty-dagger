@@ -48,6 +48,10 @@ internal sealed class DaggerfallContainers(InventoryStore store, EntityDirectory
 
     internal InventoryView Read(EntityId owner) => store.View(owner);
 
+    /// <summary>Whether <paramref name="item"/> is currently equipped by <paramref name="wearer"/>.</summary>
+    internal bool IsEquipped(EntityId wearer, EntityId item) =>
+        store.TryGetEquipment(wearer, out EquipmentState? worn) && worn!.Assignments.Any(assignment => assignment.Item == item);
+
     /// <summary>What a save keeps of a holder's items, which <see cref="DaggerfallNewItem.Of"/> reads back.</summary>
     internal DaggerfallInventorySave Capture(EntityId owner)
     {

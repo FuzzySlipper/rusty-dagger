@@ -1,5 +1,6 @@
 using Rusty.Engine.Mechanics;
 using Rusty.Engine.Entities;
+using RustyWorlds.Trading;
 using WorldRpg.Kit.Inventory;
 using WorldRpg.Kit.World;
 using WorldRpg.Rulesets.Daggerfall.Content;
@@ -18,7 +19,8 @@ internal sealed record DaggerfallCurrencySave(ulong AccountGold, ulong NextGoldS
 
 /// <summary>
 /// Currency is inventory-backed: gold remains a fungible Engine stack and each letter of credit is
-/// a unique Engine item whose metadata carries its redeemable value. Only the bank balance is an
+/// a unique Engine item whose metadata carries its redeemable value. Coin denominations and payment
+/// counting run through Rusty Worlds <see cref="Money"/> (DEC-14). Only the bank balance is an
 /// account value; no parallel coin or letter quantity is retained here.
 /// </summary>
 internal sealed class DaggerfallCurrencyService
@@ -27,6 +29,13 @@ internal sealed class DaggerfallCurrencyService
     private const string GoldTemplateItem = "template-276";
     private const string LetterItem = "template-275";
     private const ulong MinimumLetter = 100;
+
+    /// <summary>Daggerfall's gold coin currency modelled in Rusty Worlds <see cref="Money"/>.</summary>
+    internal static Money GoldMoney { get; } = new(new Coin(ItemDefinitionId.Parse(GoldItem), 1UL));
+
+    /// <summary>Evaluates whether <paramref name="availableGold"/> covers <paramref name="price"/> through Worlds <see cref="Money.Count"/>.</summary>
+    internal static long[]? CountGoldPayment(ulong price, ulong availableGold, out Unpaid why) =>
+        GoldMoney.Count(price, [availableGold], [0UL], out why);
     private readonly DaggerfallDefinitions _definitions;
     private readonly MechanicsInventoryCoordinator _inventory;
     private readonly DaggerfallItemInstances _instances;

@@ -13,6 +13,7 @@ internal enum DaggerfallServiceDenial
     InsufficientRank,
     MissingItem,
     ItemChanged,
+    ItemEquipped,
     InsufficientFunds,
     GrantUnavailable,
     AlreadySubmitted,

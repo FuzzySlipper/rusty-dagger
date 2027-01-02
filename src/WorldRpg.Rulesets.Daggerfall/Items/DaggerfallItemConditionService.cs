@@ -1,5 +1,7 @@
 using Rusty.Engine;
+using Rusty.Engine.Entities;
 using Rusty.Engine.Mechanics;
+using RustyWorlds.Containers;
 using WorldRpg.Kit.Inventory;
 using UniqueInventoryItem = WorldRpg.Kit.Inventory.UniqueInventoryItem;
 using WorldRpg.Rulesets.Daggerfall.Content;
@@ -44,7 +46,33 @@ internal sealed class DaggerfallItemConditionService(
     DaggerfallItemInstances instances,
     DaggerfallEquipmentMoves equipment)
 {
+    private readonly Dictionary<string, ulong?> _maxConditionCache = new(StringComparer.Ordinal);
+    private WearsOut? _wear;
+
+    /// <summary>Rusty Worlds <see cref="WearsOut"/> tracker synchronized with Daggerfall item condition units (DEC-14).</summary>
+    internal WearsOut Wear => _wear ??= new WearsOut(MaxConditionFor);
+
     internal event Action<ulong>? Broken;
+
+    private ulong? MaxConditionFor(ItemDefinitionId kind)
+    {
+        if (_maxConditionCache.TryGetValue(kind.Value, out ulong? cached)) return cached;
+        ulong? max = definitions.TryResolveItem(new DaggerfallItemId(kind.Value), out DaggerfallItemDefinition? def) && def.Template is { HitPoints: > 0 } template
+            ? (ulong)template.HitPoints
+            : null;
+        _maxConditionCache[kind.Value] = max;
+        return max;
+    }
+
+    private EntityId WearKey(ulong durableItemId) => new(durableItemId);
+
+    private void SyncWear(ulong durableItemId, DaggerfallItemInstanceMetadata metadata)
+    {
+        if (metadata.MaximumCondition <= 0) return;
+        _maxConditionCache[metadata.ItemId] = (ulong)metadata.MaximumCondition;
+        ulong used = (ulong)Math.Clamp(metadata.MaximumCondition - metadata.CurrentCondition, 0, metadata.MaximumCondition);
+        Wear.Set(WearKey(durableItemId), used);
+    }
 
     internal DaggerfallItemCondition Read(ulong durableItemId) => Condition(instances.RequireUnique(durableItemId));
 
@@ -90,7 +118,9 @@ internal sealed class DaggerfallItemConditionService(
     {
         if (metadata.MaximumCondition == 0)
             throw new InvalidOperationException($"Item '{metadata.ItemId}' has no condition units.");
-        if (metadata.CurrentCondition == 0)
+        SyncWear(durableItemId, metadata);
+        Wore wore = Wear.Use(WearKey(durableItemId), ItemDefinitionId.Parse(metadata.ItemId), checked((ulong)units));
+        if (metadata.CurrentCondition == 0 || wore == Wore.WasBroken)
             return new(DaggerfallItemConditionOutcome.AlreadyBroken, durableItemId, metadata, metadata.CurrentCondition);
 
         int current = Math.Max(0, checked(metadata.CurrentCondition - units));
@@ -102,6 +132,7 @@ internal sealed class DaggerfallItemConditionService(
         bool soulBreak = current == 0 && !metadata.BoundSoulReleased && definitions.Magic.TryEnchantments(metadata, out var payloads) && payloads.Any(value => value.Type == 15);
         DaggerfallItemInstanceMetadata changed = metadata with { CurrentCondition = current, HeldCast = current == 0 ? null : metadata.HeldCast, Lit = current != 0 && metadata.Lit, BoundSoulReleasePending = soulBreak || metadata.BoundSoulReleasePending };
         instances.ReplaceUnique(durableItemId, changed);
+        SyncWear(durableItemId, changed);
         if (current != 0)
             return new(DaggerfallItemConditionOutcome.Damaged, durableItemId, changed, metadata.CurrentCondition);
         Broken?.Invoke(durableItemId);
@@ -116,6 +147,7 @@ internal sealed class DaggerfallItemConditionService(
             throw new InvalidOperationException($"Item '{metadata.ItemId}' has no condition units to repair.");
         if (metadata.CurrentCondition == metadata.MaximumCondition)
             return new(DaggerfallItemConditionOutcome.AlreadyRepaired, durableItemId, metadata, metadata.CurrentCondition);
+        Wear.Mend(WearKey(durableItemId));
         DaggerfallItemInstanceMetadata repaired = metadata with { CurrentCondition = metadata.MaximumCondition };
         instances.ReplaceUnique(durableItemId, repaired);
         return new(DaggerfallItemConditionOutcome.Repaired, durableItemId, repaired, metadata.CurrentCondition);
@@ -137,6 +169,7 @@ internal sealed class DaggerfallItemConditionService(
             throw new InvalidOperationException($"Item '{metadata.ItemId}' has no condition units to repair.");
         if (metadata.CurrentCondition == metadata.MaximumCondition)
             return new(DaggerfallItemConditionOutcome.AlreadyRepaired, durableItemId, metadata, metadata.CurrentCondition);
+        Wear.Mend(WearKey(durableItemId));
         DaggerfallItemInstanceMetadata repaired = metadata with { CurrentCondition = metadata.MaximumCondition };
         instances.ReplaceUnique(durableItemId, repaired);
         return new(DaggerfallItemConditionOutcome.Repaired, durableItemId, repaired, metadata.CurrentCondition);

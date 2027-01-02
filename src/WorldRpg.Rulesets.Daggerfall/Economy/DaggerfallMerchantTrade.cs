@@ -154,6 +154,7 @@ internal sealed class DaggerfallMerchantTrade(
             "Identified" => result.PaidGold == 0 ? "The item was identified free of charge." : $"Identified for {gold} gold.",
             "Stale" => "The shop's goods changed. Choose the item again.",
             "ItemUnavailable" => "That item is no longer available.",
+            "ItemEquipped" => "Unequip it first.",
             "ItemNotAccepted" => "This shop does not buy that kind of item.",
             "QuestItem" => DaggerfallQuestItemExits.Refused,
             "QuoteUnavailable" => "The merchant will not trade that item.",

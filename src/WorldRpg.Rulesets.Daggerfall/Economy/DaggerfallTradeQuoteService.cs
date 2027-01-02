@@ -1,3 +1,4 @@
+using RustyWorlds.Trading;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Policies;
 using WorldRpg.Rulesets.Daggerfall.Presentation;
@@ -25,7 +26,7 @@ internal sealed record DaggerfallTradeLine(
     DaggerfallItemInstanceMetadata Metadata,
     ulong Quantity);
 
-/// <summary>The calculated shop subtotal, final player price, and exact line-by-line price breakdown. A quote does not commit a transaction.</summary>
+/// <summary>The calculated shop subtotal, final player price, Worlds <see cref="Price"/>, and exact line-by-line price breakdown. A quote does not commit a transaction.</summary>
 internal sealed record DaggerfallTradeQuote(
     DaggerfallTradeSide Side,
     int? Region,
@@ -33,7 +34,8 @@ internal sealed record DaggerfallTradeQuote(
     int ShopSubtotal,
     int Total,
     IReadOnlyList<DaggerfallTradeLine> Lines,
-    DaggerfallPriceBreakdown? Breakdown = null);
+    DaggerfallPriceBreakdown? Breakdown = null,
+    Price? WorldsPrice = null);
 
 internal sealed record DaggerfallTradeQuoteResult(
     DaggerfallTradeQuote? Quote,
@@ -324,9 +326,15 @@ internal sealed class DaggerfallTradeQuoteService
             string baseLabel = lines.Count == 1 && lines[0].Quantity > 1
                 ? $"Base value ({lines[0].Quantity} \u00D7 {pricedLines[0].UnwornValue:N0} gold)"
                 : "Base value";
+
+            // Build the canonical Rusty Worlds Trading.Pricing -> Price alongside DaggerfallPriceBreakdown (DEC-14).
+            Pricing worldsPricing = new(baseLabel, baseGold);
+            foreach (DaggerfallPriceLine step in steps)
+                worldsPricing.Plus(step.Reason, step.DeltaGold);
+            Price worldsPrice = worldsPricing.Round(atLeast: 0);
             DaggerfallPriceBreakdown breakdown = new(baseLabel, baseGold, steps, total);
 
-            DaggerfallTradeQuote quote = new(side, region, shopQuality, shopSubtotal, total, Array.AsReadOnly(lines.ToArray()), breakdown);
+            DaggerfallTradeQuote quote = new(side, region, shopQuality, shopSubtotal, total, Array.AsReadOnly(lines.ToArray()), breakdown, worldsPrice);
             return new(quote, DaggerfallTradeQuoteFailure.None, null);
         }
         catch (OverflowException exception)

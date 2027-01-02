@@ -1,3 +1,5 @@
+using RustyWorlds.Containers;
+using RustyWorlds.Trading;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.World;
 
@@ -23,16 +25,42 @@ internal sealed record DaggerfallLoansSave(DaggerfallLoanRecord[] Records)
     }
 }
 
-/// <summary>One saved loan owner; all money stays in the bank and inventory ledgers.</summary>
-internal sealed class DaggerfallLoanState
+/// <summary>One saved loan owner backed by Rusty Worlds <see cref="Promises"/> (DEC-14); all money stays in the bank and inventory ledgers.</summary>
+internal sealed class DaggerfallLoanState : IPromiseRules
 {
     private readonly Dictionary<int, DaggerfallLoanRecord> _records = [];
+    private readonly Promises _promises;
 
     internal DaggerfallLoanState(DaggerfallLoansSave? saved = null)
     {
+        _promises = DaggerfallTradingPromises.Create(this);
         if (saved is null) return;
         saved.Validate();
-        foreach (DaggerfallLoanRecord record in saved.Records) _records.Add(record.Region, record);
+        foreach (DaggerfallLoanRecord record in saved.Records)
+        {
+            _records.Add(record.Region, record);
+            if (record.HasOutstandingDebt)
+                SyncLoanPromise(record);
+        }
+    }
+
+    /// <summary>Rusty Worlds <see cref="Promises"/> tracking active regional bank loans.</summary>
+    internal Promises Promises => _promises;
+
+    Falls IPromiseRules.Due(Promise its, double at) => Falls.Kept;
+
+    private static string LoanPromiseKey(int region) => $"loan:r{region}";
+
+    private void SyncLoanPromise(DaggerfallLoanRecord record)
+    {
+        string key = LoanPromiseKey(record.Region);
+        if (_promises.About(key) is { } existing)
+            _promises.End(existing.Number);
+        if (record.HasOutstandingDebt)
+        {
+            double made = Math.Max(0d, record.DueMinute - (DaggerfallLoanPolicy.LoanTermDays * DaggerfallLoanPolicy.MinutesPerDay));
+            _promises.Give($"repay loan ({record.Remaining}g)", Owner.Of("player"), Owner.Of($"bank:r{record.Region}"), made, record.DueMinute, key);
+        }
     }
 
     internal DaggerfallLoansSave Capture() => new DaggerfallLoansSave(
@@ -55,6 +83,7 @@ internal sealed class DaggerfallLoanState
         if (!settlement.Issue(region, (ulong)principal).Applied)
             return decision with { Result = DaggerfallLoanIssueResult.AccountLimitReached, Loan = null };
         _records[region] = decision.Loan!;
+        SyncLoanPromise(decision.Loan!);
         return decision;
     }
 
@@ -89,8 +118,16 @@ internal sealed class DaggerfallLoanState
                 throw new InvalidOperationException($"Loan repayment in region {region} was approved but its account rejected the remaining debit.");
         }
         DaggerfallLoanRecord? remaining = DaggerfallLoanPolicy.ApplyRepayment(loan!, decision);
-        if (remaining is null) _records.Remove(region);
-        else _records[region] = remaining;
+        if (remaining is null)
+        {
+            _records.Remove(region);
+            if (_promises.About(LoanPromiseKey(region)) is { } settled) _promises.End(settled.Number);
+        }
+        else
+        {
+            _records[region] = remaining;
+            SyncLoanPromise(remaining);
+        }
         return decision;
     }
 
@@ -108,6 +145,7 @@ internal sealed class DaggerfallLoanState
     {
         if (calendar.DayNumber <= before.DayNumber) return DaggerfallLoanDayResult.None;
         long lastMinute = DaggerfallLoanPolicy.ClassicMinute(before), minute = DaggerfallLoanPolicy.ClassicMinute(calendar);
+        _promises.SettleAt(minute);
         List<DaggerfallLoanDueDecision> outcomes = [];
         List<DaggerfallLoanReminder> reminders = [];
         foreach (DaggerfallLoanRecord initial in _records.Values.OrderBy(record => record.Region).ToArray())

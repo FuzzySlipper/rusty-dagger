@@ -91,6 +91,7 @@ internal static class DaggerfallServiceOutcomeText
         nameof(DaggerfallServiceDenial.Closed) => "This service is closed right now.",
         nameof(DaggerfallServiceDenial.WantedOrBanished) => "I do not deal with wanted outlaws.",
         nameof(DaggerfallServiceDenial.UnderScrutiny) => "By order of the local authorities, this service is closed to you right now.",
+        nameof(DaggerfallServiceDenial.ItemEquipped) => "Unequip it first.",
         nameof(DaggerfallServiceDenial.MissingItem) or nameof(DaggerfallServiceDenial.ItemChanged) => "The item for this service is no longer available.",
         nameof(DaggerfallServiceDenial.UnknownProvider) or nameof(DaggerfallServiceDenial.ProviderUnavailable)
             or nameof(DaggerfallServiceDenial.ServiceUnavailable) or nameof(DaggerfallServiceDenial.SiteChanged) => "This service is no longer available to you.",
@@ -238,8 +239,17 @@ internal sealed class DaggerfallServiceTransactions
             if (playerPays ? _currency.TrySpendGold(quote.Price.Gold, HandOver) : _currency.TryReceiveGold(quote.Price.Gold, HandOver))
                 return Accept(quote);
         }
-        catch (Exception error) when (error is InvalidOperationException or ArgumentException) { }
-        return DaggerfallServiceOutcome.Refused(DaggerfallServiceDenial.InsufficientFunds);
+        catch (Exception error) when (error is InvalidOperationException or ArgumentException)
+        {
+            // Never misreport a transfer refusal (such as a currently equipped item) as insufficient gold (#12511).
+            if (error.Message.Contains("Worn", StringComparison.OrdinalIgnoreCase)
+                || error.Message.Contains("equipped", StringComparison.OrdinalIgnoreCase))
+                return DaggerfallServiceOutcome.Refused(DaggerfallServiceDenial.ItemEquipped);
+            return DaggerfallServiceOutcome.Refused(DaggerfallServiceDenial.GrantUnavailable);
+        }
+        return DaggerfallServiceOutcome.Refused(playerPays
+            ? DaggerfallServiceDenial.InsufficientFunds
+            : DaggerfallServiceDenial.GrantUnavailable);
 
         void HandOver(DaggerfallContainerEdit edit) => edit.Move(from, to, selection);
     }

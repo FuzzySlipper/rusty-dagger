@@ -1,6 +1,7 @@
 using Rusty.Engine;
 using Rusty.Engine.Entities;
 using Rusty.Engine.Mechanics;
+using RustyWorlds.Trading;
 using WorldRpg.Kit.Inventory;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Guilds;
@@ -67,6 +68,20 @@ internal sealed class DaggerfallPotionMaking(DaggerfallDefinitions definitions, 
             group.Aggregate(0UL, (total, value) => checked(total + value.Stack.Quantity))))
         .OrderBy(value => value.Name, StringComparer.Ordinal)];
 
+    /// <summary>Builds a Rusty Worlds <see cref="Recipe"/> describing <paramref name="recipe"/>'s ingredient inputs and potion output (DEC-14).</summary>
+    internal Recipe ToWorldsRecipe(DaggerfallPotionRecipeDefinition recipe)
+    {
+        ArgumentNullException.ThrowIfNull(recipe);
+        RecipeInput[] inputs =
+        [
+            .. recipe.Ingredients.Select(ing => new RecipeInput(
+                ItemDefinitionId.Parse($"template-{ing.Template}"),
+                checked((ulong)Math.Max(1, ing.Count)))),
+        ];
+        RecipeOutput[] outputs = [new RecipeOutput(ItemDefinitionId.Parse("template-272"), 1UL)];
+        return new Recipe($"potion:{recipe.Key}", inputs, outputs);
+    }
+
     internal DaggerfallPotionRecipeView[] ReadRecipes()
     {
         var keys = new HashSet<int>();
@@ -76,11 +91,16 @@ internal sealed class DaggerfallPotionMaking(DaggerfallDefinitions definitions, 
                 var metadata = instances.RequireUnique(containers.Entities.IdentityOf(item.Entity).Value);
                 if (Template(item.Definition)?.Index == 278 && metadata.PotionRecipeKey is int recipe) keys.Add(recipe);
             }
-        var available = ReadIngredients().ToDictionary(value => value.Template, value => value.Quantity);
+        var available = ReadIngredients().ToDictionary(value => $"template-{value.Template}", value => value.Quantity, StringComparer.Ordinal);
         return [.. keys.Select(key => definitions.Magic.PotionRecipes[key]).OrderBy(recipe => recipe.Name, StringComparer.Ordinal)
-            .Select(recipe => new DaggerfallPotionRecipeView(recipe.Key, recipe.Name,
-                [.. recipe.Ingredients.SelectMany(value => Enumerable.Repeat(value.Template, value.Count))],
-                recipe.Ingredients.All(value => available.GetValueOrDefault(value.Template) >= (ulong)value.Count)))];
+            .Select(recipe =>
+            {
+                Recipe worldsRecipe = ToWorldsRecipe(recipe);
+                bool canBrew = worldsRecipe.Inputs.All(input => available.GetValueOrDefault(input.Item.Value) >= input.Quantity);
+                return new DaggerfallPotionRecipeView(recipe.Key, recipe.Name,
+                    [.. recipe.Ingredients.SelectMany(value => Enumerable.Repeat(value.Template, value.Count))],
+                    canBrew);
+            })];
     }
 
     internal DaggerfallPotionMakingResult Mix(DaggerfallServiceProvider provider, int[] selected)

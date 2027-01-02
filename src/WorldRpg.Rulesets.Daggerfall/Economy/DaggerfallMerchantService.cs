@@ -2,6 +2,7 @@ using Rusty.Engine;
 using Rusty.Engine.Entities;
 using Rusty.Engine.Mechanics;
 using RustyWorlds.Containers;
+using RustyWorlds.Trading;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Inventory;
 using WorldRpg.Kit.Progression;
@@ -175,7 +176,7 @@ internal sealed record DaggerfallMerchantSave(
 /// Daggerfall's merchant provider owner. Inventory remains in the Engine-backed containers;
 /// this service owns only stock policy, quote callers, provider custody, and item meaning changes.
 /// </summary>
-internal sealed class DaggerfallMerchantService
+internal sealed class DaggerfallMerchantService : IPromiseRules
 {
     /// <summary>A purchase or sale totalling this many gold or more is confirmed before it is made.</summary>
     internal const long LargeTradeGold = 500;
@@ -232,7 +233,13 @@ internal sealed class DaggerfallMerchantService
     private readonly Func<int, int, string, (int Price, DaggerfallPriceBreakdown Breakdown)>? _magicServiceQuote;
     private readonly Func<DaggerfallNpcSite?> _currentSite;
     private readonly Dictionary<string, Binding> _bindings = new(StringComparer.Ordinal);
+    private readonly Promises _repairPromises;
     private long _nextRequest;
+
+    /// <summary>Rusty Worlds <see cref="Promises"/> tracking active repair custody orders (DEC-14).</summary>
+    internal Promises RepairPromises => _repairPromises;
+
+    Falls IPromiseRules.Due(Promise its, double at) => Falls.Kept;
 
     private sealed class Binding
     {
@@ -306,6 +313,7 @@ internal sealed class DaggerfallMerchantService
         _currentSite = currentSite ?? throw new ArgumentNullException(nameof(currentSite));
         _magicServicePrice = magicServicePrice;
         _magicServiceQuote = magicServiceQuote;
+        _repairPromises = DaggerfallTradingPromises.Create(this);
         foreach (DaggerfallMerchantSave save in restored ?? []) MaterializeSaved(save);
     }
 
@@ -381,6 +389,8 @@ internal sealed class DaggerfallMerchantService
         if (!RevisionMatches(binding, revision)) return Refused("Stale");
         if (!TrySelection(DaggerfallItemOwner.Player, itemKey, quantity, out DaggerfallContainerSelection selection, out DaggerfallTradeLine line))
             return Refused("ItemUnavailable");
+        if (selection.UniqueEntityId is ulong wornSellEntity && _containers.IsEquipped(_inventory.Component.Owner, new EntityId(wornSellEntity)))
+            return Refused(nameof(DaggerfallServiceDenial.ItemEquipped));
         if (_exits.Refusal(line.Metadata) is not null) return Refused("QuestItem");
         if (!CanSellToProvider(binding.Context, line.Metadata)) return Refused("ItemNotAccepted");
         DaggerfallTradeQuote? trade = Quote(binding, DaggerfallTradeSide.SellToMerchant, line);
@@ -413,6 +423,8 @@ internal sealed class DaggerfallMerchantService
         if (!TrySelection(DaggerfallItemOwner.Player, itemKey, 1, out DaggerfallContainerSelection selection, out DaggerfallTradeLine line)
             || selection.UniqueEntityId is not ulong itemEntity || line.Metadata.MaximumCondition == 0)
             return Refused("ItemUnavailable");
+        if (_containers.IsEquipped(_inventory.Component.Owner, new EntityId(itemEntity)))
+            return Refused(nameof(DaggerfallServiceDenial.ItemEquipped));
         if (_exits.Refusal(line.Metadata) is not null) return Refused("QuestItem");
         ulong itemId = _containers.Entities.IdentityOf(new EntityId(itemEntity)).Value;
         if (line.Metadata.CurrentCondition == line.Metadata.MaximumCondition) return Refused("AlreadyRepaired");
@@ -435,6 +447,8 @@ internal sealed class DaggerfallMerchantService
             new DaggerfallContainer(binding.CustodyOwner), selection, playerPays: true);
         if (!accepted.Accepted) return Refused(accepted.Denial.ToString());
         binding.Repairs[requestId] = new(requestId, itemId, line.Definition.Id.Value, due, accepted.PaidGold);
+        _repairPromises.Give($"repair {line.Definition.Id.Value}", Owner.Of($"shop:{binding.Context.Key}"), Owner.Of("player"),
+            CurrentMinute(), due, $"repair:{requestId}");
         RecordTradeSkill();
         return new(true, "RepairAccepted", accepted.PaidGold);
     }
@@ -461,6 +475,9 @@ internal sealed class DaggerfallMerchantService
         }
         DaggerfallServiceOutcome completed = _services.CompletePending(requestId);
         if (!completed.Accepted) return Refused(completed.Denial.ToString());
+        _repairPromises.SettleAt(CurrentMinute());
+        if (_repairPromises.About($"repair:{requestId}") is { } promise)
+            _repairPromises.End(promise.Number);
         binding.Repairs.Remove(requestId);
         return new(true, "RepairCollected");
     }
@@ -1084,7 +1101,12 @@ internal sealed class DaggerfallMerchantService
         _containers.Add(binding.CustodyOwner, DaggerfallNewItem.Of(save.Custody.Stacks, save.Custody.UniqueItems));
         binding.GeneratedStacks.UnionWith(save.GeneratedStacks);
         binding.GeneratedUniqueItems.UnionWith(save.GeneratedUniqueItems);
-        foreach (DaggerfallMerchantRepairSave order in save.Repairs) binding.Repairs.Add(order.RequestId, order);
+        foreach (DaggerfallMerchantRepairSave order in save.Repairs)
+        {
+            binding.Repairs.Add(order.RequestId, order);
+            _repairPromises.Give($"repair {order.Definition}", Owner.Of($"shop:{binding.Context.Key}"), Owner.Of("player"),
+                Math.Min(CurrentMinute(), order.DueMinute), order.DueMinute, $"repair:{order.RequestId}");
+        }
         _bindings.Add(save.Key, binding);
     }
 
