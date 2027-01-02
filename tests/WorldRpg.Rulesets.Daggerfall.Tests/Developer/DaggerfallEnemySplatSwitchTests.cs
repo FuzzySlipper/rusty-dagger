@@ -73,6 +73,14 @@ public sealed class DaggerfallEnemySplatSwitchTests
                 Assert.NotEmpty(enemy.HitBody!);
                 return;
             }
+            if (id is "creature-009" or "creature-014")
+            {
+                // The were-creatures (#13452) go hunched on claws: one marked strike, and no run or death clip, so they fall by their hit body.
+                Assert.All(["idle", "walk", "hurt"], clip => Assert.True(enemy.Clips.ContainsKey(clip), $"{id} missing its own {clip}"));
+                Assert.True(enemy.Strikes!.ContainsKey("attack-melee"), $"{id} has no marked attack-melee");
+                Assert.NotEmpty(enemy.HitBody!);
+                return;
+            }
             Assert.All(ownClips, clip => Assert.True(enemy.Clips!.ContainsKey(clip), $"{id} missing its own {clip}"));
             // The two strikes its role takes turns with.
             string[] blows = enemy.Role is "staff" or "caster" ? ["attack-melee", "attack-melee-2"] : ["attack-sword", "attack-sword-2"];
@@ -81,7 +89,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
         }
 
         // A creature (creature-NNN) is the classic monster of mobile NNN, of either gender, the domestic animals apart. The undead
-        // are finished meshes as the classes are (#13408), and so are the orcs, the imp and the spriggan (#13432, #13443). Another humanoid one, on the Mixamo bones, has its gaussians and core
+        // are finished meshes as the classes are (#13408), and so are the orcs, the imp, the spriggan and the were-creatures (#13432, #13443, #13452). Another humanoid one, on the Mixamo bones, has its gaussians and core
         // bodies and every combat clip fitted; one on its own rig its gaussians and its own walk.
         string[] creatures = [.. enemies.Characters.Where(pair => pair.Key.StartsWith("creature-", StringComparison.Ordinal) && pair.Value.Scenery is null)
             .Select(pair => pair.Key)];
