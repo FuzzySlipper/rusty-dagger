@@ -149,11 +149,11 @@ public sealed class DaggerfallWorldsUiShellsTests
         using DaggerfallSession session = fixture.Start(fixture.KnightlyProfile);
         session.ApplyProductMode(ProductMode.Playing);
 
+        // Prepare a real converted quest offer from this provider and open Worlds Talk.
         DaggerfallNpc provider = session.State.Npcs.All.First(value => value.Appearance.FactionId == 368);
         DaggerfallActivationTarget target = session.Dialogue.NpcTargets().Single(t => t.Entity == session.State.Actors.Get(provider.DurableId).Actor.Entity);
         Assert.True(session.Dialogue.ActivateNpc(new(false, target)).Applied);
 
-        // Prepare a real converted quest offer from this provider and open Worlds Talk.
         session.State.Quests.PrepareNamedOffer(provider.DurableId, provider.Site, 368, "00B00Y00.txt");
         Assert.Null(session.WorldsUi.OpenTalk());
         Assert.Contains(session.WorldsUi.TalkView.Topics, t => t.Id == "offer:accept");
@@ -275,5 +275,121 @@ public sealed class DaggerfallWorldsUiShellsTests
         session.Update(new ProductUpdate(OuterUpdate(4), [WorldsIntent(TalkPage.Intent, new { act = "close" })]));
         Assert.False(session.WorldsUi.TalkView.IsOpen);
         Assert.Null(session.ActivationPanel.View.Dialogue);
+    }
+
+    [Fact]
+    public void Talk_page_publishes_npc_reply_and_quest_offer_text_in_worlds_talk_said()
+    {
+        using var fixture = SourceBackedGuildBankSessionFixture.Create();
+        using DaggerfallSession session = fixture.Start(fixture.KnightlyProfile);
+        session.ApplyProductMode(ProductMode.Playing);
+
+        DaggerfallNpc provider = session.State.Npcs.All.First(value => value.Services.Contains("quests"));
+        DaggerfallActivationTarget target = session.Dialogue.NpcTargets().Single(t => t.Entity == session.State.Actors.Get(provider.DurableId).Actor.Entity);
+        Assert.True(session.Dialogue.ActivateNpc(new(false, target)).Applied);
+        session.Update(new ProductUpdate(OuterUpdate(1), []));
+        Assert.True(session.WorldsUi.TalkView.IsOpen);
+
+        // Asking for work via worlds.talk must publish the generated quest offer description in worldsTalk.said.
+        int workIndex = session.WorldsUi.TalkView.Topics.ToList().FindIndex(t => t.Id == "work");
+        Assert.True(workIndex >= 0, "Expected guild questgiver Worlds Talk to expose 'work'.");
+        string speaker = session.WorldsUi.TalkView.Who!;
+        var workTopic = session.WorldsUi.TalkView.Topics[workIndex];
+        session.Update(new ProductUpdate(OuterUpdate(2), [WorldsIntent(TalkPage.Intent,
+            new { act = "choose", who = speaker, line = workIndex, id = workTopic.Id, words = workTopic.Words })]));
+
+        var offer = session.State.Quests.ReadOffer();
+        Assert.NotNull(offer);
+        Dictionary<string, object?> afterWork = Assert.IsType<Dictionary<string, object?>>(fixture.LastEngine!.Published());
+        Dictionary<string, object?> talkAfterWork = Assert.IsType<Dictionary<string, object?>>(afterWork["worldsTalk"]);
+        Assert.Equal(offer!.Text, Assert.IsType<string>(talkAfterWork["said"]));
+        Assert.False(string.IsNullOrWhiteSpace(Assert.IsType<string>(talkAfterWork["said"])));
+
+        // Accepting the offer via worlds.talk must retain the acceptance reply in worldsTalk.said.
+        int acceptIndex = session.WorldsUi.TalkView.Topics.ToList().FindIndex(t => t.Id == "offer:accept");
+        Assert.True(acceptIndex >= 0);
+        session.Update(new ProductUpdate(OuterUpdate(3), [WorldsIntent(TalkPage.Intent,
+            new { act = "choose", who = speaker, line = acceptIndex, id = "offer:accept", words = "Accept quest" })]));
+        Dictionary<string, object?> afterAccept = Assert.IsType<Dictionary<string, object?>>(fixture.LastEngine!.Published());
+        Dictionary<string, object?> talkAfterAccept = Assert.IsType<Dictionary<string, object?>>(afterAccept["worldsTalk"]);
+        Assert.False(string.IsNullOrWhiteSpace(Assert.IsType<string>(talkAfterAccept["said"])));
+        Assert.NotEqual(offer.Text, Assert.IsType<string>(talkAfterAccept["said"]));
+    }
+
+    [Fact]
+    public void Talk_page_supports_conversation_tone_and_temple_gold_donation_with_live_reply()
+    {
+        using var fixture = SourceBackedGuildBankSessionFixture.Create();
+        using DaggerfallSession session = fixture.Start(fixture.KynarethProfile);
+        session.ApplyProductMode(ProductMode.Playing);
+        DaggerfallItemFactory goldFactory = new(TestPayload.Definitions, RandomMinimum.Create());
+        goldFactory.Materialize(goldFactory.Create(new("Currency", "worlds.talk.test.gold", DaggerfallItemOwner.Player,
+            Quantity: 500, TemplateIndex: 276)), session.State.Inventory, session.State.ItemInstances,
+            Rusty.Engine.Mechanics.InventoryStackId.Parse("worlds.talk.test.gold"));
+
+        DaggerfallNpc priest = session.State.Npcs.All.First(value => value.Services.Contains("donate"));
+        DaggerfallActivationTarget target = session.Dialogue.NpcTargets().Single(t => t.Entity == session.State.Actors.Get(priest.DurableId).Actor.Entity);
+        Assert.True(session.Dialogue.ActivateNpc(new(false, target)).Applied);
+        session.Update(new ProductUpdate(OuterUpdate(1), []));
+        Assert.True(session.WorldsUi.TalkView.IsOpen);
+
+        string revision = session.ActivationPanel.View.Dialogue!.Revision;
+        session.Update(new ProductUpdate(OuterUpdate(2), [Ui(JsonSerializer.Serialize(new { action = "dialogue-tone", revision, tone = "polite" }))]));
+        Assert.Equal("polite", session.ActivationPanel.View.Dialogue!.Tone);
+        Dictionary<string, object?> afterTone = Assert.IsType<Dictionary<string, object?>>(fixture.LastEngine!.Published());
+        Dictionary<string, object?> talkAfterTone = Assert.IsType<Dictionary<string, object?>>(afterTone["worldsTalk"]);
+        Assert.Contains("polite", Assert.IsType<string>(talkAfterTone["said"]), StringComparison.OrdinalIgnoreCase);
+
+        ulong goldBefore = session.State.Currency.Read().Gold;
+        string revAfterTone = session.ActivationPanel.View.Dialogue!.Revision;
+        session.Update(new ProductUpdate(OuterUpdate(3), [Ui(JsonSerializer.Serialize(new { action = "dialogue-topic", revision = revAfterTone, topic = "donate", amount = 150 }))]));
+        Assert.Equal(goldBefore - 150UL, session.State.Currency.Read().Gold);
+        Dictionary<string, object?> afterDonate = Assert.IsType<Dictionary<string, object?>>(fixture.LastEngine!.Published());
+        Dictionary<string, object?> talkAfterDonate = Assert.IsType<Dictionary<string, object?>>(afterDonate["worldsTalk"]);
+        Assert.False(string.IsNullOrWhiteSpace(Assert.IsType<string>(talkAfterDonate["said"])));
+        Assert.DoesNotContain("positive gold donation is required", Assert.IsType<string>(talkAfterDonate["said"]), StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void Journal_page_accepts_page_breaks_and_advances_multi_page_book_spot()
+    {
+        using var fixture = new ConditionSessionFixture(random: RandomMaximum.Create());
+        DaggerfallSession session = fixture.Session;
+        session.ApplyProductMode(ProductMode.Playing);
+        var multiPageBook = TestPayload.Definitions.Books.Books.Values
+            .First(book => book.Disposition == DaggerfallBookDisposition.Read && book.PageCount > 1);
+
+        Assert.Null(session.WorldsUi.OpenBook(multiPageBook.BookId));
+        session.Update(new ProductUpdate(OuterUpdate(1), []));
+
+        Dictionary<string, object?> opened = Assert.IsType<Dictionary<string, object?>>(fixture.Engine.Published());
+        Dictionary<string, object?> journal = Assert.IsType<Dictionary<string, object?>>(opened["worldsJournal"]);
+        Dictionary<string, object?> text = Assert.IsType<Dictionary<string, object?>>(journal["text"]);
+        string words = Assert.IsType<string>(text["words"]);
+        int revision = Convert.ToInt32(text["revision"]);
+        Assert.Contains('\f', words);
+        Assert.Equal(0, Convert.ToInt32(text["spot"]));
+
+        List<int> starts = [0];
+        for (int idx = words.IndexOf('\f'); idx >= 0; idx = words.IndexOf('\f', idx + 1))
+            starts.Add(idx + 1);
+        Assert.True(starts.Count > 1);
+
+        session.Update(new ProductUpdate(OuterUpdate(2), [
+            WorldsIntent(JournalPage.Intent, new { act = "have", revision }),
+            WorldsIntent(JournalPage.Intent, new { act = "breaks", revision, where = starts }),
+            WorldsIntent(JournalPage.Intent, new { act = "turn", number = 1, steps = 1 }),
+        ]));
+
+        Dictionary<string, object?> turned = Assert.IsType<Dictionary<string, object?>>(fixture.Engine.Published());
+        Dictionary<string, object?> journalTurned = Assert.IsType<Dictionary<string, object?>>(turned["worldsJournal"]);
+        Dictionary<string, object?> textTurned = Assert.IsType<Dictionary<string, object?>>(journalTurned["text"]);
+        Assert.True(Assert.IsType<bool>(textTurned["drawn"]));
+        Assert.Equal(starts[1], Convert.ToInt32(textTurned["spot"]));
+
+        session.Update(new ProductUpdate(OuterUpdate(3), [WorldsIntent(JournalPage.Intent, new { act = "turn", number = 2, steps = -1 })]));
+        Dictionary<string, object?> returned = Assert.IsType<Dictionary<string, object?>>(fixture.Engine.Published());
+        Dictionary<string, object?> textReturned = Assert.IsType<Dictionary<string, object?>>(Assert.IsType<Dictionary<string, object?>>(returned["worldsJournal"])["text"]);
+        Assert.Equal(0, Convert.ToInt32(textReturned["spot"]));
     }
 }

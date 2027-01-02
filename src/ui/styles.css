@@ -991,6 +991,8 @@ dialog.dagger-quests:not([open]) { display: none; }
 .dagger-worlds-journal, .dagger-worlds-talk, .dagger-worlds-pack { max-width: 56rem; width: min(56rem, calc(100vw - 4rem)); max-height: calc(100vh - 4rem); display: grid; gap: .75rem; padding: 1.25rem; }
 .dagger-worlds-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .dagger-worlds-head .dagger-frame-title { margin-right: auto; }
+.dagger-worlds-talk-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.dagger-worlds-talk-control, .dagger-worlds-talk-donation { display: flex; align-items: center; gap: .4rem; }
 .dagger-worlds-journal-list, .dagger-worlds-talk-topics { display: grid; gap: .35rem; padding: .75rem; max-height: 26rem; overflow: auto; }
 .dagger-worlds-journal-sheet { white-space: pre-wrap; padding: .75rem; min-height: 16rem; max-height: 28rem; overflow: auto; line-height: 1.5; }
 .dagger-worlds-journal-writing textarea { width: 100%; min-height: 12rem; resize: vertical; }

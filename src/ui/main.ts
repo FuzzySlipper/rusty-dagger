@@ -78,7 +78,7 @@ export function mountProductUi(root: HTMLElement, context: RustyApplicationUiCon
   const worldsJournal = mountWorldsJournal(shell, data =>
     context.intents?.claim(WORLDS_JOURNAL_INTENT, { kind: 'product-payload', contract: WORLDS_JOURNAL_CONTRACT, data }));
   const worldsTalk = mountWorldsTalk(shell, data =>
-    context.intents?.claim(WORLDS_TALK_INTENT, { kind: 'product-payload', contract: WORLDS_TALK_CONTRACT, data }));
+    context.intents?.claim(WORLDS_TALK_INTENT, { kind: 'product-payload', contract: WORLDS_TALK_CONTRACT, data }), send);
   const worldsPack = mountWorldsPack(shell, data =>
     context.intents?.claim(WORLDS_PACK_INTENT, { kind: 'product-payload', contract: WORLDS_PACK_CONTRACT, data }));
   // These run before navigation, which would otherwise take the key. The developer
@@ -238,7 +238,7 @@ export function mountProductUi(root: HTMLElement, context: RustyApplicationUiCon
     const wasLoading = loading.open();
     loading.update(value.loading ?? null);
     worldsJournal.update(value.worldsJournal ?? null);
-    worldsTalk.update(value.worldsTalk ?? null);
+    worldsTalk.update(value.worldsTalk ?? null, value.activation?.dialogue ?? null);
     worldsPack.update(value.worldsPack ?? null);
     // A session declares its options as it is made: they are read with its first snapshot, and again after a load.
     if (!loading.open() && (wasLoading || !optionsRead)) { optionsRead = true; options.refresh(); }

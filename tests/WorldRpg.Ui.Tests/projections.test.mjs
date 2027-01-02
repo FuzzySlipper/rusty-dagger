@@ -6240,3 +6240,143 @@ test('Game menu Journal button routes to Worlds Journal, and Worlds Talk answers
     assert.deepEqual(f.actions.at(-1), { action: 'dialogue-talk', revision: 'shop-rev-1' });
   } finally { f.dispose(); }
 });
+
+test('Worlds Journal reports page breaks and renders later pages of multi-page books by text.spot', () => {
+  const f = fixture();
+  try {
+    const words = 'Page one prose.\fPage two prose.\fPage three prose.';
+    f.publish({
+      mode: 'modal',
+      worldsJournal: {
+        asked: 0,
+        lines: null,
+        chosen: 'book:42',
+        kind: 'text',
+        asks: false,
+        back: true,
+        text: { id: 'book:42', revision: 1, title: 'Brief History', by: 'Stronach', words, spot: 0, drawn: false, own: false },
+        writing: null,
+        said: '',
+        keys: 'Esc: back',
+      },
+    });
+
+    const journal = f.root.querySelector('.dagger-worlds-journal');
+    const sheet = journal.querySelector('.dagger-worlds-journal-sheet');
+    const pageLabel = journal.querySelector('.dagger-worlds-journal-page');
+    const [prevButton, nextButton] = journal.querySelectorAll('.dagger-book-controls button');
+
+    assert.ok(f.actions.some(a => a.act === 'have' && a.revision === 1));
+    assert.ok(f.actions.some(a => a.act === 'breaks' && a.revision === 1 && JSON.stringify(a.where) === JSON.stringify([0, 16, 32])));
+    assert.equal(sheet.textContent, 'Page one prose.');
+    assert.equal(pageLabel.textContent, 'Page 1 of 3');
+    assert.equal(prevButton.disabled, true);
+    assert.equal(nextButton.disabled, false);
+
+    nextButton.click();
+    assert.ok(f.actions.some(a => a.act === 'turn' && a.steps === 1));
+
+    f.publish({
+      mode: 'modal',
+      worldsJournal: {
+        asked: 1,
+        lines: null,
+        chosen: 'book:42',
+        kind: 'text',
+        asks: false,
+        back: true,
+        text: { id: 'book:42', revision: 1, title: 'Brief History', by: 'Stronach', words: null, spot: 16, drawn: true, own: false },
+        writing: null,
+        said: '',
+        keys: 'Esc: back',
+      },
+    });
+    assert.equal(sheet.textContent, 'Page two prose.');
+    assert.equal(pageLabel.textContent, 'Page 2 of 3');
+    assert.equal(prevButton.disabled, false);
+    assert.equal(nextButton.disabled, false);
+
+    f.publish({
+      mode: 'modal',
+      worldsJournal: {
+        asked: 2,
+        lines: null,
+        chosen: 'book:42',
+        kind: 'text',
+        asks: false,
+        back: true,
+        text: { id: 'book:42', revision: 1, title: 'Brief History', by: 'Stronach', words: null, spot: 32, drawn: true, own: false },
+        writing: null,
+        said: '',
+        keys: 'Esc: back',
+      },
+    });
+    assert.equal(sheet.textContent, 'Page three prose.');
+    assert.equal(pageLabel.textContent, 'Page 3 of 3');
+    assert.equal(nextButton.disabled, true);
+
+    prevButton.click();
+    assert.ok(f.actions.some(a => a.act === 'turn' && a.steps === -1));
+  } finally { f.dispose(); }
+});
+
+test('Worlds Talk exposes tone selector and temple gold donation amount alongside live replies', () => {
+  const f = fixture();
+  try {
+    f.publish({
+      mode: 'modal',
+      worldsTalk: {
+        who: 'Priestess',
+        title: 'Priestess',
+        chosen: 0,
+        topics: [
+          { id: 'donate', label: '1', words: 'Donate gold', whyNot: '', asked: false },
+          { id: 'news', label: '2', words: 'Tell me the news', whyNot: '', asked: false },
+        ],
+        said: 'Blessings of Kynareth upon you.',
+        keys: '1-9: ask · Esc: leave',
+      },
+      activation: {
+        message: '',
+        applied: true,
+        dialogue: {
+          revision: 'temple-1',
+          targetLabel: 'Priestess',
+          greeting: 'Blessings of Kynareth upon you.',
+          tone: 'normal',
+          tones: [
+            { id: 'polite', label: 'Polite' },
+            { id: 'normal', label: 'Normal' },
+            { id: 'blunt', label: 'Blunt' },
+          ],
+          question: null,
+          reply: null,
+          topics: [
+            { id: 'donate', label: 'Donate gold', group: 'Services' },
+            { id: 'news', label: 'Tell me the news', group: 'General' },
+          ],
+          services: [{ id: 'talk', label: 'Talk' }],
+          diagnostics: [],
+        },
+      },
+    });
+
+    const talk = f.root.querySelector('.dagger-worlds-talk');
+    assert.equal(talk.querySelector('.dagger-worlds-said').textContent, 'Blessings of Kynareth upon you.');
+
+    const toneSelect = talk.querySelector('.dagger-worlds-talk-tone');
+    assert.equal(toneSelect.value, 'normal');
+    toneSelect.value = 'polite';
+    toneSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    assert.deepEqual(f.actions.at(-1), { action: 'dialogue-tone', revision: 'temple-1', tone: 'polite' });
+
+    const amountInput = talk.querySelector('.dagger-worlds-talk-donation input[type="number"]');
+    amountInput.value = '250';
+    amountInput.dispatchEvent(new Event('change', { bubbles: true }));
+    talk.querySelector('.dagger-worlds-talk-donate').click();
+    assert.deepEqual(f.actions.at(-1), { action: 'dialogue-topic', revision: 'temple-1', topic: 'donate', amount: 250 });
+
+    talk.querySelector('[data-talk-topic="donate"]').click();
+    assert.deepEqual(f.actions.at(-1), { action: 'dialogue-topic', revision: 'temple-1', topic: 'donate', amount: 250 });
+  } finally { f.dispose(); }
+});

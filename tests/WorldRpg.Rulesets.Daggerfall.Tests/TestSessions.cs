@@ -1011,6 +1011,7 @@ internal sealed class ConditionSessionFixture : IDisposable
     private readonly ResolvedCompositionIdentity identity;
     private readonly List<string> releases = [];
     internal DaggerfallSession Session { get; }
+    internal EngineContextFake Engine { get; }
     internal DaggerfallDefinitions Definitions => definitions;
 
     internal ConditionSessionFixture(IRandomService? random = null)
@@ -1022,8 +1023,8 @@ internal sealed class ConditionSessionFixture : IDisposable
         ContentFake content = new(releases);
         PopulateContent(content, inputs);
         SpatialFake spatial = SpatialFake.Create(releases);
-        EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases), random: random);
-        Session = DaggerfallSession.StartNew(engine.Context, new(definitions, inputs, DaggerfallTuning.Defaults));
+        Engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases), random: random);
+        Session = DaggerfallSession.StartNew(Engine.Context, new(definitions, inputs, DaggerfallTuning.Defaults));
     }
 
     internal DaggerfallSession Restore(RulesetSavePayload saved)

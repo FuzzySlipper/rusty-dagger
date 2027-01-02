@@ -56,6 +56,7 @@ internal sealed class DaggerfallWorldsUiShells
     private SpatialSession? _packSession;
     private string _journalSaid = "";
     private string _talkSaid = "";
+    private string? _lastTalkReply;
     private string _packSaid = "";
     private string? _activeService;
     private string? _syncedDialogueRevision;
@@ -142,7 +143,12 @@ internal sealed class DaggerfallWorldsUiShells
             return new Refusal(RefusalKind.AgainstTheRules, "You aren't talking to anyone.");
         _activeService = null;
         _syncedDialogueRevision = active.Revision;
-        _talkSaid = _quests?.ReadOffer() is { } offer ? offer.Text : active.Greeting;
+        _lastTalkReply = null;
+        _talkSaid = _quests?.ReadOffer() is { } offer
+            ? offer.Text
+            : active.Reply is { Length: > 0 } reply
+                ? reply
+                : active.Greeting;
         _talkRules.ResetAsked(active.TargetLabel);
         return _talkView.Open(active.TargetLabel);
     }
@@ -189,6 +195,26 @@ internal sealed class DaggerfallWorldsUiShells
             _ = OpenTalk();
     }
 
+    /// <summary>Updates Worlds Talk's displayed reply after a companion dialogue action (tone change, donation, or close).</summary>
+    internal void SyncDialogueOutcome(string? outcomeMessage = null)
+    {
+        DaggerfallActivationView view = _activation.View;
+        if (view.Dialogue is null)
+        {
+            SyncDialogueLifecycle();
+            return;
+        }
+        if (!_talkView.IsOpen) return;
+        string? reply = _quests?.ReadOffer() is { } offer
+            ? offer.Text
+            : view.Dialogue.Reply is { Length: > 0 } currentReply
+                ? currentReply
+                : outcomeMessage is { Length: > 0 } message
+                    ? message
+                    : view.Message;
+        if (!string.IsNullOrEmpty(reply)) _talkSaid = reply;
+    }
+
     /// <summary>Opens the Worlds pack shell over the player's live inventory container.</summary>
     internal Refusal? OpenPack()
     {
@@ -204,6 +230,7 @@ internal sealed class DaggerfallWorldsUiShells
         if (_packSearch is { IsOpen: true }) _packSearch.Close();
         _journalSaid = "";
         _talkSaid = "";
+        _lastTalkReply = null;
         _packSaid = "";
     }
 
@@ -269,6 +296,7 @@ internal sealed class DaggerfallWorldsUiShells
         {
             Refusal? lost = _talkView.Look();
             if (lost is not null) _talkSaid = lost.Why;
+            else if (string.IsNullOrEmpty(_talkSaid) && _quests?.ReadOffer() is { } offer) _talkSaid = offer.Text;
         }
         return _talkPage.Write(values, _talkView, said: _talkSaid, keys: "1–9 or Enter: ask · Esc: leave");
     }
@@ -296,9 +324,15 @@ internal sealed class DaggerfallWorldsUiShells
         if (JournalPage.Intent.Matches(input))
             return true;
 
+        _lastTalkReply = null;
         if (_talkPage.Do(_talkView, input, out Refusal? talkRefusal))
         {
-            _talkSaid = talkRefusal?.Why ?? "";
+            if (!_talkView.IsOpen)
+                _talkSaid = "";
+            else if (talkRefusal is not null)
+                _talkSaid = talkRefusal.Why;
+            else if (_lastTalkReply is not null)
+                _talkSaid = _lastTalkReply;
             return true;
         }
 
@@ -454,6 +488,7 @@ internal sealed class DaggerfallWorldsUiShells
             if (topicId is "offer:accept" or "offer:decline" && quests?.ReadOffer() is { } offer)
             {
                 string answer = quests.AnswerOffer(offer.Identity, accept: topicId == "offer:accept", providerAvailable: true);
+                owner._lastTalkReply = answer;
                 return new TalkReply(answer);
             }
             if (topicId.StartsWith("service:", StringComparison.Ordinal))
@@ -463,11 +498,13 @@ internal sealed class DaggerfallWorldsUiShells
                 {
                     openBank?.Invoke(current.Revision);
                     owner.EnterService("bank");
+                    owner._lastTalkReply = "Opening bank services.";
                     return new TalkReply("Opening bank services.");
                 }
                 if (current.Services.Any(s => string.Equals(s.Id, serviceId, StringComparison.Ordinal) && s.Id != "talk"))
                 {
                     owner.EnterService(serviceId);
+                    owner._lastTalkReply = "";
                     return new TalkReply("");
                 }
                 return new TalkReply("") { Refused = new Refusal(RefusalKind.Changed, "That service is not offered here.") };
@@ -476,10 +513,12 @@ internal sealed class DaggerfallWorldsUiShells
             if (option is null)
                 return new TalkReply("") { Refused = new Refusal(RefusalKind.Changed, "That topic is no longer offered.") };
             _asked.Add(topicId);
-            DaggerfallActivationOutcome outcome = service.Ask(current.Revision, option.Id, amount: null, option.Key);
+            ulong? amount = string.Equals(option.Id, "donate", StringComparison.Ordinal) ? 100UL : null;
+            DaggerfallActivationOutcome outcome = service.Ask(current.Revision, option.Id, amount, option.Key);
             string reply = quests?.ReadOffer() is { } pendingOffer
                 ? pendingOffer.Text
                 : activation.View.Dialogue?.Reply ?? outcome.Message;
+            owner._lastTalkReply = reply;
             return new TalkReply(reply)
             {
                 Ends = activation.View.Dialogue is null,

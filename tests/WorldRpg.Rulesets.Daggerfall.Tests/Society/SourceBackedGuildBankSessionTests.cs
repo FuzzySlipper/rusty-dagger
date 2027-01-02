@@ -360,6 +360,7 @@ internal sealed class SourceBackedGuildBankSessionFixture : IDisposable
     internal DaggerfallSiteProfile KynarethProfile { get; }
     internal DaggerfallSiteProfile ExteriorProfile { get; }
     internal DaggerfallSiteProfile SmallShipProfile { get; }
+    internal EngineContextFake? LastEngine { get; private set; }
     internal DaggerfallSiteProfile StartProfile => _sites[0];
 
     private SourceBackedGuildBankSessionFixture(
@@ -450,6 +451,7 @@ internal sealed class SourceBackedGuildBankSessionFixture : IDisposable
         PopulateStreamedContent(content, _sites);
         SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases), random: Random, video: Video);
+        LastEngine = engine;
         DaggerfallSessionComposition composition = _composition with { StartSite = profile };
         DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, configure?.Invoke(composition) ?? composition);
         session.LocalWeather.State.Force(DaggerfallWeatherKind.Sunny);

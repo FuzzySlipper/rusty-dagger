@@ -107,10 +107,12 @@ export function mountWorldsJournal(host: HTMLElement, ask: (request: WorldsJourn
   const prevButton = document.createElement('button');
   prevButton.type = 'button';
   prevButton.textContent = 'Previous page';
+  const pageCount = document.createElement('span');
+  pageCount.className = 'dagger-worlds-journal-page';
   const nextButton = document.createElement('button');
   nextButton.type = 'button';
   nextButton.textContent = 'Next page';
-  pages.append(prevButton, nextButton);
+  pages.append(prevButton, pageCount, nextButton);
   reading.append(by, sheet, pages);
 
   const writing = document.createElement('section');
@@ -159,6 +161,25 @@ export function mountWorldsJournal(host: HTMLElement, ask: (request: WorldsJourn
   let sent = 0;
   let cachedWords = '';
   let cachedRevision: number | null = null;
+  let cachedStarts: number[] = [0];
+  let sentBreaksRevision: number | null = null;
+  const pageStarts = (words: string): number[] => {
+    const starts = [0];
+    let index = words.indexOf('\f');
+    while (index >= 0) {
+      const next = index + 1;
+      if (next > starts[starts.length - 1]! && next <= words.length) starts.push(next);
+      index = words.indexOf('\f', next);
+    }
+    return starts;
+  };
+  const pageAt = (starts: readonly number[], spot: number): number => {
+    let page = 0;
+    while (page + 1 < starts.length && starts[page + 1]! <= spot) page++;
+    return page;
+  };
+  const onPage = (words: string, starts: readonly number[], page: number): string =>
+    words.slice(starts[page] ?? 0, starts[page + 1] ?? words.length).replace(/^[\f\n ]+|[\f\n ]+$/g, '');
   const send = (act: WorldsJournalRequest['act'], extra: Partial<WorldsJournalRequest> = {}): void => {
     if (facts) ask({ act, number: ++sent, ...extra });
   };
@@ -185,16 +206,33 @@ export function mountWorldsJournal(host: HTMLElement, ask: (request: WorldsJourn
         facts = null;
         cachedWords = '';
         cachedRevision = null;
+        cachedStarts = [0];
+        sentBreaksRevision = null;
         if (dialog.open) dialog.close();
         return;
       }
       facts = value;
       if (value.asked > sent) sent = value.asked;
       const text = value.text;
-      if (text && text.words !== null && cachedRevision !== text.revision) {
-        cachedWords = text.words;
-        cachedRevision = text.revision;
-        ask({ act: 'have', revision: text.revision });
+      if (text) {
+        if (text.words !== null && cachedRevision !== text.revision) {
+          cachedWords = text.words;
+          cachedRevision = text.revision;
+          cachedStarts = pageStarts(cachedWords);
+          sentBreaksRevision = text.revision;
+          ask({ act: 'have', revision: text.revision });
+          ask({ act: 'breaks', revision: text.revision, where: cachedStarts });
+        } else if (text.words === null && cachedRevision !== text.revision) {
+          ask({ act: 'want' });
+        } else if (!text.drawn && cachedRevision === text.revision && sentBreaksRevision !== text.revision) {
+          sentBreaksRevision = text.revision;
+          ask({ act: 'breaks', revision: text.revision, where: cachedStarts });
+        }
+      } else {
+        cachedWords = '';
+        cachedRevision = null;
+        cachedStarts = [0];
+        sentBreaksRevision = null;
       }
       title.textContent = text?.title ?? (value.writing ? (value.writing.isNew ? 'New note' : 'Edit note') : 'Journal');
       backButton.hidden = !value.back;
@@ -223,8 +261,12 @@ export function mountWorldsJournal(host: HTMLElement, ask: (request: WorldsJourn
       if (text) {
         by.hidden = text.by === '';
         by.textContent = text.by ? `By ${text.by}` : '';
-        const chunks = cachedWords.split('\f');
-        sheet.textContent = chunks[0] ?? '';
+        const currentPage = pageAt(cachedStarts, text.spot);
+        sheet.textContent = onPage(cachedWords, cachedStarts, currentPage);
+        pages.hidden = cachedStarts.length <= 1;
+        prevButton.disabled = currentPage <= 0;
+        nextButton.disabled = currentPage >= cachedStarts.length - 1;
+        pageCount.textContent = cachedStarts.length > 1 ? `Page ${currentPage + 1} of ${cachedStarts.length}` : '';
       }
       writing.hidden = value.writing === null;
       if (value.writing) {

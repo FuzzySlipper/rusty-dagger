@@ -46,7 +46,7 @@ internal sealed class DaggerfallUiDispatch(DaggerfallCharacterState character, b
         Action<string> RequestPanel, Action<SaveSlotRequest> RequestSaveSlot, Action<string> ChooseBundle,
         Func<GameBundleStart, bool> StartUnderChosenBundle, Action<bool> SetMenuOpen, Action RequestQuit,
         Action<DaggerfallUiActionKind> Applied, Func<bool> HoldsWorldOpen,
-        Action? OpenJournal = null, Action? ReturnToTalk = null);
+        Action? OpenJournal = null, Action? ReturnToTalk = null, Action<string?>? SyncTalk = null);
 
     /// <summary>
     /// The parse the entry-screen check made of this update's input, reused by the update itself so
@@ -226,7 +226,9 @@ internal sealed class DaggerfallUiDispatch(DaggerfallCharacterState character, b
             case DaggerfallUiActionKind.TutorialEnd: tutorial.End(); break;
             case DaggerfallUiActionKind.DialogueTone:
             case DaggerfallUiActionKind.DialogueTopic:
-            case DaggerfallUiActionKind.DialogueClose: _ = activation.ApplyDialogue(action); break;
+            case DaggerfallUiActionKind.DialogueClose:
+                if (activation.ApplyDialogue(action)) session.SyncTalk?.Invoke(presentation.LastOutcome);
+                break;
             case DaggerfallUiActionKind.DialogueReturnToTalk: session.ReturnToTalk?.Invoke(); break;
             case DaggerfallUiActionKind.TavernBuy: economy.BuyTavernMeal(action); break;
             case DaggerfallUiActionKind.TrainingCommit: economy.ApplyTraining(action); break;
