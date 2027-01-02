@@ -456,7 +456,7 @@ def main(who, book, folder):
     figure = bare(shaped)
     # bones alone are all there is to see; under skin they may be fewer
     most = MOST if "flesh" in dead else MOST | {"garment.bone": 42000} if "bones" in dead else dict.fromkeys(dead.get("rags", []), TORN)
-    if "coat" in man.get("beast", {}):
+    if "head" in man.get("beast", {}):
         # most of the skin is under fur
         most = most | {"Character": 15000}
     figure, moved = lean(figure, moved, most)

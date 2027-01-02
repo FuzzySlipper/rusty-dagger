@@ -754,23 +754,48 @@ def sheet(q, size):
     return {k: q[k][v] for k in ("P", "N", "J", "W")} | dict(uv=np.concatenate(uv), I=back.reshape(-1, 3))
 
 
-def painted(q, way, coat, seed, size, over=None):
-    """the picture of a surface in its coat; `over(place, way it faces, colours)` paints on top"""
+def painted(q, way, coat, seed, size, over=None, skin=None):
+    """the picture of a surface in its coat; `over(place, way it faces, colours)` paints on top, and `skin` is the picture to keep where
+    the coat is bare"""
     at, tri, a, b = raster(q["uv"], q["I"], size)
     ww = np.stack([a, b, 1 - a - b], 1)
     take = lambda v: np.einsum("tk,tk...->t...", ww, v[q["I"][tri]])
     p, n = take(q["P"]), unit(take(q["N"]))
     look = coat.look(p, n, coat.share(q, take))
     c = fur.undercoat(p, n, unit(take(way)), look, seed)
+    if skin is not None:
+        c = mix(c, skin.reshape(-1, 3)[at], look["bare"][:, None])
     return spread(size, at, c if over is None else over(p, n, c))
 
 
-def animal(fig, man, seed):
-    """a beast's head for the person's, its coat all over, and its tail"""
+def coated(fig, man, seed):
+    """a coat of fur over the skin there is, and a tail. Who keeps their own head keeps their clothes too, and their own skin where the
+    coat is bare; an animal's `head` comes with neither."""
     o = man["beast"]
-    B = fig.at
     ids = {i: n.get("name") for i, n in enumerate(fig.j["nodes"])}
     parent = {ids[c]: ids[i] for i, n in enumerate(fig.j["nodes"]) for c in n.get("children", []) if ids[i] in fig.names}
+    coat = fur.Coat(o["coat"], fig.names, fig.at.at, parent, seed)
+    if "head" in o:
+        grown = animal(fig, man, coat, seed)
+    else:
+        body = fig.part("Character")
+        way = coat.flow(body, fig.at["head"] + [0, 0.04, 0.13])
+        skin = fig.picture("Character")
+        fig.picture("Character", painted(body, way, coat, seed, len(skin), skin=skin))
+        grown = [(body, way, coat.look(body["P"], body["N"], coat.share(body)))]
+    if "tail" in o:
+        grown.append(tail(fig, o, parent, seed + 2))
+    hair = [t for n, g in enumerate(grown) if (t := fur.tufts(*g, seed + 20 + n))]
+    if hair:
+        first = np.cumsum([0] + [len(x["P"]) for x in hair])
+        hair = {c: np.concatenate([x[c] + (first[n] if c == "I" else 0) for n, x in enumerate(hair)]) for c in hair[0]}
+        fig.add("garment.fur", hair, fur.strands(seed=seed), 0.95)
+
+
+def animal(fig, man, coat, seed):
+    """a beast's head for the person's, and the skin below it closed where clothes were; gives what of it grows fur"""
+    o = man["beast"]
+    B = fig.at
     fig.drop(["garment", "teeth", "eye"])
     h = o["head"]
     k = h.get("size", 1)
@@ -782,7 +807,6 @@ def animal(fig, man, seed):
     # the person's head comes off at the neck, where the beast's goes down into it
     body = fig.part("Character")
     body = cut_along(body | {"P0": body["P"]}, B["neck_01"][1] + 0.045 - body["P"][:, 1])
-    coat = fur.Coat(o["coat"], fig.names, B.at, parent, seed)
     way = coat.flow(body)
     fig.put("Character", body)
     fig.picture("Character", painted(body, way, coat, seed, 2048))
@@ -840,24 +864,22 @@ def animal(fig, man, seed):
         fig.add("garment.bone.eye", ball | {"I": white}, None, 0.3)
         # a roughness no other part has gives it a place of its own on the sheet
         fig.add(f"iris.{side}", ball | {"I": iris}, None, 0.31)
+    return grown
 
-    if "tail" in o:
-        t = o["tail"]
-        root = B["pelvis"] + np.array(t.get("root", [0, 0.03, -0.10]))
-        line = curve([root + np.array(v) for v in ([0, 0, 0.03], *t["way"])], 21)
-        part = Part(fig)
-        part.tube(0, line, np.interp(np.linspace(0, 1, 21), [0, 0.3, 1], [t["thick"], t["thick"] * 0.8, t["thick"] * 0.25]), part.weights({"pelvis": 1}, 21), 12)
-        v = {c: np.concatenate(x) for c, x in part.q.items()}
-        q = sheet(dict(P=v["P"], N=v["N"], I=v["I"], J=v["J"], W=v["W"]), 512)
-        lie = unit(np.gradient(line, axis=0))[cKDTree(line).query(q["P"])[1]]
-        tail = fur.Coat([*o["coat"], *t["coat"]], fig.names, B.at, parent, seed + 2)
-        fig.add("garment.bone.tail", q, painted(q, lie, tail, seed + 2, 512), 0.9)
-        grown.append((q, lie, tail.look(q["P"], q["N"], tail.share(q))))
 
-    hair = [fur.tufts(*g, seed + 20 + n) for n, g in enumerate(grown)]
-    first = np.cumsum([0] + [len(x["P"]) for x in hair])
-    hair = {c: np.concatenate([x[c] + (first[n] if c == "I" else 0) for n, x in enumerate(hair)]) for c in hair[0]}
-    fig.add("garment.fur", hair, fur.strands(seed=seed), 0.95)
+def tail(fig, o, parent, seed):
+    """a tail in the coat, with patches of its own over that; gives what of it grows fur"""
+    t, B = o["tail"], fig.at
+    root = B["pelvis"] + np.array(t.get("root", [0, 0.03, -0.10]))
+    line = curve([root + np.array(v) for v in ([0, 0, 0.03], *t["way"])], 21)
+    part = Part(fig)
+    part.tube(0, line, np.interp(np.linspace(0, 1, 21), [0, 0.3, 1], [t["thick"], t["thick"] * 0.8, t["thick"] * 0.25]), part.weights({"pelvis": 1}, 21), 12)
+    v = {c: np.concatenate(x) for c, x in part.q.items()}
+    q = sheet(dict(P=v["P"], N=v["N"], I=v["I"], J=v["J"], W=v["W"]), 512)
+    coat = fur.Coat([*o["coat"], *t["coat"]], fig.names, B.at, parent, seed)
+    lie = coat.led(unit(np.gradient(line, axis=0))[cKDTree(line).query(q["P"])[1]], q)
+    fig.add("garment.bone.tail", q, painted(q, lie, coat, seed, 512), 0.9)
+    return q, lie, coat.look(q["P"], q["N"], coat.share(q))
 
 
 def smooth(P, I, where):
@@ -875,16 +897,17 @@ def main(who, book, folder):
     man = json.loads(Path(book).read_text())["people"][who]
     o, folder = man["beast"], Path(folder)
     fig = Figure(folder / ("laid.glb" if "remains" in man else "pigment.glb"))
+    seed = man.get("seed") or int(who)
     if "limbs" in o:
         stretched(fig, o["limbs"])
     if "coat" in o:
-        animal(fig, man, man["seed"])
+        coated(fig, man, seed)
     if "wings" in o:
-        wings(fig, o["wings"], man["seed"])
+        wings(fig, o["wings"], seed)
     if "goblin" in o:
-        goblin(fig, o["goblin"], man["seed"])
+        goblin(fig, o["goblin"], seed)
     if "bark" in o:
-        bark(fig, o["bark"], man["seed"])
+        bark(fig, o["bark"], seed)
     if "fangs" in o:
         fangs(fig, o["fangs"])
     if "claws" in o:

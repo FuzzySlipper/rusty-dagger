@@ -251,11 +251,13 @@ writes its own comparison in `local/art/review/flora/trials/506-11/`.
   `race` takes `lobe`, `lean` and `nose`. A `fight` with `fly` has the flyer's clips (`perch`, `take-off`, `land`) and no
   walking speed is measured for it. The view of `beast.glb` leaves these parts out: look at the finished `ID.glb`.
   Fur goes on any figure as a `coat` (`finish/fur.py`, whose opening says what a patch may say): a list of patches, the first over
-  the whole body and each later one over those before it, with the hair's `long`, `color`, `tip`, `wide`, `lift`, `dense`, `loose` or
-  `bare`, and where it grows (`on` joints, `facing`, `between` two joints, `near` one). Hair under 15 mm is only painted; longer
-  grows as solid tufts, which are most of such a body's triangles, so keep the whole near 110,000. A `coat` comes with an animal's
-  `head` (`wolf` or `boar`, `finish/muzzle.py`) in place of the person's, and may have a `tail`. `limbs` makes an arm's or a leg's
-  bones longer and thicker. A `fight` with `prowl` has the four clips of one that goes hunched, and `stoop` bends it over further.
+  the whole body and each later one over those before it, with the hair's `long`, `color`, `tip`, `wide`, `lift`, `dense`, `loose`
+  or `bare`, the `way` it lies if not along the limb, and where it grows (`on` joints, `facing`, `between` two joints, `near` one).
+  Hair under 15 mm is only painted; longer grows as solid tufts, which are most of such a body's triangles, so keep the whole near
+  110,000. Alone, a `coat` leaves the person's head and clothes, and their own skin where it is `bare`, so give the face a bare
+  patch, and what is under tight wrappings, or tufts come through. An animal's `head` (`wolf` or `boar`, `finish/muzzle.py`) takes
+  the place of both, and a `tail` goes with either. `limbs` makes an arm's or a leg's bones longer and thicker. A `fight` with
+  `prowl` has the four clips of one that goes hunched, and `stoop` bends it over further.
   The bones are BodyParts3D's, share-alike: a body made with them is named in `THIRD_PARTY_NOTICES.md`.
 - `authoring/tools/people/splat-variants.py` makes colour variants of a splat walker (the townspeople are wardrobe meshes now
   and take none; `splat-heraldry.py` uses its labels and recolouring): `label ID`

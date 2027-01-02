@@ -1,5 +1,6 @@
 """Fur for any figure with a skeleton. A coat is a list of patches, the first over all of it and each later one laid over those before it;
-a patch says where it is and what the hair is like there. The hair lies along the limbs, away from the head. What is short is painted
+a patch says where it is and what the hair is like there. The hair lies along the limbs, away from the head, unless a patch says `way`:
+[out to the side, up, ahead]. What is short is painted
 on the skin as strokes, and what is long grows from it besides as solid tufts of a few triangles each, with no cut-out pictures.
 
 What a patch may say of its hair: `long` (metres), `color` (by the skin) and `tip`, `wide` (of a tuft, metres), `lift` (how far it stands
@@ -55,6 +56,7 @@ class Coat:
         if nose is not None:
             head = (q["W"] * (q["J"] == s.names.index("head"))).sum(1)[:, None]
             d = d * (1 - head) + head * (unit(q["P"] - nose) + [0, -0.1, -0.5])
+        d = s.led(d, q)
         flat = lambda d: unit(d - (d * q["N"]).sum(1, keepdims=True) * q["N"] + 1e-9)
         n = len(d)
         _, k = np.unique(q["P"].round(5), axis=0, return_inverse=True)
@@ -69,6 +71,15 @@ class Coat:
         d = flat(d)
         for _ in range(turns):
             d = flat(0.3 * d + 0.7 * (L @ (gather @ d))[k])
+        return d
+
+    def led(s, d, q):
+        """ways for the hair at each point of a surface, turned to where the patches there say it lies"""
+        for k, o in enumerate(s.patches):
+            if "way" in o:
+                m = s._where(o, k, q["P"], q["N"], s.share(q))[:, None]
+                side = np.where(q["P"][:, :1] < 0, -1, 1) * [1, 0, 0] + [0, 1, 1]
+                d = d * (1 - m) + unit(np.array(o["way"], float)) * side * m
         return d
 
     def _where(s, o, k, p, n, share):
@@ -137,7 +148,10 @@ def planted(P, N, I, room, seed):
     gap = room[I].mean(1)
     A = np.linalg.norm(np.cross(P[I[:, 1]] - P[I[:, 0]], P[I[:, 2]] - P[I[:, 0]]), axis=1) / 2
     want = np.where(np.isfinite(gap), A / gap**2, 0)
-    t = r.choice(len(I), int(want.sum() * 5), p=want / want.sum())
+    many = int(want.sum() * 5)
+    if not many:
+        return np.zeros(0, int), np.zeros((0, 3))
+    t = r.choice(len(I), many, p=want / want.sum())
     w = r.dirichlet([1, 1, 1], len(t))
     p = np.einsum("tk,tkc->tc", w, P[I[t]])
     n = np.einsum("tk,tkc->tc", w, N[I[t]])
@@ -155,11 +169,14 @@ def planted(P, N, I, room, seed):
 
 def tufts(q, way, o, seed):
     """solid tufts over a surface whose points have a way for the hair and a look; each is a strip that comes to a point and follows
-    the skin. Gives a part whose points carry their own colours, to go under the picture `strands` draws."""
+    the skin. Gives a part whose points carry their own colours, to go under the picture `strands` draws, or None
+    where no hair is long enough."""
     P, N, I = q["P"], q["N"], q["I"]
     with np.errstate(divide="ignore"):
         room = o["wide"] * 0.84 / np.sqrt(o["dense"] * np.maximum(1 - o["bare"], 0) * (o["long"] > SHORT))
     t, w = planted(P, N, I, room, seed)
+    if not len(t):
+        return None
     r = np.random.default_rng(seed + 1)
     at = lambda v: np.einsum("tk,tk...->t...", w, v[I[t]])
     p, n, d = at(P), unit(at(N)), unit(at(way))

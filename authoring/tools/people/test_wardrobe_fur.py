@@ -60,6 +60,66 @@ class FurTests(unittest.TestCase):
         self.assertLess(roots[:, 2].max(), 0.03)
 
 
+    def test_two_patches_on_one_bone_lie_their_own_ways_in_paint_and_tufts_and_the_rest_as_before(self):
+        high, low = {"facing": [[0, 1, 0], 0.2, 0.5]}, {"facing": [[0, -1, 0], 0.2, 0.5]}
+        coat, plain, q = self.coat({"long": 0.05}, high | {"way": [0, 0, 1]}, low | {"way": [1, 0, 0]}), self.coat({"long": 0.05}), ball()
+        way, before = coat.flow(q), plain.flow(q)
+        up = q["N"][:, 1]
+        self.assertGreater(way[up > 0.9][:, 2].mean(), 0.9)
+        self.assertGreater(way[up < -0.9][:, 0].mean(), 0.9)
+        level = np.abs(up) < 0.05
+        self.assertGreater((way[level] * before[level]).sum(1).mean(), 0.8)
+        t = fur.tufts(q, way, coat.look(q["P"], q["N"], coat.share(q)), 3)
+        # a tuft's points come together, from its root to its tip
+        tip = np.flatnonzero(t["uv"][:, 1] > 0.97)
+        root, tip = t["P"][np.r_[0, tip[:-1] + 1]], t["P"][tip]
+        top = root[:, 1] > AT["thigh_l"][1] + 0.09
+        self.assertGreater((tip - root)[top][:, 2].mean(), 0.03)
+
+    def test_a_sideways_way_is_outward_on_both_sides(self):
+        q = ball()
+        other = q | {"P": q["P"] * [-1, 1, 1], "N": q["N"] * [-1, 1, 1]}
+        coat = self.coat({"way": [1, 0, 0]})
+        ahead = q["N"][:, 2] > 0.9
+        self.assertGreater(coat.led(0 * q["P"], q)[ahead][:, 0].min(), 0.9)
+        self.assertLess(coat.led(0 * q["P"], other)[ahead][:, 0].max(), -0.9)
+
+    def test_short_or_bare_hair_grows_no_tufts(self):
+        q = ball()
+        for patch in ({"long": 0.010}, {"long": 0.05, "bare": 1}):
+            coat = self.coat(patch)
+            self.assertIsNone(fur.tufts(q, coat.flow(q), coat.look(q["P"], q["N"], coat.share(q)), 3))
+
+
+class CoatTests(unittest.TestCase):
+    def person(self, *coat):
+        """one in a coat who keeps their own head"""
+        nodes = [{"name": n, "children": [NAMES.index(c) for c in NAMES if PARENT.get(c) == n]} for n in NAMES]
+        at = mock.MagicMock(at=AT)
+        at.__getitem__.side_effect = AT.__getitem__
+        fig = mock.Mock(j={"nodes": nodes}, names=NAMES, at=at)
+        fig.part.return_value = beast.sheet(ball(), 256)
+        fig.picture.return_value = np.full((256, 256, 3), [0.1, 0.2, 0.9])
+        beast.coated(fig, {"beast": {"coat": list(coat)}}, 5)
+        return fig
+
+    def test_a_coat_alone_keeps_the_head_and_the_clothes(self):
+        fig = self.person({"long": 0.05})
+        fig.drop.assert_not_called()
+        fig.put.assert_not_called()
+        self.assertEqual(["garment.fur"], [c.args[0] for c in fig.add.call_args_list])
+
+    def test_an_all_short_coat_is_only_painted(self):
+        fig = self.person({"long": 0.010})
+        fig.add.assert_not_called()
+        self.assertEqual("Character", fig.picture.call_args.args[0])
+
+    def test_bare_places_keep_the_persons_own_skin(self):
+        fig = self.person({"bare": 1})
+        at = beast.raster(fig.part()["uv"], fig.part()["I"], 256)[0]
+        np.testing.assert_allclose(fig.picture.call_args.args[1].reshape(-1, 3)[at], np.tile([0.1, 0.2, 0.9], (len(at), 1)))
+
+
 class LimbTests(unittest.TestCase):
     def test_shorter_legs_bring_the_body_down_and_leave_the_feet_on_the_floor(self):
         names = ["root", "pelvis", "thigh_l", "calf_l", "foot_l"]
