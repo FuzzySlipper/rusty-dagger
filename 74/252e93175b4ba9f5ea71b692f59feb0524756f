@@ -1,0 +1,43 @@
+scripts/route.py main: FAILED (product): scripts/verify.sh failed
+rusty-dagger verify at 74252e93175b4ba9f5ea71b692f59feb0524756f FAILED in 22.2 min
+verify on den-nimo, 22.2 min, FAIL: /home/agent/dev/rusty-dagger/local/build/route/main-74252e93175b-20270101T180002/verify.log
+    lane: run 90af6c72c8b6a52f78ee1942522f5886 of verify on den-nimo at 74252e93175b4ba9f5ea71b692f59feb0524756f (0 s)
+    lane: tooling took 13 s, peak memory 44 MiB
+    skipped authoring/tools/paper-doll tests: local/art/reference/items is absent; run `dotnet run --project src/Daggerfall.Source.Tool -- export-items`
+    Passed!  - Failed:     0, Passed:    13, Skipped:     0, Total:    13, Duration: 318 ms - WorldRpg.Architecture.Tests.dll (net10.0)
+    skipped suite tests/Daggerfall.Import.Tests: nothing it runs changed since its last green run on this machine (stamp 0b237697d255); --import runs it
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.SpatialMovementSessionTests.Admitted_wall_checks_reach_skill_progression_and_save_with_live_movement_caller [8 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.GuardContinuitySessionTests.Seeded_exterior_guard_spoke_witnesses_crime_and_promotes_in_place_on_same_entity [3 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.GuardContinuitySessionTests.Mid_pursuit_save_reload_leave_and_return_keeps_sparse_ledger_diff_and_single_watchman [2 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.GuardContinuitySessionTests.Unwitnessed_crime_out_of_gate_guard_sight_spawns_fresh_minted_reinforcements_without_conscripting_met_guard [2 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallActorInspectionTests.A_forced_state_replaces_the_motors_maneuver_and_clears(state: "retreat", expected: "Retreat") [2 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallActorInspectionTests.A_forced_state_replaces_the_motors_maneuver_and_clears(state: "Chase", expected: "Chase") [2 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallActorInspectionTests.A_forced_state_replaces_the_motors_maneuver_and_clears(state: "Idle", expected: "Idle") [2 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallActorInspectionTests.The_trace_records_each_gate_for_the_traced_actor_only_and_reads_back_the_ring [2 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallActorInspectionTests.A_freeze_holds_every_enemy_through_the_movement_restriction_and_clears [2 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallActorInspectionTests.Passive_takes_the_target_away_and_clears [2 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallActorInspectionTests.Forced_hostility_overrides_a_pacification_without_touching_the_saved_disposition_and_clears [3 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.IntroductionsAndVouchingTests.Trusted_vouch_improves_merchant_prices_waives_hire_deposit_and_survives_save_reload [14 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DungeonRetainersTests.Dungeon_entry_holds_road_guards_and_driver_outside_stages_delving_retainers_and_restages_all_on_exit [5 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.OverlandProducersSessionTests.Overland_traffic_dispatch_preserves_existing_actor_ledger_deltas_across_save_and_reload [5 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.OverlandProducersSessionTests.Overland_traffic_dispatch_excludes_unavailable_saved_actors [15 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.AlterationMobilitySessionTests.Climbing_spell_doubles_the_existing_climb_command_and_removes_cleanly [4 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.OverlandProducersSessionTests.Dialogue_party_hiring_and_dismissal_enlists_stages_renders_hud_portraits_and_survives_travel_and_save_reload [3 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.OfficeLedgerTests.Killing_watch_captain_or_ruler_writes_sparse_death_override_while_ordinary_walker_writes_zero_bytes [9 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.EnemyMotorSessionTests.Admitted_session_selects_retreat_or_strafe_and_goes_that_way(strafe: False) [2 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.EnemyMotorSessionTests.Admitted_session_selects_retreat_or_strafe_and_goes_that_way(strafe: True) [2 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.SocialSpineFixesSessionTests.Fix3_and_Fix5_FactionComponent_drives_social_reactions_and_killing_faction_member_costs_reputation_and_witness_memory [3 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.SocialSpineFixesSessionTests.Fix6_ActorLocation_Dead_persists_and_hostile_overland_bands_pursue_materialize_and_cleanup [3 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.SocialSpineFixesSessionTests.Fix6_Dead_relocated_actor_suppresses_home_slot_and_stays_corpse_at_death_site_across_transitions_and_save_reload [3 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.PartyHireContractsTests.Sparse_party_contract_round_trips_across_save_and_keeps_non_party_actors_at_zero_bytes [11 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.PartyHireContractsTests.Normal_recruitment_materializes_party_hire_specs_and_enforces_gated_retainers_through_dialogue [11 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.PartyHireContractsTests.Intra_day_calendar_updates_and_save_reload_are_idempotent_for_unpaid_wages [13 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.PartyHireContractsTests.Hire_pricing_combines_spec_terms_world_conditions_social_skills_and_deposit_waivers [10 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.PartyHireContractsTests.Daily_wage_rollover_pays_wages_warns_on_arrears_deserts_and_supports_field_sustain [11 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.RoadGuardCombatTests.Unequipped_road_guard_does_not_regenerate_starting_gear_across_boarding_save_load_and_restaging [5 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.PartyHireContractsTests.Give_healing_draught_ignores_restore_power_potions_and_consumes_only_health_restoration_potions [10 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.RoadGuardCombatTests.Road_guard_heals_during_rest_and_camp_projects_hud_portraits_and_cleans_up_on_permanent_death [4 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.RoadGuardCombatTests.Road_guard_stages_into_live_caravan_raid_and_fights_raiders_alongside_player [3 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.PartyHireContractsTests.Friendly_fire_is_never_a_crime_warns_within_tolerance_then_flips_hostile_and_splits_combat_death_from_betrayal [10 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.RoadGuardCombatTests.Road_guard_fights_hostile_enemies_as_player_ally_while_respecting_lair_truce_and_peaceful_guards [4 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.RoadGuardCombatTests.Road_guard_follows_player_in_follow_stance_holds_in_wait_stance_and_exposes_dialogue_commands [4 s]
