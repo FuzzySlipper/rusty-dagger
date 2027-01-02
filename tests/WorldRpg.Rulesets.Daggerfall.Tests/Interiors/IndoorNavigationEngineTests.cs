@@ -431,7 +431,43 @@ public sealed class IndoorNavigationEngineTests(ITestOutputHelper output)
                 session.Sites.Exterior.CharacterEnvironment(session.State.PlayerControl.Motion)));
             Assert.False(throughDoorway.Present, $"Open doorway should stay clear to rays, hit {throughDoorway}.");
 
-            // The rat inside the open leaf steps cleanly out onto open floor and reaches the player in the archer's room.
+            // Enemy sight (Perception.QueryVisibility with ShutOccluders) agrees: blocked across the open leaf, clear through the doorway.
+            PerceptionPairKind seeAcrossLeaf = host.Call(engine => engine.Perception.QueryVisibility(new PerceptionQueryRequest(
+                session.Spatial.Session,
+                new PerceptionObserver[] { new(901, leafMid + new Vector3(0F, 0F, .8F), -Vector3.UnitZ, 4F, .5F, 1d) },
+                new PerceptionTarget[] { new(902, leafMid - new Vector3(0F, 0F, .8F)) },
+                session.Sites.Projection.Doors.ShutOccluders(), 0, 8)).Pairs.Span[0].Kind);
+            Assert.Equal(PerceptionPairKind.Occluded, seeAcrossLeaf);
+
+            PerceptionPairKind seeThroughDoorway = host.Call(engine => engine.Perception.QueryVisibility(new PerceptionQueryRequest(
+                session.Spatial.Session,
+                new PerceptionObserver[] { new(901, doorwayMid - Vector3.UnitX * .8F, Vector3.UnitX, 4F, .5F, 1d) },
+                new PerceptionTarget[] { new(902, doorwayMid + Vector3.UnitX * .8F) },
+                session.Sites.Projection.Doors.ShutOccluders(), 0, 8)).Pairs.Span[0].Kind);
+            Assert.Equal(PerceptionPairKind.Visible, seeThroughDoorway);
+
+            // A rat starting outside on the south side of the open leaf whose straight line to East crosses the open leaf
+            // walks round the open leaf without ever stepping into its footprint, and still passes cleanly through the doorway.
+            Vector3 southOfLeaf = new(25.05F, 12.8F, -11.6F);
+            host.Call(_ => rat.ApplyPose(new ActorPose(WorldPoint.From(southOfLeaf), 0F)));
+            ulong walkStep = 2_000_000;
+            for (int step = 0; step < 480; step++, walkStep++)
+            {
+                host.Call(_ =>
+                {
+                    HoldOthers(session, rat.DurableId);
+                    session.Steps.Step(rat, new ActorNavigationRequest(WorldPoint.From(East), .05F, 65_536), walkStep);
+                    session.Steps.WalkOn(walkStep, 1F / 60F, _ => false);
+                });
+                Vector3 at = rat.Position.ToVector();
+                bool insideLeaf = at.X >= open.Bounds.Min.X && at.X <= open.Bounds.Max.X
+                    && at.Z >= open.Bounds.Min.Z && at.Z <= open.Bounds.Max.Z;
+                Assert.False(insideLeaf, $"Walker stepped inside open door leaf at step {step}: {at} (leaf {open.Bounds}).");
+            }
+            Assert.True(rat.Position.X > 26.0F, $"Walker approaching from south of the open leaf never reached East: {rat.Position}.");
+
+            // The rat placed inside the open leaf steps cleanly out onto open floor and reaches the player in the archer's room.
+            host.Call(_ => rat.ApplyPose(new ActorPose(WorldPoint.From(openSpot), 0F)));
             bool freed = false;
             for (int step = 0; step < 540; step++)
             {
@@ -463,7 +499,7 @@ public sealed class IndoorNavigationEngineTests(ITestOutputHelper output)
     [Fact]
     public void A_45_degree_shut_dungeon_door_in_Privateers_Hold_blocks_its_thin_leaf_and_leaves_its_air_corners_open()
     {
-        Run((host, run, _) =>
+        Run((host, run, spatial) =>
         {
             DaggerfallSession session = run.Session;
             DaggerfallDoorView angled = session.Sites.Projection.Doors.All.First(door =>
@@ -495,6 +531,60 @@ public sealed class IndoorNavigationEngineTests(ITestOutputHelper output)
             SpatialHit cornerHit = host.Call(_ => session.Spatial.CastRay(cornerPoint - along * .15F, along, .3F, env));
             Assert.False(cornerHit.Present && cornerHit.Entity == angled.Entity.Value,
                 $"Air corner of 45-degree door {angled.Id} should not be blocked by the door, hit {cornerHit}.");
+
+            // Perception sight agrees: occluded across the turned shut leaf, visible across its freed air corner.
+            PerceptionPairKind sightAcrossLeaf = host.Call(engine => engine.Perception.QueryVisibility(new PerceptionQueryRequest(
+                session.Spatial.Session,
+                new PerceptionObserver[] { new(903, mid - normal * .7F, normal, 3F, .5F, 1d) },
+                new PerceptionTarget[] { new(904, mid + normal * .7F) },
+                session.Sites.Projection.Doors.ShutOccluders(), 0, 8)).Pairs.Span[0].Kind);
+            Assert.Equal(PerceptionPairKind.Occluded, sightAcrossLeaf);
+
+            PerceptionPairKind sightAcrossCorner = host.Call(engine => engine.Perception.QueryVisibility(new PerceptionQueryRequest(
+                session.Spatial.Session,
+                new PerceptionObserver[] { new(903, cornerPoint - along * .15F, along, 2F, .5F, 1d) },
+                new PerceptionTarget[] { new(904, cornerPoint + along * .15F) },
+                session.Sites.Projection.Doors.ShutOccluders(), 0, 8)).Pairs.Span[0].Kind);
+            Assert.Equal(PerceptionPairKind.Visible, sightAcrossCorner);
+
+            // Derive the indoor navigation grid around this 45-degree door and verify walking:
+            // (a) the shut leaf blocks routes across the doorway, and
+            // (b) the old upright AABB's freed air corner holds usable walkable cells reachable on the indoor grid.
+            DaggerfallWorldProfileKey hold = DaggerfallWorldProfileIds.Dungeon(PrivateersHold);
+            Vector3 floorSideA = mid with { Y = angled.ClosedLeaf.Min.Y } + normal * 1.4F;
+            Vector3 floorSideB = mid with { Y = angled.ClosedLeaf.Min.Y } - normal * 1.4F;
+            Assert.True(host.Call(_ => session.Sites.TryRelocatePlayer(hold,
+                new DaggerfallSiteAnchor("by 45-degree door", WorldPoint.From(floorSideA), 0F, 0F))));
+            for (int step = 0; step < 600 && (session.IndoorNavigation.Installed is null || session.IndoorNavigation.Pending || !session.IndoorNavigation.Grid.Covers(floorSideA)); step++)
+                host.Call(_ => run.Step());
+            Assert.True(session.IndoorNavigation.Grid.Covers(floorSideA), $"Indoor grid did not cover 45-degree door at {floorSideA}.");
+
+            NavigationStepResult acrossShut = host.Call(_ => Step(spatial, session, floorSideA, floorSideB));
+            Assert.NotEqual(NavigationPathOutcome.Reached, acrossShut.Outcome);
+
+            // Sample floor points inside the zone the old upright AABB closed on the grid (ClosedBounds inflated by a walker's
+            // 0.35 m body radius) that lie clear of the real thin turned leaf (> 0.45 m off the leaf plane), and assert the
+            // indoor grid admits walkable ground there reachable from floorSideA/floorSideB.
+            WalkGround ground = session.Steps.Ways.Ground;
+            const float bodyRadius = .35F;
+            List<Vector3> freedWalkable = [];
+            for (int ix = 0; ix <= 10; ix++)
+            for (int iz = 0; iz <= 10; iz++)
+            {
+                Vector3 probe = new(
+                    float.Lerp(angled.ClosedBounds.Min.X - bodyRadius, angled.ClosedBounds.Max.X + bodyRadius, ix / 10F),
+                    angled.ClosedLeaf.Min.Y,
+                    float.Lerp(angled.ClosedBounds.Min.Z - bodyRadius, angled.ClosedBounds.Max.Z + bodyRadius, iz / 10F));
+                float offLeaf = MathF.Abs(Vector3.Dot((probe - mid) with { Y = 0F }, normal));
+                if (offLeaf < .45F) continue;
+                if (host.Call(_ => ground.Admits(DaggerfallIndoorNavigation.GridId, probe)))
+                    freedWalkable.Add(probe);
+            }
+            Assert.NotEmpty(freedWalkable);
+            bool reachedFreed = freedWalkable.Any(p =>
+                host.Call(_ => Step(spatial, session, floorSideA, p)).Outcome == NavigationPathOutcome.Reached
+                || host.Call(_ => Step(spatial, session, floorSideB, p)).Outcome == NavigationPathOutcome.Reached);
+            Assert.True(reachedFreed, $"Expected a walkable route into freed 45-degree door AABB corner space ({freedWalkable.Count} admitted points).");
         });
     }
 

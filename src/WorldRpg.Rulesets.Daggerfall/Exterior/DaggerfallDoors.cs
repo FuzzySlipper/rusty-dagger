@@ -171,8 +171,9 @@ internal sealed class DaggerfallDoorRuntime : IDisposable
     internal int Revision { get; private set; }
 
     /// <summary>
-    /// Every door standing shut as a collider that blocks sight, for a perception query: the Engine's scene has no door in
-    /// it, so a creature would see through one. Read again only once a door has moved.
+    /// Every solid door leaf (shut doors at their closed pose, and fully open dungeon/interior leaves at their open pose) as
+    /// colliders that block sight for perception queries: the Engine's scene has no door in it, so a creature would see
+    /// through one. Swinging doors and open street building doors are excluded. Read again only once a door has moved.
     /// </summary>
     internal ReadOnlyMemory<SpatialEntityCollider> ShutOccluders()
     {
@@ -180,9 +181,16 @@ internal sealed class DaggerfallDoorRuntime : IDisposable
         List<SpatialEntityCollider> colliders = [];
         foreach (DaggerfallDoorView door in All)
         {
-            if (door.Motion != DaggerfallDoorMotion.Closed) continue;
-            foreach ((Vector3 min, Vector3 max) in door.ClosedLeaf.Upright())
-                colliders.Add(new SpatialEntityCollider(door.Entity.Value, min, max, 0, 0, true, false, false));
+            if (door.Motion == DaggerfallDoorMotion.Closed)
+            {
+                foreach ((Vector3 min, Vector3 max) in door.ClosedLeaf.Upright())
+                    colliders.Add(new SpatialEntityCollider(door.Entity.Value, min, max, 0, 0, true, false, false));
+            }
+            else if (door.Motion == DaggerfallDoorMotion.Open && door.StreetLeaf is null)
+            {
+                foreach ((Vector3 min, Vector3 max) in door.CurrentLeaf.Upright())
+                    colliders.Add(new SpatialEntityCollider(door.Entity.Value, min, max, 0, 0, true, false, false));
+            }
         }
         SpatialEntityCollider[] built = [.. colliders];
         _occluders = (Revision, built);

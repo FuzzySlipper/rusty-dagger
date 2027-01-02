@@ -448,28 +448,34 @@ public sealed class DaggerfallDoorRuntimeTests
         Assert.True(doors.Read(dungeon.Id).CollisionEnabled);
         Assert.True(doors.Read(street.Id).CollisionEnabled);
 
-        // Opening: swinging doors stay non-solid so nobody is trapped mid-swing.
+        // Opening: swinging doors stay non-solid so nobody is trapped mid-swing, and are omitted from sight occluders.
         doors.Open(dungeon.Id, DaggerfallDoorOperationSource.Player);
         doors.Open(street.Id, DaggerfallDoorOperationSource.Player);
         Assert.False(doors.Read(dungeon.Id).CollisionEnabled);
         Assert.False(doors.Read(street.Id).CollisionEnabled);
         Assert.Equal(0, openLeaves.OpenCount);
+        Assert.Empty(doors.ShutOccluders().ToArray());
 
-        // Fully open: dungeon leaf becomes solid (and reported to DaggerfallOpenDoorLeaves); street door remains an open trigger.
+        // Fully open: dungeon leaf becomes solid (reported to DaggerfallOpenDoorLeaves and sight occluders at its open pose);
+        // street door remains an open trigger excluded from both.
         doors.Advance(2.0);
         Assert.Equal(DaggerfallDoorMotion.Open, doors.Read(dungeon.Id).Motion);
         Assert.Equal(DaggerfallDoorMotion.Open, doors.Read(street.Id).Motion);
         Assert.True(doors.Read(dungeon.Id).CollisionEnabled);
         Assert.False(doors.Read(street.Id).CollisionEnabled);
         Assert.Equal(1, openLeaves.OpenCount);
+        SpatialEntityCollider openOccluder = Assert.Single(doors.ShutOccluders().ToArray());
+        Assert.Equal(doors.Read(dungeon.Id).Entity.Value, openOccluder.Entity);
 
         // Closing: becomes non-solid while swinging, then solid again when shut.
         doors.Close(dungeon.Id, DaggerfallDoorOperationSource.Player);
         Assert.False(doors.Read(dungeon.Id).CollisionEnabled);
         Assert.Equal(0, openLeaves.OpenCount);
+        Assert.Empty(doors.ShutOccluders().ToArray());
         doors.Advance(2.0);
         Assert.True(doors.Read(dungeon.Id).CollisionEnabled);
         Assert.Equal(0, openLeaves.OpenCount);
+        Assert.Contains(doors.ShutOccluders().ToArray(), c => c.Entity == doors.Read(dungeon.Id).Entity.Value);
     }
 
     private static DaggerfallRdbDoorDefinition Door(int startingLock = 0) => new(
