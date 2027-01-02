@@ -908,6 +908,10 @@ public sealed class PublishedContentDeliveryTests
             // Each splat enemy's body in every variant; they share the townspeople's clips.
             .. section.GetProperty("splatEnemies").GetProperty("characters").EnumerateObject()
                 .SelectMany(enemy => enemy.Value.GetProperty("bodies").EnumerateObject().Select(body => body.Value)),
+            // The living skins' one shader, and the paint of each enemy that has such a skin (#13458).
+            section.GetProperty("splatEnemies").GetProperty("livingShader"),
+            .. section.GetProperty("splatEnemies").GetProperty("characters").EnumerateObject()
+                .Where(enemy => enemy.Value.TryGetProperty("living", out _)).Select(enemy => enemy.Value.GetProperty("living").GetProperty("paint")),
             // The towns' street dressing (#11169).
             .. section.GetProperty("townDressing").GetProperty("pieces").EnumerateArray(),
             // The notice board's sheets of parchment (#11138); its wood is the refreshed surfaces already listed.

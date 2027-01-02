@@ -426,7 +426,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
         AnimationRecorder animation = AnimationRecorder.Create();
         animation.Clips = [new("idle", "idle", 8F, true, 1), new("look", "look", 10F, false, 2), new("cast", "cast", 4F, true, 3)];
         bool modest = true;
-        using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), new(() => animation.Service), () => new ContentFake([]),
+        using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), new(() => animation.Service), () => new ContentFake([]), () => new AppearanceFake([]),
             DaggerfallSplatPeopleTuning.Default, 3F, () => true, _ => { }, modest: () => modest);
         void Draw(ActorActivityKind kind, uint sequence)
         {
@@ -485,7 +485,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
         animation.Clips = Clips(enemies);
         animation.Joints = Skirted(enemies);
         DaggerfallSplatSpectralTuning ghostly = DaggerfallSplatPeopleTuning.Default.Spectral!;
-        using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), new(() => animation.Service), () => new ContentFake([]),
+        using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), new(() => animation.Service), () => new ContentFake([]), () => new AppearanceFake([]),
             DaggerfallSplatPeopleTuning.Default, 3F, () => true, _ => { }, spectral: mobile => mobile == 43);
 
         Assert.NotNull(sw.Show(300, 30, 43, null, "npc-075", Doing(ActorActivityKind.Idle, 0), false, null, null));
@@ -520,7 +520,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
         animation.Clips = Clips(enemies);
         animation.Joints = Skirted(enemies);
         DaggerfallSplatPeopleTuning tuning = DaggerfallSplatPeopleTuning.Default with { Light = new(new(.6F, .15F), new(.75F, .12F), new(1F, .1F)) };
-        using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), new(() => animation.Service), () => new ContentFake([]),
+        using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), new(() => animation.Service), () => new ContentFake([]), () => new AppearanceFake([]),
             tuning, 3F, () => true, _ => { }, spectral: mobile => mobile == 43);
         Assert.NotNull(sw.Show(300, 30, 43, null, "npc-075", Doing(ActorActivityKind.Idle, 0), false, null, null));
         Appearance spectre = animation.Splats[^1].Appearance;
@@ -887,7 +887,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
         animation.Clips = [new("walk", "walk", 2F, true, 1)];
         animation.Joints = [.. bones.Select((bone, at) => new AnimationJointInfo(bone, at == 0 ? uint.MaxValue : 0))];
         List<string> warnings = [];
-        using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), new(() => animation.Service), () => new ContentFake([]),
+        using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), new(() => animation.Service), () => new ContentFake([]), () => new AppearanceFake([]),
             DaggerfallSplatPeopleTuning.Default, 3F, () => true, warnings.Add);
 
         Assert.NotNull(sw.Show(300, 30, 3, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
@@ -938,7 +938,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
         animation.Clips = Clips(enemies);
         animation.Joints = Skirted(enemies);
         List<string> warnings = [];
-        using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), new(() => animation.Service), () => new ContentFake([]),
+        using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), new(() => animation.Service), () => new ContentFake([]), () => new AppearanceFake([]),
             DaggerfallSplatPeopleTuning.Default, 3F, () => true, warnings.Add);
         ulong drawn = 1000;
         foreach ((string path, DaggerfallActorId[] foes) in paths)
@@ -966,7 +966,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
         animation.Clips = Clips(enemies);
         animation.Unopenable.Add(bear.Bodies["hybrid"].Path);
         List<string> warnings = [];
-        using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), new(() => animation.Service), () => new ContentFake([]),
+        using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), new(() => animation.Service), () => new ContentFake([]), () => new AppearanceFake([]),
             DaggerfallSplatPeopleTuning.Default, 3F, () => true, warnings.Add);
 
         // The art this machine has lacks the bear's hybrid body, so it draws its gaussians, said once.
@@ -989,9 +989,72 @@ public sealed class DaggerfallEnemySplatSwitchTests
                 [skirt.Hips, .. skirt.Legs.Names, .. skirt switch { SplatClothSkirt cloth => [.. cloth.Upper, .. cloth.Lower], SplatRingSkirt ring => ring.Joints, _ => [] }])
             .Distinct().Select((joint, at) => new AnimationJointInfo(joint, at == 0 ? uint.MaxValue : 0))];
 
-    private static DaggerfallEnemySplatSwitch Switch(DaggerfallSplatEnemies enemies, AnimationRecorder animation) =>
-        new(enemies, Shipped(enemies), new(() => animation.Service), () => new ContentFake([]),
-            DaggerfallSplatPeopleTuning.Default, 3F, () => true, _ => { });
+    /// <summary>
+    /// Den #13458: one whose skin lives wears a material of its own over its paint's slot, drawn by the set's living shader in
+    /// the variant of its kind, which a livery's tint leaves alone; all drawn of it share that, and it goes when they do.
+    /// </summary>
+    [Fact]
+    public void A_living_skin_is_worn_over_the_paint_of_its_character_and_let_go_with_it()
+    {
+        DaggerfallSplatEnemies enemies = Living(_ => { }).SplatEnemies!;
+        List<string> releases = [], warnings = [];
+        AppearanceFake graphics = new(releases);
+        AnimationRecorder animation = AnimationRecorder.Create();
+        animation.Clips = Clips(enemies);
+        using (DaggerfallEnemySplatSwitch sw = Switch(enemies, animation, graphics, warnings.Add))
+        {
+            Appearance? plain = sw.Show(300, 20, 146, "Male", null, Doing(ActorActivityKind.Idle, 0), false, null, null)?.Appearance;
+            Appearance? tinted = sw.Show(301, 21, 146, "Male", null, Doing(ActorActivityKind.Idle, 0), false, new Color(.2F, .4F, .9F, 1F), "daggerfall")?.Appearance;
+            sw.Publishing();
+            sw.Settle();
+
+            Assert.DoesNotContain(warnings, warning => warning.Contains("would not open", StringComparison.Ordinal));
+            Assert.NotSame(plain, tinted);
+            Assert.Empty(animation.FactorUpdates);
+            Assert.Equal([$"{Media}living.wgsl", $"{Media}paint.png"], graphics.OpenedResourcePaths);
+            Assert.Equal("FIRE", graphics.OpenResourceContentRequests[0].ShaderKeywords);
+            (Material worn, MaterialRequest request) = Assert.Single(graphics.MaterialRequests);
+            Assert.True(request.Shader.Skinned);
+            Assert.Equal(new Vector4(7, 7, 7, 7), request.Shader.Parameter7);
+            Assert.Equal([plain, tinted], animation.MaterialUpdates.Select(update => update.Appearance));
+            Assert.All(animation.MaterialUpdates, update =>
+                Assert.Equal(new MeshMaterialBinding(enemies.Characters["npc-399"].PaintSlot!.Value, worn), Assert.Single(update.Bindings.ToArray())));
+            Assert.Equal(2, animation.Parameters.Count);
+            Assert.Empty(releases);
+        }
+        Assert.Equal(["material", "resource", "resource"], releases);
+    }
+
+    /// <summary>A living skin that could not draw is refused as the set is read.</summary>
+    [Fact]
+    public void A_living_skin_without_its_shader_its_paints_slot_or_all_its_values_is_refused()
+    {
+        Assert.Throws<InvalidOperationException>(() => Living(splats => splats.Remove("livingShader")));
+        Assert.Throws<InvalidOperationException>(() => Living(splats => splats["characters"]!["npc-399"]!.AsObject().Remove("paintSlot")));
+        Assert.Throws<InvalidOperationException>(() => Living(splats => splats["characters"]!["npc-399"]!["living"]!["values"]!.AsArray().RemoveAt(7)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Living(splats => splats["characters"]!["npc-399"]!["living"]!["pace"]![2] = 0));
+    }
+
+    private const string Media = "worldrpg/packs/daggerfall.art-replacements/media/";
+
+    /// <summary>The shipped enemies, one of them in a living skin, after <paramref name="change"/>.</summary>
+    private static DaggerfallArtReplacements Living(Action<JsonObject> change)
+    {
+        JsonObject splats = ShippedSection();
+        string sha = new('a', 64);
+        splats["livingShader"] = new JsonObject { ["path"] = $"{Media}living.wgsl", ["sha256"] = sha };
+        splats["characters"]!["npc-399"]!["living"] = new JsonObject
+        {
+            ["kind"] = "fire", ["paint"] = new JsonObject { ["path"] = $"{Media}paint.png", ["sha256"] = sha },
+            ["pace"] = new JsonArray(.3, .6, 3), ["values"] = new JsonArray([.. Enumerable.Range(0, 8).Select(n => new JsonArray(n, n, n, n))]),
+        };
+        change(splats);
+        return Read(splats);
+    }
+
+    private static DaggerfallEnemySplatSwitch Switch(DaggerfallSplatEnemies enemies, AnimationRecorder animation, IGraphicsService? graphics = null, Action<string>? warn = null) =>
+        new(enemies, Shipped(enemies), new(() => animation.Service), () => new ContentFake([]), () => graphics ?? new AppearanceFake([]),
+            DaggerfallSplatPeopleTuning.Default, 3F, () => true, warn ?? (_ => { }));
 
     internal static DaggerfallAnimations Shipped(DaggerfallSplatEnemies enemies)
     {
@@ -1006,12 +1069,11 @@ public sealed class DaggerfallEnemySplatSwitchTests
     internal static AnimationClipInfo[] Clips(DaggerfallSplatEnemies enemies) =>
         [.. enemies.Clips.Keys.Select((clip, at) => new AnimationClipInfo(clip, clip, 2F, true, (uint)at + 1))];
 
-    internal static DaggerfallArtReplacements Art()
-    {
-        JsonNode section = JsonNode.Parse(File.ReadAllBytes(Path.Combine(TestData.RepositoryRoot,
-            "content/worldrpg/packs/daggerfall.art-replacements/payload.json")))!["artReplacements"]!;
-        return DaggerfallArtReplacements.Read(Encoding.UTF8.GetBytes(
-            $"{{\"artReplacements\": {{\"images\": [], \"splatEnemies\": {section["splatEnemies"]!.ToJsonString()}}}}}"),
-            "daggerfall.art-replacements");
-    }
+    internal static DaggerfallArtReplacements Art() => Read(ShippedSection());
+
+    private static JsonObject ShippedSection() => JsonNode.Parse(File.ReadAllBytes(Path.Combine(TestData.RepositoryRoot,
+        "content/worldrpg/packs/daggerfall.art-replacements/payload.json")))!["artReplacements"]!["splatEnemies"]!.AsObject();
+
+    private static DaggerfallArtReplacements Read(JsonObject splatEnemies) => DaggerfallArtReplacements.Read(Encoding.UTF8.GetBytes(
+        $"{{\"artReplacements\": {{\"images\": [], \"splatEnemies\": {splatEnemies.ToJsonString()}}}}}"), "daggerfall.art-replacements");
 }

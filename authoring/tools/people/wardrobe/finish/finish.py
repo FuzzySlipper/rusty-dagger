@@ -13,6 +13,7 @@ from PIL import Image
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation as Ro
 
+import living
 import retarget
 from glb import append, bare, built, grown, open_glb, prune, read, write
 from pack import MOST, TORN, lean, pack
@@ -468,9 +469,11 @@ def main(who, book, folder):
     staff = man["pieces"].get("staff", {})
     glow = {"garment.strap.ball": staff["ball"]} if staff.get("glow") else {}
     glow |= {"iris.L": shine, "iris.R": shine} if shine else {}
-    figure, moved = pack(figure, moved, man.get("light", {}).get("floor", 0), glow)
+    figure, moved, spans = pack(figure, moved, man.get("light", {}).get("floor", 0), glow)
     onemesh(figure)
     buf = bytearray(moved)
+    if "living" in man:
+        living.alive(figure, buf, spans, man["living"]["heat"], man["seed"])
     if "fight" in man:
         fight(src, blob, figure, buf, eyelids, man)
     else:
@@ -479,6 +482,9 @@ def main(who, book, folder):
         grown(figure, buf, man["tall"])
     tidy(figure)
     write(folder / f"{who}.glb", figure, bytes(buf))
+    if "living" in man:
+        # what the game's shader is told, which goes into the payload beside the figure
+        (folder / f"{who}.living.json").write_text(json.dumps({k: man["living"][k] for k in ("kind", "values", "pace")}))
 
 
 if __name__ == "__main__":

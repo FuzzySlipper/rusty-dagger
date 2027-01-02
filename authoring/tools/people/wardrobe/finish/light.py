@@ -1555,7 +1555,7 @@ def run(v, book, folder):
     # what stands in the light: every surface, as points under 3 mm apart
     occ, smooth = [], []
     for q in parts:
-        if re_eye.search(q["n"]):
+        if re_eye.search(q["n"]) or ".flame" in q["n"]:
             continue
         T = q["X"][q["I"]]
         e = np.linalg.norm(np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]), axis=1) / 2

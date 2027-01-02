@@ -38,6 +38,37 @@ class Drops(unittest.TestCase):
                 finals.main()
 
 
+class LivingSkins(unittest.TestCase):
+    def test_a_living_skin_takes_its_paint_out_of_the_body_and_the_rest_reads_as_before(self):
+        sheet = finals.Image.new('RGBA', (64, 64), (200, 100, 0, 90))
+        picture = finals.io.BytesIO()
+        sheet.save(picture, 'PNG')
+        picture = picture.getvalue()
+        before, after = np.arange(5, dtype='<f4').tobytes(), np.arange(7, dtype='<f4').tobytes()
+        data = before + picture + b'\0' * (-len(picture) % 4) + after
+        views = [{'buffer': 0, 'byteOffset': 0, 'byteLength': 20}, {'buffer': 0, 'byteOffset': 20, 'byteLength': len(picture)},
+                 {'buffer': 0, 'byteOffset': len(data) - 28, 'byteLength': 28}]
+        gltf = {'asset': {'version': '2.0'}, 'meshes': [{'primitives': [{'attributes': {}, 'material': 0}]}],
+                'materials': [{'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}}}], 'textures': [{'source': 0}],
+                'images': [{'bufferView': 1, 'mimeType': 'image/png'}], 'bufferViews': views, 'buffers': [{'byteLength': len(data)}]}
+        with tempfile.TemporaryDirectory() as folder:
+            folder = Path(folder)
+            body, shader = folder / 'body.glb', folder / 'living.wgsl'
+            shader.write_text('')
+            finals.people.write_glb(body, gltf, data)
+            self.assertIsNone(finals.living(folder, 'creature-1', body, shader))
+            (folder / 'creature-1.living.json').write_text(json.dumps({'kind': 'fire', 'values': [], 'pace': [1, 1, 1]}))
+            with mock.patch.object(finals.people, 'entry', side_effect=lambda path: path.name):
+                stated = finals.living(folder, 'creature-1', body, shader)
+            self.assertEqual({'kind': 'fire', 'values': [], 'pace': [1, 1, 1], 'paint': 'creature-1.living.png'}, stated)
+            self.assertEqual(picture, (folder / 'creature-1.living.png').read_bytes())
+            left, binary = finals.people.read_glb(body)
+        part = [binary[v['byteOffset']:v['byteOffset'] + v['byteLength']] for v in left['bufferViews']]
+        self.assertEqual((before, after), (part[0], part[2]))
+        small = finals.Image.open(finals.io.BytesIO(part[1]))
+        self.assertEqual(((4, 4), (200, 100, 0)), (small.size, small.getpixel((0, 0))))
+
+
 class MeshFinals(unittest.TestCase):
     def test_a_mesh_final_ships_its_body_without_its_clips_or_their_data(self):
         parts = {'clip': np.full(64, 9, '<f4'), 'place': np.arange(9, dtype='<f4'), 'index': np.arange(3, dtype='<u4'), 'bind': np.eye(4, dtype='<f4').ravel()}

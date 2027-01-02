@@ -292,8 +292,46 @@ public sealed class EnemySplatCrowdTests
         return new(placed, placed);
     }
 
+    /// <summary>
+    /// A figure whose skin lives (#13458: the fire atronach) flares as it strikes and settles after, goes out once it is dead,
+    /// and is told so only while that changes; one that was dead before it was first drawn is out from the start.
+    /// </summary>
+    [Fact]
+    public void A_living_skin_flares_with_a_blow_settles_and_goes_out_with_its_wearer()
+    {
+        Recorder engine = Recorder.Create();
+        using EnemySplatCrowd crowd = new(new(() => engine.Service));
+        EnemySplatFigure figure = new("creature-035", new Appearance(new AppearanceHandle(1), static () => { }),
+            "idle", "walk", "attack", "attack", "attack", "attack", "hurt", "death", .25F, 1F) { Living = new(.5F, 1F, 2F) };
+        Vector4 Told(ulong id, ActorActivityKind kind, float seconds, bool dead = false)
+        {
+            crowd.Show(id, (long)id, figure, new ActorActivity(kind, 1, 1, 0, 0, 0), dead);
+            crowd.Publishing();
+            crowd.Advance(seconds);
+            crowd.Settle();
+            return engine.Parameters[^1];
+        }
+
+        float phase = Told(1, ActorActivityKind.Idle, 0).W;
+        Assert.Equal(new Vector4(0, 0, 0, phase), engine.Parameters[^1]);
+        Told(1, ActorActivityKind.Idle, 1);
+        Assert.Single(engine.Parameters);
+        Assert.Equal(new Vector4(.5F, 0, 0, phase), Told(1, ActorActivityKind.Strike, .25F));
+        Assert.Equal(new Vector4(1, 0, 0, phase), Told(1, ActorActivityKind.Strike, 9));
+        Assert.Equal(new Vector4(.5F, 0, 0, phase), Told(1, ActorActivityKind.Idle, .5F));
+        Assert.Equal(new Vector4(0, .5F, 0, phase), Told(1, ActorActivityKind.Flinch, .25F) with { X = 0 });
+        Assert.Equal(new Vector4(0, 0, .5F, phase), Told(1, ActorActivityKind.Dead, 1, dead: true));
+        Assert.Equal(new Vector4(0, 0, 1, phase), Told(1, ActorActivityKind.Dead, 9, dead: true));
+
+        Vector4 found = Told(2, ActorActivityKind.Dead, 0, dead: true);
+        Assert.Equal(1F, found.Z);
+        Assert.NotEqual(phase, found.W);
+    }
+
     public class Recorder : DispatchProxy
     {
+        /// <summary>Each value a figure's material was told.</summary>
+        internal List<Vector4> Parameters { get; } = [];
         internal List<string> Plays { get; } = [];
         internal List<AnimationPlaybackRequest> Requests { get; } = [];
         /// <summary>The clip, speed and starting point of the last playback asked for.</summary>
@@ -326,6 +364,9 @@ public sealed class EnemySplatCrowdTests
                 case nameof(IAnimationService.SetSplatGroupTint):
                     SplatGroupTintRequest tint = (SplatGroupTintRequest)args![0]!;
                     Tints.Add((tint.Group, tint.Weight));
+                    return null;
+                case nameof(IAnimationService.SetInstanceParameter):
+                    Parameters.Add(((InstanceParameterRequest)args![0]!).Value);
                     return null;
                 case nameof(IAnimationService.ReplaceInstance):
                     return new AnimationInstance(new AnimationInstanceHandle(2), static () => { });

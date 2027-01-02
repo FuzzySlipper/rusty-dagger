@@ -80,6 +80,11 @@ class Figure:
         s.node(name).pop("weights", None)
         m["primitives"] = s._mesh(q, m["primitives"][0]["material"])["primitives"]
 
+    def only(s, name, I):
+        """some of a part's triangles in place of all; its points and the face's shapes stay"""
+        p = s.j["meshes"][s.node(name)["mesh"]]["primitives"][0]
+        p["indices"] = append(s.j, s.b, I.astype("<u4").ravel(), 5125, "SCALAR")
+
     def move(s, name, P, N):
         """a part's points where they are now; its triangles and the face's shapes stay"""
         a = s.j["meshes"][s.node(name)["mesh"]]["primitives"][0]["attributes"]

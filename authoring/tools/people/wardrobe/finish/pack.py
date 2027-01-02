@@ -41,6 +41,7 @@ def lean(j, b, most={}):
         "garment.bone.hips": 0.4,
         "garment.bone.eye": 1,
         "garment.fur": 1,
+        "garment.flame": 1,
         "iris": 1,
         "garment.boots.lining.flesh": 0.12,
         "garment.strap.bandage": 0.6,
@@ -87,7 +88,8 @@ def lean(j, b, most={}):
 
 
 def pack(j, b, floor=0, glow={}):
-    """garments, skin and eyes as one primitive on one 4096 sheet; hair keeps its own. `floor` is the share of its paint that
+    """garments, skin and eyes as one primitive on one 4096 sheet; hair keeps its own. Gives the figure and where each part went: its
+    name, its first point and the one after its last, and its place on the sheet. `floor` is the share of its paint that
     shows however dark it is; the parts in `glow` shine in the colour given there."""
     buf = bytearray(b)
     S = 4096
@@ -215,7 +217,7 @@ def pack(j, b, floor=0, glow={}):
     )
     mi = len(j["materials"]) - 1
     A = {k: [] for k in ("POSITION", "NORMAL", "TEXCOORD_0", "COLOR_0", "JOINTS_0", "WEIGHTS_0")}
-    I = []
+    I, spans = [], []
     base_ = 0
     host = j["nodes"][j["scenes"][j.get("scene", 0)]["nodes"][0]]
     rd = lambda a: read(j, bytes(buf), a)
@@ -248,6 +250,7 @@ def pack(j, b, floor=0, glow={}):
         ):
             A[k].append(np.asarray(v))
         I.append(rd(p["indices"]).astype(int).ravel() + base_)
+        spans.append((n["name"], base_, base_ + N, slot[key]))
         base_ += N
         n.pop("mesh")
         n.pop("skin", None)
@@ -273,4 +276,4 @@ def pack(j, b, floor=0, glow={}):
     j["meshes"].append({"primitives": [{"attributes": at, "indices": I, "material": mi, "mode": 4}]})
     host |= {"mesh": len(j["meshes"]) - 1, "skin": 0}
     print("   draws", sum("mesh" in n for n in j["nodes"]), "verts", base_, "atlas cells free", int(free.sum()))
-    return j, bytes(buf)
+    return j, bytes(buf), spans

@@ -27,6 +27,9 @@ internal class AnimationRecorder : DispatchProxy
     internal int ReleasedAppearances { get; private set; }
     internal int Instances { get; private set; }
     internal List<AnimatedMeshMaterialFactorsRequest> FactorUpdates { get; } = [];
+    internal List<AnimatedMeshMaterialUpdateRequest> MaterialUpdates { get; } = [];
+    /// <summary>The value each instance's material was told, in order.</summary>
+    internal List<InstanceParameterRequest> Parameters { get; } = [];
     /// <summary>The joints and clips an opened model reports.</summary>
     internal AnimationJointInfo[] Joints { get; set; } = [];
     /// <summary>Where each of <see cref="Joints"/> stands in its model at rest, which a model sample places in the scene; none puts every joint at its origin.</summary>
@@ -69,6 +72,8 @@ internal class AnimationRecorder : DispatchProxy
         nameof(IAnimationService.SetPlayback) => Record(Playbacks, (AnimationPlaybackRequest)args![0]!),
         nameof(IAnimationService.SetSplatGroupTint) => Record(Tints, (SplatGroupTintRequest)args![0]!),
         nameof(IAnimationService.UpdateAnimatedMeshMaterialFactors) => Factors((AnimatedMeshMaterialFactorsRequest)args![0]!),
+        nameof(IAnimationService.UpdateAnimatedMeshMaterials) => Record(MaterialUpdates, (AnimatedMeshMaterialUpdateRequest)args![0]!),
+        nameof(IAnimationService.SetInstanceParameter) => Record(Parameters, (InstanceParameterRequest)args![0]!),
         nameof(IAnimationService.ReadJointPose) => (DrawnFor is { } drawn ? drawn(InstanceRequests[(int)(((AnimationInstance)args![0]!).Handle.Value - 7001)].ObjectId) : Live) is { } live
             ? new AnimationJointPoseResult(live, ReadOnlyMemory<IkChainReach>.Empty, default, 0, true) : default(AnimationJointPoseResult),
         nameof(IAnimationService.SetPose) => Record(Poses, Copied((AnimationPoseRequest)args![0]!)),

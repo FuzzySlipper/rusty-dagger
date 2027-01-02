@@ -28,6 +28,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
     DaggerfallAnimations? clips,
     SplatObjects objects,
     Func<IContentService> content,
+    Func<IGraphicsService> graphics,
     DaggerfallSplatPeopleTuning tuning,
     float chaseSpeed,
     Func<bool> refreshed,
@@ -51,6 +52,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
     private readonly Dictionary<long, SplatLay> lays = [];
     private readonly Dictionary<(string Id, string Variant, string LiveryKey, bool Spectral), (Appearance Appearance, EnemySplatFigure Figure, Color? Tint)> characters = [];
     private readonly Dictionary<string, RenderResource> packs = new(StringComparer.Ordinal);
+    private readonly DaggerfallLivingSkins living = new(graphics, content);
     private readonly HashSet<(string Id, string Variant)> broken = [];
     /// <summary>How the enemies' bodies are finished, a hybrid body apart: the tuning's looks until a developer sets another for the run.</summary>
     private DaggerfallSplatLook look = tuning.Look;
@@ -280,6 +282,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
         List<Exception>? failures = null;
         foreach (IDisposable? owned in new IDisposable?[] { crowd }
             .Concat(characters.Values.Select(o => (IDisposable)o.Appearance))
+            .Append(living)
             .Concat(bodies.Values.Select(o => (IDisposable)o.Body))
             .Concat(packs.Values))
         {
@@ -303,6 +306,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
             try { opened.Appearance.Dispose(); }
             catch (Exception exception) { (failures ??= []).Add(exception); }
         }
+        living.Keep(characters.Keys.Select(k => k.Id).ToHashSet(StringComparer.Ordinal));
         HashSet<(string Id, string Variant)> retained = [.. characters.Keys.Select(k => (k.Id, k.Variant))];
         foreach (var (key, opened) in bodies.Where(p => !retained.Contains(p.Key)).ToArray())
         {
@@ -387,6 +391,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
         {
             appearance = engine.CreateAnimatedMeshAppearance(new(openedBody.Body));
             Finish(appearance, enemy, activeVariant, tint, spectre);
+            if (enemy.Living is { } skin) living.Wear(engine, appearance, id, skin, enemy.PaintSlot!.Value);
             // A clip it lacks plays the fallback; its rest is the clip it names to rest in, else its idle, or its walk when it
             // has no idle (a creature's own clips). A fitted one rests in its role's fighting idle and moves in its run (a
             // long skirt in its walk), unless it names the clips it rests and moves in (a spectre's hover and drift).
@@ -427,6 +432,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
                 AttackStrike = openedBody.Strikes.TryGetValue(attackClip, out StrikeClip strike) ? strike : null,
                 AlternateAttackStrike = openedBody.Strikes.TryGetValue(altAttackClip, out StrikeClip alternate) ? alternate : null,
                 Modesty = enemy.Modesty,
+                Living = enemy.Living?.Pace,
                 HitRig = openedBody.HitBody is { } hitBoxes && openedBody.RestPose.Length == openedBody.Rig.Length
                     ? SplatHitRig.From(openedBody.Rig.Span, hitBoxes, openedBody.RestPose.Span) : null,
             };
@@ -498,7 +504,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
                 : enemy.Palette.ToArray())
             : ReadOnlyMemory<Color>.Empty;
         objects.Engine.SetSplatAppearance(style.Request(appearance, tintVec, palette));
-        if (enemy.PaintSlot is { } slot && tintVec != Vector3.One)
+        if (enemy.PaintSlot is { } slot && enemy.Living is null && tintVec != Vector3.One)
             objects.Engine.UpdateAnimatedMeshMaterialFactors(new(appearance, new[] { MeshMaterialFactors.Tint(slot, new(tintVec.X, tintVec.Y, tintVec.Z, 1F)) }));
     }
 

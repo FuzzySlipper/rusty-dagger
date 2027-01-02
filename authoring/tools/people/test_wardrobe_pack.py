@@ -39,7 +39,7 @@ class PackTests(unittest.TestCase):
             j["meshes"].append({"primitives": [{"attributes": attributes, "indices": indices, "material": n}]})
             j["nodes"].append({"name": name, "mesh": n, "skin": 0})
         j["skins"] = [{"joints": [0]}]
-        j, b = pack.pack(j, bytes(buf))
+        j, b, _ = pack.pack(j, bytes(buf))
         mesh = next(p for m in j["meshes"] for p in m["primitives"] if j["materials"][p["material"]].get("name") == "packed")
         at = read(j, b, mesh["attributes"]["TEXCOORD_0"])[:3]
         view = j["bufferViews"][

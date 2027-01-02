@@ -202,14 +202,14 @@ internal sealed record DaggerfallSplatHitBox(string Joint, Vector3 Centre, Quate
 /// blows other than its role's names the two it takes turns with (<paramref name="Blows"/>, #12934). A revealing one
 /// states what the game's modesty setting covers (<paramref name="Modesty"/>, as asset-pipeline marked it in its GLB's
 /// asset.extras.modesty), or none. One that is a mesh without splats states the material slot its paint is in
-/// (<paramref name="PaintSlot"/>), which a livery tints.
+/// (<paramref name="PaintSlot"/>), which a livery tints, and how its skin lives (<paramref name="Living"/>) where it does.
 /// </summary>
 internal sealed record DaggerfallSplatEnemy(string Name, string Role, IReadOnlyList<DaggerfallSplatEnemyBinding> Bindings,
     IReadOnlyDictionary<string, DaggerfallArtFile> Bodies, IReadOnlyDictionary<string, DaggerfallSplatClipFit> Fits,
     IReadOnlyList<Color> Palette, SplatSkirt? Skirt = null, IReadOnlyDictionary<string, DaggerfallArtFile>? Clips = null, float Scale = 1F,
     IReadOnlyList<(int Archive, int Record)>? Scenery = null, IReadOnlyList<DaggerfallSplatHitBox>? HitBody = null, string? HeldArm = null,
     IReadOnlyDictionary<string, DaggerfallStrikeMarks>? Strikes = null, string? Rest = null, SplatModesty? Modesty = null, string? Move = null,
-    IReadOnlyList<string>? Blows = null, uint? PaintSlot = null)
+    IReadOnlyList<string>? Blows = null, uint? PaintSlot = null, DaggerfallLivingSkin? Living = null)
 {
     /// <summary>Whether it has a clip named <paramref name="clip"/> to play.</summary>
     internal bool Plays(string clip) => Clips?.ContainsKey(clip) ?? Fits.ContainsKey(clip);
@@ -217,6 +217,13 @@ internal sealed record DaggerfallSplatEnemy(string Name, string Role, IReadOnlyL
     /// <summary>Whether its hybrid body is its only one: finished as cards over a mesh that carries the paint itself.</summary>
     internal bool PaintedMesh => Bodies.Count == 1 && Bodies.ContainsKey("hybrid");
 }
+
+/// <summary>
+/// A skin that moves of itself: which of <c>living.wgsl</c>'s kinds it is (<c>fire</c>), its paint, whose alpha says how much
+/// of the living stuff shows in each place, the shader's eight parameters as that kind reads them, and how fast it follows
+/// what its wearer does.
+/// </summary>
+internal sealed record DaggerfallLivingSkin(string Kind, DaggerfallArtFile Shader, DaggerfallArtFile Paint, IReadOnlyList<Vector4> Values, LivingSkinPace Pace);
 
 /// <summary>The shipped splat enemies, their combat clip packs in animations.rpak, and lookup by mobile id and gender, or by the classic flat an animal or a person stands in for.</summary>
 internal sealed record DaggerfallSplatEnemies(IReadOnlyDictionary<string, DaggerfallArtFile> Clips, string Joint, string Producer, string License,
@@ -1254,7 +1261,7 @@ internal sealed class DaggerfallArtReplacements
                     own is null ? null : Strikes($"splat enemy {character.Name}'s", character.Value.GetProperty("clips")),
                     Stated("rest", character.Name, character.Value, own, fits), Modesty(character.Name, character.Value),
                     own is null ? Stated("move", character.Name, character.Value, own, fits) : null,
-                    own is null ? Blows(character.Name, character.Value, fits) : null, PaintSlot(character.Value));
+                    own is null ? Blows(character.Name, character.Value, fits) : null, PaintSlot(character.Value), Living(character.Name, character.Value));
             }, StringComparer.Ordinal);
             return new(clips, splats.GetProperty("joint").GetString()!, splats.GetProperty("producer").GetString()!,
                 splats.GetProperty("license").GetString()!, characters, strikes);
@@ -1290,6 +1297,20 @@ internal sealed class DaggerfallArtReplacements
                 string[] blows = [.. stated.EnumerateArray().Select(blow => blow.GetString()!)];
                 return blows.Length == 2 && blows.All(blow => fits.ContainsKey(blow) && strikes.ContainsKey(blow)) ? blows
                     : throw new InvalidOperationException($"Content pack '{packId}' states splat enemy {id}'s blows [{string.Join(", ", blows)}], not two marked strike clips it is fitted to.");
+            }
+
+            // How its skin lives. One without its shader, its paint's slot or all its values would draw as the plain paint or not at all.
+            DaggerfallLivingSkin? Living(string id, JsonElement character)
+            {
+                if (!character.TryGetProperty("living", out JsonElement living)) return null;
+                if (!splats.TryGetProperty("livingShader", out JsonElement shader) || PaintSlot(character) is null)
+                    throw new InvalidOperationException($"Content pack '{packId}' gives splat enemy {id} a living skin without a livingShader or its paintSlot.");
+                Vector4[] values = [.. living.GetProperty("values").EnumerateArray().Select(value => new Vector4(value[0].GetSingle(), value[1].GetSingle(), value[2].GetSingle(), value[3].GetSingle()))];
+                if (values.Length != 8) throw new InvalidOperationException($"Content pack '{packId}' states {values.Length} values for splat enemy {id}'s living skin, not 8.");
+                JsonElement pace = living.GetProperty("pace");
+                LivingSkinPace paced = new(pace[0].GetSingle(), pace[1].GetSingle(), pace[2].GetSingle());
+                paced.Validate();
+                return new(living.GetProperty("kind").GetString()!, File(shader, "The living skins' shader"), File(living.GetProperty("paint"), $"Splat enemy {id}'s living paint"), values, paced);
             }
 
             // What the modesty setting covers, as asset-pipeline marked it: one to eight splat groups (1 to 255), each tinted

@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 
 import fur
+import living
 import muzzle
 from glb import append, prune, read, write
 from scipy.ndimage import gaussian_filter, maximum_filter, zoom
@@ -703,11 +704,10 @@ def gathered(J, W):
     return J, W / W.sum(1, keepdims=True)
 
 
-def hips(fig, body):
-    """a closed surface from the waist down between the thighs, where no skin is kept under a person's shorts"""
+def lower(fig, P):
+    """how far outside a plain lower body, from the waist down the thighs, a place is"""
     B = fig.at
     lo, hi = B["pelvis"][1] - 0.012, B["spine_02"][1] + 0.012
-    P = body["P"]
     mid = np.abs(P[:, 0]) < 0.24
 
     def ring(y):
@@ -727,7 +727,15 @@ def hips(fig, body):
         d = muzzle.less(d, q[:, 1] - hip[1] + 0.045, 0.06)
         return muzzle.join(d, muzzle.rod(q, hip * [1.10, 1, 1] - [0, 0.03, 0], mix(hip, knee, 0.62) * [1.12, 1, 1], 0.080, 0.056), 0.03)
 
-    P, I = muzzle.skinned(form, np.array([-0.26, mix(hip, knee, 0.55)[1], -0.2]), np.array([0.26, hi + 0.03, 0.26]), 0.011)
+    return form
+
+
+def hips(fig, body):
+    """a closed surface from the waist down between the thighs, where no skin is kept under a person's shorts"""
+    B = fig.at
+    lo, hi = B["pelvis"][1] - 0.012, B["spine_02"][1] + 0.012
+    hip, knee = B["thigh_l"], B["calf_l"]
+    P, I = muzzle.skinned(lower(fig, body["P"]), np.array([-0.26, mix(hip, knee, 0.55)[1], -0.2]), np.array([0.26, hi + 0.03, 0.26]), 0.011)
     sets = []
     for on in (body["P"][:, 1] < lo, body["P"][:, 1] > hi):
         # either thigh goes with its own side
@@ -740,6 +748,36 @@ def hips(fig, body):
     t = ease(lo, hi, P[:, 1])[:, None]
     J, W = gathered(np.hstack([sets[0][0], sets[1][0]]), np.hstack([sets[0][1] * (1 - t), sets[1][1] * t]))
     return dict(P=P, N=normals(P, I), I=I, J=J, W=W)
+
+
+def whole(fig, body):
+    """the skin with the stretch kept from under a person's shorts made anew in one piece, as the skin about the gap goes on into it;
+    gives that, and the skin loses what it stands in for"""
+    B = fig.at
+    lo, hi = mix(B["thigh_l"], B["calf_l"], 0.66)[1], B["spine_02"][1]
+    wide = 0.27
+    near = (np.abs(body["P"][:, 0]) < wide + 0.03) & (body["P"][:, 1] > lo - 0.04) & (body["P"][:, 1] < hi + 0.04)
+    used = np.zeros(len(near), bool)
+    used[body["I"]] = True
+    near &= used
+    P, N, J, W = (body[k][near] for k in ("P", "N", "J", "W"))
+    tree, plain = cKDTree(P), lower(fig, body["P"])
+
+    def form(p):
+        d, i = tree.query(p, 12, workers=4)
+        w = np.exp(-(d**2 - d[:, :1] ** 2) / 0.010**2)
+        skin = (w * np.einsum("vkc,vkc->vk", p[:, None] - P[i], N[i])).sum(1) / w.sum(1)
+        return mix(skin, plain(p), ease(0.02, 0.06, d[:, 0])) + 0.0003
+
+    Q, I = muzzle.skinned(form, np.array([-wide, lo, -0.24]), np.array([wide, hi, 0.28]), 0.007)
+    d, i = tree.query(Q, 24, workers=4)
+    # either thigh goes with its own side
+    w = np.where(Q[:, :1] * P[i][..., 0] < -1e-4, 0.02, 1) / (d**2 + 0.004**2)
+    j, w = gathered(J[i].reshape(len(Q), -1), (w[..., None] * W[i]).reshape(len(Q), -1))
+    # the skin goes on a little over the edge of it
+    box = np.maximum(np.abs(body["P"][:, 1] - (lo + hi) / 2) - (hi - lo) / 2, np.abs(body["P"][:, 0]) - wide)
+    fig.only("Character", body["I"][(box[body["I"]] > -0.008).any(1)])
+    return dict(P=Q, N=normals(Q, I), I=I, J=j, W=w)
 
 
 def sheet(q, size):
@@ -772,9 +810,7 @@ def coated(fig, man, seed):
     """a coat of fur over the skin there is, and a tail. Who keeps their own head keeps their clothes too, and their own skin where the
     coat is bare; an animal's `head` comes with neither."""
     o = man["beast"]
-    ids = {i: n.get("name") for i, n in enumerate(fig.j["nodes"])}
-    parent = {ids[c]: ids[i] for i, n in enumerate(fig.j["nodes"]) for c in n.get("children", []) if ids[i] in fig.names}
-    coat = fur.Coat(o["coat"], fig.names, fig.at.at, parent, seed)
+    coat = living.patches(fig.j, fig.names, fig.at.at, o["coat"], seed)
     if "head" in o:
         grown = animal(fig, man, coat, seed)
     else:
@@ -784,7 +820,7 @@ def coated(fig, man, seed):
         fig.picture("Character", painted(body, way, coat, seed, len(skin), skin=skin))
         grown = [(body, way, coat.look(body["P"], body["N"], coat.share(body)))]
     if "tail" in o:
-        grown.append(tail(fig, o, parent, seed + 2))
+        grown.append(tail(fig, o, seed + 2))
     hair = [t for n, g in enumerate(grown) if (t := fur.tufts(*g, seed + 20 + n))]
     if hair:
         first = np.cumsum([0] + [len(x["P"]) for x in hair])
@@ -867,7 +903,7 @@ def animal(fig, man, coat, seed):
     return grown
 
 
-def tail(fig, o, parent, seed):
+def tail(fig, o, seed):
     """a tail in the coat, with patches of its own over that; gives what of it grows fur"""
     t, B = o["tail"], fig.at
     root = B["pelvis"] + np.array(t.get("root", [0, 0.03, -0.10]))
@@ -876,7 +912,7 @@ def tail(fig, o, parent, seed):
     part.tube(0, line, np.interp(np.linspace(0, 1, 21), [0, 0.3, 1], [t["thick"], t["thick"] * 0.8, t["thick"] * 0.25]), part.weights({"pelvis": 1}, 21), 12)
     v = {c: np.concatenate(x) for c, x in part.q.items()}
     q = sheet(dict(P=v["P"], N=v["N"], I=v["I"], J=v["J"], W=v["W"]), 512)
-    coat = fur.Coat([*o["coat"], *t["coat"]], fig.names, B.at, parent, seed)
+    coat = living.patches(fig.j, fig.names, fig.at.at, [*o["coat"], *t["coat"]], seed)
     lie = coat.led(unit(np.gradient(line, axis=0))[cKDTree(line).query(q["P"])[1]], q)
     fig.add("garment.bone.tail", q, painted(q, lie, coat, seed, 512), 0.9)
     return q, lie, coat.look(q["P"], q["N"], coat.share(q))
@@ -900,6 +936,10 @@ def main(who, book, folder):
     seed = man.get("seed") or int(who)
     if "limbs" in o:
         stretched(fig, o["limbs"])
+    if "bare" in o:
+        grown = living.bared(fig, sheet(whole(fig, fig.part("Character")), 1024), o["bare"], seed)
+        if "flames" in o:
+            living.tongues(fig, grown, living.patches(fig.j, fig.names, fig.at.at, o["flames"], seed), seed + 40)
     if "coat" in o:
         coated(fig, man, seed)
     if "wings" in o:

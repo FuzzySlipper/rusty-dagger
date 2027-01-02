@@ -182,6 +182,39 @@ def without_clips(core, scratch):
     return body
 
 
+def living(folder, cid, body, shader):
+    """How the skin of a final that states one (ID.living.json) lives, for the payload, or None. The game's shader draws it
+    from its paint as a picture of its own, so that comes out of the body, which keeps its mean colour in its place."""
+    stated = folder / f'{cid}.living.json'
+    if not stated.is_file():
+        return None
+    if not shader.is_file():
+        raise LeftOut(f'its skin lives, and there is no {shader.name}')
+    gltf, binary = people.read_glb(body)
+    drawn = gltf['materials'][gltf['meshes'][0]['primitives'][0]['material']]['pbrMetallicRoughness']['baseColorTexture']['index']
+    image = gltf['images'][gltf['textures'][drawn]['source']]
+    view = gltf['bufferViews'][image['bufferView']]
+    picture = binary[view['byteOffset']:view['byteOffset'] + view['byteLength']]
+    sheet = Image.open(io.BytesIO(picture))
+    if sheet.mode != 'RGBA':
+        raise LeftOut(f'its skin lives, and its paint is {sheet.mode}, without the alpha that says where')
+    paint = shader.with_name(f'{cid}.living.png')
+    paint.write_bytes(picture)
+    mean = io.BytesIO()
+    sheet.convert('RGB').resize((4, 4), Image.BOX).save(mean, 'PNG')
+    data = binary[:view['byteOffset']] + mean.getvalue()
+    data += b'\0' * (-len(data) % 4)
+    gone = len(data) - (end := view['byteOffset'] + view['byteLength'] + -(view['byteOffset'] + view['byteLength']) % 4)
+    for other in gltf['bufferViews']:
+        if other.get('byteOffset', 0) >= end:
+            other['byteOffset'] += gone
+    view['byteLength'] = len(mean.getvalue())
+    data += binary[end:]
+    gltf['buffers'] = [{'byteLength': len(data)}]
+    people.write_glb(body, gltf, data)
+    return json.loads(stated.read_text()) | {'paint': people.entry(paint)}
+
+
 def held_in_place(pack):
     """Holds a strike clip that ends more than HOME from where it began over the spot it begins on: its pelvis keeps its rise
     and fall and none of its way over the ground. The game's actor stands still while it strikes, so a clip that steps on
@@ -279,6 +312,10 @@ def publish(folder, art, references_, rusty, scratch):
     low = min(accessor(p['attributes']['POSITION'])[:, 1].min() for p in gltf['meshes'][0]['primitives'] if p.get('mode', 4) == 4)
     if abs(low) > FLOOR:
         raise LeftOut(f'its lowest point is {low:.2f} m, not on the floor')
+    colours = palette(*people.read_glb(body))
+    shader = PACK / 'media/splat-enemies/living.wgsl'
+    if (skin := living(folder, cid, body, shader)) and walker:
+        raise LeftOut('its skin lives, which the game draws on fighters alone')
     check = subprocess.run([str(rusty), 'asset', 'check', str(body)], capture_output=True, text=True)
     if check.returncode:
         raise LeftOut(f'the Engine refuses it: {check.stdout[-800:]}{check.stderr[-400:]}')
@@ -307,11 +344,14 @@ def publish(folder, art, references_, rusty, scratch):
             character['scale'] = before['scale']
         if not fights and flats.get(cid):
             character['scenery'] = [{'archive': archive, 'record': record} for archive, record in flats[cid]]
-    character |= {'clips': packs, 'fits': fits, 'palette': palette(*people.read_glb(body)), 'hitBody': hit_body.fit(body)}
+    character |= {'clips': packs, 'fits': fits, 'palette': colours, 'hitBody': hit_body.fit(body)}
     if worn := skirt(gltf):
         character['skirt'] = worn
     if not manifest:
         character['paintSlot'] = paint_slot(gltf)
+    if skin:
+        character['living'] = skin
+        art['splatEnemies']['livingShader'] = people.entry(shader)
     (walkers if walker else fighters)[walker or cid] = character
     return (f'{"townsperson " + walker if walker else character["role"]}; {", ".join(f"{name} ({clip})" for name, clip in plays.items())}'
             + (f'; billboards {", ".join(f"{a}-{r}" for a, r in flats[cid])}' if 'scenery' in character else ''))
@@ -354,7 +394,7 @@ def media(art):
     """The body files the two sections name."""
     found = set()
     for character in [*art['splatPeople']['characters'].values(), *art['splatEnemies']['characters'].values()]:
-        bodies = [character.get('body'), character.get('hybrid'), *character.get('bodies', {}).values(),
+        bodies = [character.get('body'), character.get('hybrid'), character.get('living', {}).get('paint'), *character.get('bodies', {}).values(),
                   *(variant.get(key) for variant in character.get('variants', []) for key in ('body', 'hybrid'))]
         found |= {body['path'] for body in bodies if body}
     return found

@@ -107,13 +107,13 @@ class Coat:
         rag = 0.7 * noise(p * 16, s.seed + 31 * k) + 0.5 * noise(p * 48, s.seed + 31 * k + 1)
         return ease(0.25, 0.75, m + o.get("rough", 0.35) * rag * (m > 0.02) * (m < 0.98))
 
-    def look(s, p, n, share):
+    def look(s, p, n, share, own=OWN):
         """what the hair is like at each place, `share` telling how much of it goes with the joints of a pattern"""
         out = {}
         for k, o in enumerate(s.patches):
-            o = OWN | o if k == 0 else o
+            o = own | o if k == 0 else o
             m = s._where(o, k, p, n, share)
-            for c in OWN:
+            for c in own:
                 if c in o:
                     v = linear(o[c])[None] if c in ("color", "tip") else float(o[c])
                     w = m[:, None] if c in ("color", "tip") else m

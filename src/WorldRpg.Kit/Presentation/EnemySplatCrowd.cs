@@ -121,6 +121,8 @@ public sealed record EnemySplatFigure(
     public SplatHitRig? HitRig { get; init; }
     /// <summary>What it covers while the crowd is modest (<see cref="EnemySplatCrowd.Modest"/>); none: it draws as baked either way.</summary>
     public SplatModesty? Modesty { get; init; }
+    /// <summary>How fast its living skin follows what it does; none: its skin is only painted.</summary>
+    public LivingSkinPace? Living { get; init; }
 }
 
 /// <summary>
@@ -206,6 +208,7 @@ public sealed class EnemySplatCrowd(SplatObjects objects, SplatFalls? falls = nu
             entry.HoldSent = -1F;
             // The new instance draws as baked.
             entry.Covered = false;
+            entry.Living = null;
         }
         Cover(entry);
         drawnAs[actor] = id;
@@ -218,6 +221,8 @@ public sealed class EnemySplatCrowd(SplatObjects objects, SplatFalls? falls = nu
         entry.WantedSequence = seq;
         entry.WantedStrike = Strike(figure, wantedClip, activity, defeated);
         entry.Rests = loop && wantedClip == figure.IdleClip && activity.Kind != ActorActivityKind.Move;
+        entry.Strikes = activity.Kind is ActorActivityKind.Strike or ActorActivityKind.Shoot or ActorActivityKind.Cast;
+        entry.Flinches = activity.Kind == ActorActivityKind.Flinch;
         return new(figure.Appearance, figure.Scale);
     }
 
@@ -312,11 +317,27 @@ public sealed class EnemySplatCrowd(SplatObjects objects, SplatFalls? falls = nu
             entry.StrikeSeconds = 0d;
             entry.StrikeBeat = 0;
         }
+        Enliven(elapsed);
         Hold(elapsed);
         Spring(elapsed);
         DriveSkirts(elapsed);
         Pose();
         Fall(elapsed);
+    }
+
+    /// <summary>Tells each living skin how far its wearer's blows, hurts and death have taken it, where that changed.</summary>
+    private void Enliven(float elapsed)
+    {
+        foreach (EnemyInstance entry in shown.Values)
+        {
+            if (entry.Figure.Living is not { } pace) continue;
+            bool first = entry.Living is null;
+            LivingSkinState living = entry.Living ??= new(Draw(entry.Actor, "skin") % 10000 / 100F);
+            Vector4 before = living.Value;
+            if (first && entry.Dead) living.GoOut();
+            else living.Advance(elapsed, entry.Strikes, entry.Flinches, entry.Dead, pace);
+            if (first || living.Value != before) Engine.SetInstanceParameter(new(entry.Instance, living.Value));
+        }
     }
 
     /// <summary>
@@ -768,6 +789,9 @@ public sealed class EnemySplatCrowd(SplatObjects objects, SplatFalls? falls = nu
         internal bool PlayedLoop { get; set; }
         internal uint PlayedSequence { get; set; }
         internal SplatSkirtSheet? Skirt { get; set; }
+        internal LivingSkinState? Living { get; set; }
+        internal bool Strikes { get; set; }
+        internal bool Flinches { get; set; }
         /// <summary>How far its held arm is eased in, 0 to 1, and how far it was when last posed by it (below 0: never).</summary>
         internal float Hold { get; set; }
         internal float HoldSent { get; set; } = -1F;
