@@ -840,6 +840,19 @@ internal sealed class DaggerfallExteriorWorld : IDaggerfallWaterSurface
     }
 
     /// <summary>
+    /// Converts a local position in the active exterior window into the active site's own cell-origin frame, matching
+    /// <see cref="DaggerfallExteriorWorldOrigin.At(DaggerfallExteriorCellId)"/> for the active site.
+    /// </summary>
+    internal WorldPoint ExteriorSiteOriginPosition(WorldPoint position)
+    {
+        DaggerfallExteriorCellId site = ActiveExteriorCell();
+        DaggerfallExteriorWorldOrigin origin = _exteriorResidency is { IsInitialized: true } residency
+            ? ActiveOrigin(residency) : DaggerfallExteriorWorldOrigin.At(site);
+        Vector3 offset = origin.LocalTranslation(site);
+        return offset == Vector3.Zero ? position : DaggerfallSceneOrigin.Shift(position, -offset);
+    }
+
+    /// <summary>
     /// The exterior location whose classic location rect (footprint plus one RMB block) holds the
     /// accepted player position, or null in the wilderness. This is the donor's
     /// <c>PlayerGPS.IsPlayerInLocationRect</c> over the actually admitted location profiles.
