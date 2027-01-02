@@ -1,6 +1,7 @@
 """A fighter's right hand closes on what it holds, a staff stands upright in it whichever way the chest turns, a tall
 figure is the same figure larger, and a broad one still stands on its own joints."""
 
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -9,6 +10,8 @@ import numpy as np
 from scipy.spatial.transform import Rotation as Ro
 
 sys.path.insert(0, str(Path(__file__).with_name("wardrobe") / "finish"))
+os.environ.setdefault("WARDROBE_CLIPS", ".")
+import finish
 import retarget
 from glb import append, built, grown, read
 
@@ -151,6 +154,13 @@ class FightTests(unittest.TestCase):
         rests, above = -read(j, b, bind).reshape(-1, 4, 4)[:, 3, :3], {c: i for i, n in enumerate(j["nodes"]) for c in n["children"]}
         for i, n in enumerate(j["nodes"]):
             np.testing.assert_allclose(n["translation"], rests[i] - (rests[above[i]] if i in above else 0), atol=1e-5)
+
+    def test_a_blink_that_does_not_fit_its_clip_is_left_out(self):
+        for name in finish.BLINKS:
+            for end in (1, 2.35, 3.042, 3.8, 6):
+                times = [t for t, _ in finish.blinks(name, end)] + [end]
+                self.assertTrue((np.diff(times) > 0).all(), (name, end, times))
+        self.assertEqual(2, sum(shut for _, shut in finish.blinks("idle", 3.042)), "a flyer's short idle keeps its first blink")
 
 
 if __name__ == "__main__":

@@ -35,6 +35,15 @@ TILE = {"walk": 4}
 BLINKS = {"idle": (1.4, 3.7), "walk": (2.2,), "combat-idle": (1.9, 4.4), "mage-idle": (2.3, 5.1)}
 
 
+def blinks(name, end):
+    """when the lids of a clip `end` seconds long move and how far shut they are, with the blinks that are over before it is"""
+    keys = [(0, 0)]
+    for x in BLINKS.get(name, ()):
+        if x + 0.2 < end:
+            keys += [(x - 0.1, 0), (x, 1), (x + 0.04, 1), (x + 0.18, 0)]
+    return keys
+
+
 def rest(j):
     """each node's place in the figure at rest"""
     par = {c: i for i, n in enumerate(j["nodes"]) for c in n.get("children", [])}
@@ -242,10 +251,7 @@ def anims(src, b, j, buf, L, stand):
             add(c["target"]["node"], c["target"]["path"], t, v, s.get("interpolation", "LINEAR"))
         n = TILE.get(A["name"], 1)
         L_ = end[a["name"]] * n
-        keys = [(0, 0)]
-        for x in [x for x in BLINKS[A["name"]] if x + 0.2 < L_]:
-            keys += [(x - 0.1, 0), (x, 1), (x + 0.04, 1), (x + 0.18, 0)]
-        keys.append((L_, 0))
+        keys = [*blinks(A["name"], L_), (L_, 0)]
         t = np.array([q for q, _ in keys], "f4")
         x = np.array([float(q) for _, q in keys])
         assert (np.diff(t) > 0).all(), t
@@ -282,9 +288,7 @@ def fight(src, b, j, buf, L, man):
             for path, v in cs:
                 add(node, path, T, v)
         end = float(T[-1])
-        keys = [(0, 0)]
-        for x in BLINKS.get(name, ()):
-            keys += [(x - 0.1, 0), (x, 1), (x + 0.04, 1), (x + 0.18, 0)]
+        keys = blinks(name, end)
         keys += [(end * 0.5, 0), (end * 0.8, 1), (end, 1)] if name == "death" else [(end, 0)]
         for node, turn, q0 in L.values():
             add(node, "rotation", [t for t, _ in keys], (q0 * Ro.from_rotvec(np.array([[float(x)] for _, x in keys]) * turn)).as_quat())
