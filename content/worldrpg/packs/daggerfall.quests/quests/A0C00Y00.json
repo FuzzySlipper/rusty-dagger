@@ -412,7 +412,7 @@
       "maxRange": 2,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027The Postman\u0027 (traveltime) has passed.",
+      "why": "The deadline for 'The Postman' (traveltime) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -569,37 +569,46 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "toting-item-clicked-npc",
-          "targets": [
-            "letter6",
-            "qgiver"
-          ]
-        },
-        {
-          "kind": "toting-item-clicked-npc",
-          "targets": [
-            "letter4a",
-            "qgiver"
-          ]
-        },
-        {
-          "kind": "toting-item-clicked-npc",
-          "targets": [
-            "letter3a",
-            "qgiver"
-          ]
-        },
-        {
-          "kind": "toting-item-clicked-npc",
-          "targets": [
-            "letter5",
-            "qgiver"
-          ]
-        }
-      ],
-      "needs": "toting-item-clicked-npc and toting-item-clicked-npc and toting-item-clicked-npc and toting-item-clicked-npc"
+      "when": [],
+      "needs": "toting-item-clicked-npc(letter6) or toting-item-clicked-npc(letter4a) or toting-item-clicked-npc(letter3a) or toting-item-clicked-npc(letter5)",
+      "anyOf": [
+        [
+          {
+            "kind": "toting-item-clicked-npc",
+            "targets": [
+              "letter6",
+              "qgiver"
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "toting-item-clicked-npc",
+            "targets": [
+              "letter4a",
+              "qgiver"
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "toting-item-clicked-npc",
+            "targets": [
+              "letter3a",
+              "qgiver"
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "toting-item-clicked-npc",
+            "targets": [
+              "letter5",
+              "qgiver"
+            ]
+          }
+        ]
+      ]
     },
     {
       "name": "s.03",
@@ -609,44 +618,53 @@
       ],
       "repeats": true,
       "retriggers": true,
-      "when": [
-        {
-          "kind": "dropped-at",
-          "targets": [
-            "falseletter3",
-            "inn"
-          ],
-          "messageId": 1015
-        },
-        {
-          "kind": "dropped-at",
-          "targets": [
-            "falseletter1",
-            "inn"
-          ],
-          "messageId": 1015
-        },
-        {
-          "kind": "dropped-at",
-          "targets": [
-            "falseletter4",
-            "inn"
-          ],
-          "messageId": 1015
-        },
-        {
-          "kind": "dropped-at",
-          "targets": [
-            "falseletter2",
-            "inn"
-          ],
-          "messageId": 1015
-        }
-      ],
+      "when": [],
       "closes": [
         "s.15"
       ],
-      "needs": "dropped-at and dropped-at and dropped-at and dropped-at"
+      "needs": "dropped-at(falseletter3) or dropped-at(falseletter1) or dropped-at(falseletter4) or dropped-at(falseletter2)",
+      "anyOf": [
+        [
+          {
+            "kind": "dropped-at",
+            "targets": [
+              "falseletter3",
+              "inn"
+            ],
+            "messageId": 1015
+          }
+        ],
+        [
+          {
+            "kind": "dropped-at",
+            "targets": [
+              "falseletter1",
+              "inn"
+            ],
+            "messageId": 1015
+          }
+        ],
+        [
+          {
+            "kind": "dropped-at",
+            "targets": [
+              "falseletter4",
+              "inn"
+            ],
+            "messageId": 1015
+          }
+        ],
+        [
+          {
+            "kind": "dropped-at",
+            "targets": [
+              "falseletter2",
+              "inn"
+            ],
+            "messageId": 1015
+          }
+        ]
+      ]
     },
     {
       "name": "s.04",
@@ -689,31 +707,40 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "injured-foe",
-          "symbol": "spellsword"
-        },
-        {
-          "kind": "injured-foe",
-          "symbol": "knight"
-        },
-        {
-          "kind": "injured-foe",
-          "symbol": "monk"
-        },
-        {
-          "kind": "injured-foe",
-          "symbol": "ranger"
-        }
-      ],
+      "when": [],
       "actions": [
         {
           "kind": "say",
           "messageId": 1014
         }
       ],
-      "needs": "injured-foe(spellsword) and injured-foe(knight) and injured-foe(monk) and injured-foe(ranger)"
+      "needs": "injured-foe(spellsword) or injured-foe(knight) or injured-foe(monk) or injured-foe(ranger)",
+      "anyOf": [
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "spellsword"
+          }
+        ],
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "knight"
+          }
+        ],
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "monk"
+          }
+        ],
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "ranger"
+          }
+        ]
+      ]
     },
     {
       "name": "letter1",
@@ -975,28 +1002,37 @@
       ],
       "repeats": true,
       "retriggers": true,
-      "when": [
-        {
-          "kind": "clicked-item",
-          "symbol": "falseletter4"
-        },
-        {
-          "kind": "clicked-item",
-          "symbol": "falseletter1"
-        },
-        {
-          "kind": "clicked-item",
-          "symbol": "falseletter2"
-        },
-        {
-          "kind": "clicked-item",
-          "symbol": "falseletter3"
-        }
-      ],
+      "when": [],
       "closes": [
         "s.03"
       ],
-      "needs": "clicked-item(falseletter4) and clicked-item(falseletter1) and clicked-item(falseletter2) and clicked-item(falseletter3)"
+      "needs": "clicked-item(falseletter4) or clicked-item(falseletter1) or clicked-item(falseletter2) or clicked-item(falseletter3)",
+      "anyOf": [
+        [
+          {
+            "kind": "clicked-item",
+            "symbol": "falseletter4"
+          }
+        ],
+        [
+          {
+            "kind": "clicked-item",
+            "symbol": "falseletter1"
+          }
+        ],
+        [
+          {
+            "kind": "clicked-item",
+            "symbol": "falseletter2"
+          }
+        ],
+        [
+          {
+            "kind": "clicked-item",
+            "symbol": "falseletter3"
+          }
+        ]
+      ]
     }
   ],
   "reminders": [
@@ -1016,87 +1052,87 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                 My name is _qgiver_. I have a mission",
-        "\u003Cce\u003E         that requires the utmost stealth and secrecy. The risk",
-        "\u003Cce\u003E         is minimal, and I will pay you _gold_ gold pieces. It",
-        "\u003Cce\u003E        will only take =traveltime_ days of your time. I cannot",
-        "\u003Cce\u003E             tell you more unless you accept this mission.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E            Hullo there, young %ra. How would you like to make",
-        "\u003Cce\u003E          _gold_ gold pieces just by performing what I\u0027m told",
-        "\u003Cce\u003E          is called in mercenary circles \u0022the old switcheroo\u0022?"
+        "<ce>                 My name is _qgiver_. I have a mission",
+        "<ce>         that requires the utmost stealth and secrecy. The risk",
+        "<ce>         is minimal, and I will pay you _gold_ gold pieces. It",
+        "<ce>        will only take =traveltime_ days of your time. I cannot",
+        "<ce>             tell you more unless you accept this mission.",
+        "                                     <--->",
+        "<ce>            Hullo there, young %ra. How would you like to make",
+        "<ce>          _gold_ gold pieces just by performing what I'm told",
+        "<ce>          is called in mercenary circles \"the old switcheroo\"?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E           I understand. I am glad that I did not reveal any",
-        "\u003Cce\u003E               details to you. Now you cannot betray me.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E           Very well, but lack of ambition may well be your",
-        "\u003Cce\u003E                       downfall, my young friend."
+        "<ce>           I understand. I am glad that I did not reveal any",
+        "<ce>               details to you. Now you cannot betray me.",
+        "                                     <--->",
+        "<ce>           Very well, but lack of ambition may well be your",
+        "<ce>                       downfall, my young friend."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                        Go to _inn_ in __inn_.",
-        "\u003Cce\u003E            Lodged there is a courier bearing a letter. Take",
-        "\u003Cce\u003E            it and leave this false one in its place. Do not",
-        "\u003Cce\u003E             disturb any of his belongings. If he finds out",
-        "\u003Cce\u003E              that the letter has been switched, all of my",
-        "\u003Cce\u003E             plans will be ruined. If you are caught, don\u0027t",
-        "\u003Cce\u003E                       bother trying to find me."
+        "<ce>                        Go to _inn_ in __inn_.",
+        "<ce>            Lodged there is a courier bearing a letter. Take",
+        "<ce>            it and leave this false one in its place. Do not",
+        "<ce>             disturb any of his belongings. If he finds out",
+        "<ce>              that the letter has been switched, all of my",
+        "<ce>             plans will be ruined. If you are caught, don't",
+        "<ce>                       bother trying to find me."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "\u003Cce\u003E             Don\u0027t you have a letter to \u0027deliver\u0027 for me?",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E         Come back when you have completed your mission, %pcf."
+        "<ce>             Don't you have a letter to 'deliver' for me?",
+        "                                     <--->",
+        "<ce>         Come back when you have completed your mission, %pcf."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E               Ah! Well done, %pcf. Here is your reward.",
-        "\u003Cce\u003E            Never mention this affair to anyone. I will deny",
-        "\u003Cce\u003E                           ever meeting you."
+        "<ce>               Ah! Well done, %pcf. Here is your reward.",
+        "<ce>            Never mention this affair to anyone. I will deny",
+        "<ce>                           ever meeting you."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "\u003Cce\u003E                The harvest looks to be good this year."
+        "<ce>                The harvest looks to be good this year."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "\u003Cce\u003E               _qgiver_ has fallen on hard times lately."
+        "<ce>               _qgiver_ has fallen on hard times lately."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "\u003Cce\u003E            _qgiver_ has run into a string of luck lately."
+        "<ce>            _qgiver_ has run into a string of luck lately."
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "\u003Cce\u003E           Shhh. I certainly do remember that little letter",
-        "\u003Cce\u003E             switching mission you ran for me, but I would",
-        "\u003Cce\u003E                 rather that nobody else knew about it."
+        "<ce>           Shhh. I certainly do remember that little letter",
+        "<ce>             switching mission you ran for me, but I would",
+        "<ce>                 rather that nobody else knew about it."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "\u003Cce\u003E              It\u0027s you! All I asked was that you switch a",
-        "\u003Cce\u003E             simple letter, and you could not even do that!",
-        "\u003Cce\u003E                           Leave my presence."
+        "<ce>              It's you! All I asked was that you switch a",
+        "<ce>             simple letter, and you could not even do that!",
+        "<ce>                           Leave my presence."
       ]
     },
     {
@@ -1145,23 +1181,23 @@
     {
       "id": 1013,
       "lines": [
-        "\u003Cce\u003E          This tavern looks like any other. However, for you",
-        "\u003Cce\u003E             it a place where stealth counts for more than",
-        "\u003Cce\u003E            strength. Now to find out where the courier has",
-        "\u003Cce\u003E                           left that letter."
+        "<ce>          This tavern looks like any other. However, for you",
+        "<ce>             it a place where stealth counts for more than",
+        "<ce>            strength. Now to find out where the courier has",
+        "<ce>                           left that letter."
       ]
     },
     {
       "id": 1014,
       "lines": [
-        "\u003Cce\u003E       Thief! I\u0027ll teach you to steal from an honest messenger!"
+        "<ce>       Thief! I'll teach you to steal from an honest messenger!"
       ]
     },
     {
       "id": 1015,
       "lines": [
-        "\u003Cce\u003E            As the letter full of lies leaves your fingers,",
-        "\u003Cce\u003E                 you know that your quest is half done."
+        "<ce>            As the letter full of lies leaves your fingers,",
+        "<ce>                 you know that your quest is half done."
       ]
     },
     {
@@ -1235,21 +1271,21 @@
     {
       "id": 1022,
       "lines": [
-        "\u003Cce\u003E  You were caught and you know it.",
-        "\u003Cce\u003E  Get out of my sight, %ra."
+        "<ce>  You were caught and you know it.",
+        "<ce>  Get out of my sight, %ra."
       ]
     },
     {
       "id": 1030,
       "lines": [
-        "\u003Cce\u003E                      _qgiver_ is a real weasel."
+        "<ce>                      _qgiver_ is a real weasel."
       ]
     },
     {
       "id": 1031,
       "lines": [
-        "\u003Cce\u003E                      _qgiver_ seems nice enough,",
-        "\u003Cce\u003E                  but I wouldn\u0027t play cards with %g2."
+        "<ce>                      _qgiver_ seems nice enough,",
+        "<ce>                  but I wouldn't play cards with %g2."
       ]
     }
   ]

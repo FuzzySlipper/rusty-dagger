@@ -18,7 +18,7 @@ internal interface IDaggerfallWorldsQuestActions
 
     double ComputeLimitUntil(Quest quest, WorldsQuestLimitSpec limit);
     bool EvaluateCondition(Quest quest, WorldsQuestWaitSpec wait, WorldsQuestConditionSpec condition);
-    void OnWaitTriggered(Quest quest, WorldsQuestWaitSpec wait) { }
+    void OnWaitTriggered(Quest quest, WorldsQuestWaitSpec wait, IReadOnlyList<WorldsQuestConditionSpec> matchedConditions) { }
     void ExecuteAction(Quest quest, string stepName, WorldsQuestActionSpec action);
 
     bool ReadGlobal(string globalName) => false;
@@ -80,17 +80,20 @@ internal static class DaggerfallWorldsQuestBinder
             foreach (string s in w.Stops ?? [])
                 if (!limitNames.Contains(s))
                     faults.Add($"'{doc.Name}' wait '{w.Name}' stops unknown limit '{s}'.");
-            if (w.Repeats && w.When.Count == 0)
-                faults.Add($"'{doc.Name}' wait '{w.Name}' has Repeats=true with empty When.");
+            bool hasConditions = w.When.Count > 0 || (w.AnyOf is { Count: > 0 });
+            if (w.Repeats && !hasConditions)
+                faults.Add($"'{doc.Name}' wait '{w.Name}' has Repeats=true with empty When/AnyOf.");
             if (w.Ends is not null && ((w.Closes?.Count ?? 0) + (w.Stops?.Count ?? 0) > 0))
                 faults.Add($"'{doc.Name}' terminal wait '{w.Name}' redundantly sets closes/stops.");
-            foreach (WorldsQuestConditionSpec cond in w.When)
+            ValidateConjunction(doc.Name, w.Name, w.When, allSteps, faults);
+            if (w.AnyOf is { Count: > 0 })
             {
-                if (cond.Kind == "step-logic" && cond.Terms is { } terms)
+                foreach (IReadOnlyList<WorldsQuestConditionSpec> branch in w.AnyOf)
                 {
-                    foreach (WorldsQuestLogicTerm term in terms)
-                        if (!allSteps.Contains(term.Step))
-                            faults.Add($"'{doc.Name}' wait '{w.Name}' step-logic references unknown step '{term.Step}'.");
+                    if (branch.Count == 0)
+                        faults.Add($"'{doc.Name}' wait '{w.Name}' has an empty AnyOf branch.");
+                    else
+                        ValidateConjunction(doc.Name, w.Name, branch, allSteps, faults);
                 }
             }
         }
@@ -268,29 +271,59 @@ internal static class DaggerfallWorldsQuestBinder
         return result;
     }
 
+    private static void ValidateConjunction(
+        string questName,
+        string waitName,
+        IReadOnlyList<WorldsQuestConditionSpec> conjunction,
+        HashSet<string> allSteps,
+        List<string> faults)
+    {
+        int logicCount = 0;
+        int factCount = 0;
+        int worldCount = 0;
+        foreach (WorldsQuestConditionSpec cond in conjunction)
+        {
+            if (cond.Kind == "step-logic")
+            {
+                logicCount++;
+                if (cond.Terms is { } terms)
+                {
+                    foreach (WorldsQuestLogicTerm term in terms)
+                        if (!allSteps.Contains(term.Step))
+                            faults.Add($"'{questName}' wait '{waitName}' step-logic references unknown step '{term.Step}'.");
+                }
+            }
+            else if (cond.Kind == "fact-equals")
+            {
+                factCount++;
+            }
+            else
+            {
+                worldCount++;
+            }
+        }
+        if (logicCount > 1 || factCount > 1 || worldCount > 1)
+            faults.Add($"'{questName}' wait '{waitName}' conjunction combines multiple triggers ({logicCount} step-logic, {factCount} fact-equals, {worldCount} world); encode alternatives explicitly in AnyOf.");
+    }
+
     private static Wait BuildWait(
         WorldsQuestWaitSpec spec,
         IReadOnlyDictionary<string, WorldsQuestGlobalLinkSpec> globalsByWait,
         IDaggerfallWorldsQuestActions actions)
     {
         globalsByWait.TryGetValue(spec.Name, out WorldsQuestGlobalLinkSpec? globalLink);
+        Dictionary<string, IReadOnlyList<WorldsQuestConditionSpec>> matchedByQuest = new(StringComparer.Ordinal);
 
-        bool IsSo(Quest quest)
+        bool EvaluateConjunction(Quest quest, IReadOnlyList<WorldsQuestConditionSpec> conjunction)
         {
-            if (spec.When.Count == 0)
-                return globalLink is null || actions.ReadGlobal(globalLink.GlobalName);
-
             // Evaluate pure logical and fact predicates first so stateful/click conditions
             // (e.g. gold-spend clicks) only run once logical prerequisites already hold.
-            bool hasFactEquals = false;
-            bool anyFactMatched = false;
-            foreach (WorldsQuestConditionSpec cond in spec.When)
+            foreach (WorldsQuestConditionSpec cond in conjunction)
             {
                 if (cond.Kind == "fact-equals")
                 {
-                    hasFactEquals = true;
-                    if (cond.FactKey is { } key && string.Equals(quest.Fact(key), cond.FactValue, StringComparison.Ordinal))
-                        anyFactMatched = true;
+                    if (cond.FactKey is not { } key || !string.Equals(quest.Fact(key), cond.FactValue, StringComparison.Ordinal))
+                        return false;
                 }
                 else if (cond.Kind == "step-logic")
                 {
@@ -298,9 +331,7 @@ internal static class DaggerfallWorldsQuestBinder
                         return false;
                 }
             }
-            if (hasFactEquals && !anyFactMatched) return false;
-
-            foreach (WorldsQuestConditionSpec cond in spec.When)
+            foreach (WorldsQuestConditionSpec cond in conjunction)
             {
                 if (cond.Kind is "step-logic" or "fact-equals") continue;
                 if (!actions.EvaluateCondition(quest, spec, cond)) return false;
@@ -308,9 +339,38 @@ internal static class DaggerfallWorldsQuestBinder
             return true;
         }
 
+        bool IsSo(Quest quest)
+        {
+            bool hasAnyOf = spec.AnyOf is { Count: > 0 };
+            if (spec.When.Count == 0 && !hasAnyOf)
+                return globalLink is null || actions.ReadGlobal(globalLink.GlobalName);
+
+            if (spec.When.Count > 0 && !EvaluateConjunction(quest, spec.When))
+                return false;
+
+            if (hasAnyOf)
+            {
+                foreach (IReadOnlyList<WorldsQuestConditionSpec> branch in spec.AnyOf!)
+                {
+                    if (EvaluateConjunction(quest, branch))
+                    {
+                        matchedByQuest[quest.Name] = spec.When.Count == 0 ? branch : [.. spec.When, .. branch];
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            matchedByQuest[quest.Name] = spec.When;
+            return true;
+        }
+
         Action<Quest>? then = quest =>
         {
-            actions.OnWaitTriggered(quest, spec);
+            IReadOnlyList<WorldsQuestConditionSpec> matched = matchedByQuest.Remove(quest.Name, out IReadOnlyList<WorldsQuestConditionSpec>? recorded)
+                ? recorded
+                : spec.When;
+            actions.OnWaitTriggered(quest, spec, matched);
             if (globalLink is not null)
                 actions.WriteGlobal(globalLink.GlobalName, true);
             if (spec.Actions is { Count: > 0 })

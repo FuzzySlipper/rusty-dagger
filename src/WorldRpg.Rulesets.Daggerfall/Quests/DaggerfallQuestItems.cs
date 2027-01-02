@@ -29,6 +29,28 @@ internal sealed class DaggerfallQuestItems(DaggerfallQuestInstances quests, Dagg
             || MatchingStacks(instance.InstanceId, Symbol(symbol), DaggerfallItemOwner.Player).Any();
     }
 
+    /// <summary>
+    /// Returns true while a bound quest item still exists in any admitted container/instance (or has not yet been
+    /// admitted or was made permanent); returns false when a bound quest item has been destroyed or consumed outside quest custody.
+    /// </summary>
+    internal bool IsBoundItemAlive(DaggerfallQuestResourceState resource)
+    {
+        if (resource.SelectedItem is null || resource.Binding.Kind == DaggerfallQuestResourceBindingKind.Pending)
+            return true;
+        if (resource.SelectedItem.Metadata.QuestId is null)
+            return true;
+        if (resource.Binding.UniqueItemIds.Length > 0)
+            return resource.Binding.UniqueItemIds.Any(itemInstances.ContainsUnique);
+        if (resource.Binding.Stacks.Length > 0)
+            return resource.Binding.Stacks.Any(stack =>
+            {
+                DaggerfallItemOwner owner = new(stack.Owner.Scope, stack.Owner.Id);
+                InventoryStackId stackId = InventoryStackId.Parse(stack.StackId);
+                return itemInstances.StackItems.Any(entry => entry.Owner == owner && entry.Stack == stackId);
+            });
+        return false;
+    }
+
     internal DaggerfallQuestItemResult Take(DaggerfallQuestRuntimeInstance instance, string symbol)
     {
         var resource = Resource(instance, symbol);

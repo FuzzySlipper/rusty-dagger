@@ -214,7 +214,7 @@
       "maxRange": 2,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027Former Student Part I\u0027 (qtime) has passed.",
+      "why": "The deadline for 'Former Student Part I' (qtime) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -232,7 +232,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027s.04\u0027 for \u0027Former Student Part I\u0027 is due.",
+      "why": "Timed milestone 's.04' for 'Former Student Part I' is due.",
       "opens": [
         "s.19"
       ],
@@ -259,7 +259,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027s.05\u0027 for \u0027Former Student Part I\u0027 is due.",
+      "why": "Timed milestone 's.05' for 'Former Student Part I' is due.",
       "starts": [
         "s.06"
       ],
@@ -298,7 +298,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027s.06\u0027 for \u0027Former Student Part I\u0027 is due.",
+      "why": "Timed milestone 's.06' for 'Former Student Part I' is due.",
       "starts": [
         "healer"
       ],
@@ -337,7 +337,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027healer\u0027 for \u0027Former Student Part I\u0027 is due.",
+      "why": "Timed milestone 'healer' for 'Former Student Part I' is due.",
       "actions": [
         {
           "kind": "create-foe",
@@ -449,33 +449,7 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:s.01",
-          "factValue": "s.02"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:s.11",
-          "factValue": "s.02"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:s.12",
-          "factValue": "s.02"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:s.13",
-          "factValue": "s.02"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:s.14",
-          "factValue": "s.02"
-        }
-      ],
+      "when": [],
       "actions": [
         {
           "kind": "start-quest",
@@ -529,7 +503,44 @@
           ]
         }
       ],
-      "needs": "fact-equals and fact-equals and fact-equals and fact-equals and fact-equals"
+      "needs": "fact-equals or fact-equals or fact-equals or fact-equals or fact-equals",
+      "anyOf": [
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:s.01",
+            "factValue": "s.02"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:s.11",
+            "factValue": "s.02"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:s.12",
+            "factValue": "s.02"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:s.13",
+            "factValue": "s.02"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:s.14",
+            "factValue": "s.02"
+          }
+        ]
+      ]
     },
     {
       "name": "s.03",
@@ -539,33 +550,7 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:s.01",
-          "factValue": "s.03"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:s.11",
-          "factValue": "s.03"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:s.12",
-          "factValue": "s.03"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:s.13",
-          "factValue": "s.03"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:s.14",
-          "factValue": "s.03"
-        }
-      ],
+      "when": [],
       "starts": [
         "s.04"
       ],
@@ -596,7 +581,44 @@
           ]
         }
       ],
-      "needs": "fact-equals and fact-equals and fact-equals and fact-equals and fact-equals"
+      "needs": "fact-equals or fact-equals or fact-equals or fact-equals or fact-equals",
+      "anyOf": [
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:s.01",
+            "factValue": "s.03"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:s.11",
+            "factValue": "s.03"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:s.12",
+            "factValue": "s.03"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:s.13",
+            "factValue": "s.03"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:s.14",
+            "factValue": "s.03"
+          }
+        ]
+      ]
     },
     {
       "name": "s.08",
@@ -606,34 +628,45 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "killed-foe",
-          "symbol": "mage2",
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "f.04",
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "mage4",
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "mage3",
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "mage1",
-          "count": 1
-        }
-      ],
-      "needs": "killed-foe(mage2) and killed-foe(f.04) and killed-foe(mage4) and killed-foe(mage3) and killed-foe(mage1)"
+      "when": [],
+      "needs": "killed-foe(mage2) or killed-foe(f.04) or killed-foe(mage4) or killed-foe(mage3) or killed-foe(mage1)",
+      "anyOf": [
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "mage2",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "f.04",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "mage4",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "mage3",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "mage1",
+            "count": 1
+          }
+        ]
+      ]
     },
     {
       "name": "s.09",
@@ -1017,45 +1050,45 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E               You are a loyal member of the Mages Guild,",
-        "\u003Cce\u003E                 are you not, %pct?  I have some guild",
-        "\u003Cce\u003E                  business of the gravest import that",
-        "\u003Cce\u003E                      I would like you to handle."
+        "<ce>               You are a loyal member of the Mages Guild,",
+        "<ce>                 are you not, %pct?  I have some guild",
+        "<ce>                  business of the gravest import that",
+        "<ce>                      I would like you to handle."
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E              Perhaps you are not as loyal as I thought."
+        "<ce>              Perhaps you are not as loyal as I thought."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E               Very good. There is a rebel mage that we",
-        "\u003Cce\u003E                need eliminated, by the name of _rebel_.",
-        "\u003Cce\u003E              A former pupil of mine, showed some promise",
-        "\u003Cce\u003E            but lacked the loyalty to the ancient principles",
-        "\u003Cce\u003E               of the Guild that are so important to its",
-        "\u003Cce\u003E               continued survival.  We have learned that",
-        "\u003Cce\u003E            %g is currently doing some kind of unsanctioned",
-        "\u003Cce\u003E               research over in ___rebelhouse_, apparently",
-        "\u003Cce\u003E            oblivious to the danger.  You have =qtime_ days",
-        "\u003Cce\u003E            to dispose of this menace and report back to me."
+        "<ce>               Very good. There is a rebel mage that we",
+        "<ce>                need eliminated, by the name of _rebel_.",
+        "<ce>              A former pupil of mine, showed some promise",
+        "<ce>            but lacked the loyalty to the ancient principles",
+        "<ce>               of the Guild that are so important to its",
+        "<ce>               continued survival.  We have learned that",
+        "<ce>            %g is currently doing some kind of unsanctioned",
+        "<ce>               research over in ___rebelhouse_, apparently",
+        "<ce>            oblivious to the danger.  You have =qtime_ days",
+        "<ce>            to dispose of this menace and report back to me."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "\u003Cce\u003E                             Begone, %pcn."
+        "<ce>                             Begone, %pcn."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                   I made this _reward_ myself as a",
-        "\u003Cce\u003E               token of my appreciation for your service",
-        "\u003Cce\u003E                          to the Mages Guild."
+        "<ce>                   I made this _reward_ myself as a",
+        "<ce>               token of my appreciation for your service",
+        "<ce>                          to the Mages Guild."
       ]
     },
     {
@@ -1067,7 +1100,7 @@
         " resides in ___rebelhouse_.  Once I",
         " have disposed of this mage, _rebel_,",
         " I am to report back to _questgiver_ of",
-        " ___questgiver_\u0027s Mages Guild.",
+        " ___questgiver_'s Mages Guild.",
         " I have =qtime_ days."
       ]
     },
@@ -1075,7 +1108,7 @@
       "id": 1021,
       "lines": [
         "%qdt:",
-        " I agreed to spare _rebel_\u0027s life.",
+        " I agreed to spare _rebel_'s life.",
         " He said I should just tell _questgiver_",
         " that I found no sign of _rebel_ in ",
         " ___rebelhouse_, except for a letter which",
@@ -1085,35 +1118,35 @@
     {
       "id": 1030,
       "lines": [
-        "\u003Cce\u003E                   So, _questgiver_ has sent another",
-        "\u003Cce\u003E                  of %g3 lackeys to bring me to heel.",
-        "\u003Cce\u003E                 The old men who run the Mages Guild",
-        "\u003Cce\u003E               have no sense of adventure, take no risks,",
-        "\u003Cce\u003E                dare nothing, and learn nothing.  I have",
-        "\u003Cce\u003E               never lifted a finger against them, except",
-        "\u003Cce\u003E                to repudiate their control.  Yet, simply",
-        "\u003Cce\u003E               because I refuse to abide by their rules,",
-        "\u003Cce\u003E               the Mages Guild would slay me!  Why do you",
-        "\u003Cce\u003E               give them your blind obedience, killing on",
-        "\u003Cce\u003E                command like a hired assassin?  Join me",
-        "\u003Cce\u003E                       and we will defy them all!"
+        "<ce>                   So, _questgiver_ has sent another",
+        "<ce>                  of %g3 lackeys to bring me to heel.",
+        "<ce>                 The old men who run the Mages Guild",
+        "<ce>               have no sense of adventure, take no risks,",
+        "<ce>                dare nothing, and learn nothing.  I have",
+        "<ce>               never lifted a finger against them, except",
+        "<ce>                to repudiate their control.  Yet, simply",
+        "<ce>               because I refuse to abide by their rules,",
+        "<ce>               the Mages Guild would slay me!  Why do you",
+        "<ce>               give them your blind obedience, killing on",
+        "<ce>                command like a hired assassin?  Join me",
+        "<ce>                       and we will defy them all!"
       ]
     },
     {
       "id": 1031,
       "lines": [
-        "\u003Cce\u003E                Wonderful!  Just tell old _questgiver_",
-        "\u003Cce\u003E               that I was not here, but left this letter",
-        "\u003Cce\u003E                  for %g2.  I must depart, but I will",
-        "\u003Cce\u003E                  contact you as soon as I can cook us",
-        "\u003Cce\u003E                 up a truly smashing adventure.  Ta ta!"
+        "<ce>                Wonderful!  Just tell old _questgiver_",
+        "<ce>               that I was not here, but left this letter",
+        "<ce>                  for %g2.  I must depart, but I will",
+        "<ce>                  contact you as soon as I can cook us",
+        "<ce>                 up a truly smashing adventure.  Ta ta!"
       ]
     },
     {
       "id": 1032,
       "lines": [
-        "\u003Cce\u003E                Well then, I shall have to convince you",
-        "\u003Cce\u003E               the hard way.  Defend yourself, mageling!"
+        "<ce>                Well then, I shall have to convince you",
+        "<ce>               the hard way.  Defend yourself, mageling!"
       ]
     },
     {
@@ -1136,90 +1169,90 @@
         " me, I will be forced to defend myself.  Consider",
         " yourself warned.",
         " ",
-        "\u003Cce\u003E                           Your humble pupil,",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E                                _rebel_"
+        "<ce>                           Your humble pupil,",
+        "<ce>                                    ",
+        "<ce>                                _rebel_"
       ]
     },
     {
       "id": 1041,
       "lines": [
-        "\u003Cce\u003E                     Why... that impertinent!  I am",
-        "\u003Cce\u003E                      speechless!  You can now see",
-        "\u003Cce\u003E                      why _rebel_ must be stopped",
-        "\u003Cce\u003E                   at all costs, before he undermines",
-        "\u003Cce\u003E                    everything the Guild stands for.",
-        "\u003Cce\u003E                   It is unfortunate that you missed",
-        "\u003Cce\u003E                 that miserable little sot, but I have",
-        "\u003Cce\u003E                       no doubt that we will soon",
-        "\u003Cce\u003E                         track him down again."
+        "<ce>                     Why... that impertinent!  I am",
+        "<ce>                      speechless!  You can now see",
+        "<ce>                      why _rebel_ must be stopped",
+        "<ce>                   at all costs, before he undermines",
+        "<ce>                    everything the Guild stands for.",
+        "<ce>                   It is unfortunate that you missed",
+        "<ce>                 that miserable little sot, but I have",
+        "<ce>                       no doubt that we will soon",
+        "<ce>                         track him down again."
       ]
     },
     {
       "id": 1042,
       "lines": [
-        "\u003Cce\u003E                   Very good, %pct.  The Mages Guild",
-        "\u003Cce\u003E                  cannot survive if we do not enforce",
-        "\u003Cce\u003E                 our own rules, harsh as they may seem."
+        "<ce>                   Very good, %pct.  The Mages Guild",
+        "<ce>                  cannot survive if we do not enforce",
+        "<ce>                 our own rules, harsh as they may seem."
       ]
     },
     {
       "id": 1050,
       "lines": [
-        "\u003Cce\u003E                    Stop this pointless attack, and",
-        "\u003Cce\u003E                            join me instead!"
+        "<ce>                    Stop this pointless attack, and",
+        "<ce>                            join me instead!"
       ]
     },
     {
       "id": 1051,
       "lines": [
-        "\u003Cce\u003E                    Surely you are ready to concede",
-        "\u003Cce\u003E              my point?  We could have such fun together!"
+        "<ce>                    Surely you are ready to concede",
+        "<ce>              my point?  We could have such fun together!"
       ]
     },
     {
       "id": 1052,
       "lines": [
-        "\u003Cce\u003E               _questgiver_ has taught you persistence,",
-        "\u003Cce\u003E                at least.  But why remain a slave to the",
-        "\u003Cce\u003E                rules and regulations of the hidebound?",
-        "\u003Cce\u003E                  Join my merry band of Guild defiers!"
+        "<ce>               _questgiver_ has taught you persistence,",
+        "<ce>                at least.  But why remain a slave to the",
+        "<ce>                rules and regulations of the hidebound?",
+        "<ce>                  Join my merry band of Guild defiers!"
       ]
     },
     {
       "id": 1053,
       "lines": [
-        "\u003Cce\u003E                 You are beginning to try my patience,",
-        "\u003Cce\u003E                  but I will give you one last chance.",
-        "\u003Cce\u003E                   Cease your attack, and I will let",
-        "\u003Cce\u003E                          bygones be bygones."
+        "<ce>                 You are beginning to try my patience,",
+        "<ce>                  but I will give you one last chance.",
+        "<ce>                   Cease your attack, and I will let",
+        "<ce>                          bygones be bygones."
       ]
     },
     {
       "id": 1060,
       "lines": [
-        "\u003Cce\u003E                 Perhaps we should take this outside."
+        "<ce>                 Perhaps we should take this outside."
       ]
     },
     {
       "id": 1061,
       "lines": [
-        "\u003Cce\u003E                          Yoo-hoo, over here!"
+        "<ce>                          Yoo-hoo, over here!"
       ]
     },
     {
       "id": 1062,
       "lines": [
-        "\u003Cce\u003E               Did _questgiver_ forget to tell you about",
-        "\u003Cce\u003E               my skill in magicka when %g was preaching",
-        "\u003Cce\u003E                about my disloyalty and insubordination?"
+        "<ce>               Did _questgiver_ forget to tell you about",
+        "<ce>               my skill in magicka when %g was preaching",
+        "<ce>                about my disloyalty and insubordination?"
       ]
     },
     {
       "id": 1063,
       "lines": [
-        "\u003Cce\u003E          Missed me again, my good Guild Drone.  Why haven\u0027t",
-        "\u003Cce\u003E              your Guild masters taught you these tricks?"
+        "<ce>          Missed me again, my good Guild Drone.  Why haven't",
+        "<ce>              your Guild masters taught you these tricks?"
       ]
     }
   ]

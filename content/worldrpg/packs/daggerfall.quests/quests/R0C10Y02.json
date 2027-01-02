@@ -133,7 +133,7 @@
       "maxRange": 4,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "Timed milestone \u00271stparton\u0027 for \u0027Gold Smuggling\u0027 is due.",
+      "why": "Timed milestone '1stparton' for 'Gold Smuggling' is due.",
       "actions": [
         {
           "kind": "notify-step-came"
@@ -150,7 +150,7 @@
       "maxRange": 4,
       "usesTravelDuration": true,
       "isDestinationClock": true,
-      "why": "Timed milestone \u00272ndparton\u0027 for \u0027Gold Smuggling\u0027 is due.",
+      "why": "Timed milestone '2ndparton' for 'Gold Smuggling' is due.",
       "actions": [
         {
           "kind": "notify-step-came"
@@ -237,30 +237,7 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "step-logic",
-          "terms": [
-            {
-              "op": "when",
-              "step": "1stparton"
-            },
-            {
-              "op": "and-not",
-              "step": "npcclicked"
-            }
-          ]
-        },
-        {
-          "kind": "step-logic",
-          "terms": [
-            {
-              "op": "when",
-              "step": "2ndparton"
-            }
-          ]
-        }
-      ],
+      "when": [],
       "ends": "failed",
       "actions": [
         {
@@ -271,7 +248,35 @@
           "step": -20
         }
       ],
-      "needs": "step-logic and step-logic"
+      "needs": "step-logic or step-logic",
+      "anyOf": [
+        [
+          {
+            "kind": "step-logic",
+            "terms": [
+              {
+                "op": "when",
+                "step": "1stparton"
+              },
+              {
+                "op": "and-not",
+                "step": "npcclicked"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "step-logic",
+            "terms": [
+              {
+                "op": "when",
+                "step": "2ndparton"
+              }
+            ]
+          }
+        ]
+      ]
     },
     {
       "name": "npcclicked",
@@ -333,7 +338,7 @@
           }
         }
       ],
-      "needs": "Step \u0027persist.177\u0027"
+      "needs": "Step 'persist.177'"
     },
     {
       "name": "yes",
@@ -486,102 +491,102 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                 I need someone to bring an item to a",
-        "\u003Cce\u003E                    contact of mine in ___contact_.",
-        "\u003Cce\u003E               You will receive an item in return. If you",
-        "\u003Cce\u003E             bring that item back to me, I will be happy to",
-        "\u003Cce\u003E                 reward you with _reward_ gold pieces.",
-        "\u003Cce\u003E                             Do you agree?"
+        "<ce>                 I need someone to bring an item to a",
+        "<ce>                    contact of mine in ___contact_.",
+        "<ce>               You will receive an item in return. If you",
+        "<ce>             bring that item back to me, I will be happy to",
+        "<ce>                 reward you with _reward_ gold pieces.",
+        "<ce>                             Do you agree?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                No? What a shame. I was prepared to be",
-        "\u003Cce\u003E                            quite generous."
+        "<ce>                No? What a shame. I was prepared to be",
+        "<ce>                            quite generous."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                   Very good. Take this bar of gold",
-        "\u003Cce\u003E                  and bring it to a certain =contact_",
-        "\u003Cce\u003E                   called _contact_ in a place called",
-        "\u003Cce\u003E                       __contact_ in ___contact_.",
-        "\u003Cce\u003E             You will need to move quickly. If you are not",
-        "\u003Cce\u003E                   at __contact_ in =1stparton_ days,",
-        "\u003Cce\u003E                       _contact_ will leave, and",
-        "\u003Cce\u003E               none of us will be happy. Especially you.",
-        "\u003Cce\u003E                   Very well, good luck to you, %pcf."
+        "<ce>                   Very good. Take this bar of gold",
+        "<ce>                  and bring it to a certain =contact_",
+        "<ce>                   called _contact_ in a place called",
+        "<ce>                       __contact_ in ___contact_.",
+        "<ce>             You will need to move quickly. If you are not",
+        "<ce>                   at __contact_ in =1stparton_ days,",
+        "<ce>                       _contact_ will leave, and",
+        "<ce>               none of us will be happy. Especially you.",
+        "<ce>                   Very well, good luck to you, %pcf."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "\u003Cce\u003E                You either haven\u0027t started yet or else",
-        "\u003Cce\u003E              you\u0027ve come to apologize your failure. Have",
-        "\u003Cce\u003E                      you, %pcf? Well, I am indeed",
-        "\u003Cce\u003E                disappointed, gravely disappointed. Your",
-        "\u003Cce\u003E               ineptitude has complicated matters. Well,",
-        "\u003Cce\u003E              I suppose I\u0027ll know better next time, shan\u0027t",
-        "\u003Cce\u003E                      I? Get a move on, %pcf. Now."
+        "<ce>                You either haven't started yet or else",
+        "<ce>              you've come to apologize your failure. Have",
+        "<ce>                      you, %pcf? Well, I am indeed",
+        "<ce>                disappointed, gravely disappointed. Your",
+        "<ce>               ineptitude has complicated matters. Well,",
+        "<ce>              I suppose I'll know better next time, shan't",
+        "<ce>                      I? Get a move on, %pcf. Now."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                   Excellent, %pcf, you\u0027ve returned",
-        "\u003Cce\u003E                   with my _item2_ as promised. Your",
-        "\u003Cce\u003E             valor and bravery are great indeed. I am sure",
-        "\u003Cce\u003E             we will appreciate your further service in the",
-        "\u003Cce\u003E                        near future. Thank you."
+        "<ce>                   Excellent, %pcf, you've returned",
+        "<ce>                   with my _item2_ as promised. Your",
+        "<ce>             valor and bravery are great indeed. I am sure",
+        "<ce>             we will appreciate your further service in the",
+        "<ce>                        near future. Thank you."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "\u003Cce\u003E   There was this =contact_ here recently asking if I\u0027d seen a %ra.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E   Some =contact_ was looking for a %ra with a _item1_ a while back."
+        "<ce>   There was this =contact_ here recently asking if I'd seen a %ra.",
+        "                                     <--->",
+        "<ce>   Some =contact_ was looking for a %ra with a _item1_ a while back."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "\u003Cce\u003E              Well, _questgiver_ is, I\u0027ve heard, furious",
-        "\u003Cce\u003E                         at some %ra mercenary.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E             _questgiver_ is still relying on mercenaries",
-        "\u003Cce\u003E                    and I\u0027ve heard %g\u0027s been burned."
+        "<ce>              Well, _questgiver_ is, I've heard, furious",
+        "<ce>                         at some %ra mercenary.",
+        "                                     <--->",
+        "<ce>             _questgiver_ is still relying on mercenaries",
+        "<ce>                    and I've heard %g's been burned."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "\u003Cce\u003E               I hear that _questgiver_ finally got some",
-        "\u003Cce\u003E                           _item2_ %g needed.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E        _questgiver_ has been singing the praises of a certain",
-        "\u003Cce\u003E                             %ra mercenary."
+        "<ce>               I hear that _questgiver_ finally got some",
+        "<ce>                           _item2_ %g needed.",
+        "                                     <--->",
+        "<ce>        _questgiver_ has been singing the praises of a certain",
+        "<ce>                             %ra mercenary."
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "Hello again, my young friend. I haven\u0027t forgotten your services.",
-        "\u003C---\u003E",
-        "Ah, %pcf. It\u0027s a pleasure to see you again."
+        "Hello again, my young friend. I haven't forgotten your services.",
+        "<--->",
+        "Ah, %pcf. It's a pleasure to see you again."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "\u003Cce\u003E                       Why, it\u0027s the inept %ra.",
-        "\u003Cce\u003E               You have a lot of nerve coming back here.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                      Well, if it isn\u0027t the inept",
-        "\u003Cce\u003E                      courier. Why don\u0027t you crawl",
-        "\u003Cce\u003E                             away now, hmm?"
+        "<ce>                       Why, it's the inept %ra.",
+        "<ce>               You have a lot of nerve coming back here.",
+        "                                     <--->",
+        "<ce>                      Well, if it isn't the inept",
+        "<ce>                      courier. Why don't you crawl",
+        "<ce>                             away now, hmm?"
       ]
     },
     {
@@ -592,7 +597,7 @@
         " of ___questgiver_ sent me to a",
         " contact _contact_ of ___contact_",
         " to deliver a bar of gold to this",
-        " =contact_\u0027s base in __contact_.",
+        " =contact_'s base in __contact_.",
         " The gold needs to be in %g3 hands in",
         " =1stparton_ days for me to get my due",
         " reward."
@@ -610,30 +615,30 @@
     {
       "id": 1020,
       "lines": [
-        "\u003Cce\u003E                      That gold bar must be quite",
-        "\u003Cce\u003E                       heavy. How about I relieve",
-        "\u003Cce\u003E                      you of it? Just hand it over",
-        "\u003Cce\u003E                          and I\u0027ll let you go."
+        "<ce>                      That gold bar must be quite",
+        "<ce>                       heavy. How about I relieve",
+        "<ce>                      you of it? Just hand it over",
+        "<ce>                          and I'll let you go."
       ]
     },
     {
       "id": 1021,
       "lines": [
-        "\u003Cce\u003E                     Such a brave little courier.",
-        "\u003Cce\u003E                      I\u0027ll be sure to tell all my",
-        "\u003Cce\u003E                      friends how helpful you can",
-        "\u003Cce\u003E                              be to them."
+        "<ce>                     Such a brave little courier.",
+        "<ce>                      I'll be sure to tell all my",
+        "<ce>                      friends how helpful you can",
+        "<ce>                              be to them."
       ]
     },
     {
       "id": 1030,
       "lines": [
-        "\u003Cce\u003E                     Ah, you must be the courier.",
-        "\u003Cce\u003E                    Excellent, excellent.  Now, take",
-        "\u003Cce\u003E                   this _item2_ back to _questgiver_",
-        "\u003Cce\u003E            immediately, and %g will reward you as promised.",
-        "\u003Cce\u003E                  A pleasure doing business with you,",
-        "\u003Cce\u003E                                 %pcf!"
+        "<ce>                     Ah, you must be the courier.",
+        "<ce>                    Excellent, excellent.  Now, take",
+        "<ce>                   this _item2_ back to _questgiver_",
+        "<ce>            immediately, and %g will reward you as promised.",
+        "<ce>                  A pleasure doing business with you,",
+        "<ce>                                 %pcf!"
       ]
     }
   ]

@@ -724,6 +724,7 @@ internal sealed partial class DaggerfallSession
         DaggerfallConcealmentEffects.Publish(State.Effects, DaggerfallActorIdentity.PlayerEntityId, Slots);   // Magic
         DaggerfallDoorMagicEffects.Publish(State.Effects, DaggerfallActorIdentity.PlayerEntityId, Slots);     // Magic
         _appearance.RetireUnavailableMagic(State.Actors, State.ItemInstances.ContainsUnique);    // Scene
+        WorldsUi.SyncDialogueLifecycle();                                                         // UiProjection: Worlds Talk sync
         Activation.Aim(_mode == ProductMode.Playing && !_interactions.HoldsWorldOpen
             ? _input.ResolveCurrentLook(State.PlayerControl) : null);                              // Interiors: the prompt's target, its building discovered
         HudFrames.Publish(new DaggerfallHudSession(_mode, _newGameInitialized, LatestPanelRequest, _saveSlots, _saveSlotDiagnostic, _bundleChoice.Offered,
@@ -1767,6 +1768,7 @@ internal sealed partial class DaggerfallSession
                 _enemyBehavior.ObserveAllyFell(died.ActorId, fallen.Position);                    // Actors: nearby comrades witness the loss in Worlds Courage
             _persistence.RecordActorDeath(fallen, deathPlace,
                 inUnloadedPlace ? point => point : point => WorldPoint.From(_exterior.LocalToProfile(point.ToVector()))); // Session: ActorLedger Dead
+            State.Quests.ObserveActorDied(died.ActorId);                                          // Quests: evaluate QuestLoss (actor-died) on held Person parts
             DaggerfallSiteRecord? deathSite = inUnloadedPlace
                 ? (_site.TryFind(deathPlace.Site, out DaggerfallSiteRecord? unloadedSite) ? unloadedSite : null)
                 : _site.ActiveSite;

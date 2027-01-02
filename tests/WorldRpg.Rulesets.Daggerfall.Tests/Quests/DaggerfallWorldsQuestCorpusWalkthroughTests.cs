@@ -237,6 +237,94 @@ public sealed class DaggerfallWorldsQuestCorpusWalkthroughTests
             Drain(runner, 1500d);
             Assert.Null(quest.Fault);
         }
+
+        // 5. 20C00Y00 (R13451-3): both monster routes complete through events without forcing terminal wait.
+        //    Route A: kill monster before it escapes (monster1 never placed).
+        {
+            DaggerfallWorldsQuestDocument doc = byName["20C00Y00"];
+            HeadlessActions actions = new();
+            Quests runner = new([DaggerfallWorldsQuestBinder.Bind(doc, actions)], _ => { }, new HeadlessRules(actions));
+            Quest quest = runner.Take(doc.Name, 0d);
+            Drain(runner, 0d);
+
+            actions.SetConditionTrue("killed-foe", "monster");
+            runner.Tell(DaggerfallWorldsQuestEvents.KilledFoe);
+            Drain(runner, 10d);
+            Assert.True(quest.Has("mondead"));
+
+            actions.SetConditionTrue("clicked-npc", "contact");
+            runner.Tell(DaggerfallWorldsQuestEvents.ClickedNpc);
+            Drain(runner, 20d);
+            Assert.Equal(DaggerfallWorldsQuestEnds.Completed, quest.End);
+            AssertAllHeldPartsGivenBackOnce(doc.Name, quest, actions);
+        }
+
+        //    Route B: injure monster -> escape timer fires -> monster removed & monster1 placed -> kill monster1.
+        {
+            DaggerfallWorldsQuestDocument doc = byName["20C00Y00"];
+            HeadlessActions actions = new();
+            Quests runner = new([DaggerfallWorldsQuestBinder.Bind(doc, actions)], _ => { }, new HeadlessRules(actions));
+            Quest quest = runner.Take(doc.Name, 0d);
+            Drain(runner, 0d);
+
+            actions.SetConditionTrue("injured-foe", "monster");
+            runner.Tell(DaggerfallWorldsQuestEvents.InjuredFoe);
+            Drain(runner, 5d);
+            Assert.True(quest.Has("s.09"));
+            Assert.Contains("s.08", quest.Limits);
+
+            double escapeAt = quest.Until("s.08")!.Value;
+            runner.SettleAt(escapeAt);
+            Drain(runner, escapeAt);
+            Assert.True(quest.Has("s.10"));
+            Assert.Contains(actions.ExecutedActions, a => a.Step == "s.10" && a.Action.Kind == "remove-foe");
+            Assert.Contains(actions.ExecutedActions, a => a.Step == "s.10" && a.Action.Kind == "place-foe");
+
+            actions.SetConditionTrue("killed-foe", "monster1");
+            runner.Tell(DaggerfallWorldsQuestEvents.KilledFoe);
+            Drain(runner, escapeAt + 5d);
+            Assert.True(quest.Has("mondead"));
+
+            actions.SetConditionTrue("clicked-npc", "contact");
+            runner.Tell(DaggerfallWorldsQuestEvents.ClickedNpc);
+            Drain(runner, escapeAt + 10d);
+            Assert.Equal(DaggerfallWorldsQuestEnds.Completed, quest.End);
+            AssertAllHeldPartsGivenBackOnce(doc.Name, quest, actions);
+        }
+
+        // 6. L0B50Y11 s.05 & S0000001 s.05 (R13451-3): single alternative satisfies AnyOf and commits ONLY matching branch.
+        {
+            DaggerfallWorldsQuestDocument l0 = byName["L0B50Y11"];
+            HeadlessActions l0Actions = new();
+            Quests l0Runner = new([DaggerfallWorldsQuestBinder.Bind(l0, l0Actions)], _ => { }, new HeadlessRules(l0Actions));
+            Quest l0Quest = l0Runner.Take(l0.Name, 0d);
+            Drain(l0Runner, 0d);
+            if (!l0Quest.Waits.Contains("s.05", StringComparer.Ordinal))
+            {
+                // Open s.05 by triggering its parent wait(s) via Make if gated by earlier story/prompt steps.
+                foreach (WorldsQuestWaitSpec parent in l0.Waits.Where(w => w.Opens?.Contains("s.05") == true))
+                    l0Runner.Make(l0Quest.Name, parent.Name, 0.5d);
+                Drain(l0Runner, 0.5d);
+            }
+            Assert.Contains("s.05", l0Quest.Waits);
+            l0Actions.SetConditionTrue("pc-at", "inn");
+            l0Runner.Tell(DaggerfallWorldsQuestEvents.EnteredSite);
+            Drain(l0Runner, 1d);
+            Assert.True(l0Quest.Has("s.05"));
+            Assert.Single(l0Actions.MatchedConditions["s.05"], c => c.Kind == "pc-at" && c.Symbol == "inn");
+
+            DaggerfallWorldsQuestDocument s1 = byName["S0000001"];
+            HeadlessActions s1Actions = new();
+            Quests s1Runner = new([DaggerfallWorldsQuestBinder.Bind(s1, s1Actions)], _ => { }, new HeadlessRules(s1Actions));
+            Quest s1Quest = s1Runner.Take(s1.Name, 0d);
+            Drain(s1Runner, 0d);
+            s1Actions.SetConditionTrue("toting-item-clicked-npc", "deathcertificate->vhosek");
+            s1Runner.Tell(DaggerfallWorldsQuestEvents.ClickedNpc);
+            Drain(s1Runner, 1d);
+            Assert.True(s1Quest.Has("s.05"));
+            Assert.Single(s1Actions.MatchedConditions["s.05"]);
+            Assert.Equal("vhosek", s1Actions.MatchedConditions["s.05"][0].Targets![1]);
+        }
     }
 
     private static void Drain(Quests runner, double now)
@@ -268,6 +356,7 @@ public sealed class DaggerfallWorldsQuestCorpusWalkthroughTests
 
         internal Dictionary<string, int> GiveBackCounts { get; } = new(StringComparer.Ordinal);
         internal List<(string Step, WorldsQuestActionSpec Action)> ExecutedActions { get; } = [];
+        internal Dictionary<string, IReadOnlyList<WorldsQuestConditionSpec>> MatchedConditions { get; } = new(StringComparer.Ordinal);
 
         internal void MarkLost(string holder) => _lost.Add(holder);
         internal void SetConditionTrue(string kind, string? symbol) => _trueConditions.Add($"{kind}:{symbol ?? ""}");
@@ -291,9 +380,17 @@ public sealed class DaggerfallWorldsQuestCorpusWalkthroughTests
             return quest.Began + Math.Max(10d, minutes);
         }
 
-        public bool EvaluateCondition(Quest quest, WorldsQuestWaitSpec wait, WorldsQuestConditionSpec condition) =>
-            _trueConditions.Contains($"{condition.Kind}:{condition.Symbol ?? ""}")
-            || _trueConditions.Contains($"{condition.Kind}:");
+        public bool EvaluateCondition(Quest quest, WorldsQuestWaitSpec wait, WorldsQuestConditionSpec condition)
+        {
+            if (condition.Targets is { Count: >= 2 }
+                && _trueConditions.Contains($"{condition.Kind}:{condition.Targets[0]}->{condition.Targets[1]}"))
+                return true;
+            return _trueConditions.Contains($"{condition.Kind}:{condition.Symbol ?? ""}")
+                || _trueConditions.Contains($"{condition.Kind}:");
+        }
+
+        public void OnWaitTriggered(Quest quest, WorldsQuestWaitSpec wait, IReadOnlyList<WorldsQuestConditionSpec> matchedConditions) =>
+            MatchedConditions[wait.Name] = matchedConditions;
 
         public void ExecuteAction(Quest quest, string stepName, WorldsQuestActionSpec action)
         {

@@ -699,8 +699,44 @@ internal sealed partial class DaggerfallQuestInstances : IDaggerfallWorldsQuestA
     private double _playSeconds;
     private DaggerfallQuestRuntime? _runtime;
     private DaggerfallQuestItems? _items;
+    private readonly HashSet<long> _deadActors = [];
+    private Func<long, bool>? _isActorDead;
 
     internal void BindItems(DaggerfallQuestItems items) => _items = items;
+    internal void BindActorLossQuery(Func<long, bool> isActorDead) => _isActorDead = isActorDead;
+
+    /// <summary>Records an actor death so <c>QuestLoss</c> (<c>actor-died</c>) immediately evaluates held <c>Person</c> parts.</summary>
+    internal void ObserveActorDied(long actorId)
+    {
+        if (actorId <= 0) return;
+        _deadActors.Add(actorId);
+        bool affectsActive = _instances.Values.Any(instance =>
+            instance.Lifecycle == DaggerfallQuestLifecycle.Active
+            && (instance.QuestorId == actorId
+                || instance.Resources.Any(r => r.SelectedPerson is not null && r.Binding.ActorIds.Contains(actorId))));
+        if (!affectsActive) return;
+        _pendingEvents.Add(DaggerfallWorldsQuestEvents.ActorDied);
+        if (_taskPassDepth == 0 && _activeVariables is not null)
+        {
+            double nowHours = CurrentNowHours;
+            DrainPendingEvents(nowHours);
+            SyncClosedWorldsQuests();
+            TombstoneAndCleanup(_activeCalendar.ToAbsoluteSeconds());
+        }
+    }
+
+    /// <summary>Notifies the live quest runner that a bound quest item was lost so <c>QuestLoss</c> (<c>item-lost</c>) evaluates.</summary>
+    internal void ObserveItemLost()
+    {
+        _pendingEvents.Add(DaggerfallWorldsQuestEvents.ItemLost);
+        if (_taskPassDepth == 0 && _activeVariables is not null)
+        {
+            double nowHours = CurrentNowHours;
+            DrainPendingEvents(nowHours);
+            SyncClosedWorldsQuests();
+            TombstoneAndCleanup(_activeCalendar.ToAbsoluteSeconds());
+        }
+    }
     internal bool HasItem(string instanceId, string symbol) => Items.Have(Active(instanceId), symbol);
     internal DaggerfallQuestItemResult GrantItem(string instanceId, string symbol) => Items.Get(Active(instanceId), symbol);
     internal DaggerfallQuestItemResult TakeItem(string instanceId, string symbol) => Items.Take(Active(instanceId), symbol);
@@ -1207,6 +1243,8 @@ internal sealed partial class DaggerfallQuestInstances : IDaggerfallWorldsQuestA
             DaggerfallWorldsQuestEvents.GlobalChanged,
             DaggerfallWorldsQuestEvents.FactChanged,
             DaggerfallWorldsQuestEvents.StepCame,
+            DaggerfallWorldsQuestEvents.ActorDied,
+            DaggerfallWorldsQuestEvents.ItemLost,
         ];
         foreach (string ev in ambient) _pendingEvents.Add(ev);
         DrainPendingEvents(nowHours);
@@ -1234,6 +1272,10 @@ internal sealed partial class DaggerfallQuestInstances : IDaggerfallWorldsQuestA
                 instance.Lifecycle = DaggerfallQuestLifecycle.Ended;
                 instance.Outcome = wq.End ?? "end quest";
                 instance.Succeeded ??= false;
+                instance.OngoingActions.Clear();
+                ClearWorldLinks(instance);
+                if (string.Equals(instance.Outcome, DaggerfallWorldsQuestEnds.CameToNothing, StringComparison.Ordinal))
+                    Messages.Notice(instance, $"'{QuestTitle(instance.SourceFile)}' can no longer be completed.");
             }
         }
     }
@@ -1261,6 +1303,42 @@ internal sealed partial class DaggerfallQuestInstances : IDaggerfallWorldsQuestA
             return part.Shared ? [npcId] : [npcId, fallback];
         }
         return [fallback];
+    }
+
+    bool IDaggerfallWorldsQuestActions.IsPartLost(Quest quest, WorldsQuestPartSpec part, string holderId)
+    {
+        DaggerfallQuestRuntimeInstance instance = InstanceFor(quest);
+        DaggerfallQuestResourceState? resource = instance.Resources.SingleOrDefault(
+            r => DaggerfallQuestInstanceSave.Canonical(r.Symbol, "part resource") == part.Name);
+        if (resource is null) return false;
+        if (part.Kind == "person")
+        {
+            if (resource.IsNpcDestroyed) return true;
+            foreach (long actorId in resource.Binding.ActorIds)
+            {
+                if (_deadActors.Contains(actorId) || _isActorDead?.Invoke(actorId) == true)
+                    return true;
+                if (_placementNpcs is not null && _placementNpcs.TryGet(actorId, out DaggerfallNpc? npc)
+                    && npc.Presence == DaggerfallNpcPresence.Removed)
+                    return true;
+            }
+            return false;
+        }
+        if (part.Kind == "item")
+            return _items is not null && !_items.IsBoundItemAlive(resource);
+        return false;
+    }
+
+    string? IDaggerfallWorldsQuestActions.GiveBackPart(Quest quest, WorldsQuestPartSpec part, string holderId)
+    {
+        if (!_instancesByWorldsName.TryGetValue(quest.Name, out DaggerfallQuestRuntimeInstance? instance))
+            return null;
+        DaggerfallQuestResourceState? resource = instance.Resources.SingleOrDefault(
+            r => DaggerfallQuestInstanceSave.Canonical(r.Symbol, "part resource") == part.Name);
+        if (resource is null) return null;
+        if (part.Kind == "person")
+            DropPlacements(instance, placement => placement.ResourceSymbol == resource.Symbol);
+        return null;
     }
 
     double IDaggerfallWorldsQuestActions.ComputeLimitUntil(Quest quest, WorldsQuestLimitSpec limit)
@@ -1291,9 +1369,7 @@ internal sealed partial class DaggerfallQuestInstances : IDaggerfallWorldsQuestA
     {
         DaggerfallQuestRuntimeInstance instance = InstanceFor(quest);
         if (Messages.Pending?.InstanceId == instance.InstanceId) return false;
-        int condIndex = 0;
-        for (int i = 0; i < wait.When.Count; i++)
-            if (ReferenceEquals(wait.When[i], condition)) { condIndex = i; break; }
+        int condIndex = wait.IndexOfCondition(condition);
         DaggerfallQuestTaskOperation op = DaggerfallWorldsQuestOps.FromCondition(condition, condIndex);
         string key = ReceiptKey(wait.Name, "cond", condIndex);
         DaggerfallQuestReceiptHolder holder = new(wait.Name, instance.GetReceipt(key));
@@ -1342,15 +1418,15 @@ internal sealed partial class DaggerfallQuestInstances : IDaggerfallWorldsQuestA
         return click.Triggered;
     }
 
-    void IDaggerfallWorldsQuestActions.OnWaitTriggered(Quest quest, WorldsQuestWaitSpec wait)
+    void IDaggerfallWorldsQuestActions.OnWaitTriggered(Quest quest, WorldsQuestWaitSpec wait, IReadOnlyList<WorldsQuestConditionSpec> matchedConditions)
     {
         DaggerfallQuestRuntimeInstance instance = InstanceFor(quest);
         if (wait.Closes is { Count: > 0 } closes) StopOngoingForSteps(instance, closes);
-        for (int i = 0; i < wait.When.Count; i++)
+        foreach (WorldsQuestConditionSpec cond in matchedConditions)
         {
-            WorldsQuestConditionSpec cond = wait.When[i];
             if (cond.Kind is "step-logic" or "fact-equals") continue;
-            DaggerfallQuestTaskOperation op = DaggerfallWorldsQuestOps.FromCondition(cond, i);
+            int index = wait.IndexOfCondition(cond);
+            DaggerfallQuestTaskOperation op = DaggerfallWorldsQuestOps.FromCondition(cond, index);
             switch (op.Kind)
             {
                 case DaggerfallQuestTaskOperationKind.ClickedNpc:
@@ -1366,6 +1442,10 @@ internal sealed partial class DaggerfallQuestInstances : IDaggerfallWorldsQuestA
                     break;
                 case DaggerfallQuestTaskOperationKind.DroppedAt:
                     if (op.MessageId is > 0 and int dropMsg) Messages.Popup(instance, dropMsg);
+                    break;
+                case DaggerfallQuestTaskOperationKind.InjuredFoe:
+                case DaggerfallQuestTaskOperationKind.KilledFoe:
+                    if (ResolveInteractionMessage(instance, op) is { } foeMsg) Messages.Popup(instance, foeMsg);
                     break;
             }
         }
@@ -1410,7 +1490,13 @@ internal sealed partial class DaggerfallQuestInstances : IDaggerfallWorldsQuestA
 
     private bool RunSingleAction(Quest quest, DaggerfallQuestRuntimeInstance instance, string stepName, string scope, int actionIndex, WorldsQuestActionSpec action)
     {
-        if (action.Kind == "notify-expired") return true;
+        if (action.Kind == "notify-expired")
+        {
+            WorldsQuestLimitSpec? limit = Document(instance.SourceFile).Limits.FirstOrDefault(l => l.Name == stepName);
+            string why = limit?.Why is { Length: > 0 } reason ? reason : $"The deadline for '{QuestTitle(instance.SourceFile)}' has passed.";
+            Messages.Notice(instance, why);
+            return true;
+        }
         if (action.Kind == "notify-step-came")
         {
             _pendingEvents.Add(DaggerfallWorldsQuestEvents.StepCame);

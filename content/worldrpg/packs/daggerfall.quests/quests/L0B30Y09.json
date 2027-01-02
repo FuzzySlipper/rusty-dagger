@@ -142,7 +142,7 @@
       "maxRange": 2,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027An Anonymous Job\u0027 (1stparton) has passed.",
+      "why": "The deadline for 'An Anonymous Job' (1stparton) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -241,33 +241,42 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "killed-foe",
-          "symbol": "f.03",
-          "messageId": 1021,
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "f.02",
-          "messageId": 1021,
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "f.01",
-          "messageId": 1021,
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "f.00",
-          "messageId": 1021,
-          "count": 1
-        }
-      ],
-      "needs": "killed-foe(f.03) and killed-foe(f.02) and killed-foe(f.01) and killed-foe(f.00)"
+      "when": [],
+      "needs": "killed-foe(f.03) or killed-foe(f.02) or killed-foe(f.01) or killed-foe(f.00)",
+      "anyOf": [
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "f.03",
+            "messageId": 1021,
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "f.02",
+            "messageId": 1021,
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "f.01",
+            "messageId": 1021,
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "f.00",
+            "messageId": 1021,
+            "count": 1
+          }
+        ]
+      ]
     },
     {
       "name": "s.06",
@@ -391,53 +400,53 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                 We have an anonymous job for you. It",
-        "\u003Cce\u003E                happens every now and then that someone",
-        "\u003Cce\u003E                 pays us to remove someone, but never",
-        "\u003Cce\u003E                 reveals why, or may even work through",
-        "\u003Cce\u003E                  a go-between to keep their identity",
-        "\u003Cce\u003E                 secret. At any rate, the job is yours",
-        "\u003Cce\u003E                            if you want it."
+        "<ce>                 We have an anonymous job for you. It",
+        "<ce>                happens every now and then that someone",
+        "<ce>                 pays us to remove someone, but never",
+        "<ce>                 reveals why, or may even work through",
+        "<ce>                  a go-between to keep their identity",
+        "<ce>                 secret. At any rate, the job is yours",
+        "<ce>                            if you want it."
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                  Can\u0027t blame you for not wanting to",
-        "\u003Cce\u003E                       get mixed up in this one."
+        "<ce>                  Can't blame you for not wanting to",
+        "<ce>                       get mixed up in this one."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                    Go to _mondung_ of ___mondung_.",
-        "\u003Cce\u003E                  Your target has a scar on the left",
-        "\u003Cce\u003E                    cheek. That\u0027s all we know. Come",
-        "\u003Cce\u003E                  back in =1stparton_ days to collect",
-        "\u003Cce\u003E                   your payment. Mephala bless your",
-        "\u003Cce\u003E                             blade, %pcn."
+        "<ce>                    Go to _mondung_ of ___mondung_.",
+        "<ce>                  Your target has a scar on the left",
+        "<ce>                    cheek. That's all we know. Come",
+        "<ce>                  back in =1stparton_ days to collect",
+        "<ce>                   your payment. Mephala bless your",
+        "<ce>                             blade, %pcn."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "\u003Cce\u003E                   I don\u0027t know who you think you\u0027ve",
-        "\u003Cce\u003E                killed, but it wasn\u0027t the right target.",
-        "\u003Cce\u003E                  Get your butt over to _mondung_ and",
-        "\u003Cce\u003E                    do what we were contracted for."
+        "<ce>                   I don't know who you think you've",
+        "<ce>                killed, but it wasn't the right target.",
+        "<ce>                  Get your butt over to _mondung_ and",
+        "<ce>                    do what we were contracted for."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                    Beautiful, %pcf, truly. Brings",
-        "\u003Cce\u003E                 tears to these weary eyes. As lovely",
-        "\u003Cce\u003E                  an accounting as I\u0027ve ever seen. I",
-        "\u003Cce\u003E                  feel like writing a poem. Why don\u0027t",
-        "\u003Cce\u003E                you take your _reward_ gold pieces and",
-        "\u003Cce\u003E                   get the hell out of here so I can",
-        "\u003Cce\u003E                  write a ballad about it. Seriously,",
-        "\u003Cce\u003E                         I\u0027m very proud, %pcf."
+        "<ce>                    Beautiful, %pcf, truly. Brings",
+        "<ce>                 tears to these weary eyes. As lovely",
+        "<ce>                  an accounting as I've ever seen. I",
+        "<ce>                  feel like writing a poem. Why don't",
+        "<ce>                you take your _reward_ gold pieces and",
+        "<ce>                   get the hell out of here so I can",
+        "<ce>                  write a ballad about it. Seriously,",
+        "<ce>                         I'm very proud, %pcf."
       ]
     },
     {
@@ -467,7 +476,7 @@
     {
       "id": 1009,
       "lines": [
-        "Too bad you couldn\u0027t complete that anonymous job. Definitely a stain on your record."
+        "Too bad you couldn't complete that anonymous job. Definitely a stain on your record."
       ]
     },
     {
@@ -477,7 +486,7 @@
         " My new contract for the Dark Brotherhood",
         " in ___questgiver_ is an ",
         " anonymous mark at _mondung_,",
-        " in ___mondung_. I\u0027ll only be able to",
+        " in ___mondung_. I'll only be able to",
         " recognize the target by a scar on the",
         " left cheek. The deed must be done in =1stparton_ days."
       ]
@@ -485,7 +494,7 @@
     {
       "id": 1021,
       "lines": [
-        "\u003Cce\u003E              A fresh scar mars the target\u0027s left cheek."
+        "<ce>              A fresh scar mars the target's left cheek."
       ]
     }
   ]

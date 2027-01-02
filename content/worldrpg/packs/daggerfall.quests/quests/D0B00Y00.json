@@ -139,7 +139,7 @@
       "maxRange": 2,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027Avenge the Dragons\u0027 (1stparton) has passed.",
+      "why": "The deadline for 'Avenge the Dragons' (1stparton) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -238,33 +238,42 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "killed-foe",
-          "symbol": "spellsword",
-          "messageId": 1020,
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "ranger",
-          "messageId": 1020,
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "knight",
-          "messageId": 1020,
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "archer",
-          "messageId": 1020,
-          "count": 1
-        }
-      ],
-      "needs": "killed-foe(spellsword) and killed-foe(ranger) and killed-foe(knight) and killed-foe(archer)"
+      "when": [],
+      "needs": "killed-foe(spellsword) or killed-foe(ranger) or killed-foe(knight) or killed-foe(archer)",
+      "anyOf": [
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "spellsword",
+            "messageId": 1020,
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "ranger",
+            "messageId": 1020,
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "knight",
+            "messageId": 1020,
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "archer",
+            "messageId": 1020,
+            "count": 1
+          }
+        ]
+      ]
     },
     {
       "name": "s.05",
@@ -388,73 +397,73 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                  If you are, by chance, looking for",
-        "\u003Cce\u003E               work, an easy _reward_ gold pieces, I just",
-        "\u003Cce\u003E                    might have a job for you. It\u0027ll",
-        "\u003Cce\u003E                   involve some combat, but you look",
-        "\u003Cce\u003E                      like you wouldn\u0027t mind that.",
-        "\u003Cce\u003E                   Does it sound like a possibility?"
+        "<ce>                  If you are, by chance, looking for",
+        "<ce>               work, an easy _reward_ gold pieces, I just",
+        "<ce>                    might have a job for you. It'll",
+        "<ce>                   involve some combat, but you look",
+        "<ce>                      like you wouldn't mind that.",
+        "<ce>                   Does it sound like a possibility?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                  I see. Well, that is disappointing."
+        "<ce>                  I see. Well, that is disappointing."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                  Very good. You know that Akatosh is",
-        "\u003Cce\u003E                   the God of Time, but He is also a",
-        "\u003Cce\u003E                   Dragon God, and we hold dragons as",
-        "\u003Cce\u003E                  our holy symbol. One of the members",
-        "\u003Cce\u003E                  of our fighting order, the Order of",
-        "\u003Cce\u003E                 the Hour, has apparently gone berserk",
-        "\u003Cce\u003E                   and taken to attacking our dragons",
-        "\u003Cce\u003E                 right in our sacred grove. Of course,",
-        "\u003Cce\u003E                   the murderer must be stopped. You",
-        "\u003Cce\u003E                     will find the dragonslayer in",
-        "\u003Cce\u003E                      a place called ___mondung_.",
-        "\u003Cce\u003E                    If you are not successful within",
-        "\u003Cce\u003E                =1stparton_ days, we will send the Order",
-        "\u003Cce\u003E                     of the Hour in and your reward",
-        "\u003Cce\u003E                     will be forfeited. May Akatosh",
-        "\u003Cce\u003E                        bless you in your quest."
+        "<ce>                  Very good. You know that Akatosh is",
+        "<ce>                   the God of Time, but He is also a",
+        "<ce>                   Dragon God, and we hold dragons as",
+        "<ce>                  our holy symbol. One of the members",
+        "<ce>                  of our fighting order, the Order of",
+        "<ce>                 the Hour, has apparently gone berserk",
+        "<ce>                   and taken to attacking our dragons",
+        "<ce>                 right in our sacred grove. Of course,",
+        "<ce>                   the murderer must be stopped. You",
+        "<ce>                     will find the dragonslayer in",
+        "<ce>                      a place called ___mondung_.",
+        "<ce>                    If you are not successful within",
+        "<ce>                =1stparton_ days, we will send the Order",
+        "<ce>                     of the Hour in and your reward",
+        "<ce>                     will be forfeited. May Akatosh",
+        "<ce>                        bless you in your quest."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "\u003Cce\u003E                    You had best move along, %pcf.",
-        "\u003Cce\u003E                 You do not have very much more time to",
-        "\u003Cce\u003E                        kill that dragonslayer."
+        "<ce>                    You had best move along, %pcf.",
+        "<ce>                 You do not have very much more time to",
+        "<ce>                        kill that dragonslayer."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                   I am glad to see you back, %pcf.",
-        "\u003Cce\u003E                   And your mission was a success. As",
-        "\u003Cce\u003E                 promised, here are your _reward_ gold.",
-        "\u003Cce\u003E                      Thank you for your service."
+        "<ce>                   I am glad to see you back, %pcf.",
+        "<ce>                   And your mission was a success. As",
+        "<ce>                 promised, here are your _reward_ gold.",
+        "<ce>                      Thank you for your service."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "The Akatosh Chantry\u0027s pretty angry that one of their own is a dragonslayer.",
-        "\u003C---\u003E",
+        "The Akatosh Chantry's pretty angry that one of their own is a dragonslayer.",
+        "<--->",
         "I say that sneak has every right to kill dragons. Nasty violent creatures."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "It\u0027s a good thing that the dragonslayer got away.",
-        "\u003C---\u003E",
+        "It's a good thing that the dragonslayer got away.",
+        "<--->",
         "Now more dragons will be killed.",
-        "\u003C---\u003E",
+        "<--->",
         "I hear the Order of the Hour is chasing the dragonslayer across %reg."
       ]
     },
@@ -462,8 +471,8 @@
       "id": 1007,
       "lines": [
         "I wonder if the Akatosh Chantry is going to try and stop every dragonslayer.",
-        "\u003C---\u003E",
-        "Ah, it\u0027s getting so you can\u0027t even slay a dragon anymore without trouble."
+        "<--->",
+        "Ah, it's getting so you can't even slay a dragon anymore without trouble."
       ]
     },
     {
@@ -481,10 +490,10 @@
     {
       "id": 1020,
       "lines": [
-        "\u003Cce\u003E                   \u0022The Akatosh Chanty...wins. All I",
-        "\u003Cce\u003E                     ever...wanted to...do was free",
-        "\u003Cce\u003E                            the...dragons.\u0022",
-        "\u003Cce\u003E                       The dragonslayer is dead."
+        "<ce>                   \"The Akatosh Chanty...wins. All I",
+        "<ce>                     ever...wanted to...do was free",
+        "<ce>                            the...dragons.\"",
+        "<ce>                       The dragonslayer is dead."
       ]
     },
     {

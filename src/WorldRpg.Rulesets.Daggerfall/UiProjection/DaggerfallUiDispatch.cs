@@ -45,7 +45,8 @@ internal sealed class DaggerfallUiDispatch(DaggerfallCharacterState character, b
     internal sealed record SessionCalls(Action<string, string> ChooseLegal, Action<string, bool> AnswerQuestOffer, Action ToggleWeapon,
         Action<string> RequestPanel, Action<SaveSlotRequest> RequestSaveSlot, Action<string> ChooseBundle,
         Func<GameBundleStart, bool> StartUnderChosenBundle, Action<bool> SetMenuOpen, Action RequestQuit,
-        Action<DaggerfallUiActionKind> Applied, Func<bool> HoldsWorldOpen);
+        Action<DaggerfallUiActionKind> Applied, Func<bool> HoldsWorldOpen,
+        Action? OpenJournal = null, Action? ReturnToTalk = null);
 
     /// <summary>
     /// The parse the entry-screen check made of this update's input, reused by the update itself so
@@ -226,6 +227,7 @@ internal sealed class DaggerfallUiDispatch(DaggerfallCharacterState character, b
             case DaggerfallUiActionKind.DialogueTone:
             case DaggerfallUiActionKind.DialogueTopic:
             case DaggerfallUiActionKind.DialogueClose: _ = activation.ApplyDialogue(action); break;
+            case DaggerfallUiActionKind.DialogueReturnToTalk: session.ReturnToTalk?.Invoke(); break;
             case DaggerfallUiActionKind.TavernBuy: economy.BuyTavernMeal(action); break;
             case DaggerfallUiActionKind.TrainingCommit: economy.ApplyTraining(action); break;
             case DaggerfallUiActionKind.MerchantBuy:
@@ -304,6 +306,10 @@ internal sealed class DaggerfallUiDispatch(DaggerfallCharacterState character, b
             case DaggerfallUiActionKind.NotebookEdit:
             case DaggerfallUiActionKind.NotebookRemove:
             case DaggerfallUiActionKind.NotebookMove: text.ApplyNotebook(action); break;
+            case DaggerfallUiActionKind.JournalOpen:
+                if (session.OpenJournal is { } openJournal) openJournal();
+                else session.RequestPanel(DaggerfallPanel.Journal);
+                break;
             case DaggerfallUiActionKind.CurrencyDepositGold:
             case DaggerfallUiActionKind.CurrencyWithdrawGold:
             case DaggerfallUiActionKind.CurrencyDepositLetters:
@@ -365,8 +371,11 @@ internal sealed class DaggerfallUiDispatch(DaggerfallCharacterState character, b
             case "spell": session.RequestPanel("spells"); break;
             case "rest": session.RequestPanel("rest"); break;
             case "transport": session.RequestPanel(DaggerfallPanel.Travel); break;
-            case "logbook": session.RequestPanel(DaggerfallPanel.Journal); break;
-            case "notebook": session.RequestPanel(DaggerfallPanel.Notebook); break;
+            case "logbook":
+            case "notebook":
+                if (session.OpenJournal is { } openJournalShortcut) openJournalShortcut();
+                else session.RequestPanel(id == "notebook" ? DaggerfallPanel.Notebook : DaggerfallPanel.Journal);
+                break;
             case "travel-map": travel.Open(); break;
             case "use-magic-item": session.RequestPanel("magic-items"); break;
             case "radial": session.RequestPanel(DaggerfallPanel.Radial); break;

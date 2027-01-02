@@ -376,6 +376,7 @@ public sealed class DaggerfallUiActionTests
         [DaggerfallUiActionKind.NotebookEdit] = "\"revision\":\"3\",\"note\":\"note:1\",\"text\":\"Edited.\"",
         [DaggerfallUiActionKind.NotebookRemove] = "\"revision\":\"3\",\"note\":\"note:1\"",
         [DaggerfallUiActionKind.NotebookMove] = "\"revision\":\"3\",\"note\":\"note:1\",\"destination\":1",
+        [DaggerfallUiActionKind.DialogueReturnToTalk] = "\"revision\":\"1\"",
         [DaggerfallUiActionKind.CurrencyDepositGold] = "\"amount\":25",
         [DaggerfallUiActionKind.CurrencyWithdrawGold] = "\"amount\":25",
         [DaggerfallUiActionKind.CurrencyWithdrawLetter] = "\"amount\":100",

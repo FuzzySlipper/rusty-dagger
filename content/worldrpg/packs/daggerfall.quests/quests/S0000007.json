@@ -207,12 +207,12 @@
         "actor-died"
       ],
       "sourceSpelling": "_P.05_",
-      "target": "br\u0027itsa",
+      "target": "br'itsa",
       "parameters": [
         "named"
       ],
       "person": {
-        "named": "Br\u0027itsa",
+        "named": "Br'itsa",
         "atHome": false
       }
     },
@@ -370,7 +370,7 @@
       "maxRange": 2,
       "usesTravelDuration": true,
       "isDestinationClock": true,
-      "why": "The deadline for \u0027The Werebeast\u0027 (2mondung) has passed.",
+      "why": "The deadline for 'The Werebeast' (2mondung) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -394,7 +394,7 @@
       "maxRange": 2,
       "usesTravelDuration": true,
       "isDestinationClock": true,
-      "why": "Timed milestone \u00272ndparton\u0027 for \u0027The Werebeast\u0027 is due.",
+      "why": "Timed milestone '2ndparton' for 'The Werebeast' is due.",
       "actions": [
         {
           "kind": "notify-step-came"
@@ -411,7 +411,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027The Werebeast\u0027 (delay) has passed.",
+      "why": "The deadline for 'The Werebeast' (delay) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -435,7 +435,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027s.27\u0027 for \u0027The Werebeast\u0027 is due.",
+      "why": "Timed milestone 's.27' for 'The Werebeast' is due.",
       "closes": [
         "s.25",
         "s.23",
@@ -457,7 +457,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027s.32\u0027 for \u0027The Werebeast\u0027 is due.",
+      "why": "Timed milestone 's.32' for 'The Werebeast' is due.",
       "starts": [
         "delay"
       ],
@@ -899,33 +899,40 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "repute-exceeds",
-          "targets": [
-            "p.05",
-            "s.11"
-          ],
-          "count": 4
-        },
-        {
-          "kind": "repute-exceeds",
-          "targets": [
-            "p.03",
-            "s.11"
-          ],
-          "count": 4
-        },
-        {
-          "kind": "repute-exceeds",
-          "targets": [
-            "barmaid",
-            "s.11"
-          ],
-          "count": 4
-        }
-      ],
-      "needs": "repute-exceeds and repute-exceeds and repute-exceeds"
+      "when": [],
+      "needs": "repute-exceeds(p.05) or repute-exceeds(p.03) or repute-exceeds(barmaid)",
+      "anyOf": [
+        [
+          {
+            "kind": "repute-exceeds",
+            "targets": [
+              "p.05",
+              "s.11"
+            ],
+            "count": 4
+          }
+        ],
+        [
+          {
+            "kind": "repute-exceeds",
+            "targets": [
+              "p.03",
+              "s.11"
+            ],
+            "count": 4
+          }
+        ],
+        [
+          {
+            "kind": "repute-exceeds",
+            "targets": [
+              "barmaid",
+              "s.11"
+            ],
+            "count": 4
+          }
+        ]
+      ]
     },
     {
       "name": "s.12",
@@ -2125,7 +2132,7 @@
       "opens": [
         "s.45"
       ],
-      "needs": "Step \u0027s.44\u0027"
+      "needs": "Step 's.44'"
     },
     {
       "name": "s.45",
@@ -2160,7 +2167,7 @@
         {
           "kind": "make-pc-diseased",
           "targets": [
-            "Caliron\u0027s_Curse"
+            "Caliron's_Curse"
           ],
           "messageId": 1027
         }
@@ -2184,92 +2191,92 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                 Hey, if I told you I could give you a",
-        "\u003Cce\u003E                 bit of information, let\u0027s say, about",
-        "\u003Cce\u003E                  that letter of milady, would you be",
-        "\u003Cce\u003E                   interested there, %pcf? I thought",
-        "\u003Cce\u003E                   so. Now, mind you, I ain\u0027t givin\u0027",
-        "\u003Cce\u003E                  it away. Before I scratch yer back,",
-        "\u003Cce\u003E                     you gotta scratch mine. Deal?"
+        "<ce>                 Hey, if I told you I could give you a",
+        "<ce>                 bit of information, let's say, about",
+        "<ce>                  that letter of milady, would you be",
+        "<ce>                   interested there, %pcf? I thought",
+        "<ce>                   so. Now, mind you, I ain't givin'",
+        "<ce>                  it away. Before I scratch yer back,",
+        "<ce>                     you gotta scratch mine. Deal?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                  Of course not. You only do work for",
-        "\u003Cce\u003E                  the likes of kings, don\u0027t ya? Poor",
-        "\u003Cce\u003E                 Cyndassa has to work for herself, is",
-        "\u003Cce\u003E                     that it? Well, %oth, it suits",
-        "\u003Cce\u003E                        me just fine, so there."
+        "<ce>                  Of course not. You only do work for",
+        "<ce>                  the likes of kings, don't ya? Poor",
+        "<ce>                 Cyndassa has to work for herself, is",
+        "<ce>                     that it? Well, %oth, it suits",
+        "<ce>                        me just fine, so there."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E             M\u0027name is Cyndassa. Daggerfall. I\u0027ll tell you",
-        "\u003Cce\u003E             everything I know, but I don\u0027t need to remind",
-        "\u003Cce\u003E           you that there ain\u0027t no such thing as free info,",
-        "\u003Cce\u003E                    do I, %pcn? I\u0027m just a maid to",
-        "\u003Cce\u003E            her highness, nothing but a fleck to the world,",
-        "\u003Cce\u003E         and my needs ain\u0027t big. I need this werewolf done in.",
-        "\u003Cce\u003E             I know just where it is -- some %god forsook",
-        "\u003Cce\u003E               hole called Tristore Laboratory, off the",
-        "\u003Cce\u003E                    coast over Betony way. I can\u0027t",
-        "\u003Cce\u003E           tell you why, but it\u0027s important to me that that",
-        "\u003Cce\u003E          werewolf gets put outta its misery. I\u0027ll wait here",
-        "\u003Cce\u003E             for =2mondung_ days for you -- that oughta be",
-        "\u003Cce\u003E                            plenty of time."
+        "<ce>             M'name is Cyndassa. Daggerfall. I'll tell you",
+        "<ce>             everything I know, but I don't need to remind",
+        "<ce>           you that there ain't no such thing as free info,",
+        "<ce>                    do I, %pcn? I'm just a maid to",
+        "<ce>            her highness, nothing but a fleck to the world,",
+        "<ce>         and my needs ain't big. I need this werewolf done in.",
+        "<ce>             I know just where it is -- some %god forsook",
+        "<ce>               hole called Tristore Laboratory, off the",
+        "<ce>                    coast over Betony way. I can't",
+        "<ce>           tell you why, but it's important to me that that",
+        "<ce>          werewolf gets put outta its misery. I'll wait here",
+        "<ce>             for =2mondung_ days for you -- that oughta be",
+        "<ce>                            plenty of time."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "\u003Cce\u003E                     You think I\u0027m an idiot, %pcn?",
-        "\u003Cce\u003E                  You think I don\u0027t know that loup is",
-        "\u003Cce\u003E                             still alive?"
+        "<ce>                     You think I'm an idiot, %pcn?",
+        "<ce>                  You think I don't know that loup is",
+        "<ce>                             still alive?"
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E           It\u0027s dead then, is it? Poor thing. He used to be",
-        "\u003Cce\u003E             my brother. If you ask me, he died long ago,",
-        "\u003Cce\u003E            when he first got bit. He hated himself when he",
-        "\u003Cce\u003E            became that beast. I wish there\u0027d been another",
-        "\u003Cce\u003E                           way to help him.",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E             I promised I\u0027d tell you about that letter yer",
-        "\u003Cce\u003E            lookin for, didn\u0027t I now? Of course, I remember",
-        "\u003Cce\u003E                   that letter, %pcf. It\u0027s not every",
-        "\u003Cce\u003E              day that you gets a letter from the Emperor",
-        "\u003Cce\u003E             himself, especially seein\u0027 as the King ain\u0027t",
-        "\u003Cce\u003E            too fond of him. \u0027Fact, that\u0027s the only letter",
-        "\u003Cce\u003E            I ever seen from him. I give it to her majesty,",
-        "\u003Cce\u003E             and she\u0027s all excited and she rip it open and",
-        "\u003Cce\u003E             says \u0022this isn\u0027t for me, this is addressed to",
-        "\u003Cce\u003E            Mynisera.\u0022 Then... boom! Her jaw fall open and",
-        "\u003Cce\u003E              her eyes get real wide. She say she\u0027ll make",
-        "\u003Cce\u003E            sure the Queen Mother gets it and that I don\u0027t",
-        "\u003Cce\u003E                  have to worry myself none about it."
+        "<ce>           It's dead then, is it? Poor thing. He used to be",
+        "<ce>             my brother. If you ask me, he died long ago,",
+        "<ce>            when he first got bit. He hated himself when he",
+        "<ce>            became that beast. I wish there'd been another",
+        "<ce>                           way to help him.",
+        "<ce>                                    ",
+        "<ce>             I promised I'd tell you about that letter yer",
+        "<ce>            lookin for, didn't I now? Of course, I remember",
+        "<ce>                   that letter, %pcf. It's not every",
+        "<ce>              day that you gets a letter from the Emperor",
+        "<ce>             himself, especially seein' as the King ain't",
+        "<ce>            too fond of him. 'Fact, that's the only letter",
+        "<ce>            I ever seen from him. I give it to her majesty,",
+        "<ce>             and she's all excited and she rip it open and",
+        "<ce>             says \"this isn't for me, this is addressed to",
+        "<ce>            Mynisera.\" Then... boom! Her jaw fall open and",
+        "<ce>              her eyes get real wide. She say she'll make",
+        "<ce>            sure the Queen Mother gets it and that I don't",
+        "<ce>                  have to worry myself none about it."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "The werewolf of Tristore Laboratory has been terrifying Betony for weeks.",
-        "\u003C---\u003E",
+        "<--->",
         "No one much cares about the werewolf of Tristore Laboratory except its neighbors.",
-        "\u003C---\u003E",
-        "Poor Aubk-i. Her maid\u0027s been spreading the wildest tales about her."
+        "<--->",
+        "Poor Aubk-i. Her maid's been spreading the wildest tales about her."
       ]
     },
     {
       "id": 1006,
       "lines": [
         "That werewolf moved on, out of Tristore Laboratory. Migratory beasts they are.",
-        "\u003C---\u003E",
-        "Didn\u0027t expect that loup to live in Tristore Laboratory for as long as it did.",
-        "\u003C---\u003E",
+        "<--->",
+        "Didn't expect that loup to live in Tristore Laboratory for as long as it did.",
+        "<--->",
         "Boy, those Shapeshifters sure put the kibosh on some %ra out yonder."
       ]
     },
@@ -2277,89 +2284,89 @@
       "id": 1007,
       "lines": [
         "Some %ra adventurer chased the werewolf at Tristore Laboratory out of Betony.",
-        "\u003C---\u003E",
+        "<--->",
         "The peasants who live around Tristore Laboratory are happy the loup is gone.",
-        "\u003C---\u003E",
+        "<--->",
         "The Shapeshifters have some %ra to thank for saving one of their own."
       ]
     },
     {
       "id": 1010,
       "lines": [
-        "\u003Cce\u003E                    The body of the werewolf begins",
-        "\u003Cce\u003E                     to transform before your very",
-        "\u003Cce\u003E                    eyes. In just a few minutes, it",
-        "\u003Cce\u003E                   has become a young man who seems",
-        "\u003Cce\u003E                    to bear a strong resemblance to",
-        "\u003Cce\u003E                               Cyndassa."
+        "<ce>                    The body of the werewolf begins",
+        "<ce>                     to transform before your very",
+        "<ce>                    eyes. In just a few minutes, it",
+        "<ce>                   has become a young man who seems",
+        "<ce>                    to bear a strong resemblance to",
+        "<ce>                               Cyndassa."
       ]
     },
     {
       "id": 1011,
       "lines": [
-        "\u003Cce\u003E                 %pcf, thanks ever so much for getting",
-        "\u003Cce\u003E                 him out of that trap. I\u0027ll deal with",
-        "\u003Cce\u003E             the Beldama myself to straighten things out."
+        "<ce>                 %pcf, thanks ever so much for getting",
+        "<ce>                 him out of that trap. I'll deal with",
+        "<ce>             the Beldama myself to straighten things out."
       ]
     },
     {
       "id": 1012,
       "lines": [
-        "\u003Cce\u003E                       I well remember Cyndassa",
-        "\u003Cce\u003E           blabbering on about the Queen\u0027s private affairs.",
-        "\u003Cce\u003E              Amazing what a few drops of wine will do to",
-        "\u003Cce\u003E                     loosen a young girl\u0027s tongue.",
-        "\u003Cce\u003E               It isn\u0027t just every day a letter from the",
-        "\u003Cce\u003E               Emperor is delivered, especially as, you",
-        "\u003Cce\u003E              know, the Queen isn\u0027t all that fond of him.",
-        "\u003Cce\u003E              Cyndassa said that letter was the only one",
-        "\u003Cce\u003E               she\u0027d ever seen from him, and was shocked",
-        "\u003Cce\u003E               when the Queen gasped and exclaimed \u0022Why,",
-        "\u003Cce\u003E            this isn\u0027t for me, it\u0027s addressed to Mynisera.\u0022",
-        "\u003Cce\u003E             Poor Cyndassa.  She immediately thought that",
-        "\u003Cce\u003E            she\u0027d misunderstood the courier and given that",
-        "\u003Cce\u003E            letter to the wrong noble.  She was so relieved",
-        "\u003Cce\u003E             when Aubk-i didn\u0027t make a fuss and said she\u0027d",
-        "\u003Cce\u003E              make sure the Queen Mother got it promptly,",
-        "\u003Cce\u003E                   and not to worry herself over it."
+        "<ce>                       I well remember Cyndassa",
+        "<ce>           blabbering on about the Queen's private affairs.",
+        "<ce>              Amazing what a few drops of wine will do to",
+        "<ce>                     loosen a young girl's tongue.",
+        "<ce>               It isn't just every day a letter from the",
+        "<ce>               Emperor is delivered, especially as, you",
+        "<ce>              know, the Queen isn't all that fond of him.",
+        "<ce>              Cyndassa said that letter was the only one",
+        "<ce>               she'd ever seen from him, and was shocked",
+        "<ce>               when the Queen gasped and exclaimed \"Why,",
+        "<ce>            this isn't for me, it's addressed to Mynisera.\"",
+        "<ce>             Poor Cyndassa.  She immediately thought that",
+        "<ce>            she'd misunderstood the courier and given that",
+        "<ce>            letter to the wrong noble.  She was so relieved",
+        "<ce>             when Aubk-i didn't make a fuss and said she'd",
+        "<ce>              make sure the Queen Mother got it promptly,",
+        "<ce>                   and not to worry herself over it."
       ]
     },
     {
       "id": 1013,
       "lines": [
-        "\u003Cce\u003E                  Oh, keep the _relic_, if you like."
+        "<ce>                  Oh, keep the _relic_, if you like."
       ]
     },
     {
       "id": 1014,
       "lines": [
-        "\u003Cce\u003E                   Why %pcf, you\u0027ve found part of my",
-        "\u003Cce\u003E             old lover\u0027s diary. I\u0027d recognize that writing",
-        "\u003Cce\u003E             anywhere. Cyndassa, the filthy little whore,",
-        "\u003Cce\u003E               had him infected by two different loups!",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E                Curing such is beyond our means today.",
-        "\u003Cce\u003E             The Beldama hopes through study to find one.",
-        "\u003Cce\u003E            She can reverse the process for several weeks,",
-        "\u003Cce\u003E             but no longer. Until now, we\u0027ve seen no cases",
-        "\u003Cce\u003E          survive the initial infection any longer than that.",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E               If you can return with him to me, I have",
-        "\u003Cce\u003E               some information that may be of some use",
-        "\u003Cce\u003E                  to you. Take this special _relic_.",
-        "\u003Cce\u003E                  It will tame the beast within him.",
-        "\u003Cce\u003E                                    "
+        "<ce>                   Why %pcf, you've found part of my",
+        "<ce>             old lover's diary. I'd recognize that writing",
+        "<ce>             anywhere. Cyndassa, the filthy little whore,",
+        "<ce>               had him infected by two different loups!",
+        "<ce>                                    ",
+        "<ce>                Curing such is beyond our means today.",
+        "<ce>             The Beldama hopes through study to find one.",
+        "<ce>            She can reverse the process for several weeks,",
+        "<ce>             but no longer. Until now, we've seen no cases",
+        "<ce>          survive the initial infection any longer than that.",
+        "<ce>                                    ",
+        "<ce>               If you can return with him to me, I have",
+        "<ce>               some information that may be of some use",
+        "<ce>                  to you. Take this special _relic_.",
+        "<ce>                  It will tame the beast within him.",
+        "<ce>                                    "
       ]
     },
     {
       "id": 1015,
       "lines": [
         "%qdt:",
-        " I\u0027ve met up with _barmaid_,",
-        " an old lover of Cyndassa\u0027s brother.",
+        " I've met up with _barmaid_,",
+        " an old lover of Cyndassa's brother.",
         " She has some information for me",
         " if only I can return her ex-lover",
-        " by using this _relic_ somehow. She\u0027ll",
+        " by using this _relic_ somehow. She'll",
         " be waiting at _tavern_ ",
         " over in __tavern_."
       ]
@@ -2368,7 +2375,7 @@
       "id": 1016,
       "lines": [
         "%qdt:",
-        " I\u0027ve found a page from a diary of Cyndassa\u0027s",
+        " I've found a page from a diary of Cyndassa's",
         " brother suggesting she paid to turn him into",
         " a lycanthrope out of spite."
       ]
@@ -2379,17 +2386,17 @@
         "You find a diary fragment, written in",
         "a scrawling hand.",
         " ",
-        "\u0022...I cannot believe Cyndassa acted so",
+        "\"...I cannot believe Cyndassa acted so",
         "spitefully, just because I broke up with",
         "her friend, _barmaid_. Well,",
         "I never much cared for visiting",
         "___barmaid_ either, and",
         "thought we parted amicably...",
         "But paying to turn me in to the",
-        "Shapeshifters, I just don\u0027t get it.",
+        "Shapeshifters, I just don't get it.",
         "Cyndassa must be picking up bad",
         "ways from those rotten nobles at",
-        "the Daggerfall Court.\u0022"
+        "the Daggerfall Court.\""
       ]
     },
     {
@@ -2398,59 +2405,59 @@
         "You find a diary fragment, written in",
         "a clear hand.",
         " ",
-        "\u0022...I have no memory of coming to this place.",
-        "If I\u0027ve been kidnapped, for what? We have no",
+        "\"...I have no memory of coming to this place.",
+        "If I've been kidnapped, for what? We have no",
         "money, and Cyndassa is barely tolerated by the",
         "nobles at court. My last clear memory is of",
-        "watching the moon rise over Castle Daggerfall...\u0022"
+        "watching the moon rise over Castle Daggerfall...\""
       ]
     },
     {
       "id": 1019,
       "lines": [
         "Tsk. That Cyndassa is always up to something with her girlfriends.",
-        "\u003C---\u003E",
+        "<--->",
         "Imagine that Queen Aubk-i lets her maid consort with ==barmaid_.",
-        "\u003C---\u003E",
+        "<--->",
         "Unbelievable that Queen Aubk-i lets her maid consort with ==barmaid_.",
-        "\u003C---\u003E",
+        "<--->",
         "Tut. That Cyndassa is always up to something with _barmaid_."
       ]
     },
     {
       "id": 1020,
       "lines": [
-        "_wereBrother_ broke her heart, and now she\u0027s taken up whoring over in _tavern_.",
-        "\u003C---\u003E",
+        "_wereBrother_ broke her heart, and now she's taken up whoring over in _tavern_.",
+        "<--->",
         "Some young scamp broke her heart, and now she just sulks over at __tavern_.",
-        "\u003C---\u003E",
-        "She\u0027s always out plying her craft, if you know what I mean, in __tavern_.",
-        "\u003C---\u003E",
-        "Didn\u0027t she get Cyndassa to turn her brother into a werewolf after he jilted her?"
+        "<--->",
+        "She's always out plying her craft, if you know what I mean, in __tavern_.",
+        "<--->",
+        "Didn't she get Cyndassa to turn her brother into a werewolf after he jilted her?"
       ]
     },
     {
       "id": 1021,
       "lines": [
         "Keep away from me %ra, you filthy assassin!",
-        "\u003C---\u003E",
-        "Assassin! I\u0027ll feed you to the guards, %ra!",
-        "\u003C---\u003E",
+        "<--->",
+        "Assassin! I'll feed you to the guards, %ra!",
+        "<--->",
         "How dare you approach me, you filthy were-monger!",
-        "\u003C---\u003E",
+        "<--->",
         "Take your filthy were-mongering hide out of my sight, %ra!"
       ]
     },
     {
       "id": 1022,
       "lines": [
-        "Keep away from me %ra! You\u0027re an idiot were-monger.",
-        "\u003C---\u003E",
-        "You fool! How could you fall for that simple maid\u0027s lies?",
-        "\u003C---\u003E",
-        "You foolish %ra. Don\u0027t tell me you fell for Cyndassa\u0027s lies!",
-        "\u003C---\u003E",
-        "I should set the \u0027shifters on your trail, %ra, after what you\u0027ve done."
+        "Keep away from me %ra! You're an idiot were-monger.",
+        "<--->",
+        "You fool! How could you fall for that simple maid's lies?",
+        "<--->",
+        "You foolish %ra. Don't tell me you fell for Cyndassa's lies!",
+        "<--->",
+        "I should set the 'shifters on your trail, %ra, after what you've done."
       ]
     },
     {
@@ -2462,35 +2469,35 @@
         " holed up at Tristore Laboratory in Betony,",
         " for some reason. She can only pay me in",
         " information, and has promised to reveal",
-        " what she knows of the Emperor\u0027s letter.",
+        " what she knows of the Emperor's letter.",
         " I have =2mondung_ days to do this deed."
       ]
     },
     {
       "id": 1024,
       "lines": [
-        "\u003Cce\u003E                    The body of the werewolf begins",
-        "\u003Cce\u003E                     to transform before your very",
-        "\u003Cce\u003E                 eyes. In a few moments, it has become",
-        "\u003Cce\u003E                      a young man, _wereBrother_,",
-        "\u003Cce\u003E                     lying in a coma at your feet.",
-        "\u003Cce\u003E                        You gently pick him up."
+        "<ce>                    The body of the werewolf begins",
+        "<ce>                     to transform before your very",
+        "<ce>                 eyes. In a few moments, it has become",
+        "<ce>                      a young man, _wereBrother_,",
+        "<ce>                     lying in a coma at your feet.",
+        "<ce>                        You gently pick him up."
       ]
     },
     {
       "id": 1025,
       "lines": [
-        "Now that Cyndassa\u0027s waiting at the Castle her whole family\u0027s put on airs.",
-        "\u003C---\u003E",
-        "Sibling rivalry\u0027s all the rage over in ___wereBrother_.",
-        "\u003C---\u003E",
+        "Now that Cyndassa's waiting at the Castle her whole family's put on airs.",
+        "<--->",
+        "Sibling rivalry's all the rage over in ___wereBrother_.",
+        "<--->",
         "Tsk. The things youngsters will try to get attention."
       ]
     },
     {
       "id": 1026,
       "lines": [
-        "Property of the Shapeshifter\u0027s Guild."
+        "Property of the Shapeshifter's Guild."
       ]
     },
     {
@@ -2502,20 +2509,20 @@
     {
       "id": 1028,
       "lines": [
-        "\u003Cce\u003E                    Have you lost your mind, %pct?",
-        "\u003Cce\u003E                 I was inclined to help you, but after",
-        "\u003Cce\u003E                   your assault on _wereBrother_ ...",
-        "\u003Cce\u003E                Slink along back to that whore Cyndassa,",
-        "\u003Cce\u003E                why don\u0027t you? Worthless piece of %ra."
+        "<ce>                    Have you lost your mind, %pct?",
+        "<ce>                 I was inclined to help you, but after",
+        "<ce>                   your assault on _wereBrother_ ...",
+        "<ce>                Slink along back to that whore Cyndassa,",
+        "<ce>                why don't you? Worthless piece of %ra."
       ]
     },
     {
       "id": 1029,
       "lines": [
-        "\u003Cce\u003E                  On second thought, %pct, why don\u0027t",
-        "\u003Cce\u003E                   I just tag along?  I\u0027ll hold the",
-        "\u003Cce\u003E                         _relic_, as it can be",
-        "\u003Cce\u003E                         a bit tricky to use."
+        "<ce>                  On second thought, %pct, why don't",
+        "<ce>                   I just tag along?  I'll hold the",
+        "<ce>                         _relic_, as it can be",
+        "<ce>                         a bit tricky to use."
       ]
     },
     {
@@ -2540,49 +2547,49 @@
     {
       "id": 1032,
       "lines": [
-        "\u003Cce\u003E         As the body of the werewolf slowly freezes in place,",
-        "\u003Cce\u003E                  _barmaid_ speaks: \u0022Excellent, %pcf,",
-        "\u003Cce\u003E           I will keep my promise to tell you what I know of",
-        "\u003Cce\u003E                      that letter you\u0027re after.\u0022"
+        "<ce>         As the body of the werewolf slowly freezes in place,",
+        "<ce>                  _barmaid_ speaks: \"Excellent, %pcf,",
+        "<ce>           I will keep my promise to tell you what I know of",
+        "<ce>                      that letter you're after.\""
       ]
     },
     {
       "id": 1033,
       "lines": [
-        "\u003Cce\u003E              Now, if I might beg the favor of escorting",
-        "\u003Cce\u003E                us to the Beldama of the Sisters of the",
-        "\u003Cce\u003E                   Bluff. You\u0027ll find it on the map",
-        "\u003Cce\u003E                        in Daggerfall province."
+        "<ce>              Now, if I might beg the favor of escorting",
+        "<ce>                us to the Beldama of the Sisters of the",
+        "<ce>                   Bluff. You'll find it on the map",
+        "<ce>                        in Daggerfall province."
       ]
     },
     {
       "id": 1034,
       "lines": [
-        "\u003Cce\u003E                         %pcf, your service to",
-        "\u003Cce\u003E                    the Coven has been invaluable.",
-        "\u003Cce\u003E                     Please, feel free to call at",
-        "\u003Cce\u003E                               any time."
+        "<ce>                         %pcf, your service to",
+        "<ce>                    the Coven has been invaluable.",
+        "<ce>                     Please, feel free to call at",
+        "<ce>                               any time."
       ]
     },
     {
       "id": 1035,
       "lines": [
-        "\u003Cce\u003E                  _barmaid_ looks at you in disgust.",
-        "\u003Cce\u003E                    \u0022Whadda you trying to do, %ra?",
-        "\u003Cce\u003E                       Kidnap us?\u0022 She picks up",
-        "\u003Cce\u003E                           _wereBrother_ and",
-        "\u003Cce\u003E                       disappears into thin air."
+        "<ce>                  _barmaid_ looks at you in disgust.",
+        "<ce>                    \"Whadda you trying to do, %ra?",
+        "<ce>                       Kidnap us?\" She picks up",
+        "<ce>                           _wereBrother_ and",
+        "<ce>                       disappears into thin air."
       ]
     },
     {
       "id": 1036,
       "lines": [
-        "\u003Cce\u003E                     _barmaid_ begins whispering:",
-        "\u003Cce\u003E                    \u0022Ok %pcf, here\u0027s what we\u0027ll do.",
-        "\u003Cce\u003E                   We\u0027ll split up, and make our way",
-        "\u003Cce\u003E                        to __mondung_. Then",
-        "\u003Cce\u003E                   while you distract him, I\u0027ll cast",
-        "\u003Cce\u003E               the spell to tame the beast within him.\u0022"
+        "<ce>                     _barmaid_ begins whispering:",
+        "<ce>                    \"Ok %pcf, here's what we'll do.",
+        "<ce>                   We'll split up, and make our way",
+        "<ce>                        to __mondung_. Then",
+        "<ce>                   while you distract him, I'll cast",
+        "<ce>               the spell to tame the beast within him.\""
       ]
     }
   ]

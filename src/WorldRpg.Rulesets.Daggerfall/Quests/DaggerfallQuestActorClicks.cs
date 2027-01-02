@@ -30,7 +30,7 @@ internal sealed partial class DaggerfallQuestInstances
                 string canonical = DaggerfallQuestInstanceSave.Canonical(resource.Symbol, "clicked resource");
                 if (wq is { IsOpen: true })
                 {
-                    bool matchedWait = doc.Waits.Any(wait => wq.Waits.Contains(wait.Name) && wait.When.Any(c =>
+                    bool matchedWait = doc.Waits.Any(wait => wq.Waits.Contains(wait.Name) && wait.AllConditions().Any(c =>
                         (c.Kind == "clicked-npc" && resource.SelectedPerson is not null && (c.Symbol == canonical || (c.Targets is { Count: > 0 } && c.Targets[0] == canonical)))
                         || (c.Kind == "clicked-foe" && resource.SelectedFoe is not null && (c.Symbol == canonical || (c.Targets is { Count: > 0 } && c.Targets[0] == canonical)))
                         || (c.Kind == "toting-item-clicked-npc" && c.Targets is { Count: >= 2 } && c.Targets[1] == resource.Symbol)));

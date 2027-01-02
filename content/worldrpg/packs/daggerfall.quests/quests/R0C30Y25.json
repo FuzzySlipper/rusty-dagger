@@ -282,7 +282,7 @@
       "maxRange": 4,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "Timed milestone \u00271stparton\u0027 for \u0027The Thieves Gang\u0027 is due.",
+      "why": "Timed milestone '1stparton' for 'The Thieves Gang' is due.",
       "actions": [
         {
           "kind": "notify-step-came"
@@ -299,7 +299,7 @@
       "maxRange": 5,
       "usesTravelDuration": true,
       "isDestinationClock": true,
-      "why": "Timed milestone \u00272ndparton\u0027 for \u0027The Thieves Gang\u0027 is due.",
+      "why": "Timed milestone '2ndparton' for 'The Thieves Gang' is due.",
       "actions": [
         {
           "kind": "notify-step-came"
@@ -413,30 +413,7 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "step-logic",
-          "terms": [
-            {
-              "op": "when",
-              "step": "2ndparton"
-            }
-          ]
-        },
-        {
-          "kind": "step-logic",
-          "terms": [
-            {
-              "op": "when",
-              "step": "1stparton"
-            },
-            {
-              "op": "and-not",
-              "step": "pchasitem2"
-            }
-          ]
-        }
-      ],
+      "when": [],
       "ends": "failed",
       "actions": [
         {
@@ -459,7 +436,35 @@
           "step": -20
         }
       ],
-      "needs": "step-logic and step-logic"
+      "needs": "step-logic or step-logic",
+      "anyOf": [
+        [
+          {
+            "kind": "step-logic",
+            "terms": [
+              {
+                "op": "when",
+                "step": "2ndparton"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "step-logic",
+            "terms": [
+              {
+                "op": "when",
+                "step": "1stparton"
+              },
+              {
+                "op": "and-not",
+                "step": "pchasitem2"
+              }
+            ]
+          }
+        ]
+      ]
     },
     {
       "name": "npcclicked",
@@ -716,77 +721,77 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E              I need someone to bring a certain item to a",
-        "\u003Cce\u003E                    contact of mine in ___contact_.",
-        "\u003Cce\u003E              You will receive an item in return. If you",
-        "\u003Cce\u003E              bring that item back to me, I will be happy to",
-        "\u003Cce\u003E                 reward you with _reward_ gold pieces.",
-        "\u003Cce\u003E                             Do you agree?"
+        "<ce>              I need someone to bring a certain item to a",
+        "<ce>                    contact of mine in ___contact_.",
+        "<ce>              You will receive an item in return. If you",
+        "<ce>              bring that item back to me, I will be happy to",
+        "<ce>                 reward you with _reward_ gold pieces.",
+        "<ce>                             Do you agree?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                No? What a shame. I was prepared to be",
-        "\u003Cce\u003E                            quite generous."
+        "<ce>                No? What a shame. I was prepared to be",
+        "<ce>                            quite generous."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                   Very good. Take this bar of gold",
-        "\u003Cce\u003E                  and bring it to a certain =contact_",
-        "\u003Cce\u003E                  called _contact_ in a place called",
-        "\u003Cce\u003E                      __contact_ in ___contact_.",
-        "\u003Cce\u003E                    You will need to move quickly.",
-        "\u003Cce\u003E                    _contact_ isn\u0027t in the habit of",
-        "\u003Cce\u003E                 waiting around for laggard couriers.",
-        "\u003Cce\u003E                  Very well, good luck to you, %pcf.",
-        "\u003Cce\u003E              I will expect you back in =1stparton_ days."
+        "<ce>                   Very good. Take this bar of gold",
+        "<ce>                  and bring it to a certain =contact_",
+        "<ce>                  called _contact_ in a place called",
+        "<ce>                      __contact_ in ___contact_.",
+        "<ce>                    You will need to move quickly.",
+        "<ce>                    _contact_ isn't in the habit of",
+        "<ce>                 waiting around for laggard couriers.",
+        "<ce>                  Very well, good luck to you, %pcf.",
+        "<ce>              I will expect you back in =1stparton_ days."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "\u003Cce\u003E                Please don\u0027t bother me again unless you",
-        "\u003Cce\u003E                 have the item I sent you to pick up."
+        "<ce>                Please don't bother me again unless you",
+        "<ce>                 have the item I sent you to pick up."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                   Excellent, %pcf, you\u0027ve returned",
-        "\u003Cce\u003E            with my enchanted _item2_ as promised. I heard",
-        "\u003Cce\u003E              that you ran into some trouble on the road,",
-        "\u003Cce\u003E              and I was beginning to worry that you were",
-        "\u003Cce\u003E              lost to us.  As a token of my appreciation",
-        "\u003Cce\u003E           for a job well done, I am adding a magic _item3_",
-        "\u003Cce\u003E              to the _reward_ gold I originally promised.",
-        "\u003Cce\u003E              I am sure we will make use of your services",
-        "\u003Cce\u003E                 again in the near future. Thank you."
+        "<ce>                   Excellent, %pcf, you've returned",
+        "<ce>            with my enchanted _item2_ as promised. I heard",
+        "<ce>              that you ran into some trouble on the road,",
+        "<ce>              and I was beginning to worry that you were",
+        "<ce>              lost to us.  As a token of my appreciation",
+        "<ce>           for a job well done, I am adding a magic _item3_",
+        "<ce>              to the _reward_ gold I originally promised.",
+        "<ce>              I am sure we will make use of your services",
+        "<ce>                 again in the near future. Thank you."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "There was this =contact_ here recently asking if I\u0027d seen a %ra.",
-        "\u003C---\u003E",
+        "There was this =contact_ here recently asking if I'd seen a %ra.",
+        "<--->",
         "Some =contact_ was looking for a %ra with a _item1_ a while back."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "Well, _questgiver_ is, I\u0027ve heard, furious at some %ra mercenary.",
-        "\u003C---\u003E",
-        "_questgiver_ is still relying on mercenaries and I\u0027ve heard %g\u0027s been burned."
+        "Well, _questgiver_ is, I've heard, furious at some %ra mercenary.",
+        "<--->",
+        "_questgiver_ is still relying on mercenaries and I've heard %g's been burned."
       ]
     },
     {
       "id": 1007,
       "lines": [
         "I hear that _questgiver_ finally got some _item2_ %g needed.",
-        "\u003C---\u003E",
+        "<--->",
         "_questgiver_ has been singing the praises of a certain %ra mercenary."
       ]
     },
@@ -794,16 +799,16 @@
       "id": 1008,
       "lines": [
         "And what can I do for you, my brave young courier?",
-        "\u003C---\u003E",
-        "I\u0027d be happy to help out my favorite courier any way I can."
+        "<--->",
+        "I'd be happy to help out my favorite courier any way I can."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "\u003Cce\u003E              The delivery was obviously too ... complex,",
-        "\u003Cce\u003E                  eh? Ah, the vapidity of %ra youth.",
-        "\u003Cce\u003E                          Leave me now, %pcf."
+        "<ce>              The delivery was obviously too ... complex,",
+        "<ce>                  eh? Ah, the vapidity of %ra youth.",
+        "<ce>                          Leave me now, %pcf."
       ]
     },
     {
@@ -815,7 +820,7 @@
         " an associate of %g3, _contact_",
         " of __contact_, ___contact_,",
         " with a bar of gold. I need to have the",
-        " gold in _contact_\u0027s hands and",
+        " gold in _contact_'s hands and",
         " be back in __questgiver_ in",
         " =1stparton_ days to get my _reward_",
         " gold pieces from",
@@ -825,36 +830,36 @@
     {
       "id": 1011,
       "lines": [
-        "\u003Cce\u003E                      Marvelous, %pcf. I do adore",
-        "\u003Cce\u003E                gold, don\u0027t you? Well, you\u0027ll get your",
-        "\u003Cce\u003E              share once you\u0027ve returned this particular",
-        "\u003Cce\u003E                       _item2_ to _questgiver_.",
-        "\u003Cce\u003E                  I hope you remember the way back to",
-        "\u003Cce\u003E                            ___questgiver_."
+        "<ce>                      Marvelous, %pcf. I do adore",
+        "<ce>                gold, don't you? Well, you'll get your",
+        "<ce>              share once you've returned this particular",
+        "<ce>                       _item2_ to _questgiver_.",
+        "<ce>                  I hope you remember the way back to",
+        "<ce>                            ___questgiver_."
       ]
     },
     {
       "id": 1015,
       "lines": [
-        "_qgenemy_ ... I think %g\u0027s from __thievesguild_.",
-        "\u003C---\u003E",
+        "_qgenemy_ ... I think %g's from __thievesguild_.",
+        "<--->",
         "_qgenemy_?  Ask around __thievesguild_.  Someone should know %g2."
       ]
     },
     {
       "id": 1016,
       "lines": [
-        "\u003Cce\u003E   _qgenemy_ is involved in most shady dealings in __thievesguild_.",
-        "\u003Cce\u003E    Try _thievesguild_ -- that\u0027s where %g spends most of %g3 time."
+        "<ce>   _qgenemy_ is involved in most shady dealings in __thievesguild_.",
+        "<ce>    Try _thievesguild_ -- that's where %g spends most of %g3 time."
       ]
     },
     {
       "id": 1020,
       "lines": [
-        "\u003Cce\u003E          As you fend off your assailant, you feel something",
-        "\u003Cce\u003E              brush against you from behind.  You glimpse",
-        "\u003Cce\u003E            a figure running away before your attention is",
-        "\u003Cce\u003E             forcibly returned to keeping yourself alive."
+        "<ce>          As you fend off your assailant, you feel something",
+        "<ce>              brush against you from behind.  You glimpse",
+        "<ce>            a figure running away before your attention is",
+        "<ce>             forcibly returned to keeping yourself alive."
       ]
     },
     {
@@ -868,25 +873,25 @@
         " to me.  The courier is of no importance,",
         " dead or alive.",
         " ",
-        "\u003Cce\u003E                               _qgenemy_"
+        "<ce>                               _qgenemy_"
       ]
     },
     {
       "id": 1030,
       "lines": [
-        "\u003Cce\u003E            %oth, who are you and how did you get in here?!",
-        "\u003Cce\u003E          You must be that damned courier of _questgiver_\u0027s!",
-        "\u003Cce\u003E          I knew I should have had =thief_ kill you.  My soft",
-        "\u003Cce\u003E            heart, always getting me in trouble ... Guards!",
-        "\u003Cce\u003E                         Kill this intruder!!"
+        "<ce>            %oth, who are you and how did you get in here?!",
+        "<ce>          You must be that damned courier of _questgiver_'s!",
+        "<ce>          I knew I should have had =thief_ kill you.  My soft",
+        "<ce>            heart, always getting me in trouble ... Guards!",
+        "<ce>                         Kill this intruder!!"
       ]
     },
     {
       "id": 1035,
       "lines": [
-        "\u003Cce\u003E                 The parchment describes the location",
-        "\u003Cce\u003E                 of the Coven of the Tide in Myrkwasa,",
-        "\u003Cce\u003E                           whatever that is."
+        "<ce>                 The parchment describes the location",
+        "<ce>                 of the Coven of the Tide in Myrkwasa,",
+        "<ce>                           whatever that is."
       ]
     }
   ]

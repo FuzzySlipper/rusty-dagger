@@ -521,20 +521,7 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "pc-at",
-          "symbol": "house"
-        },
-        {
-          "kind": "pc-at",
-          "symbol": "inn"
-        },
-        {
-          "kind": "pc-at",
-          "symbol": "guildhall"
-        }
-      ],
+      "when": [],
       "actions": [
         {
           "kind": "create-foe",
@@ -573,7 +560,27 @@
           }
         }
       ],
-      "needs": "pc-at(house) and pc-at(inn) and pc-at(guildhall)"
+      "needs": "pc-at(house) or pc-at(inn) or pc-at(guildhall)",
+      "anyOf": [
+        [
+          {
+            "kind": "pc-at",
+            "symbol": "house"
+          }
+        ],
+        [
+          {
+            "kind": "pc-at",
+            "symbol": "inn"
+          }
+        ],
+        [
+          {
+            "kind": "pc-at",
+            "symbol": "guildhall"
+          }
+        ]
+      ]
     },
     {
       "name": "s.06",

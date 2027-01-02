@@ -21,9 +21,15 @@ internal sealed partial class DaggerfallQuestInstances
     {
         int? currentKind = WorldRead().ExteriorLocation is { } site ? (int)site.Kind : null;
         foreach (WorldsQuestWaitSpec wait in doc.Waits)
-            for (int i = 0; i < wait.When.Count; i++)
-                if (wait.When[i].Kind is "pc-enters" or "pc-exits")
+        {
+            int i = 0;
+            foreach (WorldsQuestConditionSpec cond in wait.AllConditions())
+            {
+                if (cond.Kind is "pc-enters" or "pc-exits")
                     instance.SetReceipt(ReceiptKey(wait.Name, "cond", i), new(null, null) { Location = new(currentKind, null) });
+                i++;
+            }
+        }
     }
     private DaggerfallQuestLocationRead WorldRead() => (_worldRead ?? throw new InvalidOperationException("Quest world reader has not been composed."))();
     private bool PlayerAt(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation)

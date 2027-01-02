@@ -1,7 +1,7 @@
 {
   "format": "worlds-quest.v1",
   "name": "S0000002",
-  "displayName": "Prince Helseth\u0027s Blackmail",
+  "displayName": "Prince Helseth's Blackmail",
   "sourceFile": "S0000002.txt",
   "ends": [
     "came-to-nothing",
@@ -266,7 +266,7 @@
       "maxRange": 1,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027s.00\u0027 for \u0027Prince Helseth\u0027s Blackmail\u0027 is due.",
+      "why": "Timed milestone 's.00' for 'Prince Helseth's Blackmail' is due.",
       "actions": [
         {
           "kind": "reserve-place",
@@ -293,7 +293,7 @@
       "maxRange": 2,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027Prince Helseth\u0027s Blackmail\u0027 (1stparton) has passed.",
+      "why": "The deadline for 'Prince Helseth's Blackmail' (1stparton) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -323,7 +323,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027Prince Helseth\u0027s Blackmail\u0027 (s.15) has passed.",
+      "why": "The deadline for 'Prince Helseth's Blackmail' (s.15) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -433,23 +433,28 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "toting-item-clicked-npc",
-          "targets": [
-            "letter42",
-            "castellian"
-          ]
-        },
-        {
-          "kind": "toting-item-clicked-npc",
-          "targets": [
-            "letter39",
-            "castellian"
-          ]
-        }
-      ],
-      "needs": "toting-item-clicked-npc and toting-item-clicked-npc"
+      "when": [],
+      "needs": "toting-item-clicked-npc(letter42) or toting-item-clicked-npc(letter39)",
+      "anyOf": [
+        [
+          {
+            "kind": "toting-item-clicked-npc",
+            "targets": [
+              "letter42",
+              "castellian"
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "toting-item-clicked-npc",
+            "targets": [
+              "letter39",
+              "castellian"
+            ]
+          }
+        ]
+      ]
     },
     {
       "name": "s.03",
@@ -559,22 +564,7 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "toting-item-clicked-npc",
-          "targets": [
-            "letter42",
-            "eadwyre"
-          ]
-        },
-        {
-          "kind": "toting-item-clicked-npc",
-          "targets": [
-            "letter39",
-            "eadwyre"
-          ]
-        }
-      ],
+      "when": [],
       "actions": [
         {
           "kind": "say",
@@ -588,7 +578,27 @@
           "step": 5
         }
       ],
-      "needs": "toting-item-clicked-npc and toting-item-clicked-npc"
+      "needs": "toting-item-clicked-npc(letter42) or toting-item-clicked-npc(letter39)",
+      "anyOf": [
+        [
+          {
+            "kind": "toting-item-clicked-npc",
+            "targets": [
+              "letter42",
+              "eadwyre"
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "toting-item-clicked-npc",
+            "targets": [
+              "letter39",
+              "eadwyre"
+            ]
+          }
+        ]
+      ]
     },
     {
       "name": "s.06",
@@ -602,7 +612,7 @@
       "starts": [
         "s.15"
       ],
-      "needs": "Global link \u0027s.06\u0027"
+      "needs": "Global link 's.06'"
     },
     {
       "name": "s.07",
@@ -612,17 +622,22 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "item-used",
-          "symbol": "letter39"
-        },
-        {
-          "kind": "item-used",
-          "symbol": "letter42"
-        }
-      ],
-      "needs": "item-used(letter39) and item-used(letter42)"
+      "when": [],
+      "needs": "item-used(letter39) or item-used(letter42)",
+      "anyOf": [
+        [
+          {
+            "kind": "item-used",
+            "symbol": "letter39"
+          }
+        ],
+        [
+          {
+            "kind": "item-used",
+            "symbol": "letter42"
+          }
+        ]
+      ]
     },
     {
       "name": "s.08",
@@ -632,19 +647,24 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "injured-foe",
-          "symbol": "f.00",
-          "messageId": 1025
-        },
-        {
-          "kind": "injured-foe",
-          "symbol": "battlemage",
-          "messageId": 1025
-        }
-      ],
-      "needs": "injured-foe(f.00) and injured-foe(battlemage)"
+      "when": [],
+      "needs": "injured-foe(f.00) or injured-foe(battlemage)",
+      "anyOf": [
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "f.00",
+            "messageId": 1025
+          }
+        ],
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "battlemage",
+            "messageId": 1025
+          }
+        ]
+      ]
     },
     {
       "name": "yes",
@@ -1136,71 +1156,71 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                    I need a courier, %pcf, but no",
-        "\u003Cce\u003E          common, jelly-armed, gas-headed pox of a mercenary",
-        "\u003Cce\u003E           will do. I have a letter of utmost importance to",
-        "\u003Cce\u003E             be delivered to a high dignitary who will be",
-        "\u003Cce\u003E            defended against unwelcome intrusion. In return",
-        "\u003Cce\u003E              for this, I will not only reward you with a",
-        "\u003Cce\u003E                _magicitem_, but also put in a positive",
-        "\u003Cce\u003E           word for you with the king and queen of Wayrest,",
-        "\u003Cce\u003E          and I will give you some information on the affair",
-        "\u003Cce\u003E         with Daggerfall I doubt you would receive elsewhere.",
-        "\u003Cce\u003E            Does this sound like an agreeable arrangement?"
+        "<ce>                    I need a courier, %pcf, but no",
+        "<ce>          common, jelly-armed, gas-headed pox of a mercenary",
+        "<ce>           will do. I have a letter of utmost importance to",
+        "<ce>             be delivered to a high dignitary who will be",
+        "<ce>            defended against unwelcome intrusion. In return",
+        "<ce>              for this, I will not only reward you with a",
+        "<ce>                _magicitem_, but also put in a positive",
+        "<ce>           word for you with the king and queen of Wayrest,",
+        "<ce>          and I will give you some information on the affair",
+        "<ce>         with Daggerfall I doubt you would receive elsewhere.",
+        "<ce>            Does this sound like an agreeable arrangement?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E               Dullard. Why did you let me waste my time",
-        "\u003Cce\u003E                        with the likes of you?"
+        "<ce>               Dullard. Why did you let me waste my time",
+        "<ce>                        with the likes of you?"
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E            Excellent. Meet me here this time tomorrow and",
-        "\u003Cce\u003E              I will give you the letter, and the name and",
-        "\u003Cce\u003E                      location of the recipient."
+        "<ce>            Excellent. Meet me here this time tomorrow and",
+        "<ce>              I will give you the letter, and the name and",
+        "<ce>                      location of the recipient."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "\u003Cce\u003E                The letter needs to be delivered, %pcf.",
-        "\u003Cce\u003E                        Do not fail me in this."
+        "<ce>                The letter needs to be delivered, %pcf.",
+        "<ce>                        Do not fail me in this."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                   Anyway, here is the _magicitem_ I",
-        "\u003Cce\u003E              promised. Never let it be said that Prince",
-        "\u003Cce\u003E                   Helseth is not a man of his bond.",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E              Oh yes, I promised to tell you something of",
-        "\u003Cce\u003E               the situation in Daggerfall. I suspect my",
-        "\u003Cce\u003E            family has more to do with it than is commonly",
-        "\u003Cce\u003E             known. We sent advisors to urge King Lysandus",
-        "\u003Cce\u003E             and King Camaron to mend their differences on",
-        "\u003Cce\u003E               the eve of the Battle of Cryngaine Field.",
-        "\u003Cce\u003E            Lysandus was disgustingly loyal to the emperor,",
-        "\u003Cce\u003E             where Camaron was fighting for more autonomy.",
-        "\u003Cce\u003E            According to the advisors\u0027 report, they arrived",
-        "\u003Cce\u003E            too late because they were waylaid by the orcs",
-        "\u003Cce\u003E              of Gortwog en route. However, I have heard",
-        "\u003Cce\u003E              stories that at least some of our advisors",
-        "\u003Cce\u003E              arrived at Lysandus\u0027 tent and spoke to him",
-        "\u003Cce\u003E             briefly. At this time, I cannot say more. If",
-        "\u003Cce\u003E            I receive more information or if the situation",
-        "\u003Cce\u003E              progresses, I will certainly send you word."
+        "<ce>                   Anyway, here is the _magicitem_ I",
+        "<ce>              promised. Never let it be said that Prince",
+        "<ce>                   Helseth is not a man of his bond.",
+        "<ce>                                    ",
+        "<ce>              Oh yes, I promised to tell you something of",
+        "<ce>               the situation in Daggerfall. I suspect my",
+        "<ce>            family has more to do with it than is commonly",
+        "<ce>             known. We sent advisors to urge King Lysandus",
+        "<ce>             and King Camaron to mend their differences on",
+        "<ce>               the eve of the Battle of Cryngaine Field.",
+        "<ce>            Lysandus was disgustingly loyal to the emperor,",
+        "<ce>             where Camaron was fighting for more autonomy.",
+        "<ce>            According to the advisors' report, they arrived",
+        "<ce>            too late because they were waylaid by the orcs",
+        "<ce>              of Gortwog en route. However, I have heard",
+        "<ce>              stories that at least some of our advisors",
+        "<ce>              arrived at Lysandus' tent and spoke to him",
+        "<ce>             briefly. At this time, I cannot say more. If",
+        "<ce>            I receive more information or if the situation",
+        "<ce>              progresses, I will certainly send you word."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "Lord Castellian is admitting no visitors while on holiday in __castfort_.",
-        "\u003C---\u003E",
+        "<--->",
         "The question of succession has been distracting Lord Castellian terribly."
       ]
     },
@@ -1208,15 +1228,15 @@
       "id": 1006,
       "lines": [
         "Lord Castellian seems to be favoring Princess Elysana in the succession.",
-        "\u003C---\u003E",
+        "<--->",
         "The Elder Council seems inclined to uphold the venerable law of succession."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "Lord Castellian is constantly in Prince Helseth\u0027s company since his holiday.",
-        "\u003C---\u003E",
+        "Lord Castellian is constantly in Prince Helseth's company since his holiday.",
+        "<--->",
         "The Elder Council is talking earnestly about eliminating the law of succession."
       ]
     },
@@ -1229,12 +1249,12 @@
     {
       "id": 1009,
       "lines": [
-        "\u003Cce\u003E                I had an important assignment for you,",
-        "\u003Cce\u003E                    %pcf, if you recall. Having to",
-        "\u003Cce\u003E               do with Lord Castellian? Well, now it is",
-        "\u003Cce\u003E                too late, and I am not the most patient",
-        "\u003Cce\u003E                    man in Tamriel. Pray, leave me",
-        "\u003Cce\u003E                       before I become brusque."
+        "<ce>                I had an important assignment for you,",
+        "<ce>                    %pcf, if you recall. Having to",
+        "<ce>               do with Lord Castellian? Well, now it is",
+        "<ce>                too late, and I am not the most patient",
+        "<ce>                    man in Tamriel. Pray, leave me",
+        "<ce>                       before I become brusque."
       ]
     },
     {
@@ -1257,10 +1277,10 @@
         " response to a curious inquiry of mine, Lady",
         " Pasipha sent me several touching letters penned",
         " in your hand.",
-        "      \u0022Have you ever espied with delight a red berry",
+        "      \"Have you ever espied with delight a red berry",
         " half-drowned in cream? So I dreamed of you, my",
         " dearest love, pouring my soul into you, sweet,",
-        " for your touch, dear, my soul is quite forfeit.\u0022",
+        " for your touch, dear, my soul is quite forfeit.\"",
         "      While you and I know the innocence of your",
         " fondness for the lady, the more prurient minds at",
         " court, as you are aware, are inclined toward",
@@ -1271,52 +1291,52 @@
         " your response at the soonest possible opportunity.",
         " I will await you at Castle Wayrest.",
         " ",
-        "\u003Cce\u003E                               Helseth,",
-        "\u003Cce\u003E                           Prince of Wayrest"
+        "<ce>                               Helseth,",
+        "<ce>                           Prince of Wayrest"
       ]
     },
     {
       "id": 1011,
       "lines": [
-        "\u003Cce\u003E                            Well done, %pcn.",
-        "\u003Cce\u003E            Your budding reputation appears to be deserved.",
-        "\u003Cce\u003E                 Lord Castellian is quite pliable now."
+        "<ce>                            Well done, %pcn.",
+        "<ce>            Your budding reputation appears to be deserved.",
+        "<ce>                 Lord Castellian is quite pliable now."
       ]
     },
     {
       "id": 1012,
       "lines": [
-        "\u003Cce\u003E             It is really too bad that you were not a bit",
-        "\u003Cce\u003E                   faster, %pcf. My sister Elysana is",
-        "\u003Cce\u003E             betrothed. Without her opposition, it was not",
-        "\u003Cce\u003E            truly necessary to deliver that letter to Lord",
-        "\u003Cce\u003E             Castellian. However, I\u0027m sure I can turn this",
-        "\u003Cce\u003E                       to my advantage somehow."
+        "<ce>             It is really too bad that you were not a bit",
+        "<ce>                   faster, %pcf. My sister Elysana is",
+        "<ce>             betrothed. Without her opposition, it was not",
+        "<ce>            truly necessary to deliver that letter to Lord",
+        "<ce>             Castellian. However, I'm sure I can turn this",
+        "<ce>                       to my advantage somehow."
       ]
     },
     {
       "id": 1014,
       "lines": [
-        "\u003Cce\u003E               Why that conniving, manipulative weasel.",
-        "\u003Cce\u003E                  You did well by bringing this to my",
-        "\u003Cce\u003E                      attention, %pcf. Thank you."
+        "<ce>               Why that conniving, manipulative weasel.",
+        "<ce>                  You did well by bringing this to my",
+        "<ce>                      attention, %pcf. Thank you."
       ]
     },
     {
       "id": 1017,
       "lines": [
-        "\u003Cce\u003E               A page wearing the colors and pale yellow",
-        "\u003Cce\u003E            rose of Wayrest appears silently at your side.",
-        "\u003Cce\u003E                He hands you a letter and disappears as",
-        "\u003Cce\u003E                        quietly as he arrived."
+        "<ce>               A page wearing the colors and pale yellow",
+        "<ce>            rose of Wayrest appears silently at your side.",
+        "<ce>                He hands you a letter and disappears as",
+        "<ce>                        quietly as he arrived."
       ]
     },
     {
       "id": 1018,
       "lines": [
-        "\u003Cce\u003E              A breathless courier shoves a leather pouch",
-        "\u003Cce\u003E            into your hands. A cautious examination reveals",
-        "\u003Cce\u003E                      a letter and a sum of gold."
+        "<ce>              A breathless courier shoves a leather pouch",
+        "<ce>            into your hands. A cautious examination reveals",
+        "<ce>                      a letter and a sum of gold."
       ]
     },
     {
@@ -1349,15 +1369,15 @@
         " will meet with you very shortly at",
         " your convenience.",
         " ",
-        "\u003Cce\u003E                            Lord Castellian"
+        "<ce>                            Lord Castellian"
       ]
     },
     {
       "id": 1025,
       "lines": [
-        "\u003Cce\u003E                   Lord Castellian has ordered your",
-        "\u003Cce\u003E                    death. He wanted me to tell you",
-        "\u003Cce\u003E                        that you know too much."
+        "<ce>                   Lord Castellian has ordered your",
+        "<ce>                    death. He wanted me to tell you",
+        "<ce>                        that you know too much."
       ]
     },
     {
@@ -1387,7 +1407,7 @@
         "      To be quite blunt, a person, who must",
         " remain anonymous, postulated to me that you",
         " were borrowing funds from the royal treasury",
-        " to support your sister\u0027s extravagance. Of",
+        " to support your sister's extravagance. Of",
         " course, I defended your honor, but copies of",
         " the Royal books were produced that seemed to",
         " support the allegation. I am thus uncertain",
@@ -1397,63 +1417,63 @@
         " of your integrity as senior member of the",
         " Elder Council of Wayrest. I only wish for the",
         " matter of the financial records to be straightened",
-        " so if they are brought to Eadwyre\u0027s attention,",
+        " so if they are brought to Eadwyre's attention,",
         " they can be confidently defended.",
         " ",
         "      Please send a reply with this trusted",
         " courier. I would prefer to meet with you as",
         " soon as possible, of course.",
         " ",
-        "\u003Cce\u003E                           Very truly yours,",
+        "<ce>                           Very truly yours,",
         " ",
-        "\u003Cce\u003E                                Helseth"
+        "<ce>                                Helseth"
       ]
     },
     {
       "id": 1027,
       "lines": [
-        "\u003Cce\u003E                  Ah, hello again, %pcf. Here is the",
-        "\u003Cce\u003E           letter. It is to be given to Lord Castellian, the",
-        "\u003Cce\u003E            head of the elder council, who is currently at",
-        "\u003Cce\u003E                 his house _castfort_ in __castfort_.",
-        "\u003Cce\u003E             I need the letter delivered and you back here",
-        "\u003Cce\u003E             in no later than =1stparton_ days -- that is",
-        "\u003Cce\u003E               essential. Like I mentioned before, Lord",
-        "\u003Cce\u003E              Castellian values his privacy to an excess.",
-        "\u003Cce\u003E                Be prepared for some resistance at your",
-        "\u003Cce\u003E                  arrival in _castfort_. I would ask",
-        "\u003Cce\u003E             that you not read the letter as it is private",
-        "\u003Cce\u003E             correspondence. If word of its contents gets",
-        "\u003Cce\u003E                        out, I will blame you."
+        "<ce>                  Ah, hello again, %pcf. Here is the",
+        "<ce>           letter. It is to be given to Lord Castellian, the",
+        "<ce>            head of the elder council, who is currently at",
+        "<ce>                 his house _castfort_ in __castfort_.",
+        "<ce>             I need the letter delivered and you back here",
+        "<ce>             in no later than =1stparton_ days -- that is",
+        "<ce>               essential. Like I mentioned before, Lord",
+        "<ce>              Castellian values his privacy to an excess.",
+        "<ce>                Be prepared for some resistance at your",
+        "<ce>                  arrival in _castfort_. I would ask",
+        "<ce>             that you not read the letter as it is private",
+        "<ce>             correspondence. If word of its contents gets",
+        "<ce>                        out, I will blame you."
       ]
     },
     {
       "id": 1028,
       "lines": [
-        "\u003Cce\u003E               You wait while Lord Castellian reads the",
-        "\u003Cce\u003E               letter. His skin grows pale and his hand",
-        "\u003Cce\u003E                           begins to shake.",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E                   \u0022I see. Please wait while I pen a",
-        "\u003Cce\u003E                     response to Prince Helseth.\u0022",
-        "\u003Cce\u003E                  It only takes him a minute to write",
-        "\u003Cce\u003E                the response, which he then hands you."
+        "<ce>               You wait while Lord Castellian reads the",
+        "<ce>               letter. His skin grows pale and his hand",
+        "<ce>                           begins to shake.",
+        "<ce>                                    ",
+        "<ce>                   \"I see. Please wait while I pen a",
+        "<ce>                     response to Prince Helseth.\"",
+        "<ce>                  It only takes him a minute to write",
+        "<ce>                the response, which he then hands you."
       ]
     },
     {
       "id": 1030,
       "lines": [
-        "\u003Cce\u003E                     This letter has been opened.",
-        "\u003Cce\u003E                      You exceed the bounds of a",
-        "\u003Cce\u003E                            courier, %pcn."
+        "<ce>                     This letter has been opened.",
+        "<ce>                      You exceed the bounds of a",
+        "<ce>                            courier, %pcn."
       ]
     },
     {
       "id": 1031,
       "lines": [
-        "\u003Cce\u003E                   So you like to read the missives",
-        "\u003Cce\u003E                   of your betters. Don\u0027t expect me",
-        "\u003Cce\u003E                   to trust you again anytime soon."
+        "<ce>                   So you like to read the missives",
+        "<ce>                   of your betters. Don't expect me",
+        "<ce>                   to trust you again anytime soon."
       ]
     },
     {
@@ -1468,16 +1488,16 @@
         " have instructed the courier to give you 100 gold",
         " pieces for your time and effort so far.",
         " ",
-        "\u003Cce\u003E                                Helseth",
-        "\u003Cce\u003E                           Prince of Wayrest"
+        "<ce>                                Helseth",
+        "<ce>                           Prince of Wayrest"
       ]
     },
     {
       "id": 1050,
       "lines": [
-        "Lord Castellian is the most powerful of Wayrest\u0027s councilors.",
-        "\u003C---\u003E",
-        "I hear that Lord Castellian has the backing to block Prince Helseth\u0027s war plans."
+        "Lord Castellian is the most powerful of Wayrest's councilors.",
+        "<--->",
+        "I hear that Lord Castellian has the backing to block Prince Helseth's war plans."
       ]
     }
   ]

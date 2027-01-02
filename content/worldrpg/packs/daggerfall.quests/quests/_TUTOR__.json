@@ -35,7 +35,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027page1\u0027 for \u0027Tutorial\u0027 is due.",
+      "why": "Timed milestone 'page1' for 'Tutorial' is due.",
       "opens": [
         "yes1",
         "no"
@@ -61,7 +61,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027page2\u0027 for \u0027Tutorial\u0027 is due.",
+      "why": "Timed milestone 'page2' for 'Tutorial' is due.",
       "opens": [
         "yes2",
         "no"
@@ -87,7 +87,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027page3\u0027 for \u0027Tutorial\u0027 is due.",
+      "why": "Timed milestone 'page3' for 'Tutorial' is due.",
       "opens": [
         "yes3",
         "no"
@@ -113,7 +113,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027page4\u0027 for \u0027Tutorial\u0027 is due.",
+      "why": "Timed milestone 'page4' for 'Tutorial' is due.",
       "opens": [
         "yes4",
         "no"
@@ -139,7 +139,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027page5\u0027 for \u0027Tutorial\u0027 is due.",
+      "why": "Timed milestone 'page5' for 'Tutorial' is due.",
       "opens": [
         "yes5",
         "no"
@@ -165,7 +165,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027page6\u0027 for \u0027Tutorial\u0027 is due.",
+      "why": "Timed milestone 'page6' for 'Tutorial' is due.",
       "opens": [
         "yes6",
         "no"
@@ -191,7 +191,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027page6a\u0027 for \u0027Tutorial\u0027 is due.",
+      "why": "Timed milestone 'page6a' for 'Tutorial' is due.",
       "opens": [
         "yes6a",
         "no"
@@ -217,7 +217,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027page7\u0027 for \u0027Tutorial\u0027 is due.",
+      "why": "Timed milestone 'page7' for 'Tutorial' is due.",
       "opens": [
         "yes7",
         "no"
@@ -243,7 +243,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027page8\u0027 for \u0027Tutorial\u0027 is due.",
+      "why": "Timed milestone 'page8' for 'Tutorial' is due.",
       "opens": [
         "yes8",
         "no"
@@ -269,7 +269,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027page11\u0027 for \u0027Tutorial\u0027 is due.",
+      "why": "Timed milestone 'page11' for 'Tutorial' is due.",
       "opens": [
         "yes11",
         "no"
@@ -295,7 +295,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027page12\u0027 for \u0027Tutorial\u0027 is due.",
+      "why": "Timed milestone 'page12' for 'Tutorial' is due.",
       "opens": [
         "yes12",
         "no"
@@ -321,7 +321,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027page13\u0027 for \u0027Tutorial\u0027 is due.",
+      "why": "Timed milestone 'page13' for 'Tutorial' is due.",
       "opens": [
         "yes13",
         "no"
@@ -347,7 +347,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027page14\u0027 for \u0027Tutorial\u0027 is due.",
+      "why": "Timed milestone 'page14' for 'Tutorial' is due.",
       "opens": [
         "yes14",
         "no"
@@ -373,7 +373,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027page15\u0027 for \u0027Tutorial\u0027 is due.",
+      "why": "Timed milestone 'page15' for 'Tutorial' is due.",
       "opens": [
         "no"
       ],
@@ -734,7 +734,7 @@
           "messageId": 1045
         }
       ],
-      "needs": "Step \u0027page10\u0027"
+      "needs": "Step 'page10'"
     },
     {
       "name": "yes10",
@@ -875,93 +875,7 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:begin",
-          "factValue": "no"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:page1",
-          "factValue": "no"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:page2",
-          "factValue": "no"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:page3",
-          "factValue": "no"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:page4",
-          "factValue": "no"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:page5",
-          "factValue": "no"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:page6",
-          "factValue": "no"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:page6a",
-          "factValue": "no"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:page7",
-          "factValue": "no"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:page8",
-          "factValue": "no"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:escape",
-          "factValue": "no"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:page10",
-          "factValue": "no"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:page11",
-          "factValue": "no"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:page12",
-          "factValue": "no"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:page13",
-          "factValue": "no"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:page14",
-          "factValue": "no"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:yes14",
-          "factValue": "no"
-        }
-      ],
+      "when": [],
       "ends": "declined",
       "actions": [
         {
@@ -971,7 +885,128 @@
           ]
         }
       ],
-      "needs": "fact-equals and fact-equals and fact-equals and fact-equals and fact-equals and fact-equals and fact-equals and fact-equals and fact-equals and fact-equals and fact-equals and fact-equals and fact-equals and fact-equals and fact-equals and fact-equals and fact-equals"
+      "needs": "fact-equals or fact-equals or fact-equals or fact-equals or fact-equals or fact-equals or fact-equals or fact-equals or fact-equals or fact-equals or fact-equals or fact-equals or fact-equals or fact-equals or fact-equals or fact-equals or fact-equals",
+      "anyOf": [
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:begin",
+            "factValue": "no"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:page1",
+            "factValue": "no"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:page2",
+            "factValue": "no"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:page3",
+            "factValue": "no"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:page4",
+            "factValue": "no"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:page5",
+            "factValue": "no"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:page6",
+            "factValue": "no"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:page6a",
+            "factValue": "no"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:page7",
+            "factValue": "no"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:page8",
+            "factValue": "no"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:escape",
+            "factValue": "no"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:page10",
+            "factValue": "no"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:page11",
+            "factValue": "no"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:page12",
+            "factValue": "no"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:page13",
+            "factValue": "no"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:page14",
+            "factValue": "no"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:yes14",
+            "factValue": "no"
+          }
+        ]
+      ]
     }
   ],
   "reminders": [],
@@ -980,341 +1015,341 @@
     {
       "id": 1006,
       "lines": [
-        "I\u0027ll give you a hint %ra. If you want to succeed in magic, join the Mages Guild.",
-        "                                     \u003C---\u003E",
+        "I'll give you a hint %ra. If you want to succeed in magic, join the Mages Guild.",
+        "                                     <--->",
         "A small tip for you. Put your money in the bank of %reg. Have them give you letters of credit. They hardly weigh a thing.",
-        "                                     \u003C---\u003E",
+        "                                     <--->",
         "Specialty shops are the best place to find unusual items.",
-        "                                     \u003C---\u003E ",
-        "They just passed a vagrancy law. You can\u0027t sleep in the streets. The guards even patrol outside the walls. You have to get a room at an Inn.",
-        "                                     \u003C---\u003E",
-        "Everyone should join a temple. The only question is what god is best for you? I\u0027d check into them all.",
-        "                                    \u003C---\u003E",
+        "                                     <---> ",
+        "They just passed a vagrancy law. You can't sleep in the streets. The guards even patrol outside the walls. You have to get a room at an Inn.",
+        "                                     <--->",
+        "Everyone should join a temple. The only question is what god is best for you? I'd check into them all.",
+        "                                    <--->",
         "Things are really heating up in the city of Daggerfall. You should go there if you want adventure.",
-        "                                     \u003C---\u003E",
-        "I\u0027ve heard that the royalty of Wayrest is stirring things up. It\u0027s a great opportunity for anyone with the guts to actually ask the king or queen for work.",
-        "                                     \u003C---\u003E",
-        "I\u0027ve heard that Sentinel is a good place to earn quick gold and the opportunity for a bit of adventure. The royal family is hiring heroes for dangerous work."
+        "                                     <--->",
+        "I've heard that the royalty of Wayrest is stirring things up. It's a great opportunity for anyone with the guts to actually ask the king or queen for work.",
+        "                                     <--->",
+        "I've heard that Sentinel is a good place to earn quick gold and the opportunity for a bit of adventure. The royal family is hiring heroes for dangerous work."
       ]
     },
     {
       "id": 1010,
       "lines": [
-        "\u003Cce\u003E             Daggerfall Unity has an updated tutorial.",
-        "\u003Cce\u003E             It will teach you the basics of gameplay.",
-        "\u003Cce\u003E          Make sure to take notes on the info it presents.",
-        "\u003Cce\u003E                 Do you want to use this tutorial?"
+        "<ce>             Daggerfall Unity has an updated tutorial.",
+        "<ce>             It will teach you the basics of gameplay.",
+        "<ce>          Make sure to take notes on the info it presents.",
+        "<ce>                 Do you want to use this tutorial?"
       ]
     },
     {
       "id": 1012,
       "lines": [
-        "\u003Cce\u003E                           Page 1",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E           The very first thing you want to do is to check",
-        "\u003Cce\u003E           your controls. Press Escape and click on Controls.",
-        "\u003Cce\u003E           The most important ones for now are movement (WASD)",
-        "\u003Cce\u003E           and Swing Weapon (right mouse click by default).",
-        "\u003Cce\u003E           Attacking may involve holding the Swing Weapon button",
-        "\u003Cce\u003E           down and moving the mouse, OR clicking the Swing Weapon",
-        "\u003Cce\u003E           button, OR holding it down. This can be changed",
-        "\u003Cce\u003E           in the Advanced section of the Controls screen.",
-        "\u003Cce\u003E           ",
-        "\u003Cce\u003E           Make sure your controls are acceptable,",
-        "\u003Cce\u003E           and another message will appear in 10 seconds."
+        "<ce>                           Page 1",
+        "<ce>                                    ",
+        "<ce>           The very first thing you want to do is to check",
+        "<ce>           your controls. Press Escape and click on Controls.",
+        "<ce>           The most important ones for now are movement (WASD)",
+        "<ce>           and Swing Weapon (right mouse click by default).",
+        "<ce>           Attacking may involve holding the Swing Weapon button",
+        "<ce>           down and moving the mouse, OR clicking the Swing Weapon",
+        "<ce>           button, OR holding it down. This can be changed",
+        "<ce>           in the Advanced section of the Controls screen.",
+        "<ce>           ",
+        "<ce>           Make sure your controls are acceptable,",
+        "<ce>           and another message will appear in 10 seconds."
       ]
     },
     {
       "id": 1013,
       "lines": [
-        "\u003Cce\u003E                           Page 2",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E          Now press F6 to open your inventory. Equip any armor",
-        "\u003Cce\u003E           available to you, and the best weapon you have.",
-        "\u003Cce\u003E           \u0022Best weapon\u0022 refers to a weapon that your character is skilled in,",
-        "\u003Cce\u003E           and/or is a very strong material (e.g. Elven, Dwarven).",
-        "\u003Cce\u003E           Without those two advantages, you will almost never hit enemies.",
-        "\u003Cce\u003E           ",
-        "\u003Cce\u003E           (Next message in 15 seconds. Press No to end tutorial.)"
+        "<ce>                           Page 2",
+        "<ce>                                    ",
+        "<ce>          Now press F6 to open your inventory. Equip any armor",
+        "<ce>           available to you, and the best weapon you have.",
+        "<ce>           \"Best weapon\" refers to a weapon that your character is skilled in,",
+        "<ce>           and/or is a very strong material (e.g. Elven, Dwarven).",
+        "<ce>           Without those two advantages, you will almost never hit enemies.",
+        "<ce>           ",
+        "<ce>           (Next message in 15 seconds. Press No to end tutorial.)"
       ]
     },
     {
       "id": 1015,
       "lines": [
-        "\u003Cce\u003E                           Page 3",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E        Equipping a weapon requires a short delay. When it\u0027s ready,",
-        "\u003Cce\u003E        press Z to bring it out. You can also use your fist if your",
-        "\u003Cce\u003E        Hand-to-Hand skill is high. Practice some attacks with the",
-        "\u003Cce\u003E        Swing Weapon button.",
-        "\u003Cce\u003E           ",
-        "\u003Cce\u003E           (Next message in 10 seconds. Press No to end tutorial.)"
+        "<ce>                           Page 3",
+        "<ce>                                    ",
+        "<ce>        Equipping a weapon requires a short delay. When it's ready,",
+        "<ce>        press Z to bring it out. You can also use your fist if your",
+        "<ce>        Hand-to-Hand skill is high. Practice some attacks with the",
+        "<ce>        Swing Weapon button.",
+        "<ce>           ",
+        "<ce>           (Next message in 10 seconds. Press No to end tutorial.)"
       ]
     },
     {
       "id": 1020,
       "lines": [
-        "\u003Cce\u003E                           Page 4",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E          Press R to rest when you need to regain health, stamina,",
-        "\u003Cce\u003E        or magicka. Those indicators are at the bottom-left of the screen.",
-        "\u003Cce\u003E          You don\u0027t need to rest right now, but remember it for later.",
-        "\u003Cce\u003E           ",
-        "\u003Cce\u003E           (Next message in 5 seconds. Press No to end tutorial.)"
+        "<ce>                           Page 4",
+        "<ce>                                    ",
+        "<ce>          Press R to rest when you need to regain health, stamina,",
+        "<ce>        or magicka. Those indicators are at the bottom-left of the screen.",
+        "<ce>          You don't need to rest right now, but remember it for later.",
+        "<ce>           ",
+        "<ce>           (Next message in 5 seconds. Press No to end tutorial.)"
       ]
     },
     {
       "id": 1025,
       "lines": [
-        "\u003Cce\u003E                           Page 5",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E         Characters with magic available can also try casting spells,",
-        "\u003Cce\u003E         though enemies will often resist them. Press Backspace",
-        "\u003Cce\u003E         to open your spellbook, if you are a spellcaster. Double-click",
-        "\u003Cce\u003E         on a spell to cast it.",
-        "\u003Cce\u003E         ",
-        "\u003Cce\u003E         Some spells require a target, while others are cast automatically",
-        "\u003Cce\u003E         on yourself. If it\u0027s a targeted spell, use left mouse click",
-        "\u003Cce\u003E         to fire it after it\u0027s cast. Use Q to re-cast the most recent",
-        "\u003Cce\u003E         spell, so you can rapid-fire spells as needed.",
-        "\u003Cce\u003E           ",
-        "\u003Cce\u003E           (Next message in 10 seconds. Press No to end tutorial.)"
+        "<ce>                           Page 5",
+        "<ce>                                    ",
+        "<ce>         Characters with magic available can also try casting spells,",
+        "<ce>         though enemies will often resist them. Press Backspace",
+        "<ce>         to open your spellbook, if you are a spellcaster. Double-click",
+        "<ce>         on a spell to cast it.",
+        "<ce>         ",
+        "<ce>         Some spells require a target, while others are cast automatically",
+        "<ce>         on yourself. If it's a targeted spell, use left mouse click",
+        "<ce>         to fire it after it's cast. Use Q to re-cast the most recent",
+        "<ce>         spell, so you can rapid-fire spells as needed.",
+        "<ce>           ",
+        "<ce>           (Next message in 10 seconds. Press No to end tutorial.)"
       ]
     },
     {
       "id": 1030,
       "lines": [
-        "\u003Cce\u003E                           Page 6",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E         If you haven\u0027t saved the game yet, do so now. Press Escape and",
-        "\u003Cce\u003E         click on Save Game. The Quicksave button, defined in",
-        "\u003Cce\u003E         Controls -\u003E Advanced (at the bottom of the Controls screen)",
-        "\u003Cce\u003E         is something you can also use to save.",
-        "\u003Cce\u003E           ",
-        "\u003Cce\u003E           (Next message in 10 seconds. Press No to end tutorial.)"
+        "<ce>                           Page 6",
+        "<ce>                                    ",
+        "<ce>         If you haven't saved the game yet, do so now. Press Escape and",
+        "<ce>         click on Save Game. The Quicksave button, defined in",
+        "<ce>         Controls -> Advanced (at the bottom of the Controls screen)",
+        "<ce>         is something you can also use to save.",
+        "<ce>           ",
+        "<ce>           (Next message in 10 seconds. Press No to end tutorial.)"
       ]
     },
     {
       "id": 1031,
       "lines": [
-        "\u003Cce\u003E                         Page 7",
-        "\u003Cce\u003E           ",
-        "\u003Cce\u003E           Your first step to escaping this cave is to exit this room.",
-        "\u003Cce\u003E           Go down the hallway opposite the campfire.",
-        "\u003Cce\u003E           After the turn, you will find a door resembling a brick wall.",
-        "\u003Cce\u003E           Click on the door to open it. Beyond, you will see a small room",
-        "\u003Cce\u003E           with a rat, and a treasure pile on an altar.",
-        "\u003Cce\u003E           ",
-        "\u003Cce\u003E           Clicking on the treasure pile will open the inventory.",
-        "\u003Cce\u003E           You will see the treasure pile\u0027s contents on the right side",
-        "\u003Cce\u003E           of the inventory screen. With the \u0022Remove\u0022 option highlighted,",
-        "\u003Cce\u003E           click on the items to grab them for yourself.",
-        "\u003Cce\u003E           ",
-        "\u003Cce\u003E           You can also loot enemies after killing them,",
-        "\u003Cce\u003E            but the rat will have no treasure.",
-        "\u003Cce\u003E           ",
-        "\u003Cce\u003E           (Next message in 45 seconds. Press No to end tutorial.)"
+        "<ce>                         Page 7",
+        "<ce>           ",
+        "<ce>           Your first step to escaping this cave is to exit this room.",
+        "<ce>           Go down the hallway opposite the campfire.",
+        "<ce>           After the turn, you will find a door resembling a brick wall.",
+        "<ce>           Click on the door to open it. Beyond, you will see a small room",
+        "<ce>           with a rat, and a treasure pile on an altar.",
+        "<ce>           ",
+        "<ce>           Clicking on the treasure pile will open the inventory.",
+        "<ce>           You will see the treasure pile's contents on the right side",
+        "<ce>           of the inventory screen. With the \"Remove\" option highlighted,",
+        "<ce>           click on the items to grab them for yourself.",
+        "<ce>           ",
+        "<ce>           You can also loot enemies after killing them,",
+        "<ce>            but the rat will have no treasure.",
+        "<ce>           ",
+        "<ce>           (Next message in 45 seconds. Press No to end tutorial.)"
       ]
     },
     {
       "id": 1035,
       "lines": [
-        "\u003Cce\u003E                           Page 8",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E         Continue through the dungeon. You can choose to fight",
-        "\u003Cce\u003E        or escape from the enemies.",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E         You will need weapons made of stronger materials to hit",
-        "\u003Cce\u003E         some monsters. The upcoming imp monster can\u0027t be hurt with",
-        "\u003Cce\u003E         iron weapons. You need steel or stronger to hurt it.",
-        "\u003Cce\u003E         Your fists will also work, but you need",
-        "\u003Cce\u003E         a high Hand-to-Hand skill before it will succeed.",
-        "\u003Cce\u003E           ",
-        "\u003Cce\u003E           (Next message in 5 seconds. Press No to end tutorial.)"
+        "<ce>                           Page 8",
+        "<ce>                                    ",
+        "<ce>         Continue through the dungeon. You can choose to fight",
+        "<ce>        or escape from the enemies.",
+        "<ce>                                    ",
+        "<ce>         You will need weapons made of stronger materials to hit",
+        "<ce>         some monsters. The upcoming imp monster can't be hurt with",
+        "<ce>         iron weapons. You need steel or stronger to hurt it.",
+        "<ce>         Your fists will also work, but you need",
+        "<ce>         a high Hand-to-Hand skill before it will succeed.",
+        "<ce>           ",
+        "<ce>           (Next message in 5 seconds. Press No to end tutorial.)"
       ]
     },
     {
       "id": 1040,
       "lines": [
-        "\u003Cce\u003E                           Page 9",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E         Some monsters are stronger than you. You can escape from them",
-        "\u003Cce\u003E         without consequence. If an enemy is giving you a lot of trouble,",
-        "\u003Cce\u003E         run away and leave it behind. Character growth is tied to skill",
-        "\u003Cce\u003E         usage, rather than killing challenging enemies.",
-        "\u003Cce\u003E           ",
-        "\u003Cce\u003E           (Next message in 5 seconds. Press No to end tutorial.)"
+        "<ce>                           Page 9",
+        "<ce>                                    ",
+        "<ce>         Some monsters are stronger than you. You can escape from them",
+        "<ce>         without consequence. If an enemy is giving you a lot of trouble,",
+        "<ce>         run away and leave it behind. Character growth is tied to skill",
+        "<ce>         usage, rather than killing challenging enemies.",
+        "<ce>           ",
+        "<ce>           (Next message in 5 seconds. Press No to end tutorial.)"
       ]
     },
     {
       "id": 1041,
       "lines": [
-        "\u003Cce\u003E                           Page 10",
-        "\u003Cce\u003E         ",
-        "\u003Cce\u003E         Some objects can be interacted with. In the main hall of this",
-        "\u003Cce\u003E        dungeon, you will find a throne with a lever next to it.",
-        "\u003Cce\u003E        When you see the lever, click on it to raise the throne",
-        "\u003Cce\u003E        like an elevator. Other dungeons will have objects",
-        "\u003Cce\u003E         with more effects, such as wheels and secret switches.",
-        "\u003Cce\u003E",
-        "\u003Cce\u003E         To escape this dungeon, you need to look for a dark, stone",
-        "\u003Cce\u003E        archway set into a wall, about the same height as you.",
-        "\u003Cce\u003E        When you click on it, you will exit the dungeon and arrive",
-        "\u003Cce\u003E        outdoors.",
-        "\u003Cce\u003E           ",
-        "\u003Cce\u003E           (Next message when you exit the dungeon. Press No to end tutorial.)"
+        "<ce>                           Page 10",
+        "<ce>         ",
+        "<ce>         Some objects can be interacted with. In the main hall of this",
+        "<ce>        dungeon, you will find a throne with a lever next to it.",
+        "<ce>        When you see the lever, click on it to raise the throne",
+        "<ce>        like an elevator. Other dungeons will have objects",
+        "<ce>         with more effects, such as wheels and secret switches.",
+        "<ce>",
+        "<ce>         To escape this dungeon, you need to look for a dark, stone",
+        "<ce>        archway set into a wall, about the same height as you.",
+        "<ce>        When you click on it, you will exit the dungeon and arrive",
+        "<ce>        outdoors.",
+        "<ce>           ",
+        "<ce>           (Next message when you exit the dungeon. Press No to end tutorial.)"
       ]
     },
     {
       "id": 1042,
       "lines": [
-        "\u003Cce\u003E                           Page 11",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E         The world of Daggerfall is immense",
-        "\u003Cce\u003E         and generally can\u0027t be traveled in real time.",
-        "\u003Cce\u003E         ",
-        "\u003Cce\u003E         Open the travel map (normally by pressing V).",
-        "\u003Cce\u003E        The region that you are in is highlighted in red.",
-        "\u003Cce\u003E         Click on that region and you get a focused map.",
-        "\u003Cce\u003E        Click FIND and type in DAGGERFALL.",
-        "\u003Cce\u003E         ",
-        "\u003Cce\u003E           For now, keep the travel settings on CAUTIOUSLY and INNS.",
-        "\u003Cce\u003E               These settings will ensure you arrive in the morning.",
-        "\u003Cce\u003E             You do not want to arrive in Daggerfall City at night.",
-        "\u003Cce\u003E           ",
-        "\u003Cce\u003E           (Next message when you travel to a city. Press No to end tutorial.)"
+        "<ce>                           Page 11",
+        "<ce>                                    ",
+        "<ce>         The world of Daggerfall is immense",
+        "<ce>         and generally can't be traveled in real time.",
+        "<ce>         ",
+        "<ce>         Open the travel map (normally by pressing V).",
+        "<ce>        The region that you are in is highlighted in red.",
+        "<ce>         Click on that region and you get a focused map.",
+        "<ce>        Click FIND and type in DAGGERFALL.",
+        "<ce>         ",
+        "<ce>           For now, keep the travel settings on CAUTIOUSLY and INNS.",
+        "<ce>               These settings will ensure you arrive in the morning.",
+        "<ce>             You do not want to arrive in Daggerfall City at night.",
+        "<ce>           ",
+        "<ce>           (Next message when you travel to a city. Press No to end tutorial.)"
       ]
     },
     {
       "id": 1045,
       "lines": [
-        "\u003Cce\u003E                           Page 12",
-        "\u003Cce\u003E    ",
-        "\u003Cce\u003E    Find a townsperson nearby. Press F4 to set your mode",
-        "\u003Cce\u003E        to Dialogue, and then click on the person. You will",
-        "\u003Cce\u003E        enter a conversation window. You can use the window",
-        "\u003Cce\u003E        to ask for directions to places. If a person is unfriendly or",
-        "\u003Cce\u003E    doesn\u0027t know, find another peasant.",
-        "\u003Cce\u003E    ",
-        "\u003Cce\u003E    Once a peasant tells you what direction a building is in,",
-        "\u003Cce\u003E        you can keep repeating the request until they mark it",
-        "\u003Cce\u003E        on your map. This is very important for finding",
-        "\u003Cce\u003E    locations easily in a large city like this one.",
-        "\u003Cce\u003E           ",
-        "\u003Cce\u003E           (Next message in 45 seconds. Press No to end tutorial.)"
+        "<ce>                           Page 12",
+        "<ce>    ",
+        "<ce>    Find a townsperson nearby. Press F4 to set your mode",
+        "<ce>        to Dialogue, and then click on the person. You will",
+        "<ce>        enter a conversation window. You can use the window",
+        "<ce>        to ask for directions to places. If a person is unfriendly or",
+        "<ce>    doesn't know, find another peasant.",
+        "<ce>    ",
+        "<ce>    Once a peasant tells you what direction a building is in,",
+        "<ce>        you can keep repeating the request until they mark it",
+        "<ce>        on your map. This is very important for finding",
+        "<ce>    locations easily in a large city like this one.",
+        "<ce>           ",
+        "<ce>           (Next message in 45 seconds. Press No to end tutorial.)"
       ]
     },
     {
       "id": 1047,
       "lines": [
-        "\u003Cce\u003E                          Page 13",
-        "\u003Cce\u003E  ",
-        "\u003Cce\u003E    The conversation window also has options for",
-        "\u003Cce\u003E        finding people and asking for news,",
-        "\u003Cce\u003E    including for local quests as \u0022Work.\u0022 Look at the top-left",
-        "\u003Cce\u003E        corner of the conversation window when it\u0027s open to see",
-        "\u003Cce\u003E        the different topics you can ask about.",
-        "\u003Cce\u003E           ",
-        "\u003Cce\u003E           (Next message in 15 seconds. Press No to end tutorial.)"
+        "<ce>                          Page 13",
+        "<ce>  ",
+        "<ce>    The conversation window also has options for",
+        "<ce>        finding people and asking for news,",
+        "<ce>    including for local quests as \"Work.\" Look at the top-left",
+        "<ce>        corner of the conversation window when it's open to see",
+        "<ce>        the different topics you can ask about.",
+        "<ce>           ",
+        "<ce>           (Next message in 15 seconds. Press No to end tutorial.)"
       ]
     },
     {
       "id": 1048,
       "lines": [
-        "\u003Cce\u003E                          Page 14",
-        "\u003Cce\u003E  ",
-        "\u003Cce\u003E       If you gained treasure in the starting dungeon,",
-        "\u003Cce\u003E        you will want to sell it. A pawn shop is most useful",
-        "\u003Cce\u003E        for this, though general stores and armorsmiths",
-        "\u003Cce\u003E       can also buy some kinds of goods. Find one such store",
-        "\u003Cce\u003E        somewhere in town. You can ask peasants for directions",
-        "\u003Cce\u003E        to them, or press F3 to change to Info mode, and click",
-        "\u003Cce\u003E        on the buildings to learn what they are from a distance.",
-        "\u003Cce\u003E       ",
-        "\u003Cce\u003E       General stores open at 6 AM. Pawn shops and armorsmiths",
-        "\u003Cce\u003E        open later. Check the current time in-game (usually the \u0027i\u0027 key).",
-        "\u003Cce\u003E        If the stores are still closed, press the Rest button",
-        "\u003Cce\u003E        to loiter (not rest) until they open.",
-        "\u003Cce\u003E       ",
-        "\u003Cce\u003E       Note that if you loiter right now,",
-        "\u003Cce\u003E        the next tutorial message will appear immediately.",
-        "\u003Cce\u003E       ",
-        "\u003Cce\u003E           (Next message in 10 seconds. Press No to end tutorial.)"
+        "<ce>                          Page 14",
+        "<ce>  ",
+        "<ce>       If you gained treasure in the starting dungeon,",
+        "<ce>        you will want to sell it. A pawn shop is most useful",
+        "<ce>        for this, though general stores and armorsmiths",
+        "<ce>       can also buy some kinds of goods. Find one such store",
+        "<ce>        somewhere in town. You can ask peasants for directions",
+        "<ce>        to them, or press F3 to change to Info mode, and click",
+        "<ce>        on the buildings to learn what they are from a distance.",
+        "<ce>       ",
+        "<ce>       General stores open at 6 AM. Pawn shops and armorsmiths",
+        "<ce>        open later. Check the current time in-game (usually the 'i' key).",
+        "<ce>        If the stores are still closed, press the Rest button",
+        "<ce>        to loiter (not rest) until they open.",
+        "<ce>       ",
+        "<ce>       Note that if you loiter right now,",
+        "<ce>        the next tutorial message will appear immediately.",
+        "<ce>       ",
+        "<ce>           (Next message in 10 seconds. Press No to end tutorial.)"
       ]
     },
     {
       "id": 1050,
       "lines": [
-        "\u003Cce\u003E                          Page 15",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E      Most characters want to join at least one guild.",
-        "\u003Cce\u003E        As you rise in rank in a guild, you get more benefits.",
-        "\u003Cce\u003E        To rise in rank, you must improve skills the guild",
-        "\u003Cce\u003E        cares about, and perform quests on a regular basis",
-        "\u003Cce\u003E        to improve your reputation with them.",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E        All spellcasters should join the Mages Guild. Fighter type",
-        "\u003Cce\u003E        characters can join the Fighters Guild and a knightly order.",
-        "\u003Cce\u003E        You can also pick a temple to join.",
-        "\u003Cce\u003E        ",
-        "\u003Cce\u003E        You can only be a member of one temple and one knightly order. ",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E         There are other, hidden, guilds in the game as well.",
-        "\u003Cce\u003E           ",
-        "\u003Cce\u003E           (Next message in 10 seconds. Press No to end tutorial.)"
+        "<ce>                          Page 15",
+        "<ce>                                    ",
+        "<ce>      Most characters want to join at least one guild.",
+        "<ce>        As you rise in rank in a guild, you get more benefits.",
+        "<ce>        To rise in rank, you must improve skills the guild",
+        "<ce>        cares about, and perform quests on a regular basis",
+        "<ce>        to improve your reputation with them.",
+        "<ce>                                    ",
+        "<ce>        All spellcasters should join the Mages Guild. Fighter type",
+        "<ce>        characters can join the Fighters Guild and a knightly order.",
+        "<ce>        You can also pick a temple to join.",
+        "<ce>        ",
+        "<ce>        You can only be a member of one temple and one knightly order. ",
+        "<ce>                                    ",
+        "<ce>         There are other, hidden, guilds in the game as well.",
+        "<ce>           ",
+        "<ce>           (Next message in 10 seconds. Press No to end tutorial.)"
       ]
     },
     {
       "id": 1055,
       "lines": [
-        "\u003Cce\u003E                          Page 16",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E        The last task of all is to find a quest.",
-        "\u003Cce\u003E        Daggerfall\u0027s quests are radiant, choosing locations",
-        "\u003Cce\u003E        around you as places where things will happen.",
-        "\u003Cce\u003E  ",
-        "\u003Cce\u003E        Guild quests can be the most beneficial ones,",
-        "\u003Cce\u003E        so they may be a priority for you.",
-        "\u003Cce\u003E        After you have joined a guild, find someone inside the",
-        "\u003Cce\u003E        guild building with the button \u0022Get Quest.\u0022",
-        "\u003Cce\u003E         Accept or reject the quest you are given.",
-        "\u003Cce\u003E        Rejecting a quest has no consequences, so long as",
-        "\u003Cce\u003E        it\u0027s unrelated to the main story.",
-        "\u003Cce\u003E",
-        "\u003Cce\u003E     (Next message will appear immediately. Press No to end tutorial.)"
+        "<ce>                          Page 16",
+        "<ce>                                    ",
+        "<ce>        The last task of all is to find a quest.",
+        "<ce>        Daggerfall's quests are radiant, choosing locations",
+        "<ce>        around you as places where things will happen.",
+        "<ce>  ",
+        "<ce>        Guild quests can be the most beneficial ones,",
+        "<ce>        so they may be a priority for you.",
+        "<ce>        After you have joined a guild, find someone inside the",
+        "<ce>        guild building with the button \"Get Quest.\"",
+        "<ce>         Accept or reject the quest you are given.",
+        "<ce>        Rejecting a quest has no consequences, so long as",
+        "<ce>        it's unrelated to the main story.",
+        "<ce>",
+        "<ce>     (Next message will appear immediately. Press No to end tutorial.)"
       ]
     },
     {
       "id": 1056,
       "lines": [
-        "\u003Cce\u003E             Page 17",
-        "\u003Cce\u003E",
-        "\u003Cce\u003E  Many quests will send you to other towns.",
-        "\u003Cce\u003E  If they do, enter your logbook (normally L) and click",
-        "\u003Cce\u003E  on the quest log entry about that quest.",
-        "\u003Cce\u003E        Many times, it will automatically plan",
-        "\u003Cce\u003E  travel to your quest destination.",
-        "\u003Cce\u003E        Otherwise, you can open the travel screen",
-        "\u003Cce\u003E  and choose the location yourself.",
-        "\u003Cce\u003E  ",
-        "\u003Cce\u003E  You can also find quests among random townspeople.",
-        "\u003Cce\u003E        Click on people in taverns, who tend to",
-        "\u003Cce\u003E  have quests. You can also get them from shopkeepers",
-        "\u003Cce\u003E        with the \u0022Talk\u0022 button.",
-        "\u003Cce\u003E  Asking for \u0022Any work?\u0022 can lead you to possible questgivers.",
-        "\u003Cce\u003E           ",
-        "\u003Cce\u003E           (Next message in 10 seconds. Press No to end tutorial.)"
+        "<ce>             Page 17",
+        "<ce>",
+        "<ce>  Many quests will send you to other towns.",
+        "<ce>  If they do, enter your logbook (normally L) and click",
+        "<ce>  on the quest log entry about that quest.",
+        "<ce>        Many times, it will automatically plan",
+        "<ce>  travel to your quest destination.",
+        "<ce>        Otherwise, you can open the travel screen",
+        "<ce>  and choose the location yourself.",
+        "<ce>  ",
+        "<ce>  You can also find quests among random townspeople.",
+        "<ce>        Click on people in taverns, who tend to",
+        "<ce>  have quests. You can also get them from shopkeepers",
+        "<ce>        with the \"Talk\" button.",
+        "<ce>  Asking for \"Any work?\" can lead you to possible questgivers.",
+        "<ce>           ",
+        "<ce>           (Next message in 10 seconds. Press No to end tutorial.)"
       ]
     },
     {
       "id": 1057,
       "lines": [
-        "\u003Cce\u003E       This is the end of the tutorial. Daggerfall is a game with many",
-        "\u003Cce\u003E       unique and intricate mechanics, so learn from other players",
-        "\u003Cce\u003E       about the game\u0027s quirks. You can also add mods to the game",
-        "\u003Cce\u003E       once you understand the basic mechanics.",
-        "\u003Cce\u003E       ",
-        "\u003Cce\u003E       Welcome to your new obsession..."
+        "<ce>       This is the end of the tutorial. Daggerfall is a game with many",
+        "<ce>       unique and intricate mechanics, so learn from other players",
+        "<ce>       about the game's quirks. You can also add mods to the game",
+        "<ce>       once you understand the basic mechanics.",
+        "<ce>       ",
+        "<ce>       Welcome to your new obsession..."
       ]
     }
   ]

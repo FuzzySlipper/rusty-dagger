@@ -169,7 +169,7 @@
       "maxRange": 2,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027A Knight Without Honor\u0027 (1stparton) has passed.",
+      "why": "The deadline for 'A Knight Without Honor' (1stparton) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -268,33 +268,42 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "killed-foe",
-          "symbol": "monster4",
-          "messageId": 1021,
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "monster3",
-          "messageId": 1021,
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "monster2",
-          "messageId": 1021,
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "monster1",
-          "messageId": 1021,
-          "count": 1
-        }
-      ],
-      "needs": "killed-foe(monster4) and killed-foe(monster3) and killed-foe(monster2) and killed-foe(monster1)"
+      "when": [],
+      "needs": "killed-foe(monster4) or killed-foe(monster3) or killed-foe(monster2) or killed-foe(monster1)",
+      "anyOf": [
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "monster4",
+            "messageId": 1021,
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "monster3",
+            "messageId": 1021,
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "monster2",
+            "messageId": 1021,
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "monster1",
+            "messageId": 1021,
+            "count": 1
+          }
+        ]
+      ]
     },
     {
       "name": "s.06",
@@ -418,73 +427,73 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                 Ah, here\u0027s something to appeal to the",
-        "\u003Cce\u003E                        romantic in you, %pcf: a",
-        "\u003Cce\u003E                    caddish knight has besmeared the",
-        "\u003Cce\u003E                 honor of a fair damsel and refuses to",
-        "\u003Cce\u003E                  fight any who would defend her. The",
-        "\u003Cce\u003E                 poor girl did the only thing she could",
-        "\u003Cce\u003E                 do, and now we have some accounting to",
-        "\u003Cce\u003E                   do. You\u0027re interested, I take it?"
+        "<ce>                 Ah, here's something to appeal to the",
+        "<ce>                        romantic in you, %pcf: a",
+        "<ce>                    caddish knight has besmeared the",
+        "<ce>                 honor of a fair damsel and refuses to",
+        "<ce>                  fight any who would defend her. The",
+        "<ce>                 poor girl did the only thing she could",
+        "<ce>                 do, and now we have some accounting to",
+        "<ce>                   do. You're interested, I take it?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                     No? I would have thought this",
-        "\u003Cce\u003E                    would be your good cheer. Well,",
-        "\u003Cce\u003E                     we have plenty more accounters",
-        "\u003Cce\u003E                     with a soft spot for corrupted",
-        "\u003Cce\u003E                                wenches."
+        "<ce>                     No? I would have thought this",
+        "<ce>                    would be your good cheer. Well,",
+        "<ce>                     we have plenty more accounters",
+        "<ce>                     with a soft spot for corrupted",
+        "<ce>                                wenches."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                As I thought. We think the knight does",
-        "\u003Cce\u003E                 not yet know about the contract, being",
-        "\u003Cce\u003E                 deeply entrenched in a fortress called",
-        "\u003Cce\u003E                      ___mondung_. Obviously, this",
-        "\u003Cce\u003E                 ill-bred warrior doesn\u0027t want to make",
-        "\u003Cce\u003E                this too easy on us. Well, the contract",
-        "\u003Cce\u003E             calls for the accounting to be in =1stparton_",
-        "\u003Cce\u003E                  days and for you to report back here",
-        "\u003Cce\u003E                      within that time. Go to it,",
-        "\u003Cce\u003E                 %pcf. Defend that poor soiled damsel."
+        "<ce>                As I thought. We think the knight does",
+        "<ce>                 not yet know about the contract, being",
+        "<ce>                 deeply entrenched in a fortress called",
+        "<ce>                      ___mondung_. Obviously, this",
+        "<ce>                 ill-bred warrior doesn't want to make",
+        "<ce>                this too easy on us. Well, the contract",
+        "<ce>             calls for the accounting to be in =1stparton_",
+        "<ce>                  days and for you to report back here",
+        "<ce>                      within that time. Go to it,",
+        "<ce>                 %pcf. Defend that poor soiled damsel."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "\u003Cce\u003E                    I don\u0027t hear the thanks of our",
-        "\u003Cce\u003E                   client, so I take it the knight\u0027s",
-        "\u003Cce\u003E                    still among the living. Hurry up",
-        "\u003Cce\u003E                     and fix that oversight, %pcf."
+        "<ce>                    I don't hear the thanks of our",
+        "<ce>                   client, so I take it the knight's",
+        "<ce>                    still among the living. Hurry up",
+        "<ce>                     and fix that oversight, %pcf."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                    So the rogue knight has entered",
-        "\u003Cce\u003E                the hereafter, yes? Perhaps in his next",
-        "\u003Cce\u003E                 incarnation he will have the wisdom to",
-        "\u003Cce\u003E                  keep his sword sheathed. Well done,",
-        "\u003Cce\u003E                            as usual, %pcf."
+        "<ce>                    So the rogue knight has entered",
+        "<ce>                the hereafter, yes? Perhaps in his next",
+        "<ce>                 incarnation he will have the wisdom to",
+        "<ce>                  keep his sword sheathed. Well done,",
+        "<ce>                            as usual, %pcf."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "That soldier is one mangy mutt, I\u0027ll tell you. No honor whatsoever.",
-        "\u003C---\u003E",
-        "I hear that lady tried to seduce the knight and failed. That\u0027s why she\u0027s upset."
+        "That soldier is one mangy mutt, I'll tell you. No honor whatsoever.",
+        "<--->",
+        "I hear that lady tried to seduce the knight and failed. That's why she's upset."
       ]
     },
     {
       "id": 1006,
       "lines": [
         "That warrior has moved on to new lands to corrupt their gentle womenfolk.",
-        "\u003C---\u003E",
+        "<--->",
         "The soldier has left ____questgiver_ like a hurricane, leaving broken hearts behind."
       ]
     },
@@ -492,23 +501,23 @@
       "id": 1007,
       "lines": [
         "That soldier got what was coming to %g2 if you ask me. What a cad!",
-        "\u003C---\u003E",
-        "Good that someone isn\u0027t afraid to defend a damsel. Damned abominable rogue."
+        "<--->",
+        "Good that someone isn't afraid to defend a damsel. Damned abominable rogue."
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "I\u0027d be enchanted to help the knight-slayer any way I can."
+        "I'd be enchanted to help the knight-slayer any way I can."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "\u003Cce\u003E                   What makes you think that I\u0027d be",
-        "\u003Cce\u003E                    interested in talking with a %ra",
-        "\u003Cce\u003E                     who can\u0027t even slay one lousy",
-        "\u003Cce\u003E                    knight? Leave my sight at once."
+        "<ce>                   What makes you think that I'd be",
+        "<ce>                    interested in talking with a %ra",
+        "<ce>                     who can't even slay one lousy",
+        "<ce>                    knight? Leave my sight at once."
       ]
     },
     {
@@ -524,11 +533,11 @@
     {
       "id": 1021,
       "lines": [
-        "\u003Cce\u003E                       \u0022Tell _damsel_...that she",
-        "\u003Cce\u003E                     can share soiled...honor with",
-        "\u003Cce\u003E                       every farmboy...in %reg,\u0022",
-        "\u003Cce\u003E                  says the knight as you account him.",
-        "\u003Cce\u003E                    The contract has been fulfilled."
+        "<ce>                       \"Tell _damsel_...that she",
+        "<ce>                     can share soiled...honor with",
+        "<ce>                       every farmboy...in %reg,\"",
+        "<ce>                  says the knight as you account him.",
+        "<ce>                    The contract has been fulfilled."
       ]
     }
   ]

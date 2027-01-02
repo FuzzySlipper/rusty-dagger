@@ -139,7 +139,7 @@
       "maxRange": 2,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027The Bounty\u0027 (1stparton) has passed.",
+      "why": "The deadline for 'The Bounty' (1stparton) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -239,29 +239,38 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "killed-foe",
-          "symbol": "monster4",
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "monster2",
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "monster1",
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "monster3",
-          "count": 1
-        }
-      ],
-      "needs": "killed-foe(monster4) and killed-foe(monster2) and killed-foe(monster1) and killed-foe(monster3)"
+      "when": [],
+      "needs": "killed-foe(monster4) or killed-foe(monster2) or killed-foe(monster1) or killed-foe(monster3)",
+      "anyOf": [
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "monster4",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "monster2",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "monster1",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "monster3",
+            "count": 1
+          }
+        ]
+      ]
     },
     {
       "name": "s.05",
@@ -375,29 +384,38 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "injured-foe",
-          "symbol": "monster4",
-          "messageId": 1020
-        },
-        {
-          "kind": "injured-foe",
-          "symbol": "monster3",
-          "messageId": 1020
-        },
-        {
-          "kind": "injured-foe",
-          "symbol": "monster2",
-          "messageId": 1020
-        },
-        {
-          "kind": "injured-foe",
-          "symbol": "monster1",
-          "messageId": 1020
-        }
-      ],
-      "needs": "injured-foe(monster4) and injured-foe(monster3) and injured-foe(monster2) and injured-foe(monster1)"
+      "when": [],
+      "needs": "injured-foe(monster4) or injured-foe(monster3) or injured-foe(monster2) or injured-foe(monster1)",
+      "anyOf": [
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "monster4",
+            "messageId": 1020
+          }
+        ],
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "monster3",
+            "messageId": 1020
+          }
+        ],
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "monster2",
+            "messageId": 1020
+          }
+        ],
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "monster1",
+            "messageId": 1020
+          }
+        ]
+      ]
     }
   ],
   "reminders": [
@@ -417,79 +435,79 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E               If you are available for employment, I may",
-        "\u003Cce\u003E                 have a job for you. It\u0027s a messy little",
-        "\u003Cce\u003E                  affair, involving punishing a thief.",
-        "\u003Cce\u003E               It will mean a _reward_ gold piece reward.",
-        "\u003Cce\u003E                 Sounds like something you\u0027d be at all",
-        "\u003Cce\u003E                             interested in?"
+        "<ce>               If you are available for employment, I may",
+        "<ce>                 have a job for you. It's a messy little",
+        "<ce>                  affair, involving punishing a thief.",
+        "<ce>               It will mean a _reward_ gold piece reward.",
+        "<ce>                 Sounds like something you'd be at all",
+        "<ce>                             interested in?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                Disappointing. Well, we\u0027ll find someone",
-        "\u003Cce\u003E                           else doubtlessly."
+        "<ce>                Disappointing. Well, we'll find someone",
+        "<ce>                           else doubtlessly."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                We seldom take a vigilante stand in our",
-        "\u003Cce\u003E                   affairs, but in this case, we feel",
-        "\u003Cce\u003E                 justified. This thief, you see, stole",
-        "\u003Cce\u003E                 directly from one of our caravans and",
-        "\u003Cce\u003E                is extorting us for use of the highway.",
-        "\u003Cce\u003E               Such nerve. You will find the little thug",
-        "\u003Cce\u003E                    in a hideout called ___mondung_.",
-        "\u003Cce\u003E                      Be back in =1stparton_ days."
+        "<ce>                We seldom take a vigilante stand in our",
+        "<ce>                   affairs, but in this case, we feel",
+        "<ce>                 justified. This thief, you see, stole",
+        "<ce>                 directly from one of our caravans and",
+        "<ce>                is extorting us for use of the highway.",
+        "<ce>               Such nerve. You will find the little thug",
+        "<ce>                    in a hideout called ___mondung_.",
+        "<ce>                      Be back in =1stparton_ days."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "\u003Cce\u003E                    You had best move along, %pcf.",
-        "\u003Cce\u003E                     You only have =1stparton_ days",
-        "\u003Cce\u003E                          to kill that crook."
+        "<ce>                    You had best move along, %pcf.",
+        "<ce>                     You only have =1stparton_ days",
+        "<ce>                          to kill that crook."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                         Very good job, %pcf.",
-        "\u003Cce\u003E                     That ought to discourage other",
-        "\u003Cce\u003E                    highwaymen. Here\u0027s your _reward_",
-        "\u003Cce\u003E                            gold. Thank you."
+        "<ce>                         Very good job, %pcf.",
+        "<ce>                     That ought to discourage other",
+        "<ce>                    highwaymen. Here's your _reward_",
+        "<ce>                            gold. Thank you."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "That footpad is single-handedly ruining the economy.",
-        "\u003C---\u003E",
+        "<--->",
         "They think that highwayman is a thief, but the crook is highly trained with a blade."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "That robber moved to a different hideout, but the roads still aren\u0027t safe.",
-        "\u003C---\u003E",
-        "I don\u0027t know why they can\u0027t arrest that highwayman. It ought to be easy."
+        "That robber moved to a different hideout, but the roads still aren't safe.",
+        "<--->",
+        "I don't know why they can't arrest that highwayman. It ought to be easy."
       ]
     },
     {
       "id": 1007,
       "lines": [
         "The merchants are pretty happy that they finally got that thief.",
-        "\u003C---\u003E",
-        "I don\u0027t care that they got that nightblade. The roads still aren\u0027t safe."
+        "<--->",
+        "I don't care that they got that nightblade. The roads still aren't safe."
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "Of course I\u0027ll chat with you, %pcf. I remember those highwaymen you killed."
+        "Of course I'll chat with you, %pcf. I remember those highwaymen you killed."
       ]
     },
     {
@@ -501,8 +519,8 @@
     {
       "id": 1020,
       "lines": [
-        "\u003Cce\u003E                   You must be from the Resolution.",
-        "\u003Cce\u003E                     Prepare to die, bounty hunter!"
+        "<ce>                   You must be from the Resolution.",
+        "<ce>                     Prepare to die, bounty hunter!"
       ]
     },
     {
@@ -512,7 +530,7 @@
         " The Resolution of Zenithar",
         " has sent me to kill a thief who has been ransacking",
         " their caravans. ___mondung_ is",
-        " the crook\u0027s hideout. I need to",
+        " the crook's hideout. I need to",
         " kill the thief and be back at",
         " ___questgiver_ in =1stparton_ days."
       ]

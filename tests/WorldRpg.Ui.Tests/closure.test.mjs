@@ -107,6 +107,14 @@ function domLiterals() {
  */
 const NON_DOM_ACTIONS = new Map([
   ['attack', 'The player attacks through the mapped "attack" input intent; the payload form is the direct-UI path the controls arbitration tests drive against interaction, and no DOM control offers it.'],
+  ['bank-open', 'Bank services now open through Worlds Talk (worlds.talk service:bank); the direct action stays admitted for session tests.'],
+  ['dialogue-tone', 'NPC conversations now run through Worlds Talk (worlds.talk); the direct action stays admitted for session tests.'],
+  ['dialogue-topic', 'NPC conversation topics now run through Worlds Talk (worlds.talk); the direct action stays admitted for session tests.'],
+  ['notebook-add', 'Notebook notes now run through Worlds Journal (worlds.journal); the direct action stays admitted for session tests.'],
+  ['notebook-edit', 'Notebook notes now run through Worlds Journal (worlds.journal); the direct action stays admitted for session tests.'],
+  ['notebook-move', 'Notebook notes now run through Worlds Journal (worlds.journal); the direct action stays admitted for session tests.'],
+  ['notebook-page', 'Book reading now runs through Worlds Journal (worlds.journal); the direct action stays admitted for session tests.'],
+  ['notebook-remove', 'Notebook notes now run through Worlds Journal (worlds.journal); the direct action stays admitted for session tests.'],
 ]);
 
 test('every action the DOM sends is one the ruleset admits, and every admitted action is sent or named', () => {
@@ -137,6 +145,8 @@ test('every action the DOM sends is one the ruleset admits, and every admitted a
 const UNREAD_INTERNAL = 'An owner identity or input the ruleset already turned into the label, verdict or worded text the DOM shows.';
 const UNREAD_WORDED_TIME = 'The ruleset words this time for the player in a field the DOM shows; the structured value stays for consumers that format their own.';
 const UNREAD_CREATION = 'Character-creation draft internals: the draft shows final values and grant labels, while rolls, bonuses and grant identities stay the ruleset\'s draft state.';
+const UNREAD_WORLDS_TALK = 'Conversational talk fields are now rendered through hud.worldsTalk (RustyWorlds.Presentation.TalkPage); non-talk services remain on hud.activation.dialogue.';
+const UNREAD_WORLDS_JOURNAL = 'Journal, notebook, and social relations are now rendered through hud.worldsJournal (RustyWorlds.Presentation.JournalPage).';
 
 /**
  * HUD fields the DOM does not read, each with the reason that is deliberate. A field the DOM starts
@@ -166,6 +176,16 @@ const UNREAD_HUD_FIELDS = new Map([
   ['hud.character.creation.background.startingGrants[].sourceEffect', UNREAD_CREATION],
   ['hud.activation.message', 'The session sets the same text as lastOutcome, which the HUD shows.'],
   ['hud.activation.applied', 'The DOM shows the activation outcome text and does not branch on whether it applied.'],
+  ['hud.activation.dialogue.bankAvailable', UNREAD_WORLDS_TALK],
+  ['hud.activation.dialogue.comprehendLanguagesBonus', UNREAD_WORLDS_TALK],
+  ['hud.activation.dialogue.greeting', UNREAD_WORLDS_TALK],
+  ['hud.activation.dialogue.opensOn', UNREAD_WORLDS_TALK],
+  ['hud.activation.dialogue.reply', UNREAD_WORLDS_TALK],
+  ['hud.activation.dialogue.tone', UNREAD_WORLDS_TALK],
+  ['hud.activation.dialogue.tones', UNREAD_WORLDS_TALK],
+  ['hud.activation.dialogue.topicGroups', UNREAD_WORLDS_TALK],
+  ['hud.activation.dialogue.topics', UNREAD_WORLDS_TALK],
+  ['hud.activation.dialogue.topics[].group', UNREAD_WORLDS_TALK],
   ['hud.activation.dialogue.questContacts[].instance', 'The DOM marks a quest contact by the list being non-empty; instance and symbol are quest-owner identities.'],
   ['hud.activation.dialogue.questContacts[].symbol', 'The DOM marks a quest contact by the list being non-empty; instance and symbol are quest-owner identities.'],
   ['hud.activation.dialogue.training.durationSeconds', 'The ruleset rounds the training length to the durationHours the DOM shows; the seconds stay for consumers that format their own.'],
@@ -178,9 +198,35 @@ const UNREAD_HUD_FIELDS = new Map([
   ['hud.worldMap.map.atlas.levels[].height', 'The atlas tiles a level by its columns and rows; its width picks the level.'],
   ['hud.worldMap.map.classic.world.width', 'Classic map art is placed by the world rectangle it draws, not its pixel size.'],
   ['hud.worldMap.map.classic.world.height', 'Classic map art is placed by the world rectangle it draws, not its pixel size.'],
+  ['hud.quests.journal.active[].deadline', UNREAD_WORLDS_JOURNAL],
   ['hud.quests.journal.active[].entries[].diagnostics', 'Shown with every quest message\'s diagnostics through the combined message list, whose element type the checker reduces to another member.'],
+  ['hud.quests.journal.active[].entries[].entryId', UNREAD_WORLDS_JOURNAL],
   ['hud.quests.journal.active[].entries[].instance', 'A journal entry is drawn inside its quest group, which already names the instance.'],
   ['hud.quests.journal.active[].entries[].message', UNREAD_INTERNAL],
+  ['hud.quests.journal.active[].instance', UNREAD_WORLDS_JOURNAL],
+  ['hud.quests.journal.finished[].instance', UNREAD_WORLDS_JOURNAL],
+  ['hud.quests.journal.finished[].status', UNREAD_WORLDS_JOURNAL],
+  ['hud.quests.journal.finished[].succeeded', UNREAD_WORLDS_JOURNAL],
+  ['hud.notebook', UNREAD_WORLDS_JOURNAL],
+  ['hud.notebook.book', UNREAD_WORLDS_JOURNAL],
+  ['hud.notebook.book.author', UNREAD_WORLDS_JOURNAL],
+  ['hud.notebook.book.heading', UNREAD_WORLDS_JOURNAL],
+  ['hud.notebook.book.initial', UNREAD_WORLDS_JOURNAL],
+  ['hud.notebook.book.page', UNREAD_WORLDS_JOURNAL],
+  ['hud.notebook.book.pageCount', UNREAD_WORLDS_JOURNAL],
+  ['hud.notebook.notes', UNREAD_WORLDS_JOURNAL],
+  ['hud.notebook.revision', UNREAD_WORLDS_JOURNAL],
+  ['hud.socialJournal', UNREAD_WORLDS_JOURNAL],
+  ['hud.socialJournal.factions', UNREAD_WORLDS_JOURNAL],
+  ['hud.socialJournal.factions[].detail', UNREAD_WORLDS_JOURNAL],
+  ['hud.socialJournal.households', UNREAD_WORLDS_JOURNAL],
+  ['hud.socialJournal.households[].isFeud', UNREAD_WORLDS_JOURNAL],
+  ['hud.socialJournal.households[].settlementHint', UNREAD_WORLDS_JOURNAL],
+  ['hud.socialJournal.households[].status', UNREAD_WORLDS_JOURNAL],
+  ['hud.socialJournal.vouches', UNREAD_WORLDS_JOURNAL],
+  ['hud.socialJournal.vouches[].status', UNREAD_WORLDS_JOURNAL],
+  ['hud.socialJournal.vouches[].targetName', UNREAD_WORLDS_JOURNAL],
+  ['hud.socialJournal.vouches[].voucherName', UNREAD_WORLDS_JOURNAL],
   ['hud.view.interaction', 'The DOM follows the product mode; interaction names the camera aim state for the Engine look owner.'],
   ['hud.slots[].owner', 'Rows arrive in the owner-published order and are keyed by id; owner names the publisher.'],
   ['hud.slots[].order', 'Rows arrive in the owner-published order and are keyed by id; owner names the publisher.'],
@@ -271,7 +317,8 @@ test('every published HUD field is one the DOM reads or names as deliberately un
   const isRead = domReads();
   const unread = [];
   eachProperty(type, 'hud', (property, path) => {
-    if (!published.has(property.name)) unpublished.push(path);
+    const ownedByRustyWorlds = /^hud\.worlds(Journal|Talk|Pack)\./.test(path);
+    if (!ownedByRustyWorlds && !published.has(property.name)) unpublished.push(path);
     if (!isRead(property)) unread.push(path);
   });
   assert.deepEqual(unpublished, [], 'the DOM declares HUD fields no ruleset projection names');

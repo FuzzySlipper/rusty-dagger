@@ -7,7 +7,7 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// names it, whether it succeeded, and the absolute game second it was retired. The title is read
 /// from the quest corpus at presentation time rather than frozen into the save.
 /// </summary>
-internal sealed record DaggerfallFinishedQuestSave(string InstanceId, string SourceFile, bool Succeeded, long FinishedAtSeconds);
+internal sealed record DaggerfallFinishedQuestSave(string InstanceId, string SourceFile, bool Succeeded, long FinishedAtSeconds, string? Outcome = null);
 
 /// <summary>One active quest's journal page: its title, the earliest deadline the player can read, and its entries.</summary>
 internal sealed record DaggerfallQuestJournalGroup(string InstanceId, string Title, string? Deadline,
@@ -47,7 +47,7 @@ internal sealed partial class DaggerfallQuestInstances
     /// </summary>
     private void RecordFinished(DaggerfallQuestRuntimeInstance instance, long now)
     {
-        _finished.Add(new(instance.InstanceId, instance.SourceFile, instance.Succeeded == true, now));
+        _finished.Add(new(instance.InstanceId, instance.SourceFile, instance.Succeeded == true, now, instance.Outcome));
         while (_finished.Count > FinishedQuestCapacity)
         {
             string oldest = _finished[0].InstanceId;
@@ -84,7 +84,11 @@ internal sealed partial class DaggerfallQuestInstances
             })];
         DaggerfallFinishedQuestJournalGroup[] finished = [.. _finished.Select(record =>
         {
-            string outcome = record.Succeeded ? "Completed" : "Ended";
+            string outcome = record.Succeeded ? "Completed"
+                : string.Equals(record.Outcome, Content.DaggerfallWorldsQuestEnds.Expired, StringComparison.Ordinal) ? "Expired"
+                : string.Equals(record.Outcome, Content.DaggerfallWorldsQuestEnds.Failed, StringComparison.Ordinal) ? "Failed"
+                : string.Equals(record.Outcome, Content.DaggerfallWorldsQuestEnds.CameToNothing, StringComparison.Ordinal) ? "Came to nothing"
+                : "Ended";
             string day = DaggerfallCalendar.FromAbsoluteSeconds(record.FinishedAtSeconds).DescribeDate();
             return new DaggerfallFinishedQuestJournalGroup(record.InstanceId, QuestTitle(record.SourceFile), record.Succeeded,
                 $"{outcome} on {day}", [.. rows.Where(row => row.Saved.InstanceId == record.InstanceId && row.Saved.SourceFile is not null)

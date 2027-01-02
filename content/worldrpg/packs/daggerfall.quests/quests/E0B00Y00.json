@@ -105,7 +105,7 @@
       "maxRange": 2,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027The Desecrated Temple\u0027 (1stparton) has passed.",
+      "why": "The deadline for 'The Desecrated Temple' (1stparton) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -200,21 +200,26 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "killed-foe",
-          "symbol": "wolf",
-          "messageId": 1020,
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "boar",
-          "messageId": 1020,
-          "count": 1
-        }
-      ],
-      "needs": "killed-foe(wolf) and killed-foe(boar)"
+      "when": [],
+      "needs": "killed-foe(wolf) or killed-foe(boar)",
+      "anyOf": [
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "wolf",
+            "messageId": 1020,
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "boar",
+            "messageId": 1020,
+            "count": 1
+          }
+        ]
+      ]
     },
     {
       "name": "werewolf",
@@ -286,80 +291,80 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E             As a matter of fact, we could doubtlessly use",
-        "\u003Cce\u003E             someone like you. There\u0027s a desecrated temple",
-        "\u003Cce\u003E                     nearby called ___mondung_. You",
-        "\u003Cce\u003E              may have heard of it. For some time, it has",
-        "\u003Cce\u003E              been a home to evil, but we have ignored its",
-        "\u003Cce\u003E               influence. It is a counterbalance to other",
-        "\u003Cce\u003E              forces, after all. Now the balance has been",
-        "\u003Cce\u003E                upset. I need someone to right it. Sound",
-        "\u003Cce\u003E                  like something you could help with?",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                    The Balance in ___mondung_ has",
-        "\u003Cce\u003E             been unbound by a new intrusion that threatens",
-        "\u003Cce\u003E                our efforts at bringing harmony to %reg.",
-        "\u003Cce\u003E              We need a champion, someone like you, to set",
-        "\u003Cce\u003E                 ___mondung_ to right. Will you do it?"
+        "<ce>             As a matter of fact, we could doubtlessly use",
+        "<ce>             someone like you. There's a desecrated temple",
+        "<ce>                     nearby called ___mondung_. You",
+        "<ce>              may have heard of it. For some time, it has",
+        "<ce>              been a home to evil, but we have ignored its",
+        "<ce>               influence. It is a counterbalance to other",
+        "<ce>              forces, after all. Now the balance has been",
+        "<ce>                upset. I need someone to right it. Sound",
+        "<ce>                  like something you could help with?",
+        "                                     <--->",
+        "<ce>                    The Balance in ___mondung_ has",
+        "<ce>             been unbound by a new intrusion that threatens",
+        "<ce>                our efforts at bringing harmony to %reg.",
+        "<ce>              We need a champion, someone like you, to set",
+        "<ce>                 ___mondung_ to right. Will you do it?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                Disappointing. Well, we\u0027ll find someone",
-        "\u003Cce\u003E                           else doubtlessly."
+        "<ce>                Disappointing. Well, we'll find someone",
+        "<ce>                           else doubtlessly."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                       Excellent, %pcf. What we",
-        "\u003Cce\u003E             need is to have a certain powerful lycanthrope",
-        "\u003Cce\u003E              who has established its lair in that unholy",
-        "\u003Cce\u003E                        ___mondung_ slain. It is",
-        "\u003Cce\u003E               threatening the expansion of our order in",
-        "\u003Cce\u003E               that area. If you are not back here after",
-        "\u003Cce\u003E               =1stparton_ days have passed, we will move",
-        "\u003Cce\u003E             against it ourselves, and your reward will be",
-        "\u003Cce\u003E              forfeit. Obviously, you had best be on your",
-        "\u003Cce\u003E                 way. Fare thee well and best of luck.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                     %oth, that\u0027s good, %pcf. Now,",
-        "\u003Cce\u003E           there are but =1stparton_ days we can give you to",
-        "\u003Cce\u003E                  restore equilibrium in ___mondung_,",
-        "\u003Cce\u003E            and the fastest, most appropriate way we know of",
-        "\u003Cce\u003E            is for you to slay the lycanthrope who has made",
-        "\u003Cce\u003E                 its foul nest in ___mondung_\u0027s bowels.",
-        "\u003Cce\u003E                 Pray hurry, %pcf. If you are not here",
-        "\u003Cce\u003E              when =1stparton_ suns have set, your reward",
-        "\u003Cce\u003E                            with be forfeit."
+        "<ce>                       Excellent, %pcf. What we",
+        "<ce>             need is to have a certain powerful lycanthrope",
+        "<ce>              who has established its lair in that unholy",
+        "<ce>                        ___mondung_ slain. It is",
+        "<ce>               threatening the expansion of our order in",
+        "<ce>               that area. If you are not back here after",
+        "<ce>               =1stparton_ days have passed, we will move",
+        "<ce>             against it ourselves, and your reward will be",
+        "<ce>              forfeit. Obviously, you had best be on your",
+        "<ce>                 way. Fare thee well and best of luck.",
+        "                                     <--->",
+        "<ce>                     %oth, that's good, %pcf. Now,",
+        "<ce>           there are but =1stparton_ days we can give you to",
+        "<ce>                  restore equilibrium in ___mondung_,",
+        "<ce>            and the fastest, most appropriate way we know of",
+        "<ce>            is for you to slay the lycanthrope who has made",
+        "<ce>                 its foul nest in ___mondung_'s bowels.",
+        "<ce>                 Pray hurry, %pcf. If you are not here",
+        "<ce>              when =1stparton_ suns have set, your reward",
+        "<ce>                            with be forfeit."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "\u003Cce\u003E                    You had best move along, %pcf.",
-        "\u003Cce\u003E                 You do not have very much more time to",
-        "\u003Cce\u003E                kill that werebeast. =1stparton_ days",
-        "\u003Cce\u003E                             to be precise."
+        "<ce>                    You had best move along, %pcf.",
+        "<ce>                 You do not have very much more time to",
+        "<ce>                kill that werebeast. =1stparton_ days",
+        "<ce>                             to be precise."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E              You have done a great service to the Temple",
-        "\u003Cce\u003E                     of Arkay, %pcf. One that will",
-        "\u003Cce\u003E               not be forgotten. Enjoy your _reward_ gold",
-        "\u003Cce\u003E                      -- you certainly deserve it."
+        "<ce>              You have done a great service to the Temple",
+        "<ce>                     of Arkay, %pcf. One that will",
+        "<ce>               not be forgotten. Enjoy your _reward_ gold",
+        "<ce>                      -- you certainly deserve it."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "I\u0027ve heard there\u0027s some kind of werewolf on the loose around here.",
-        "\u003C---\u003E",
-        "I hear the wereboar\u0027s found a lair in someplace called ___mondung_.",
-        "\u003C---\u003E",
+        "I've heard there's some kind of werewolf on the loose around here.",
+        "<--->",
+        "I hear the wereboar's found a lair in someplace called ___mondung_.",
+        "<--->",
         "Didja hear that howling last night? Wolf howling?"
       ]
     },
@@ -367,7 +372,7 @@
       "id": 1006,
       "lines": [
         "Lupines are real nomads, I guess. I hear our loup moved down south.",
-        "\u003C---\u003E",
+        "<--->",
         "My cousin tells me that our wereboar was spotted down south aways."
       ]
     },
@@ -375,9 +380,9 @@
       "id": 1007,
       "lines": [
         "I hear they found out that werewolf was a priest during the day!",
-        "\u003C---\u003E",
+        "<--->",
         "A lot of people feel safer knowing that wereboar is dead.",
-        "\u003C---\u003E",
+        "<--->",
         "You heard about that werecreature some %ra hunted down?"
       ]
     },
@@ -410,8 +415,8 @@
     {
       "id": 1020,
       "lines": [
-        "\u003Cce\u003E                    You have slain the lycanthrope",
-        "\u003Cce\u003E                            of ___mondung_."
+        "<ce>                    You have slain the lycanthrope",
+        "<ce>                            of ___mondung_."
       ]
     }
   ]

@@ -1,19 +1,96 @@
 import type { ArtTint, UiArt, UiArtDemanded } from './art.js';
 import type { CharacterProjection } from './character.js';
 import type { InventoryProjection } from './inventory.js';
-import type { QuestJournalProjection, SocialJournalProjection } from './journal.js';
 import type { SpellIconAtlas, SpellSelectors } from './spell-icon.js';
 import type { LodgingProjection } from './lodging.js';
 import type { LootProjection } from './loot.js';
 import type { MapProjection } from './maps.js';
-import type { NotebookProjection } from './notebook.js';
 import type { NoticeBoardProjection } from './notice-board.js';
 import type { PropertyProjection } from './property.js';
 import type { ExpeditionProjection } from './expedition.js';
 import type { WorldMapProjection } from './world-map.js';
 import type { HelpPage, TutorialOffer, TutorialPage } from './help.js';
+import type { WorldsTalkFacts } from './worlds-talk.js';
 
 /** The HUD snapshot the ruleset publishes and the semantic actions the UI sends back. */
+
+export interface QuestJournalEntryProjection {
+  readonly entryId: string | null;
+  readonly instance: string;
+  readonly message: number;
+  readonly text: string;
+  readonly diagnostics: readonly string[];
+}
+
+export interface ActiveQuestJournalProjection {
+  readonly instance: string;
+  readonly title: string;
+  readonly deadline: string | null;
+  readonly entries: readonly QuestJournalEntryProjection[];
+}
+
+export interface FinishedQuestJournalProjection {
+  readonly instance: string;
+  readonly title: string;
+  readonly succeeded: boolean;
+  readonly status: string;
+  readonly entries: readonly QuestJournalEntryProjection[];
+}
+
+export interface QuestJournalProjection {
+  readonly active: readonly ActiveQuestJournalProjection[];
+  readonly finished: readonly FinishedQuestJournalProjection[];
+}
+
+export interface SocialJournalHouseholdProjection {
+  readonly name: string;
+  readonly tier: string;
+  readonly standing: string;
+  readonly status: string;
+  readonly isFeud: boolean;
+  readonly settlementHint: string | null;
+}
+
+export interface SocialJournalVouchProjection {
+  readonly targetName: string;
+  readonly voucherName: string;
+  readonly kind: string;
+  readonly status: string;
+}
+
+export interface SocialJournalFactionProjection {
+  readonly name: string;
+  readonly standing: string;
+  readonly detail: string;
+}
+
+export interface SocialJournalProjection {
+  readonly households: readonly SocialJournalHouseholdProjection[];
+  readonly vouches: readonly SocialJournalVouchProjection[];
+  readonly factions: readonly SocialJournalFactionProjection[];
+}
+
+export interface BookReaderProjection {
+  readonly id: number;
+  readonly title: string;
+  readonly author: string;
+  readonly page: number;
+  readonly pageCount: number;
+  readonly heading: string;
+  readonly text: string;
+  readonly initial: boolean;
+}
+
+export interface NotebookNoteProjection {
+  readonly id: string;
+  readonly text: string;
+}
+
+export interface NotebookProjection {
+  readonly revision: string;
+  readonly book: BookReaderProjection | null;
+  readonly notes: readonly NotebookNoteProjection[];
+}
 
 export interface UiAction { readonly action: string; readonly [field: string]: string | number | boolean | undefined; }
 
@@ -115,7 +192,7 @@ export interface DaggerHud {
   /** Rusty Worlds shared journal shell (`worlds-journal.ts`), or null while closed. */
   readonly worldsJournal?: unknown;
   /** Rusty Worlds shared talk shell (`worlds-talk.ts`), or null while closed. */
-  readonly worldsTalk?: unknown;
+  readonly worldsTalk?: WorldsTalkFacts | null;
   /** Rusty Worlds shared pack shell (`worlds-pack.ts`), or null while closed. */
   readonly worldsPack?: unknown;
   readonly activation?: {
@@ -264,6 +341,7 @@ export interface DeathProjection {
 }
 
 export interface DialogueProjection {
+  readonly activeService?: string | null;
   readonly questContacts?: readonly { readonly instance: string; readonly symbol: string }[];
   readonly bankAvailable?: boolean;
   /** What the person offers, in the chooser's order with its names; talk is always first. */

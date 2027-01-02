@@ -298,7 +298,7 @@
       "maxRange": 2,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027finddaughter\u0027 for \u0027The Artifact\u0027 is due.",
+      "why": "Timed milestone 'finddaughter' for 'The Artifact' is due.",
       "actions": [
         {
           "kind": "notify-step-came"
@@ -664,16 +664,7 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "injured-foe",
-          "symbol": "battlemage"
-        },
-        {
-          "kind": "injured-foe",
-          "symbol": "f.00"
-        }
-      ],
+      "when": [],
       "opens": [
         "s.13",
         "s.14"
@@ -688,7 +679,21 @@
           "messageId": 1027
         }
       ],
-      "needs": "injured-foe(battlemage) and injured-foe(f.00)"
+      "needs": "injured-foe(battlemage) or injured-foe(f.00)",
+      "anyOf": [
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "battlemage"
+          }
+        ],
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "f.00"
+          }
+        ]
+      ]
     },
     {
       "name": "s.13",
@@ -1199,72 +1204,72 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                      A rumor has surfaced as to",
-        "\u003Cce\u003E                     the whereabouts of an ancient",
-        "\u003Cce\u003E                       artifact of power. This is",
-        "\u003Cce\u003E                          a once in a lifetime",
-        "\u003Cce\u003E                       opportunity. Are you up to",
-        "\u003Cce\u003E                               it, %pct?"
+        "<ce>                      A rumor has surfaced as to",
+        "<ce>                     the whereabouts of an ancient",
+        "<ce>                       artifact of power. This is",
+        "<ce>                          a once in a lifetime",
+        "<ce>                       opportunity. Are you up to",
+        "<ce>                               it, %pct?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                      Not the ambitious type, eh?",
-        "\u003Cce\u003E                        Some other lucky knight",
-        "\u003Cce\u003E                       will be sure to snap this",
-        "\u003Cce\u003E                                one up."
+        "<ce>                      Not the ambitious type, eh?",
+        "<ce>                        Some other lucky knight",
+        "<ce>                       will be sure to snap this",
+        "<ce>                                one up."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                       I thought I detected the",
-        "\u003Cce\u003E                       gleam of ambition in your",
-        "\u003Cce\u003E                         eyes %pcf. Supposedly,",
-        "\u003Cce\u003E                       a witch living deep in the",
-        "\u003Cce\u003E                         bowels of ___dungeon1_",
-        "\u003Cce\u003E                      has discovered a clue about",
-        "\u003Cce\u003E                       where to find this thing.",
-        "\u003Cce\u003E                          I\u0027d start with her."
+        "<ce>                       I thought I detected the",
+        "<ce>                       gleam of ambition in your",
+        "<ce>                         eyes %pcf. Supposedly,",
+        "<ce>                       a witch living deep in the",
+        "<ce>                         bowels of ___dungeon1_",
+        "<ce>                      has discovered a clue about",
+        "<ce>                       where to find this thing.",
+        "<ce>                          I'd start with her."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                             Your quest is",
-        "\u003Cce\u003E                               complete."
+        "<ce>                             Your quest is",
+        "<ce>                               complete."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "I got a boil the other day ... but it healed.",
-        "\u003C---\u003E",
+        "<--->",
         "I just had a three hour conversation about the weather.",
-        "\u003C---\u003E",
+        "<--->",
         "The weather is pretty usual for this time of year.",
-        "\u003C---\u003E",
+        "<--->",
         "It seems a trifle coolish in %cn for this time of year.",
-        "\u003C---\u003E",
+        "<--->",
         "It sure is a lot warmer today than this time last year.",
-        "\u003C---\u003E",
+        "<--->",
         "My great aunt is going to a specialist across the Bay.",
-        "\u003C---\u003E",
-        "It\u0027s always funny what time it gets dark around here.",
-        "\u003C---\u003E",
+        "<--->",
+        "It's always funny what time it gets dark around here.",
+        "<--->",
         "We should erect a war statue around here.",
-        "\u003C---\u003E",
-        "The kids these days with their magic. %oth, I don\u0027t know.",
-        "\u003C---\u003E",
+        "<--->",
+        "The kids these days with their magic. %oth, I don't know.",
+        "<--->",
         "I had the weirdest dream last night.",
-        "\u003C---\u003E",
+        "<--->",
         "I heard a great joke. %jok",
-        "\u003C---\u003E",
-        "%jok Actually, that\u0027s a joke.",
-        "\u003C---\u003E",
+        "<--->",
+        "%jok Actually, that's a joke.",
+        "<--->",
         "%jok Can you explain that to me?",
-        "\u003C---\u003E",
+        "<--->",
         "The legal system in %reg has its good points and bad ones."
       ]
     },
@@ -1272,31 +1277,31 @@
       "id": 1006,
       "lines": [
         "I got a boil the other day ... but it healed.",
-        "\u003C---\u003E",
+        "<--->",
         "I just had a three hour conversation about the weather.",
-        "\u003C---\u003E",
+        "<--->",
         "The weather is pretty usual for this time of year.",
-        "\u003C---\u003E",
+        "<--->",
         "It seems a trifle coolish in %cn for this time of year.",
-        "\u003C---\u003E",
+        "<--->",
         "It sure is a lot warmer today than this time last year.",
-        "\u003C---\u003E",
+        "<--->",
         "My great aunt is going to a specialist across the Bay.",
-        "\u003C---\u003E",
-        "It\u0027s always funny what time it gets dark around here.",
-        "\u003C---\u003E",
+        "<--->",
+        "It's always funny what time it gets dark around here.",
+        "<--->",
         "We should erect a war statue around here.",
-        "\u003C---\u003E",
-        "The kids these days with their magic. %oth, I don\u0027t know.",
-        "\u003C---\u003E",
+        "<--->",
+        "The kids these days with their magic. %oth, I don't know.",
+        "<--->",
         "I had the weirdest dream last night.",
-        "\u003C---\u003E",
+        "<--->",
         "I heard a great joke. %jok",
-        "\u003C---\u003E",
-        "%jok Actually, that\u0027s a joke.",
-        "\u003C---\u003E",
+        "<--->",
+        "%jok Actually, that's a joke.",
+        "<--->",
         "%jok Can you explain that to me?",
-        "\u003C---\u003E",
+        "<--->",
         "The legal system in %reg has its good points and bad ones."
       ]
     },
@@ -1304,31 +1309,31 @@
       "id": 1007,
       "lines": [
         "I got a boil the other day ... but it healed.",
-        "\u003C---\u003E",
+        "<--->",
         "I just had a three hour conversation about the weather.",
-        "\u003C---\u003E",
+        "<--->",
         "The weather is pretty usual for this time of year.",
-        "\u003C---\u003E",
+        "<--->",
         "It seems a trifle coolish in %cn for this time of year.",
-        "\u003C---\u003E",
+        "<--->",
         "It sure is a lot warmer today than this time last year.",
-        "\u003C---\u003E",
+        "<--->",
         "My great aunt is going to a specialist across the Bay.",
-        "\u003C---\u003E",
-        "It\u0027s always funny what time it gets dark around here.",
-        "\u003C---\u003E",
+        "<--->",
+        "It's always funny what time it gets dark around here.",
+        "<--->",
         "We should erect a war statue around here.",
-        "\u003C---\u003E",
-        "The kids these days with their magic. %oth, I don\u0027t know.",
-        "\u003C---\u003E",
+        "<--->",
+        "The kids these days with their magic. %oth, I don't know.",
+        "<--->",
         "I had the weirdest dream last night.",
-        "\u003C---\u003E",
+        "<--->",
         "I heard a great joke. %jok",
-        "\u003C---\u003E",
-        "%jok Actually, that\u0027s a joke.",
-        "\u003C---\u003E",
+        "<--->",
+        "%jok Actually, that's a joke.",
+        "<--->",
         "%jok Can you explain that to me?",
-        "\u003C---\u003E",
+        "<--->",
         "The legal system in %reg has its good points and bad ones."
       ]
     },
@@ -1341,8 +1346,8 @@
     {
       "id": 1009,
       "lines": [
-        "I haven\u0027t anything to say to you, %pcf.",
-        "\u003C---\u003E",
+        "I haven't anything to say to you, %pcf.",
+        "<--->",
         "I wasted my breath talking to you before."
       ]
     },
@@ -1400,130 +1405,130 @@
     {
       "id": 1021,
       "lines": [
-        "\u003Cce\u003E              I am _witch_. So, you want _aurielshield_.",
-        "\u003Cce\u003E          It is true that I know something of it. You must do",
-        "\u003Cce\u003E            something for me if you wish to learn my secret.",
-        "\u003Cce\u003E            Long ago, when I was young and your grandfather",
-        "\u003Cce\u003E                  was less than a gleam in your great",
-        "\u003Cce\u003E             grandmother\u0027s eye, I gave birth to a daughter.",
-        "\u003Cce\u003E        I left the child to be raised by others, but now that my",
-        "\u003Cce\u003E                   powers are waning, I need an heir.",
-        "\u003Cce\u003E                 My daughter is long dead, but I have a",
-        "\u003Cce\u003E                  great granddaughter of the right age",
-        "\u003Cce\u003E                     named _child_. Bring her to me",
-        "\u003Cce\u003E         within =finddaughter_ days and I will tell you what I",
-        "\u003Cce\u003E               know of _aurielshield_. _child_\u0027s parents",
-        "\u003Cce\u003E           know nothing of her birthright and will certainly",
-        "\u003Cce\u003E                    resist any attempt to take her.",
-        "\u003Cce\u003E                     You will find her in _palace_",
-        "\u003Cce\u003E                             in __palace_."
+        "<ce>              I am _witch_. So, you want _aurielshield_.",
+        "<ce>          It is true that I know something of it. You must do",
+        "<ce>            something for me if you wish to learn my secret.",
+        "<ce>            Long ago, when I was young and your grandfather",
+        "<ce>                  was less than a gleam in your great",
+        "<ce>             grandmother's eye, I gave birth to a daughter.",
+        "<ce>        I left the child to be raised by others, but now that my",
+        "<ce>                   powers are waning, I need an heir.",
+        "<ce>                 My daughter is long dead, but I have a",
+        "<ce>                  great granddaughter of the right age",
+        "<ce>                     named _child_. Bring her to me",
+        "<ce>         within =finddaughter_ days and I will tell you what I",
+        "<ce>               know of _aurielshield_. _child_'s parents",
+        "<ce>           know nothing of her birthright and will certainly",
+        "<ce>                    resist any attempt to take her.",
+        "<ce>                     You will find her in _palace_",
+        "<ce>                             in __palace_."
       ]
     },
     {
       "id": 1020,
       "lines": [
-        "\u003Cce\u003E               I am _witch_. So, you want _aurielsbow_.",
-        "\u003Cce\u003E          It is true that I know something of it. You must do",
-        "\u003Cce\u003E            something for me if you wish to learn my secret.",
-        "\u003Cce\u003E            Long ago, when I was young and your grandfather",
-        "\u003Cce\u003E                  was less than a gleam in your great",
-        "\u003Cce\u003E             grandmother\u0027s eye, I gave birth to a daughter.",
-        "\u003Cce\u003E        I left the child to be raised by others, but now that my",
-        "\u003Cce\u003E                   powers are waning, I need an heir.",
-        "\u003Cce\u003E                 My daughter is long dead, but I have a",
-        "\u003Cce\u003E                  great granddaughter of the right age",
-        "\u003Cce\u003E                     named _child_. Bring her to me",
-        "\u003Cce\u003E         within =finddaughter_ days and I will tell you what I",
-        "\u003Cce\u003E                know of _aurielsbow_. _child_\u0027s parents",
-        "\u003Cce\u003E           know nothing of her birthright and will certainly",
-        "\u003Cce\u003E                    resist any attempt to take her.",
-        "\u003Cce\u003E                     You will find her in _palace_",
-        "\u003Cce\u003E                             in __palace_."
+        "<ce>               I am _witch_. So, you want _aurielsbow_.",
+        "<ce>          It is true that I know something of it. You must do",
+        "<ce>            something for me if you wish to learn my secret.",
+        "<ce>            Long ago, when I was young and your grandfather",
+        "<ce>                  was less than a gleam in your great",
+        "<ce>             grandmother's eye, I gave birth to a daughter.",
+        "<ce>        I left the child to be raised by others, but now that my",
+        "<ce>                   powers are waning, I need an heir.",
+        "<ce>                 My daughter is long dead, but I have a",
+        "<ce>                  great granddaughter of the right age",
+        "<ce>                     named _child_. Bring her to me",
+        "<ce>         within =finddaughter_ days and I will tell you what I",
+        "<ce>                know of _aurielsbow_. _child_'s parents",
+        "<ce>           know nothing of her birthright and will certainly",
+        "<ce>                    resist any attempt to take her.",
+        "<ce>                     You will find her in _palace_",
+        "<ce>                             in __palace_."
       ]
     },
     {
       "id": 1022,
       "lines": [
-        "\u003Cce\u003E                I am _witch_. So, you want _lordsmail_.",
-        "\u003Cce\u003E          It is true that I know something of it. You must do",
-        "\u003Cce\u003E            something for me if you wish to learn my secret.",
-        "\u003Cce\u003E            Long ago, when I was young and your grandfather",
-        "\u003Cce\u003E                  was less than a gleam in your great",
-        "\u003Cce\u003E             grandmother\u0027s eye, I gave birth to a daughter.",
-        "\u003Cce\u003E        I left the child to be raised by others, but now that my",
-        "\u003Cce\u003E                   powers are waning, I need an heir.",
-        "\u003Cce\u003E                 My daughter is long dead, but I have a",
-        "\u003Cce\u003E                  great granddaughter of the right age",
-        "\u003Cce\u003E                     named _child_. Bring her to me",
-        "\u003Cce\u003E         within =finddaughter_ days and I will tell you what I",
-        "\u003Cce\u003E                 know of _lordsmail_. _child_\u0027s parents",
-        "\u003Cce\u003E           know nothing of her birthright and will certainly",
-        "\u003Cce\u003E                    resist any attempt to take her.",
-        "\u003Cce\u003E                     You will find her in _palace_",
-        "\u003Cce\u003E                             in __palace_."
+        "<ce>                I am _witch_. So, you want _lordsmail_.",
+        "<ce>          It is true that I know something of it. You must do",
+        "<ce>            something for me if you wish to learn my secret.",
+        "<ce>            Long ago, when I was young and your grandfather",
+        "<ce>                  was less than a gleam in your great",
+        "<ce>             grandmother's eye, I gave birth to a daughter.",
+        "<ce>        I left the child to be raised by others, but now that my",
+        "<ce>                   powers are waning, I need an heir.",
+        "<ce>                 My daughter is long dead, but I have a",
+        "<ce>                  great granddaughter of the right age",
+        "<ce>                     named _child_. Bring her to me",
+        "<ce>         within =finddaughter_ days and I will tell you what I",
+        "<ce>                 know of _lordsmail_. _child_'s parents",
+        "<ce>           know nothing of her birthright and will certainly",
+        "<ce>                    resist any attempt to take her.",
+        "<ce>                     You will find her in _palace_",
+        "<ce>                             in __palace_."
       ]
     },
     {
       "id": 1025,
       "lines": [
-        "\u003Cce\u003E                      What are you doing!? I don\u0027t",
-        "\u003Cce\u003E                       want to go with you. Help!",
-        "\u003Cce\u003E                          Mommy, daddy, help!"
+        "<ce>                      What are you doing!? I don't",
+        "<ce>                       want to go with you. Help!",
+        "<ce>                          Mommy, daddy, help!"
       ]
     },
     {
       "id": 1026,
       "lines": [
-        "\u003Cce\u003E                          Intruder! Intruder!"
+        "<ce>                          Intruder! Intruder!"
       ]
     },
     {
       "id": 1027,
       "lines": [
-        "\u003Cce\u003E                          Put down _child_ or",
-        "\u003Cce\u003E                     I will be forced to kill you."
+        "<ce>                          Put down _child_ or",
+        "<ce>                     I will be forced to kill you."
       ]
     },
     {
       "id": 1032,
       "lines": [
-        "\u003Cce\u003E                     Ah yes, my heir. What did you",
-        "\u003Cce\u003E                      say its name was? _child_?",
-        "\u003Cce\u003E                         Yes, %g will do fine.",
-        "\u003Cce\u003E                         %pcn, you have earned",
-        "\u003Cce\u003E                  the right to pursue _aurielshield_.",
-        "\u003Cce\u003E                      The stars have told me that",
-        "\u003Cce\u003E                    the path to _aurielshield_ leads",
-        "\u003Cce\u003E                         through ___dungeon2_.",
-        "\u003Cce\u003E                          That is all I know."
+        "<ce>                     Ah yes, my heir. What did you",
+        "<ce>                      say its name was? _child_?",
+        "<ce>                         Yes, %g will do fine.",
+        "<ce>                         %pcn, you have earned",
+        "<ce>                  the right to pursue _aurielshield_.",
+        "<ce>                      The stars have told me that",
+        "<ce>                    the path to _aurielshield_ leads",
+        "<ce>                         through ___dungeon2_.",
+        "<ce>                          That is all I know."
       ]
     },
     {
       "id": 1031,
       "lines": [
-        "\u003Cce\u003E                     Ah yes, my heir. What did you",
-        "\u003Cce\u003E                      say its name was? _child_?",
-        "\u003Cce\u003E                         Yes, %g will do fine.",
-        "\u003Cce\u003E                         %pcn, you have earned",
-        "\u003Cce\u003E                   the right to pursue _aurielsbow_.",
-        "\u003Cce\u003E                      The stars have told me that",
-        "\u003Cce\u003E                     the path to _aurielsbow_ leads",
-        "\u003Cce\u003E                         through ___dungeon2_.",
-        "\u003Cce\u003E                          That is all I know."
+        "<ce>                     Ah yes, my heir. What did you",
+        "<ce>                      say its name was? _child_?",
+        "<ce>                         Yes, %g will do fine.",
+        "<ce>                         %pcn, you have earned",
+        "<ce>                   the right to pursue _aurielsbow_.",
+        "<ce>                      The stars have told me that",
+        "<ce>                     the path to _aurielsbow_ leads",
+        "<ce>                         through ___dungeon2_.",
+        "<ce>                          That is all I know."
       ]
     },
     {
       "id": 1033,
       "lines": [
-        "\u003Cce\u003E                     Ah yes, my heir. What did you",
-        "\u003Cce\u003E                      say its name was? _child_?",
-        "\u003Cce\u003E                         Yes, %g will do fine.",
-        "\u003Cce\u003E                         %pcn, you have earned",
-        "\u003Cce\u003E                    the right to pursue _lordsmail_.",
-        "\u003Cce\u003E                      The stars have told me that",
-        "\u003Cce\u003E                     the path to _lordsmail_ leads",
-        "\u003Cce\u003E                         through ___dungeon2_.",
-        "\u003Cce\u003E                          That is all I know."
+        "<ce>                     Ah yes, my heir. What did you",
+        "<ce>                      say its name was? _child_?",
+        "<ce>                         Yes, %g will do fine.",
+        "<ce>                         %pcn, you have earned",
+        "<ce>                    the right to pursue _lordsmail_.",
+        "<ce>                      The stars have told me that",
+        "<ce>                     the path to _lordsmail_ leads",
+        "<ce>                         through ___dungeon2_.",
+        "<ce>                          That is all I know."
       ]
     },
     {

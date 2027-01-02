@@ -1,7 +1,7 @@
 {
   "format": "worlds-quest.v1",
   "name": "U0C00Y00",
-  "displayName": "Boethiah\u0027s Quest",
+  "displayName": "Boethiah's Quest",
   "sourceFile": "U0C00Y00.txt",
   "ends": [
     "came-to-nothing",
@@ -200,7 +200,7 @@
       "maxRange": 5,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027Boethiah\u0027s Quest\u0027 (1stparton) has passed.",
+      "why": "The deadline for 'Boethiah's Quest' (1stparton) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -218,7 +218,7 @@
       "maxRange": 3,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027escapetime\u0027 for \u0027Boethiah\u0027s Quest\u0027 is due.",
+      "why": "Timed milestone 'escapetime' for 'Boethiah's Quest' is due.",
       "starts": [
         "1stparton"
       ]
@@ -318,25 +318,30 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "killed-foe",
-          "symbol": "monster",
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "monster1",
-          "count": 1
-        }
-      ],
+      "when": [],
       "actions": [
         {
           "kind": "say",
           "messageId": 1030
         }
       ],
-      "needs": "killed-foe(monster) and killed-foe(monster1)"
+      "needs": "killed-foe(monster) or killed-foe(monster1)",
+      "anyOf": [
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "monster",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "monster1",
+            "count": 1
+          }
+        ]
+      ]
     },
     {
       "name": "s.08",
@@ -464,103 +469,103 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                Power, hah! Would a Mundus-crawling %ra",
-        "\u003Cce\u003E             know what to do with real power? You mean you",
-        "\u003Cce\u003E              want to be able to bully a few other mortals",
-        "\u003Cce\u003E             around, don\u0027t you? Well, that can be arranged.",
-        "\u003Cce\u003E              I want you to show me you have the mettle to",
-        "\u003Cce\u003E              actually use what I give you. Will you kill",
-        "\u003Cce\u003E                            someone for it?"
+        "<ce>                Power, hah! Would a Mundus-crawling %ra",
+        "<ce>             know what to do with real power? You mean you",
+        "<ce>              want to be able to bully a few other mortals",
+        "<ce>             around, don't you? Well, that can be arranged.",
+        "<ce>              I want you to show me you have the mettle to",
+        "<ce>              actually use what I give you. Will you kill",
+        "<ce>                            someone for it?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                  Pah, you make me sick. Don\u0027t summon",
-        "\u003Cce\u003E                       me again, %pcf, unless you",
-        "\u003Cce\u003E                  grow up or are looking for a fight."
+        "<ce>                  Pah, you make me sick. Don't summon",
+        "<ce>                       me again, %pcf, unless you",
+        "<ce>                  grow up or are looking for a fight."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E             Well, that\u0027s a start in the right direction,",
-        "\u003Cce\u003E             anyhow. The spellsword I have in mind for you",
-        "\u003Cce\u003E                   to butcher for power is =monster_,",
-        "\u003Cce\u003E             a perfectly charming and charitable ass who\u0027s",
-        "\u003Cce\u003E            been annoying the hell out of me for years. You",
-        "\u003Cce\u003E             will find %g2 at %g3 fortress, a place called",
-        "\u003Cce\u003E                     ___mondung_. Now, don\u0027t think",
-        "\u003Cce\u003E                     that just because =monster_ is",
-        "\u003Cce\u003E             a precious toff, %g doesn\u0027t know how to fight.",
-        "\u003Cce\u003E            I want to make you work a little for this gift.",
-        "\u003Cce\u003E                 After the murder, go meet _qgfriend_,",
-        "\u003Cce\u003E                my agent in ___qgfriend_. Just look for",
-        "\u003Cce\u003E                      a =qgfriend_ hanging out at",
-        "\u003Cce\u003E                __qgfriend_. And don\u0027t keep %g2 waiting.",
-        "\u003Cce\u003E              I\u0027ll tell %g2 you\u0027ll be there in =1stparton_",
-        "\u003Cce\u003E                 days. That ought to be plenty of time.",
-        "\u003Cce\u003E                           I\u0027ll be watching."
+        "<ce>             Well, that's a start in the right direction,",
+        "<ce>             anyhow. The spellsword I have in mind for you",
+        "<ce>                   to butcher for power is =monster_,",
+        "<ce>             a perfectly charming and charitable ass who's",
+        "<ce>            been annoying the hell out of me for years. You",
+        "<ce>             will find %g2 at %g3 fortress, a place called",
+        "<ce>                     ___mondung_. Now, don't think",
+        "<ce>                     that just because =monster_ is",
+        "<ce>             a precious toff, %g doesn't know how to fight.",
+        "<ce>            I want to make you work a little for this gift.",
+        "<ce>                 After the murder, go meet _qgfriend_,",
+        "<ce>                my agent in ___qgfriend_. Just look for",
+        "<ce>                      a =qgfriend_ hanging out at",
+        "<ce>                __qgfriend_. And don't keep %g2 waiting.",
+        "<ce>              I'll tell %g2 you'll be there in =1stparton_",
+        "<ce>                 days. That ought to be plenty of time.",
+        "<ce>                           I'll be watching."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "\u003Cce\u003E                        Move along, %ra. We\u0027ve",
-        "\u003Cce\u003E                         nothing to talk about."
+        "<ce>                        Move along, %ra. We've",
+        "<ce>                         nothing to talk about."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                         So, you\u0027re %pcn. Hmm,",
-        "\u003Cce\u003E                     you\u0027re not as puny as Boethiah",
-        "\u003Cce\u003E                 suggested. Take that as a compliment.",
-        "\u003Cce\u003E                   Also, take this. Boethiah crafted",
-        "\u003Cce\u003E                 this _artifact_. She thinks it should",
-        "\u003Cce\u003E                aid you in your search for power. She\u0027s",
-        "\u003Cce\u003E                 interested in you, that\u0027s for certain.",
-        "\u003Cce\u003E                  I know from her smile when she said",
-        "\u003Cce\u003E                            the word \u0027puny.\u0027"
+        "<ce>                         So, you're %pcn. Hmm,",
+        "<ce>                     you're not as puny as Boethiah",
+        "<ce>                 suggested. Take that as a compliment.",
+        "<ce>                   Also, take this. Boethiah crafted",
+        "<ce>                 this _artifact_. She thinks it should",
+        "<ce>                aid you in your search for power. She's",
+        "<ce>                 interested in you, that's for certain.",
+        "<ce>                  I know from her smile when she said",
+        "<ce>                            the word 'puny.'"
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "The next time there\u0027s a vote for mayor, I\u0027m casting mine for =monster_.",
-        "\u003C---\u003E",
+        "The next time there's a vote for mayor, I'm casting mine for =monster_.",
+        "<--->",
         "What a sweet, kind, and generous person that =monster_ is. A credit to %reg."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "Who in Tamriel would want to assassinate =monster_? Thank %god %g\u0027s fine.",
-        "\u003C---\u003E",
+        "Who in Tamriel would want to assassinate =monster_? Thank %god %g's fine.",
+        "<--->",
         "=monster_ had a run-in with an assassin. Luckily, the assassin was incompetent."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "It\u0027s a tragedy for all of %reg. What monster would\u0027ve killed =monster_?",
-        "\u003C---\u003E",
-        "%oth, I can\u0027t believe =monster_\u0027s dead. Such a tragic, horrible waste."
+        "It's a tragedy for all of %reg. What monster would've killed =monster_?",
+        "<--->",
+        "%oth, I can't believe =monster_'s dead. Such a tragic, horrible waste."
       ]
     },
     {
       "id": 1011,
       "lines": [
         "_qgfriend_ is the name of that tough-talking =qgfriend_ over at __qgfriend_.",
-        "\u003C---\u003E",
-        "That\u0027s the name of that bully at __qgfriend_, off over to the %di."
+        "<--->",
+        "That's the name of that bully at __qgfriend_, off over to the %di."
       ]
     },
     {
       "id": 1012,
       "lines": [
-        "_qgfriend_ is one of the Daedra Prince Boethiah\u0027s agents in Tamriel.",
-        "\u003C---\u003E",
+        "_qgfriend_ is one of the Daedra Prince Boethiah's agents in Tamriel.",
+        "<--->",
         "_qgfriend_ is a mean-spirited bully who works for the Daedra Prince Boethiah."
       ]
     },
@@ -568,8 +573,8 @@
       "id": 1013,
       "lines": [
         "Boethiah is the Daedra Prince of Cruelty and Torture. Not a nice lady.",
-        "\u003C---\u003E",
-        "She\u0027s a Prince of Oblivion, one of the Daedric Regents, and a real killer."
+        "<--->",
+        "She's a Prince of Oblivion, one of the Daedric Regents, and a real killer."
       ]
     },
     {
@@ -586,7 +591,7 @@
         " for the murder of a spellsword named =monster_,",
         " who lives in %g3 fortress of ___mondung_,",
         " in exchange for the artifact called _artifact_.",
-        " I need to slay the spellsword and meet Boethiah\u0027s",
+        " I need to slay the spellsword and meet Boethiah's",
         " contact, _qgfriend_ in __qgfriend_",
         " of ___qgfriend_ in =1stparton_ days."
       ]
@@ -594,8 +599,8 @@
     {
       "id": 1030,
       "lines": [
-        "\u003Cce\u003E                You have kept your part of the bargain",
-        "\u003Cce\u003E                  with Boethiah -- =monster_ is dead."
+        "<ce>                You have kept your part of the bargain",
+        "<ce>                  with Boethiah -- =monster_ is dead."
       ]
     },
     {
@@ -613,24 +618,24 @@
         " getting you out of %reg, I will come",
         " meet you myself.",
         " ",
-        "\u003Cce\u003E                            Watch your back,",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E                               _mfriend_",
-        "\u003Cce\u003E                              ___mfriend_"
+        "<ce>                            Watch your back,",
+        "<ce>                                    ",
+        "<ce>                               _mfriend_",
+        "<ce>                              ___mfriend_"
       ]
     },
     {
       "id": 1041,
       "lines": [
-        "\u003Cce\u003E                   How did you get in here ... %oth!",
-        "\u003Cce\u003E                         I knew =monster_ would",
-        "\u003Cce\u003E                    get me killed one day.  Listen,",
-        "\u003Cce\u003E                     since %g doesn\u0027t value my life",
-        "\u003Cce\u003E                     enough not to leave my letter",
-        "\u003Cce\u003E                      lying around, %g isn\u0027t worth",
-        "\u003Cce\u003E                      protecting any longer.  You",
-        "\u003Cce\u003E                      can find %g2 in ___hideout_.",
-        "\u003Cce\u003E                    I wash my hands of %g2 at last."
+        "<ce>                   How did you get in here ... %oth!",
+        "<ce>                         I knew =monster_ would",
+        "<ce>                    get me killed one day.  Listen,",
+        "<ce>                     since %g doesn't value my life",
+        "<ce>                     enough not to leave my letter",
+        "<ce>                      lying around, %g isn't worth",
+        "<ce>                      protecting any longer.  You",
+        "<ce>                      can find %g2 in ___hideout_.",
+        "<ce>                    I wash my hands of %g2 at last."
       ]
     },
     {

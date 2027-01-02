@@ -227,7 +227,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027s.00\u0027 for \u0027Former Student Part II\u0027 is due.",
+      "why": "Timed milestone 's.00' for 'Former Student Part II' is due.",
       "opens": [
         "s.05",
         "readletter"
@@ -270,7 +270,7 @@
       "maxRange": 1,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027s.03\u0027 for \u0027Former Student Part II\u0027 is due.",
+      "why": "Timed milestone 's.03' for 'Former Student Part II' is due.",
       "actions": [
         {
           "kind": "notify-step-came"
@@ -287,7 +287,7 @@
       "maxRange": 1,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027towertime\u0027 for \u0027Former Student Part II\u0027 is due.",
+      "why": "Timed milestone 'towertime' for 'Former Student Part II' is due.",
       "actions": [
         {
           "kind": "notify-step-came"
@@ -304,7 +304,7 @@
       "maxRange": 1,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027s.18\u0027 for \u0027Former Student Part II\u0027 is due.",
+      "why": "Timed milestone 's.18' for 'Former Student Part II' is due.",
       "actions": [
         {
           "kind": "say",
@@ -330,7 +330,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027Former Student Part II\u0027 (outgoing) has passed.",
+      "why": "The deadline for 'Former Student Part II' (outgoing) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -576,7 +576,7 @@
       "repeats": false,
       "retriggers": false,
       "when": [],
-      "needs": "Step \u0027accompany\u0027"
+      "needs": "Step 'accompany'"
     },
     {
       "name": "s.08",
@@ -754,7 +754,7 @@
         {
           "kind": "cast-spell-on-foe",
           "targets": [
-            "Gods\u0027_Fire",
+            "Gods'_Fire",
             "monster1",
             "classic"
           ]
@@ -833,41 +833,46 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "step-logic",
-          "terms": [
-            {
-              "op": "when-not",
-              "step": "s.10"
-            },
-            {
-              "op": "and",
-              "step": "accompany"
-            }
-          ]
-        },
-        {
-          "kind": "step-logic",
-          "terms": [
-            {
-              "op": "when",
-              "step": "towertime"
-            },
-            {
-              "op": "and",
-              "step": "accompany"
-            }
-          ]
-        }
-      ],
+      "when": [],
       "actions": [
         {
           "kind": "say",
           "messageId": 1043
         }
       ],
-      "needs": "step-logic and step-logic"
+      "needs": "step-logic or step-logic",
+      "anyOf": [
+        [
+          {
+            "kind": "step-logic",
+            "terms": [
+              {
+                "op": "when-not",
+                "step": "s.10"
+              },
+              {
+                "op": "and",
+                "step": "accompany"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "step-logic",
+            "terms": [
+              {
+                "op": "when",
+                "step": "towertime"
+              },
+              {
+                "op": "and",
+                "step": "accompany"
+              }
+            ]
+          }
+        ]
+      ]
     },
     {
       "name": "s.17",
@@ -941,7 +946,7 @@
           ]
         }
       ],
-      "needs": "Step \u0027goout\u0027"
+      "needs": "Step 'goout'"
     },
     {
       "name": "timeup",
@@ -953,36 +958,41 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "step-logic",
-          "terms": [
-            {
-              "op": "when",
-              "step": "towertime"
-            },
-            {
-              "op": "and-not",
-              "step": "goout"
-            }
-          ]
-        },
-        {
-          "kind": "step-logic",
-          "terms": [
-            {
-              "op": "when",
-              "step": "s.16"
-            },
-            {
-              "op": "and-not",
-              "step": "goout"
-            }
-          ]
-        }
-      ],
+      "when": [],
       "ends": "completed",
-      "needs": "step-logic and step-logic"
+      "needs": "step-logic or step-logic",
+      "anyOf": [
+        [
+          {
+            "kind": "step-logic",
+            "terms": [
+              {
+                "op": "when",
+                "step": "towertime"
+              },
+              {
+                "op": "and-not",
+                "step": "goout"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "step-logic",
+            "terms": [
+              {
+                "op": "when",
+                "step": "s.16"
+              },
+              {
+                "op": "and-not",
+                "step": "goout"
+              }
+            ]
+          }
+        ]
+      ]
     }
   ],
   "reminders": [],
@@ -991,8 +1001,8 @@
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E            Here\u0027s a little something I\u0027ve been working on.",
-        "\u003Cce\u003E                    See how you like it.  I\u0027m off!"
+        "<ce>            Here's a little something I've been working on.",
+        "<ce>                    See how you like it.  I'm off!"
       ]
     },
     {
@@ -1029,107 +1039,107 @@
         " at _tavern_ in __tavern_",
         " in ____tavern_.",
         " ",
-        "\u003Cce\u003E                 Your partner in Unsanctioned Magery,",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E                                _rebel_"
+        "<ce>                 Your partner in Unsanctioned Magery,",
+        "<ce>                                    ",
+        "<ce>                                _rebel_"
       ]
     },
     {
       "id": 1031,
       "lines": [
-        "\u003Cce\u003E                 A faint scent of brimstone greets you",
-        "\u003Cce\u003E                     as you walk through the door.",
-        "\u003Cce\u003E                    Is that an atronach over there?",
-        "\u003Cce\u003E                       With a note pinned to its",
-        "\u003Cce\u003E                        back saying, \u0022HIT ME\u0022?"
+        "<ce>                 A faint scent of brimstone greets you",
+        "<ce>                     as you walk through the door.",
+        "<ce>                    Is that an atronach over there?",
+        "<ce>                       With a note pinned to its",
+        "<ce>                        back saying, \"HIT ME\"?"
       ]
     },
     {
       "id": 1032,
       "lines": [
-        "\u003Cce\u003E                     The atronach intones stonily:",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E                    \u0022Hello %pcn.  I am =atronach_,",
-        "\u003Cce\u003E                      humble servant of _rebel_.",
-        "\u003Cce\u003E                 He asks if you would like to explore",
-        "\u003Cce\u003E                 Direnni Tower on the Isle of Balfiera",
-        "\u003Cce\u003E                  with him.  A magical place full of",
-        "\u003Cce\u003E                 wonders beyond imagining.  My master",
-        "\u003Cce\u003E               will wait inside for =towertime_ days.\u0022",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E                   With that, =atronach_ disappears",
-        "\u003Cce\u003E                          in a puff of smoke."
+        "<ce>                     The atronach intones stonily:",
+        "<ce>                                    ",
+        "<ce>                    \"Hello %pcn.  I am =atronach_,",
+        "<ce>                      humble servant of _rebel_.",
+        "<ce>                 He asks if you would like to explore",
+        "<ce>                 Direnni Tower on the Isle of Balfiera",
+        "<ce>                  with him.  A magical place full of",
+        "<ce>                 wonders beyond imagining.  My master",
+        "<ce>               will wait inside for =towertime_ days.\"",
+        "<ce>                                    ",
+        "<ce>                   With that, =atronach_ disappears",
+        "<ce>                          in a puff of smoke."
       ]
     },
     {
       "id": 1040,
       "lines": [
-        "\u003Cce\u003E                     %pcf, good to see you again!",
-        "\u003Cce\u003E                   You seem to have started without",
-        "\u003Cce\u003E                   me -- that chest you\u0027re carrying",
-        "\u003Cce\u003E                  is exactly the thing I was looking",
-        "\u003Cce\u003E                   for.  You don\u0027t mind if I borrow",
-        "\u003Cce\u003E                     it, do you?  Thanks so much!"
+        "<ce>                     %pcf, good to see you again!",
+        "<ce>                   You seem to have started without",
+        "<ce>                   me -- that chest you're carrying",
+        "<ce>                  is exactly the thing I was looking",
+        "<ce>                   for.  You don't mind if I borrow",
+        "<ce>                     it, do you?  Thanks so much!"
       ]
     },
     {
       "id": 1041,
       "lines": [
-        "\u003Cce\u003E                   %pcf, I\u0027m glad you could join my",
-        "\u003Cce\u003E                  little party.  Listen, I\u0027m looking",
-        "\u003Cce\u003E                   for one specific thing, a _item_",
-        "\u003Cce\u003E                  which I believe is somewhere within",
-        "\u003Cce\u003E                 Direnni Tower.  You can keep anything",
-        "\u003Cce\u003E                 else we find, all I want is that box.",
-        "\u003Cce\u003E               Well then, let\u0027s be on our way, shall we?"
+        "<ce>                   %pcf, I'm glad you could join my",
+        "<ce>                  little party.  Listen, I'm looking",
+        "<ce>                   for one specific thing, a _item_",
+        "<ce>                  which I believe is somewhere within",
+        "<ce>                 Direnni Tower.  You can keep anything",
+        "<ce>                 else we find, all I want is that box.",
+        "<ce>               Well then, let's be on our way, shall we?"
       ]
     },
     {
       "id": 1042,
       "lines": [
-        "\u003Cce\u003E               Ah, this is the _item_ I was looking for.",
-        "\u003Cce\u003E              Hmm, I was expecting there to be some kind",
-        "\u003Cce\u003E                        of guardian... uh oh..."
+        "<ce>               Ah, this is the _item_ I was looking for.",
+        "<ce>              Hmm, I was expecting there to be some kind",
+        "<ce>                        of guardian... uh oh..."
       ]
     },
     {
       "id": 1043,
       "lines": [
-        "\u003Cce\u003E                       Well then, it\u0027s been fun.",
-        "\u003Cce\u003E                        Perhaps we can do this",
-        "\u003Cce\u003E                        again sometime.  Ta ta!"
+        "<ce>                       Well then, it's been fun.",
+        "<ce>                        Perhaps we can do this",
+        "<ce>                        again sometime.  Ta ta!"
       ]
     },
     {
       "id": 1050,
       "lines": [
-        "\u003Cce\u003E                       Take that! And that! You",
-        "\u003Cce\u003E                           moldy old thing!"
+        "<ce>                       Take that! And that! You",
+        "<ce>                           moldy old thing!"
       ]
     },
     {
       "id": 1051,
       "lines": [
-        "\u003Cce\u003E                        That\u0027s the spirit!  How",
-        "\u003Cce\u003E                     about a little of this, too!"
+        "<ce>                        That's the spirit!  How",
+        "<ce>                     about a little of this, too!"
       ]
     },
     {
       "id": 1052,
       "lines": [
-        "\u003Cce\u003E                      Bloody hell, let\u0027s get out",
-        "\u003Cce\u003E                        of here!  If I can just",
-        "\u003Cce\u003E                       get this spell to work..."
+        "<ce>                      Bloody hell, let's get out",
+        "<ce>                        of here!  If I can just",
+        "<ce>                       get this spell to work..."
       ]
     },
     {
       "id": 1070,
       "lines": [
-        "\u003Cce\u003E                A raven circles overhead, then alights",
-        "\u003Cce\u003E                 on your shoulder.  Most unusually, it",
-        "\u003Cce\u003E               is carrying an engraved card in its beak.",
-        "\u003Cce\u003E              It fixes you with one beady eye, tucks the",
-        "\u003Cce\u003E                 card into your shirt, and flaps away."
+        "<ce>                A raven circles overhead, then alights",
+        "<ce>                 on your shoulder.  Most unusually, it",
+        "<ce>               is carrying an engraved card in its beak.",
+        "<ce>              It fixes you with one beady eye, tucks the",
+        "<ce>                 card into your shirt, and flaps away."
       ]
     }
   ]

@@ -133,7 +133,6 @@ const SHELL_MARKUP = `
           <button type="button" data-action="rest" data-rest-mode="loiter">Loiter</button>
         </div>
       </section>
-      <div class="dagger-notebook-root" hidden></div>
       <div class="dagger-help-root" hidden></div>
       <div class="dagger-loot-root" hidden></div>
       <section class="dagger-save-slots" hidden aria-label="Save slots">
@@ -157,15 +156,6 @@ const SHELL_MARKUP = `
       <div class="dagger-dialogue-body">
         <div class="dagger-dialogue-page dagger-dialogue-chooser" data-page="services" role="tabpanel" aria-label="Services" hidden>
           <div class="dagger-dialogue-service-list"></div>
-        </div>
-        <div class="dagger-dialogue-page" data-page="talk" role="tabpanel" aria-label="Talk" hidden>
-          <div class="dagger-dialogue-head">
-            <p class="dagger-dialogue-greeting" aria-live="polite"></p>
-            <label>Tone <select class="dagger-dialogue-tone"></select></label>
-          </div>
-          <ol class="dagger-dialogue-log" aria-label="Conversation" aria-live="polite"></ol>
-          <div class="dagger-dialogue-topics"></div>
-          <div class="dagger-dialogue-donation" hidden><span>Donation</span></div>
         </div>
         <div class="dagger-dialogue-page" data-page="trade" role="tabpanel" aria-label="Trade" hidden>
           <section class="dagger-dialogue-merchant" aria-label="Merchant services"></section>
@@ -200,7 +190,7 @@ const SHELL_MARKUP = `
         </div>
       </div>
       <div class="dagger-dialogue-footer">
-        <button class="dagger-dialogue-back" type="button" hidden>Back to services</button>
+        <button class="dagger-dialogue-back" type="button" hidden>Back to talk</button>
         <button class="dagger-dialogue-close" type="button">End conversation</button>
       </div>
     </dialog><dialog class="dagger-daedric-offer dagger-frame" aria-label="Daedric quest offer"></dialog><dialog class="dagger-quests" aria-label="Quest"></dialog>`;

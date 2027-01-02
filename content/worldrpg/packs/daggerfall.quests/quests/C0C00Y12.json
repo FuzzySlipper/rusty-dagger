@@ -165,7 +165,7 @@
       "maxRange": 2,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027The Stolen Item\u0027 (traveltime) has passed.",
+      "why": "The deadline for 'The Stolen Item' (traveltime) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -258,19 +258,24 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "injured-foe",
-          "symbol": "rogue",
-          "messageId": 1012
-        },
-        {
-          "kind": "injured-foe",
-          "symbol": "burglar",
-          "messageId": 1012
-        }
-      ],
-      "needs": "injured-foe(rogue) and injured-foe(burglar)"
+      "when": [],
+      "needs": "injured-foe(rogue) or injured-foe(burglar)",
+      "anyOf": [
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "rogue",
+            "messageId": 1012
+          }
+        ],
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "burglar",
+            "messageId": 1012
+          }
+        ]
+      ]
     },
     {
       "name": "s.03",
@@ -384,57 +389,57 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                       Normally I would not give",
-        "\u003Cce\u003E                         work to someone not a",
-        "\u003Cce\u003E                          member of __qgiver_.",
-        "\u003Cce\u003E                      However, we are short-handed",
-        "\u003Cce\u003E                       right now. A brazen thief",
-        "\u003Cce\u003E                          stole a _religitem_",
-        "\u003Cce\u003E                       from the temple. A priest",
-        "\u003Cce\u003E                    got a good look at the criminal.",
-        "\u003Cce\u003E                    It was a common street thief, a",
-        "\u003Cce\u003E                         =thief_ named _thief_",
-        "\u003Cce\u003E                   who was in the temple on that day,",
-        "\u003Cce\u003E                         pretending to worship.",
-        "\u003Cce\u003E                  Track down this thief and return our",
-        "\u003Cce\u003E                     stolen _religitem_, and I will",
-        "\u003Cce\u003E                    speak well of you in the future."
+        "<ce>                       Normally I would not give",
+        "<ce>                         work to someone not a",
+        "<ce>                          member of __qgiver_.",
+        "<ce>                      However, we are short-handed",
+        "<ce>                       right now. A brazen thief",
+        "<ce>                          stole a _religitem_",
+        "<ce>                       from the temple. A priest",
+        "<ce>                    got a good look at the criminal.",
+        "<ce>                    It was a common street thief, a",
+        "<ce>                         =thief_ named _thief_",
+        "<ce>                   who was in the temple on that day,",
+        "<ce>                         pretending to worship.",
+        "<ce>                  Track down this thief and return our",
+        "<ce>                     stolen _religitem_, and I will",
+        "<ce>                    speak well of you in the future."
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                      I give you a chance and you",
-        "\u003Cce\u003E                      spit in my face. Don\u0027t come",
-        "\u003Cce\u003E                       looking to me for favors."
+        "<ce>                      I give you a chance and you",
+        "<ce>                      spit in my face. Don't come",
+        "<ce>                       looking to me for favors."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                        You need to get it back",
-        "\u003Cce\u003E                       within =traveltime_ days.",
-        "\u003Cce\u003E                       By then our knightly order",
-        "\u003Cce\u003E                        will be able to dispatch",
-        "\u003Cce\u003E                      a search party and you will",
-        "\u003Cce\u003E                         have lost your chance."
+        "<ce>                        You need to get it back",
+        "<ce>                       within =traveltime_ days.",
+        "<ce>                       By then our knightly order",
+        "<ce>                        will be able to dispatch",
+        "<ce>                      a search party and you will",
+        "<ce>                         have lost your chance."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                       All praises to you, %pcn.",
-        "\u003Cce\u003E                          The _religitem_ has",
-        "\u003Cce\u003E                      been restored to the temple.",
-        "\u003Cce\u003E                       You have earned the favor",
-        "\u003Cce\u003E                                of %god."
+        "<ce>                       All praises to you, %pcn.",
+        "<ce>                          The _religitem_ has",
+        "<ce>                      been restored to the temple.",
+        "<ce>                       You have earned the favor",
+        "<ce>                                of %god."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "\u003Cce\u003E     _thief_ is holed up in _thiefplace_ in __thiefplace_.  A good",
-        "\u003Cce\u003E                     place to hide from __qgiver_."
+        "<ce>     _thief_ is holed up in _thiefplace_ in __thiefplace_.  A good",
+        "<ce>                     place to hide from __qgiver_."
       ]
     },
     {
@@ -452,7 +457,7 @@
     {
       "id": 1008,
       "lines": [
-        "Don\u0027t think that I forgot who brought us our _religitem_ already, %pcf."
+        "Don't think that I forgot who brought us our _religitem_ already, %pcf."
       ]
     },
     {
@@ -476,54 +481,54 @@
     {
       "id": 1011,
       "lines": [
-        "\u003Cce\u003E                       %oth!  The temple hired a",
-        "\u003Cce\u003E                       bounty hunter just to get",
-        "\u003Cce\u003E                   back their worthless _religitem_?",
-        "\u003Cce\u003E                       %oth, it sure ain\u0027t worth",
-        "\u003Cce\u003E                      dying over.  Here, take it.",
-        "\u003Cce\u003E                      Now, we\u0027ll see if you think",
-        "\u003Cce\u003E                        it\u0027s worth dying over...",
-        "\u003Cce\u003E                       Help!!  This %ra is making",
-        "\u003Cce\u003E                           off with our loot!"
+        "<ce>                       %oth!  The temple hired a",
+        "<ce>                       bounty hunter just to get",
+        "<ce>                   back their worthless _religitem_?",
+        "<ce>                       %oth, it sure ain't worth",
+        "<ce>                      dying over.  Here, take it.",
+        "<ce>                      Now, we'll see if you think",
+        "<ce>                        it's worth dying over...",
+        "<ce>                       Help!!  This %ra is making",
+        "<ce>                           off with our loot!"
       ]
     },
     {
       "id": 1012,
       "lines": [
-        "\u003Cce\u003E                      Intruder! Raise the alarm!",
-        "\u003Cce\u003E                      There is an intruder in the",
-        "\u003Cce\u003E                               building!"
+        "<ce>                      Intruder! Raise the alarm!",
+        "<ce>                      There is an intruder in the",
+        "<ce>                               building!"
       ]
     },
     {
       "id": 1013,
       "lines": [
-        "\u003Cce\u003E      _thief_... The name sounds familiar, but I can\u0027t place it.",
-        "\u003Cce\u003E     I\u0027m thinking maybe someone I ran into in __thiefplace_?  Sorry",
-        "\u003Cce\u003E                        I can\u0027t be more helpful.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E          A =decoy_?  Sure, I know %g2.  Lives in ___decoy_.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E   If you\u0027re talking about a =thief_, %g sounds like a little weasel",
-        "\u003Cce\u003E          from __thiefplace_ who tried to pick my pocket once."
+        "<ce>      _thief_... The name sounds familiar, but I can't place it.",
+        "<ce>     I'm thinking maybe someone I ran into in __thiefplace_?  Sorry",
+        "<ce>                        I can't be more helpful.",
+        "                                     <--->",
+        "<ce>          A =decoy_?  Sure, I know %g2.  Lives in ___decoy_.",
+        "                                     <--->",
+        "<ce>   If you're talking about a =thief_, %g sounds like a little weasel",
+        "<ce>          from __thiefplace_ who tried to pick my pocket once."
       ]
     },
     {
       "id": 1014,
       "lines": [
-        "\u003Cce\u003E  Sure, I know that squirrelly little sneak.  Check out _thiefplace_",
+        "<ce>  Sure, I know that squirrelly little sneak.  Check out _thiefplace_",
         " in __thiefplace_.",
-        "\u003Cce\u003E                                   ",
-        "\u003Cce\u003E _thief_?  Yeah, %g\u0027s \u0022laying low\u0022 over at _thiefplace_ in __thiefplace_.",
-        "\u003Cce\u003E Not keeping too low a profile though, since you and I know where %g is!"
+        "<ce>                                   ",
+        "<ce> _thief_?  Yeah, %g's \"laying low\" over at _thiefplace_ in __thiefplace_.",
+        "<ce> Not keeping too low a profile though, since you and I know where %g is!"
       ]
     },
     {
       "id": 1020,
       "lines": [
-        "\u003Cce\u003E                  _thief_ tosses you the _religitem_,",
-        "\u003Cce\u003E                    then vanishes into the shadows.",
-        "\u003Cce\u003E                        Now to make your escape!"
+        "<ce>                  _thief_ tosses you the _religitem_,",
+        "<ce>                    then vanishes into the shadows.",
+        "<ce>                        Now to make your escape!"
       ]
     }
   ]

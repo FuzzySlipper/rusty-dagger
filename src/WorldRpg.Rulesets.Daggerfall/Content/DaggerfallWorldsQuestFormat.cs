@@ -145,7 +145,32 @@ internal sealed record WorldsQuestWaitSpec(
     IReadOnlyList<string>? Lets = null,
     string? Ends = null,
     IReadOnlyList<WorldsQuestActionSpec>? Actions = null,
-    string Needs = "");
+    string Needs = "",
+    IReadOnlyList<IReadOnlyList<WorldsQuestConditionSpec>>? AnyOf = null)
+{
+    /// <summary>Enumerates every condition declared on this wait (all <see cref="When"/> entries followed by each <see cref="AnyOf"/> branch).</summary>
+    internal IEnumerable<WorldsQuestConditionSpec> AllConditions()
+    {
+        foreach (WorldsQuestConditionSpec cond in When)
+            yield return cond;
+        if (AnyOf is not null)
+            foreach (IReadOnlyList<WorldsQuestConditionSpec> branch in AnyOf)
+                foreach (WorldsQuestConditionSpec cond in branch)
+                    yield return cond;
+    }
+
+    /// <summary>Returns the stable flat ordinal of <paramref name="condition"/> across <see cref="When"/> and <see cref="AnyOf"/>.</summary>
+    internal int IndexOfCondition(WorldsQuestConditionSpec condition)
+    {
+        int index = 0;
+        foreach (WorldsQuestConditionSpec cond in AllConditions())
+        {
+            if (ReferenceEquals(cond, condition)) return index;
+            index++;
+        }
+        return 0;
+    }
+}
 
 /// <summary>A structured condition evaluated by <c>Wait.IsSo</c>.</summary>
 internal sealed record WorldsQuestConditionSpec(

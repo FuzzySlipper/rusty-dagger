@@ -44,6 +44,7 @@ internal sealed class DaggerfallWorldsUiShells
     private readonly DaggerfallQuestTextContext? _questTexts;
     private readonly World.DaggerfallWorldTime? _time;
     private readonly DaggerfallSocialJournalProjection? _socialJournal;
+    private readonly Action<string?>? _openBank;
 
     private readonly JournalPage _journalPage = new();
     private readonly TalkPage _talkPage = new();
@@ -56,6 +57,9 @@ internal sealed class DaggerfallWorldsUiShells
     private string _journalSaid = "";
     private string _talkSaid = "";
     private string _packSaid = "";
+    private string? _activeService;
+    private string? _syncedDialogueRevision;
+    private bool _suspendingForService;
 
     internal DaggerfallWorldsUiShells(
         DaggerfallBookNotebook notebook,
@@ -72,7 +76,8 @@ internal sealed class DaggerfallWorldsUiShells
         DaggerfallQuestInstances? quests = null,
         DaggerfallQuestTextContext? questTexts = null,
         World.DaggerfallWorldTime? time = null,
-        DaggerfallSocialJournalProjection? socialJournal = null)
+        DaggerfallSocialJournalProjection? socialJournal = null,
+        Action<string?>? openBank = null)
     {
         _notebook = notebook ?? throw new ArgumentNullException(nameof(notebook));
         _activation = activation ?? throw new ArgumentNullException(nameof(activation));
@@ -89,13 +94,14 @@ internal sealed class DaggerfallWorldsUiShells
         _questTexts = questTexts;
         _time = time;
         _socialJournal = socialJournal;
+        _openBank = openBank;
 
-        _talkRules = new DaggerfallTalkRules(_activation, _dialogue, _quests);
+        _talkRules = new DaggerfallTalkRules(this, _activation, _dialogue, _quests, _openBank);
         _talkView = new TalkView(_talkRules);
         _packPage = new PackPage(new DaggerfallPackWords(this));
     }
 
-    /// <summary>Rusty Worlds <see cref="JournalView"/> over the player's books and personal notes.</summary>
+    /// <summary>Rusty Worlds <see cref="JournalView"/> over the player's books, quests, relations, and personal notes.</summary>
     internal JournalView JournalView => _notebook.WorldsView;
 
     /// <summary>Rusty Worlds <see cref="TalkView"/> over the active NPC conversation.</summary>
@@ -103,6 +109,12 @@ internal sealed class DaggerfallWorldsUiShells
 
     /// <summary>Rusty Worlds <see cref="Search"/> over the player's carried pack.</summary>
     internal Search PackSearch => EnsurePackSearch();
+
+    /// <summary>Whether any Worlds UI shell (Journal, Talk, or Pack) is currently open and holding the world.</summary>
+    internal bool IsAnyOpen => _notebook.WorldsView.IsOpen || _talkView.IsOpen || _packSearch is { IsOpen: true };
+
+    /// <summary>The non-talk NPC service page currently open (e.g. <c>trade</c>, <c>training</c>, <c>tavern</c>), or null when talking.</summary>
+    internal string? ActiveService => _activeService;
 
     /// <summary>Opens the Worlds journal list (active quests, finished quests, relations, books, and notes).</summary>
     internal void OpenJournal()
@@ -125,12 +137,56 @@ internal sealed class DaggerfallWorldsUiShells
     /// <summary>Opens the Worlds talk shell for the active Daggerfall dialogue.</summary>
     internal Refusal? OpenTalk()
     {
-        _talkSaid = "";
         DaggerfallDialogueView? active = _activation.View.Dialogue;
         if (active is null)
             return new Refusal(RefusalKind.AgainstTheRules, "You aren't talking to anyone.");
+        _activeService = null;
+        _syncedDialogueRevision = active.Revision;
+        _talkSaid = _quests?.ReadOffer() is { } offer ? offer.Text : active.Greeting;
         _talkRules.ResetAsked(active.TargetLabel);
         return _talkView.Open(active.TargetLabel);
+    }
+
+    /// <summary>Suspends Worlds Talk to show a non-talk NPC service screen without ending the conversation.</summary>
+    internal void EnterService(string serviceId)
+    {
+        _activeService = serviceId;
+        if (_talkView.IsOpen)
+        {
+            _suspendingForService = true;
+            try { _talkView.Close(); }
+            finally { _suspendingForService = false; }
+        }
+    }
+
+    /// <summary>Returns from a non-talk NPC service screen back into Worlds Talk for the live conversation.</summary>
+    internal Refusal? ReturnToTalk()
+    {
+        _activeService = null;
+        return OpenTalk();
+    }
+
+    /// <summary>
+    /// Keeps Worlds Talk synchronized with live Daggerfall dialogue activation: opening an NPC conversation
+    /// enters Worlds Talk automatically, and ending it closes both Worlds Talk and any active service page.
+    /// </summary>
+    internal void SyncDialogueLifecycle()
+    {
+        DaggerfallDialogueView? active = _activation.View.Dialogue;
+        if (active is null)
+        {
+            _syncedDialogueRevision = null;
+            _activeService = null;
+            if (_talkView.IsOpen)
+            {
+                _suspendingForService = true;
+                try { _talkView.Close(); }
+                finally { _suspendingForService = false; }
+            }
+            return;
+        }
+        if (!_talkView.IsOpen && _activeService is null && !string.Equals(_syncedDialogueRevision, active.Revision, StringComparison.Ordinal))
+            _ = OpenTalk();
     }
 
     /// <summary>Opens the Worlds pack shell over the player's live inventory container.</summary>
@@ -208,6 +264,7 @@ internal sealed class DaggerfallWorldsUiShells
     /// <summary>Writes the Worlds talk projection into <paramref name="values"/>, or null while closed.</summary>
     internal uint WriteTalk(UiValueBuilder values)
     {
+        SyncDialogueLifecycle();
         if (_talkView.IsOpen)
         {
             Refusal? lost = _talkView.Look();
@@ -339,9 +396,11 @@ internal sealed class DaggerfallWorldsUiShells
     }
 
     private sealed class DaggerfallTalkRules(
+        DaggerfallWorldsUiShells owner,
         DaggerfallActivationPanel activation,
         Func<DaggerfallDialogueService?> dialogue,
-        DaggerfallQuestInstances? quests) : ITalkViewRules
+        DaggerfallQuestInstances? quests,
+        Action<string?>? openBank) : ITalkViewRules
     {
         private readonly HashSet<string> _asked = new(StringComparer.Ordinal);
         private readonly List<(string TopicKey, DaggerfallDialogueTopicOption Option)> _indexed = [];
@@ -368,6 +427,13 @@ internal sealed class DaggerfallWorldsUiShells
                 into.Add(new TalkTopic("offer:accept", "Accept quest"));
                 into.Add(new TalkTopic("offer:decline", "Decline quest"));
             }
+            foreach (DaggerfallPersonService service in current.Services)
+            {
+                if (string.Equals(service.Id, "talk", StringComparison.Ordinal)) continue;
+                into.Add(new TalkTopic($"service:{service.Id}", service.Label));
+            }
+            if (current.BankAvailable)
+                into.Add(new TalkTopic("service:bank", "Bank services"));
             foreach (DaggerfallDialogueTopicOption option in current.Topics)
             {
                 string topicId = string.IsNullOrEmpty(option.Key) ? option.Id : $"{option.Id}:{option.Key}";
@@ -390,6 +456,22 @@ internal sealed class DaggerfallWorldsUiShells
                 string answer = quests.AnswerOffer(offer.Identity, accept: topicId == "offer:accept", providerAvailable: true);
                 return new TalkReply(answer);
             }
+            if (topicId.StartsWith("service:", StringComparison.Ordinal))
+            {
+                string serviceId = topicId["service:".Length..];
+                if (serviceId == "bank" && current.BankAvailable)
+                {
+                    openBank?.Invoke(current.Revision);
+                    owner.EnterService("bank");
+                    return new TalkReply("Opening bank services.");
+                }
+                if (current.Services.Any(s => string.Equals(s.Id, serviceId, StringComparison.Ordinal) && s.Id != "talk"))
+                {
+                    owner.EnterService(serviceId);
+                    return new TalkReply("");
+                }
+                return new TalkReply("") { Refused = new Refusal(RefusalKind.Changed, "That service is not offered here.") };
+            }
             (string _, DaggerfallDialogueTopicOption option) = _indexed.FirstOrDefault(entry => entry.TopicKey == topicId);
             if (option is null)
                 return new TalkReply("") { Refused = new Refusal(RefusalKind.Changed, "That topic is no longer offered.") };
@@ -410,8 +492,11 @@ internal sealed class DaggerfallWorldsUiShells
 
         public void Part(string id)
         {
+            if (owner._suspendingForService) return;
             if (activation.View.Dialogue is { } current && dialogue() is { } service)
                 _ = service.End(current.Revision);
+            owner._activeService = null;
+            owner._syncedDialogueRevision = null;
             _asked.Clear();
         }
     }

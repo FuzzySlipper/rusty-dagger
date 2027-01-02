@@ -304,7 +304,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027s.13\u0027 for \u0027Missing Prince\u0027 is due.",
+      "why": "Timed milestone 's.13' for 'Missing Prince' is due.",
       "actions": [
         {
           "kind": "give-pc",
@@ -475,29 +475,7 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "toting-item-clicked-npc",
-          "targets": [
-            "deathcertificate",
-            "akorithi"
-          ]
-        },
-        {
-          "kind": "toting-item-clicked-npc",
-          "targets": [
-            "deathcertificate",
-            "vhosek"
-          ]
-        },
-        {
-          "kind": "toting-item-clicked-npc",
-          "targets": [
-            "deathcertificate",
-            "greklith"
-          ]
-        }
-      ],
+      "when": [],
       "ends": "failed",
       "actions": [
         {
@@ -516,7 +494,36 @@
           "step": -20
         }
       ],
-      "needs": "toting-item-clicked-npc and toting-item-clicked-npc and toting-item-clicked-npc"
+      "needs": "toting-item-clicked-npc(deathcertificate) or toting-item-clicked-npc(deathcertificate) or toting-item-clicked-npc(deathcertificate)",
+      "anyOf": [
+        [
+          {
+            "kind": "toting-item-clicked-npc",
+            "targets": [
+              "deathcertificate",
+              "akorithi"
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "toting-item-clicked-npc",
+            "targets": [
+              "deathcertificate",
+              "vhosek"
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "toting-item-clicked-npc",
+            "targets": [
+              "deathcertificate",
+              "greklith"
+            ]
+          }
+        ]
+      ]
     },
     {
       "name": "s.10",
@@ -729,105 +736,105 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                  Welcome to Sentinel, %pcf. I guess",
-        "\u003Cce\u003E         you must have received my letter. I know some things",
-        "\u003Cce\u003E        about Lysandus and why he might be haunting Daggerfall,",
-        "\u003Cce\u003E           but before I tell you, you have to promise to do",
-        "\u003Cce\u003E              something for me first. Is that all right?"
+        "<ce>                  Welcome to Sentinel, %pcf. I guess",
+        "<ce>         you must have received my letter. I know some things",
+        "<ce>        about Lysandus and why he might be haunting Daggerfall,",
+        "<ce>           but before I tell you, you have to promise to do",
+        "<ce>              something for me first. Is that all right?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                         %oth, %pcf, I thought",
-        "\u003Cce\u003E                 you were a hero. I guess I was wrong."
+        "<ce>                         %oth, %pcf, I thought",
+        "<ce>                 you were a hero. I guess I was wrong."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E               You will? Thank %god. You see, I used to",
-        "\u003Cce\u003E          have an older brother, ten or eleven years older",
-        "\u003Cce\u003E        than me, named _brother_. Whenever I ask what happened",
-        "\u003Cce\u003E          to him, I\u0027m told a different story. Some say he got",
-        "\u003Cce\u003E            sick and died, some say he was kidnapped by the",
-        "\u003Cce\u003E         Underking. I want to know the truth. If you can find",
-        "\u003Cce\u003E         some proof of what really happened to him, I\u0027ll tell",
-        "\u003Cce\u003E                  you all I know about King Lysandus."
+        "<ce>               You will? Thank %god. You see, I used to",
+        "<ce>          have an older brother, ten or eleven years older",
+        "<ce>        than me, named _brother_. Whenever I ask what happened",
+        "<ce>          to him, I'm told a different story. Some say he got",
+        "<ce>            sick and died, some say he was kidnapped by the",
+        "<ce>         Underking. I want to know the truth. If you can find",
+        "<ce>         some proof of what really happened to him, I'll tell",
+        "<ce>                  you all I know about King Lysandus."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "\u003Cce\u003E                    I wanted some real proof, %pcf."
+        "<ce>                    I wanted some real proof, %pcf."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E             This is what I most feared. Poor _brother_. As I",
-        "\u003Cce\u003E                promised, here\u0027s what I\u0027ve heard about",
-        "\u003Cce\u003E              Lysandus. I don\u0027t know how much of this is",
-        "\u003Cce\u003E             secret, but I trust you. Lysandus was in love",
-        "\u003Cce\u003E             with his court sorceress, a noblewoman named",
-        "\u003Cce\u003E              Medora Direnni, and during the war with us,",
-        "\u003Cce\u003E             his queen found out. They say that while her",
-        "\u003Cce\u003E               husband was gone, Queen Mynisera banished",
-        "\u003Cce\u003E              Medora from the court. My sister Aubk-i is",
-        "\u003Cce\u003E            queen now, part of the treaty to ensure peace,",
-        "\u003Cce\u003E            but Mynisera still resides at Castle Daggerfall",
-        "\u003Cce\u003E                     as the dowager Queen mother.",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E              I don\u0027t know where Medora went, but I know",
-        "\u003Cce\u003E              she has an enormous tower somewhere on the",
-        "\u003Cce\u003E              Isle of Balfiera. But I also heard there is",
-        "\u003Cce\u003E             some kind of curse on her, and she can never",
-        "\u003Cce\u003E              leave. I don\u0027t know if that helps you, but",
-        "\u003Cce\u003E                that\u0027s all I know. Again, thank you for",
-        "\u003Cce\u003E            _brother_\u0027s letter. Just knowing what happened",
-        "\u003Cce\u003E             will ease my heart somewhat. Please take this",
-        "\u003Cce\u003E              _magicitem_ as a token of my appreciation."
+        "<ce>             This is what I most feared. Poor _brother_. As I",
+        "<ce>                promised, here's what I've heard about",
+        "<ce>              Lysandus. I don't know how much of this is",
+        "<ce>             secret, but I trust you. Lysandus was in love",
+        "<ce>             with his court sorceress, a noblewoman named",
+        "<ce>              Medora Direnni, and during the war with us,",
+        "<ce>             his queen found out. They say that while her",
+        "<ce>               husband was gone, Queen Mynisera banished",
+        "<ce>              Medora from the court. My sister Aubk-i is",
+        "<ce>            queen now, part of the treaty to ensure peace,",
+        "<ce>            but Mynisera still resides at Castle Daggerfall",
+        "<ce>                     as the dowager Queen mother.",
+        "<ce>                                    ",
+        "<ce>              I don't know where Medora went, but I know",
+        "<ce>              she has an enormous tower somewhere on the",
+        "<ce>              Isle of Balfiera. But I also heard there is",
+        "<ce>             some kind of curse on her, and she can never",
+        "<ce>              leave. I don't know if that helps you, but",
+        "<ce>                that's all I know. Again, thank you for",
+        "<ce>            _brother_'s letter. Just knowing what happened",
+        "<ce>             will ease my heart somewhat. Please take this",
+        "<ce>              _magicitem_ as a token of my appreciation."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "Poor Prince Lhotun is in one of his moods. He\u0027s so different from Greklith.",
-        "\u003C---\u003E",
-        "Queen Akorithi doesn\u0027t know what to do with Prince Lhotun. He\u0027s so gloomy."
+        "Poor Prince Lhotun is in one of his moods. He's so different from Greklith.",
+        "<--->",
+        "Queen Akorithi doesn't know what to do with Prince Lhotun. He's so gloomy."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "Prince Lhotun\u0027s black moods always lift eventually. Strange for a boy his age.",
-        "\u003C---\u003E",
+        "Prince Lhotun's black moods always lift eventually. Strange for a boy his age.",
+        "<--->",
         "Prince Lhotun seems to be in an even darker mood than ever. Very odd boy."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "Prince Lhotun\u0027s mood has gotten better. He\u0027s still quiet, but that\u0027s normal.",
-        "\u003C---\u003E",
+        "Prince Lhotun's mood has gotten better. He's still quiet, but that's normal.",
+        "<--->",
         "Queen Akorithi happily reports that her youngest is back in good spirits again."
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "Hello, %pct. I\u0027m sorry. I\u0027m still shaken from reading my brother\u0027s journal."
+        "Hello, %pct. I'm sorry. I'm still shaken from reading my brother's journal."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "\u003Cce\u003E                    So you haven\u0027t any information",
-        "\u003Cce\u003E                  for me? I must say, it seems highly",
-        "\u003Cce\u003E                  suspicious that there is nothing to",
-        "\u003Cce\u003E                  report. Perhaps you\u0027re working for",
-        "\u003Cce\u003E                   my mother or one of the nobles. I",
-        "\u003Cce\u003E                      think you should leave now."
+        "<ce>                    So you haven't any information",
+        "<ce>                  for me? I must say, it seems highly",
+        "<ce>                  suspicious that there is nothing to",
+        "<ce>                  report. Perhaps you're working for",
+        "<ce>                   my mother or one of the nobles. I",
+        "<ce>                      think you should leave now."
       ]
     },
     {
@@ -870,7 +877,7 @@
         " Redguard word for Strong King. Few speak that tongue",
         " any longer, but all the scholars and nobles of Hammerfell",
         " understood. And Greklith is a strong boy indeed -- I have",
-        " never so much as seen him cough. The Queen\u0027s next child,",
+        " never so much as seen him cough. The Queen's next child,",
         " born only a year after Greklith, had an even more ominous",
         " birthname -- Lhotun. Second Boy. Perhaps had I been less",
         " sheltered, more suspicious by nature, I might have read",
@@ -879,11 +886,11 @@
         " even then, I was disinherited -- even if it was",
         " not official yet.",
         " ",
-        " For several months before Lhotun\u0027s birth and over three",
+        " For several months before Lhotun's birth and over three",
         " years afterward, I was in the throes of a very serious",
         " fever. The doctors despaired of me, but somehow and very,",
         " very gradually, I recovered. For the first time, and the",
-        " last, I read an expression on my father, the King\u0027s face",
+        " last, I read an expression on my father, the King's face",
         " that was not indifference. It was disgust.",
         " ",
         " That was a fortnight ago. Three nights ago, I was seized",
@@ -913,40 +920,40 @@
     {
       "id": 1011,
       "lines": [
-        "\u003Cce\u003E            A thin rail of a woman steps forward and hands",
-        "\u003Cce\u003E            you a note. She turns aside all your questions",
-        "\u003Cce\u003E                  with a gaunt, expressionless face."
+        "<ce>            A thin rail of a woman steps forward and hands",
+        "<ce>            you a note. She turns aside all your questions",
+        "<ce>                  with a gaunt, expressionless face."
       ]
     },
     {
       "id": 1012,
       "lines": [
         "The Underking used to have a crypt around here -- ___ukcrypt_, just %di of here.",
-        "\u003C---\u003E",
+        "<--->",
         "No one has heard much of the Underking since his crypt ___ukcrypt_ was abandoned.",
-        "\u003C---\u003E",
-        "King Camaron himself drove the Underking\u0027s servants out of ___ukcrypt_."
+        "<--->",
+        "King Camaron himself drove the Underking's servants out of ___ukcrypt_."
       ]
     },
     {
       "id": 1013,
       "lines": [
         "The Underking is supposed to be centuries old.",
-        "\u003C---\u003E",
-        "That other king is a buffoon. Oh...UNDERking! Sorry, I don\u0027t know anything about that.",
-        "\u003C---\u003E",
+        "<--->",
+        "That other king is a buffoon. Oh...UNDERking! Sorry, I don't know anything about that.",
+        "<--->",
         "He is a lich of great power. So they say.",
-        "\u003C---\u003E",
+        "<--->",
         "I heard he kidnapped Prince _brother_.",
-        "\u003C---\u003E",
-        "King Camaron blamed the Underking for Prince _brother_\u0027s death. Never made sense to me though.",
-        "\u003C---\u003E",
+        "<--->",
+        "King Camaron blamed the Underking for Prince _brother_'s death. Never made sense to me though.",
+        "<--->",
         "They say Tiber Septim never really died. He became the Underking.",
-        "\u003C---\u003E",
-        "Aw, he\u0027s just some boogey man, you know, like Jagar Tharn.",
-        "\u003C---\u003E",
-        "The Underking is just a child\u0027s myth.",
-        "\u003C---\u003E",
+        "<--->",
+        "Aw, he's just some boogey man, you know, like Jagar Tharn.",
+        "<--->",
+        "The Underking is just a child's myth.",
+        "<--->",
         "Underking? Never heard of him."
       ]
     },
@@ -967,36 +974,36 @@
         " Sentinel. I hope that we can meet soon.",
         " ",
         " ",
-        "\u003Cce\u003E                             Yours truly,",
+        "<ce>                             Yours truly,",
         " ",
-        "\u003Cce\u003E                                Lhotun,",
-        "\u003Cce\u003E                          Prince of Sentinel"
+        "<ce>                                Lhotun,",
+        "<ce>                          Prince of Sentinel"
       ]
     },
     {
       "id": 1015,
       "lines": [
-        "___ukcrypt_ used to be the Underking\u0027s crypt, but now it\u0027s a Sentinelian prison.",
-        "\u003C---\u003E",
-        "___ukcrypt_ is just %di of here. Some say it\u0027s still a crypt of the Underking."
+        "___ukcrypt_ used to be the Underking's crypt, but now it's a Sentinelian prison.",
+        "<--->",
+        "___ukcrypt_ is just %di of here. Some say it's still a crypt of the Underking."
       ]
     },
     {
       "id": 1016,
       "lines": [
         "___ukcrypt_ is directly %di of here. It used to be a crypt of the Underking.",
-        "\u003C---\u003E",
-        "___ukcrypt_ isn\u0027t used as a prison anymore, let alone a crypt of the Underking."
+        "<--->",
+        "___ukcrypt_ isn't used as a prison anymore, let alone a crypt of the Underking."
       ]
     },
     {
       "id": 1018,
       "lines": [
-        "\u003Cce\u003E            What is the meaning of this? Blackmail? Why you",
-        "\u003Cce\u003E           contemptible scoundrel. You ought to be thrashed",
-        "\u003Cce\u003E            for attempting to pass this cheap counterfeit.",
-        "\u003Cce\u003E           Poor Prince _brother_ died of a fever many, many",
-        "\u003Cce\u003E            years ago. Why can\u0027t you let him rest in peace?"
+        "<ce>            What is the meaning of this? Blackmail? Why you",
+        "<ce>           contemptible scoundrel. You ought to be thrashed",
+        "<ce>            for attempting to pass this cheap counterfeit.",
+        "<ce>           Poor Prince _brother_ died of a fever many, many",
+        "<ce>            years ago. Why can't you let him rest in peace?"
       ]
     },
     {
@@ -1012,35 +1019,35 @@
     {
       "id": 1020,
       "lines": [
-        "\u003Cce\u003E                You pick up a death certificate."
+        "<ce>                You pick up a death certificate."
       ]
     },
     {
       "id": 1030,
       "lines": [
         "_brother_ was a prince of Sentinel. He died years ago.",
-        "\u003C---\u003E",
+        "<--->",
         "_brother_ came down with a fever and eventually died.",
-        "\u003C---\u003E",
-        "Wasn\u0027t he the scholar prince?",
-        "\u003C---\u003E",
+        "<--->",
+        "Wasn't he the scholar prince?",
+        "<--->",
         "_brother_ liked books more than swords. It used to drive King Camaron crazy.",
-        "\u003C---\u003E",
+        "<--->",
         "He was the only prince never to receive a public funeral."
       ]
     },
     {
       "id": 1031,
       "lines": [
-        "\u003Cce\u003E Old King Camaron, may his soul rest in peace, never liked _brother_.",
+        "<ce> Old King Camaron, may his soul rest in peace, never liked _brother_.",
         " He would have preferred Greklith to be his heir.",
-        "                                     \u003C---\u003E",
-        "I heard that _brother_\u0027s former nursemaid was sent to Skyrim with a chest full of gold. ",
-        "\u003C---\u003E",
+        "                                     <--->",
+        "I heard that _brother_'s former nursemaid was sent to Skyrim with a chest full of gold. ",
+        "<--->",
         "King Camaron seemed far too happy when _brother_ died.",
-        "\u003C---\u003E",
+        "<--->",
         "I heard he died of a fever.",
-        "\u003C---\u003E",
+        "<--->",
         "I always wondered about _brother_. The King refused to let the temple prepare the body for burial."
       ]
     },
@@ -1053,21 +1060,21 @@
         " about prince _brother_, meet me at",
         " _agentplace_ in __agentplace_ of Sentinel.",
         " ",
-        "\u003Cce\u003E                              (unsigned)"
+        "<ce>                              (unsigned)"
       ]
     },
     {
       "id": 1035,
       "lines": [
-        "\u003Cce\u003E                    %pcn? Shhh. I would prefer that",
-        "\u003Cce\u003E             nobody sees me talking with you. It has come",
-        "\u003Cce\u003E             to our attention that the Underking is being",
-        "\u003Cce\u003E                  wrongly accused of abducting prince",
-        "\u003Cce\u003E                _brother_. Before you judge, check into",
-        "\u003Cce\u003E                   ___ukcrypt_. I\u0027ll mark it on your",
-        "\u003Cce\u003E                  map. Who am I? Just call me a loyal",
-        "\u003Cce\u003E                 servant. Now move away before anyone",
-        "\u003Cce\u003E                    gets suspicious. Go on, scram."
+        "<ce>                    %pcn? Shhh. I would prefer that",
+        "<ce>             nobody sees me talking with you. It has come",
+        "<ce>             to our attention that the Underking is being",
+        "<ce>                  wrongly accused of abducting prince",
+        "<ce>                _brother_. Before you judge, check into",
+        "<ce>                   ___ukcrypt_. I'll mark it on your",
+        "<ce>                  map. Who am I? Just call me a loyal",
+        "<ce>                 servant. Now move away before anyone",
+        "<ce>                    gets suspicious. Go on, scram."
       ]
     },
     {

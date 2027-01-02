@@ -4,7 +4,6 @@ import type { ConfirmQuestion } from './confirm.js';
 import { button, type Send } from './host.js';
 import { mountInventory } from './inventory.js';
 import { isHelpPages, isTutorial, mountHelp } from './help.js';
-import { mountJournal } from './journal.js';
 import { mountLodging, isLodgingProjection } from './lodging.js';
 import { mountLoot, type LootProjection } from './loot.js';
 import { mountMap, isMapProjection } from './maps.js';
@@ -21,10 +20,10 @@ import { renderSpells, spellAction } from './spells.js';
 import { isTransportProjection, mountTransport } from './transport.js';
 import { mountScrollbar } from './scrollbar.js';
 
-type Panel = 'spells' | 'magic-items' | 'diagnostics' | 'inventory' | 'character' | 'map' | 'transport' | 'rest' | 'journal' | 'loot' | 'save-slots' | 'settings' | 'help';
+type Panel = 'spells' | 'magic-items' | 'diagnostics' | 'inventory' | 'character' | 'map' | 'transport' | 'rest' | 'loot' | 'save-slots' | 'settings' | 'help';
 
 /** The panels the shoulder buttons step through, in the home list's order. */
-const STEPPED_PANELS = ['inventory', 'character', 'spells', 'magic-items', 'map', 'transport', 'rest', 'journal'] as const;
+const STEPPED_PANELS = ['inventory', 'character', 'spells', 'magic-items', 'map', 'transport', 'rest'] as const;
 
 /**
  * The game menu: a home list of actions and the panels it opens (inventory, character, spells,
@@ -175,8 +174,6 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
     controller: observation => { for (const listener of [...optionsInput]) listener(observation); } });
   const characterRoot = shell.querySelector<HTMLElement>('.dagger-character-root')!;
   const characterView = mountCharacter(characterRoot, send);
-  const notebookRoot = shell.querySelector<HTMLElement>('.dagger-notebook-root')!;
-  const journalView = mountJournal(notebookRoot, send, ask);
   const helpRoot = shell.querySelector<HTMLElement>('.dagger-help-root')!;
   // The tutorial starts from Help and plays over the world, so the menu closes for it.
   const helpView = mountHelp(helpRoot, host.options.keys, () => { send({ action: 'tutorial-start' }); closeMenu(); });
@@ -233,7 +230,7 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
     const previous = activePanel;
     if (previous === 'loot') closeLoot();
     activePanel = null;
-    menu.classList.remove('has-inventory', 'has-character', 'has-spells', 'has-map', 'has-transport', 'has-rest', 'has-journal', 'has-loot', 'has-settings', 'has-debug');
+    menu.classList.remove('has-inventory', 'has-character', 'has-spells', 'has-map', 'has-transport', 'has-rest', 'has-loot', 'has-settings', 'has-debug');
     menu.dataset.size = 'narrow';
     home.hidden = false;
     panel.hidden = true;
@@ -313,7 +310,6 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
     mapRoot.hidden = action !== 'map';
     transportRoot.hidden = action !== 'transport';
     restRoot.hidden = action !== 'rest';
-    notebookRoot.hidden = action !== 'journal';
     helpRoot.hidden = action !== 'help';
     lootRoot.hidden = action !== 'loot';
     saveSlotsRoot.hidden = action !== 'save-slots';
@@ -325,7 +321,7 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
     scrollbar.update();
     lootTakeAll.hidden = action !== 'loot';
     shell.querySelector<HTMLButtonElement>('[data-action="loot-exit"]')!.hidden = action !== 'loot';
-    for (const name of ['inventory', 'character', 'spells', 'map', 'transport', 'rest', 'journal', 'loot', 'settings'] as const)
+    for (const name of ['inventory', 'character', 'spells', 'map', 'transport', 'rest', 'loot', 'settings'] as const)
       menu.classList.toggle(`has-${name}`, action === name);
     menu.dataset.size = WIDE_PANELS.has(action) ? 'wide' : 'narrow';
     menuTitle.textContent = PANEL_TITLES[action] ?? (saveSlotMode === 'save' ? 'Save game' : 'Load game');
@@ -340,9 +336,6 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
       : action === 'transport' ? transportRoot.querySelector<HTMLElement>('.dagger-atlas-place[aria-pressed="true"], .dagger-atlas')
       // Rest opens on its first action that can be taken, with its hours just above it.
       : action === 'rest' ? restRoot.querySelector<HTMLButtonElement>('[data-rest-mode]:not(:disabled)')
-      // The journal opens on the first entry of the page it shows, or on that page's tab when it is empty.
-      : action === 'journal' ? notebookRoot.querySelector<HTMLElement>('[role="tabpanel"]:not([hidden]) li[tabindex]')
-        ?? notebookRoot.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
       // Help opens on the tab it last showed.
       : action === 'help' ? helpRoot.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') : null;
     if (content !== null) { content.focus(); return; }
@@ -399,9 +392,9 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
     else if (action === 'quick-load') askQuickLoad();
     else if (action === 'load-game') showSaveSlots('load');
     else if (action === 'quit-game') askQuit();
-    // The notebook key and an opened book ask for the journal on their own page.
-    else if (action === 'notebook' || action === 'book') { showPanel('journal'); journalView.select(action === 'book' ? 'book' : 'notes'); }
-    else if (action === 'magic-items' || action === 'spells' || action === 'settings' || action === 'diagnostics' || action === 'inventory' || action === 'character' || action === 'map' || action === 'transport' || action === 'rest' || action === 'journal' || action === 'help') showPanel(action);
+    // Journal, notebook, and books open the Rusty Worlds shared journal shell (`worlds-journal.ts`).
+    else if (action === 'journal' || action === 'notebook' || action === 'book') { if (menu.open) closeMenu(); send({ action: 'journal-open' }); }
+    else if (action === 'magic-items' || action === 'spells' || action === 'settings' || action === 'diagnostics' || action === 'inventory' || action === 'character' || action === 'map' || action === 'transport' || action === 'rest' || action === 'help') showPanel(action);
     else if (action === 'debug') { closeMenu(); host.openDeveloper(); }
     else if (action === 'travel-map') openTravelMap();
     else if (action === 'world-map') { closeMenu(); host.openWorldMap(); }
@@ -468,13 +461,11 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
       runAction(STEPPED_PANELS[(from + direction + STEPPED_PANELS.length) % STEPPED_PANELS.length]!);
     },
     page(direction) {
-      if (activePanel === 'journal') journalView.page(direction);
-      else if (activePanel === 'help') helpView.page(direction);
+      if (activePanel === 'help') helpView.page(direction);
       else if (activePanel === 'map') mapView.zoom(direction);
     },
     pageHint() {
-      return activePanel === 'journal' ? journalView.pageHint()
-        : activePanel === 'help' ? helpView.pageHint()
+      return activePanel === 'help' ? helpView.pageHint()
         : activePanel === 'map' && isMapProjection(lastMap) ? 'Zoom'
         : null;
     },
@@ -520,7 +511,6 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
       lastMap = value.map;
       mapView.update(isMapProjection(value.map) ? value.map : null, value.mapAbsence);
       if (value.character && isCharacterProjection(value.character)) characterView.update(value.character);
-      journalView.update(value.quests?.journal, value.notebook, value.socialJournal ?? undefined);
       lodgingView.update(isLodgingProjection(value.lodging) ? value.lodging : null);
       if (value.rest && isRestProjection(value.rest)) {
         restHours.limit(1, value.rest.maximumRestHours, 1);
@@ -610,7 +600,6 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
       mapView.dispose();
       lodgingView.dispose();
       characterView.dispose();
-      journalView.dispose();
       lootView.dispose();
       menu.removeEventListener('cancel', onCancel);
       menu.removeEventListener('click', onClick);
@@ -626,14 +615,14 @@ const HOTKEY_ACTIONS: Readonly<Record<string, string>> = {
   logbook: 'journal', notebook: 'notebook', 'travel-map': 'travel-map', 'use-magic-item': 'magic-items',
 };
 /** The panels drawn at the wide size; the rest, and the home list, are narrow (`skin.css`, panel sizes). */
-const WIDE_PANELS: ReadonlySet<Panel> = new Set(['inventory', 'character', 'spells', 'map', 'transport', 'journal', 'loot', 'settings', 'help', 'diagnostics']);
+const WIDE_PANELS: ReadonlySet<Panel> = new Set(['inventory', 'character', 'spells', 'map', 'transport', 'loot', 'settings', 'help', 'diagnostics']);
 
 /** Menu actions that show another panel than their own name. */
-const HOTKEY_PANELS: Readonly<Record<string, string>> = { notebook: 'journal', book: 'journal' };
+const HOTKEY_PANELS: Readonly<Record<string, string>> = {};
 
 const PANEL_TITLES: Partial<Record<Panel, string>> = {
   'magic-items': 'Use magic item', spells: 'Known spells', settings: 'Settings', diagnostics: 'Composition diagnostics',
   inventory: 'Inventory & equipment', character: 'Character', map: 'Map', transport: 'Travel & transport', rest: 'Rest & loiter',
-  journal: 'Journal & notes', loot: 'Loot', help: 'Help',
+  loot: 'Loot', help: 'Help',
 };
 

@@ -125,7 +125,7 @@
       "maxRange": 1,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027The Infested House\u0027 (oneday) has passed.",
+      "why": "The deadline for 'The Infested House' (oneday) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -243,35 +243,44 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "killed-foe",
-          "symbol": "bats",
-          "count": 6
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "rats",
-          "count": 7
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "scorpions",
-          "count": 3
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "spiders",
-          "count": 3
-        }
-      ],
+      "when": [],
       "actions": [
         {
           "kind": "say",
           "messageId": 1011
         }
       ],
-      "needs": "killed-foe(bats) and killed-foe(rats) and killed-foe(scorpions) and killed-foe(spiders)"
+      "needs": "killed-foe(bats) or killed-foe(rats) or killed-foe(scorpions) or killed-foe(spiders)",
+      "anyOf": [
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "bats",
+            "count": 6
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "rats",
+            "count": 7
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "scorpions",
+            "count": 3
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "spiders",
+            "count": 3
+          }
+        ]
+      ]
     },
     {
       "name": "s.04",
@@ -414,66 +423,66 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                        Why should I trust you,",
-        "\u003Cce\u003E                          %pcn? I suppose some",
-        "\u003Cce\u003E                       small trial of arms is in",
-        "\u003Cce\u003E                      order. I certainly wouldn\u0027t",
-        "\u003Cce\u003E                      give you anything important,",
-        "\u003Cce\u003E                        seeing as you are not a",
-        "\u003Cce\u003E                     member of this knightly order.",
-        "\u003Cce\u003E                        I own a building that is",
-        "\u003Cce\u003E                        infested with creatures.",
-        "\u003Cce\u003E                       Kill them for me and maybe",
-        "\u003Cce\u003E                    I\u0027ll put in a good word for you."
+        "<ce>                        Why should I trust you,",
+        "<ce>                          %pcn? I suppose some",
+        "<ce>                       small trial of arms is in",
+        "<ce>                      order. I certainly wouldn't",
+        "<ce>                      give you anything important,",
+        "<ce>                        seeing as you are not a",
+        "<ce>                     member of this knightly order.",
+        "<ce>                        I own a building that is",
+        "<ce>                        infested with creatures.",
+        "<ce>                       Kill them for me and maybe",
+        "<ce>                    I'll put in a good word for you."
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                     I guess I\u0027ll just have to do",
-        "\u003Cce\u003E                      it myself. You are even more",
-        "\u003Cce\u003E                       worthless than I thought."
+        "<ce>                     I guess I'll just have to do",
+        "<ce>                      it myself. You are even more",
+        "<ce>                       worthless than I thought."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                      I am only giving you 1 day",
-        "\u003Cce\u003E                      to clean _house_ out. After",
-        "\u003Cce\u003E                      that, I\u0027ll just do it myself",
-        "\u003Cce\u003E                    and tell everyone what a coward",
-        "\u003Cce\u003E                            you really are."
+        "<ce>                      I am only giving you 1 day",
+        "<ce>                      to clean _house_ out. After",
+        "<ce>                      that, I'll just do it myself",
+        "<ce>                    and tell everyone what a coward",
+        "<ce>                            you really are."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                        Quite acceptable %pcn.",
-        "\u003Cce\u003E                      I\u0027ll put in a good word for",
-        "\u003Cce\u003E                      you with my knightly order."
+        "<ce>                        Quite acceptable %pcn.",
+        "<ce>                      I'll put in a good word for",
+        "<ce>                      you with my knightly order."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "Very strange sounds come out of the _house_.",
-        "\u003C---\u003E",
-        "_qgiver_\u0027s house has really gone to Oblivion."
+        "<--->",
+        "_qgiver_'s house has really gone to Oblivion."
       ]
     },
     {
       "id": 1006,
       "lines": [
         "Poor _qgiver_ has to hire an exterminator.",
-        "\u003C---\u003E",
-        "It\u0027s going to cost _qgiver_ to clean that house."
+        "<--->",
+        "It's going to cost _qgiver_ to clean that house."
       ]
     },
     {
       "id": 1007,
       "lines": [
         "_house_ is finally at peace.",
-        "\u003C---\u003E",
+        "<--->",
         "Those critters are out of _house_ at last."
       ]
     },
@@ -486,9 +495,9 @@
     {
       "id": 1009,
       "lines": [
-        "You can\u0027t even kill a few critters. Don\u0027t waste my time.",
-        "\u003C---\u003E",
-        "I wouldn\u0027t waste my breath talking to a lickspittle."
+        "You can't even kill a few critters. Don't waste my time.",
+        "<--->",
+        "I wouldn't waste my breath talking to a lickspittle."
       ]
     },
     {
@@ -505,15 +514,15 @@
     {
       "id": 1011,
       "lines": [
-        "\u003Cce\u003E                You have cleaned out _qgiver_\u0027s house."
+        "<ce>                You have cleaned out _qgiver_'s house."
       ]
     },
     {
       "id": 1012,
       "lines": [
-        "\u003Cce\u003E  You hear scratching noises coming from the walls.",
-        "\u003Cce\u003E  The creatures will most certainly react poorly",
-        "\u003Cce\u003E  to your intrusion on their territory."
+        "<ce>  You hear scratching noises coming from the walls.",
+        "<ce>  The creatures will most certainly react poorly",
+        "<ce>  to your intrusion on their territory."
       ]
     }
   ]

@@ -154,7 +154,7 @@
       "maxRange": 1,
       "usesTravelDuration": false,
       "isDestinationClock": true,
-      "why": "The deadline for \u0027Wild Animal\u0027 (2dung) has passed.",
+      "why": "The deadline for 'Wild Animal' (2dung) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -233,33 +233,42 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "killed-foe",
-          "symbol": "spider",
-          "messageId": 1013,
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "tiger",
-          "messageId": 1014,
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "harpy",
-          "messageId": 1012,
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "bear",
-          "messageId": 1011,
-          "count": 1
-        }
-      ],
-      "needs": "killed-foe(spider) and killed-foe(tiger) and killed-foe(harpy) and killed-foe(bear)"
+      "when": [],
+      "needs": "killed-foe(spider) or killed-foe(tiger) or killed-foe(harpy) or killed-foe(bear)",
+      "anyOf": [
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "spider",
+            "messageId": 1013,
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "tiger",
+            "messageId": 1014,
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "harpy",
+            "messageId": 1012,
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "bear",
+            "messageId": 1011,
+            "count": 1
+          }
+        ]
+      ]
     },
     {
       "name": "s.02",
@@ -510,41 +519,41 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                            I am _qgiver_.",
-        "\u003Cce\u003E                We have a request from a local citizen.",
-        "\u003Cce\u003E                It seems a wild animal has gotten into",
-        "\u003Cce\u003E                 his place. We need someone to go kill",
-        "\u003Cce\u003E              the thing. The guild will pay _gold_ gold.",
-        "\u003Cce\u003E                         Do you want it %pcn?"
+        "<ce>                            I am _qgiver_.",
+        "<ce>                We have a request from a local citizen.",
+        "<ce>                It seems a wild animal has gotten into",
+        "<ce>                 his place. We need someone to go kill",
+        "<ce>              the thing. The guild will pay _gold_ gold.",
+        "<ce>                         Do you want it %pcn?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                      I\u0027m sure someone else will",
-        "\u003Cce\u003E                      be willing to take care of",
-        "\u003Cce\u003E                          this nuisance bear."
+        "<ce>                      I'm sure someone else will",
+        "<ce>                      be willing to take care of",
+        "<ce>                          this nuisance bear."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                    \u0022OK, %pcf. Get over to _house_",
-        "\u003Cce\u003E                 here in town. Get it done in one day.",
-        "\u003Cce\u003E               Nobody wants an animal left roaming around",
-        "\u003Cce\u003E                in their place. Come back here when the",
-        "\u003Cce\u003E                 beast is dead and I\u0027ll have your pay",
-        "\u003Cce\u003E                           waiting for you.\u0022",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E                  _qgiver_ calls out, \u0022Hey, what kind",
-        "\u003Cce\u003E of animal is it in _house_?\u0022"
+        "<ce>                    \"OK, %pcf. Get over to _house_",
+        "<ce>                 here in town. Get it done in one day.",
+        "<ce>               Nobody wants an animal left roaming around",
+        "<ce>                in their place. Come back here when the",
+        "<ce>                 beast is dead and I'll have your pay",
+        "<ce>                           waiting for you.\"",
+        "<ce>                                    ",
+        "<ce>                  _qgiver_ calls out, \"Hey, what kind",
+        "<ce> of animal is it in _house_?\""
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                           Well done, %pcf.",
-        "\u003Cce\u003E                       Here\u0027s your _gold_ gold."
+        "<ce>                           Well done, %pcf.",
+        "<ce>                       Here's your _gold_ gold."
       ]
     },
     {
@@ -562,13 +571,13 @@
     {
       "id": 1007,
       "lines": [
-        "The Fighters Guild killed that bear that got into _house_. It\u0027s a good thing we have them around."
+        "The Fighters Guild killed that bear that got into _house_. It's a good thing we have them around."
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "Good job killin\u0027 that beast. What can I do for you?"
+        "Good job killin' that beast. What can I do for you?"
       ]
     },
     {
@@ -583,68 +592,68 @@
         "%qdt:",
         " The Fighters Guild of ___qgiver_",
         " has asked me to slay a wild beast which",
-        " has gotten into _house_. It\u0027s got to",
+        " has gotten into _house_. It's got to",
         " be done in one day."
       ]
     },
     {
       "id": 1011,
       "lines": [
-        "\u003Cce\u003E                           The bear is dead."
+        "<ce>                           The bear is dead."
       ]
     },
     {
       "id": 1012,
       "lines": [
-        "\u003Cce\u003E                          The harpy is dead."
+        "<ce>                          The harpy is dead."
       ]
     },
     {
       "id": 1013,
       "lines": [
-        "\u003Cce\u003E                          The spider is dead."
+        "<ce>                          The spider is dead."
       ]
     },
     {
       "id": 1014,
       "lines": [
-        "\u003Cce\u003E                          The tiger is dead."
+        "<ce>                          The tiger is dead."
       ]
     },
     {
       "id": 1021,
       "lines": [
-        "\u003Cce\u003E                   You hear a voice call out from an",
-        "\u003Cce\u003E                      upper floor, \u0022It\u0027s a bear.\u0022"
+        "<ce>                   You hear a voice call out from an",
+        "<ce>                      upper floor, \"It's a bear.\""
       ]
     },
     {
       "id": 1022,
       "lines": [
-        "\u003Cce\u003E                   You hear a voice call out from an",
-        "\u003Cce\u003E                      upper floor, \u0022It\u0027s a harpy.\u0022"
+        "<ce>                   You hear a voice call out from an",
+        "<ce>                      upper floor, \"It's a harpy.\""
       ]
     },
     {
       "id": 1023,
       "lines": [
-        "\u003Cce\u003E                   You hear a voice call out from an",
-        "\u003Cce\u003E                     upper floor, \u0022It\u0027s a spider.\u0022"
+        "<ce>                   You hear a voice call out from an",
+        "<ce>                     upper floor, \"It's a spider.\""
       ]
     },
     {
       "id": 1024,
       "lines": [
-        "\u003Cce\u003E                   You hear a voice call out from an",
-        "\u003Cce\u003E                      upper floor, \u0022It\u0027s a tiger.\u0022"
+        "<ce>                   You hear a voice call out from an",
+        "<ce>                      upper floor, \"It's a tiger.\""
       ]
     },
     {
       "id": 1080,
       "lines": [
-        "\u003Cce\u003E                 By the way, since you seemed to have",
-        "\u003Cce\u003E                  so much fun with that beast, here\u0027s",
-        "\u003Cce\u003E              a map to ___newdung_.  Knock yourself out."
+        "<ce>                 By the way, since you seemed to have",
+        "<ce>                  so much fun with that beast, here's",
+        "<ce>              a map to ___newdung_.  Knock yourself out."
       ]
     }
   ]

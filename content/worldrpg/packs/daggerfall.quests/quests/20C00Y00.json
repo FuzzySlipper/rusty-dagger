@@ -1,7 +1,7 @@
 {
   "format": "worlds-quest.v1",
   "name": "20C00Y00",
-  "displayName": "Molag Bal\u0027s Quest",
+  "displayName": "Molag Bal's Quest",
   "sourceFile": "20C00Y00.txt",
   "ends": [
     "came-to-nothing",
@@ -221,7 +221,7 @@
       "maxRange": 5,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027Molag Bal\u0027s Quest\u0027 (1stparton) has passed.",
+      "why": "The deadline for 'Molag Bal's Quest' (1stparton) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -239,7 +239,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027s.08\u0027 for \u0027Molag Bal\u0027s Quest\u0027 is due.",
+      "why": "Timed milestone 's.08' for 'Molag Bal's Quest' is due.",
       "actions": [
         {
           "kind": "notify-step-came"
@@ -341,25 +341,30 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "killed-foe",
-          "symbol": "monster",
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "monster1",
-          "count": 1
-        }
-      ],
+      "when": [],
       "actions": [
         {
           "kind": "say",
           "messageId": 1030
         }
       ],
-      "needs": "killed-foe(monster) and killed-foe(monster1)"
+      "needs": "killed-foe(monster) or killed-foe(monster1)",
+      "anyOf": [
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "monster",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "monster1",
+            "count": 1
+          }
+        ]
+      ]
     },
     {
       "name": "s.09",
@@ -469,68 +474,68 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E             So you want power, %pcn. Power is a far more",
-        "\u003Cce\u003E          tangible quantity than wisdom, don\u0027t you agree? Now",
-        "\u003Cce\u003E          then, in order for us to judge your worth, we have a",
-        "\u003Cce\u003E         bit of toil for you to undertake. Nothing unpleasant,",
-        "\u003Cce\u003E              of course. You may rather enjoy it. A simple",
-        "\u003Cce\u003E           assassination, for which you will be rewarded with",
-        "\u003Cce\u003E              _artifact_. Then we can see if you\u0027re ready",
-        "\u003Cce\u003E               for real power. Does this sound agreeable?"
+        "<ce>             So you want power, %pcn. Power is a far more",
+        "<ce>          tangible quantity than wisdom, don't you agree? Now",
+        "<ce>          then, in order for us to judge your worth, we have a",
+        "<ce>         bit of toil for you to undertake. Nothing unpleasant,",
+        "<ce>              of course. You may rather enjoy it. A simple",
+        "<ce>           assassination, for which you will be rewarded with",
+        "<ce>              _artifact_. Then we can see if you're ready",
+        "<ce>               for real power. Does this sound agreeable?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E             You have wasted our time. We are not pleased."
+        "<ce>             You have wasted our time. We are not pleased."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E            We thought it would appeal to you. Now, listen",
-        "\u003Cce\u003E              carefully: your target is a _monster_ named",
-        "\u003Cce\u003E                =monster_. This infernal sparkcaster has",
-        "\u003Cce\u003E         been invoking our name, drawing on our power, without",
-        "\u003Cce\u003E          a contract. Perhaps this is due to ignorance, but we",
-        "\u003Cce\u003E              cannot be merciful. Look for the mage in %g3",
-        "\u003Cce\u003E                laboratory, ___mondung_ and destroy %g2.",
-        "\u003Cce\u003E          Then, before =1stparton_ days have passed, meet our",
-        "\u003Cce\u003E                   agent, _contact_, a =contact_, in",
-        "\u003Cce\u003E                 __tavern_ at a place called _tavern_.",
-        "\u003Cce\u003E            There %g will give you _artifact_. Do not tarry,",
-        "\u003Cce\u003E            time is short. We will be watching. Do not fail."
+        "<ce>            We thought it would appeal to you. Now, listen",
+        "<ce>              carefully: your target is a _monster_ named",
+        "<ce>                =monster_. This infernal sparkcaster has",
+        "<ce>         been invoking our name, drawing on our power, without",
+        "<ce>          a contract. Perhaps this is due to ignorance, but we",
+        "<ce>              cannot be merciful. Look for the mage in %g3",
+        "<ce>                laboratory, ___mondung_ and destroy %g2.",
+        "<ce>          Then, before =1stparton_ days have passed, meet our",
+        "<ce>                   agent, _contact_, a =contact_, in",
+        "<ce>                 __tavern_ at a place called _tavern_.",
+        "<ce>            There %g will give you _artifact_. Do not tarry,",
+        "<ce>            time is short. We will be watching. Do not fail."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "\u003Cce\u003E                Listen, %pcf, you and I both know that",
-        "\u003Cce\u003E               =monster_\u0027s still breathing. A contract is",
-        "\u003Cce\u003E                a contract, and Molag Bal never forgets."
+        "<ce>                Listen, %pcf, you and I both know that",
+        "<ce>               =monster_'s still breathing. A contract is",
+        "<ce>                a contract, and Molag Bal never forgets."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E             Hello, %pcf. You made it. Molag Bal sends his",
-        "\u003Cce\u003E                compliments. And, of course, _artifact_.",
-        "\u003Cce\u003E                      Enjoy it and fare thee well."
+        "<ce>             Hello, %pcf. You made it. Molag Bal sends his",
+        "<ce>                compliments. And, of course, _artifact_.",
+        "<ce>                      Enjoy it and fare thee well."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "Everyone\u0027s whispering about the experiments going on in ___mondung_.",
-        "\u003C---\u003E",
-        "There\u0027s some weird stuff going on in that ___mondung_ to the %di."
+        "Everyone's whispering about the experiments going on in ___mondung_.",
+        "<--->",
+        "There's some weird stuff going on in that ___mondung_ to the %di."
       ]
     },
     {
       "id": 1006,
       "lines": [
         "That bright red star is said to be the anger of the daedra Molag Bal.",
-        "\u003C---\u003E",
+        "<--->",
         "There was a crazy =contact_ running around here screaming about contracts."
       ]
     },
@@ -538,15 +543,15 @@
       "id": 1007,
       "lines": [
         "Real quiet around ___mondung_ lately.",
-        "\u003C---\u003E",
-        "There was a lot of excitement around ___mondung_, but it\u0027s all calmed down."
+        "<--->",
+        "There was a lot of excitement around ___mondung_, but it's all calmed down."
       ]
     },
     {
       "id": 1011,
       "lines": [
         "A regal Daedra Prince, said to be the most power-mad of all daedra.",
-        "\u003C---\u003E",
+        "<--->",
         "Molag Bal is said to be obsessed with making Tamriel part of his realm."
       ]
     },
@@ -554,7 +559,7 @@
       "id": 1012,
       "lines": [
         "Some weird-acting =contact_ was in __tavern_, %di of here.",
-        "\u003C---\u003E",
+        "<--->",
         "A =contact_ by that name was in __tavern_, %di of here, fairly recently."
       ]
     },
@@ -562,9 +567,9 @@
       "id": 1013,
       "lines": [
         "The Mace of Molag Bal steals magicka from its victims.",
-        "\u003C---\u003E",
-        "\u003Cce\u003EThe Mace of Molag Bal, or the Vampire\u0027s Mace to the layman, is a conduit",
-        "\u003Cce\u003E              for magical energy to flow into the bearer."
+        "<--->",
+        "<ce>The Mace of Molag Bal, or the Vampire's Mace to the layman, is a conduit",
+        "<ce>              for magical energy to flow into the bearer."
       ]
     },
     {
@@ -583,27 +588,27 @@
     {
       "id": 1030,
       "lines": [
-        "\u003Cce\u003E                          =monster_ is dead.",
-        "\u003Cce\u003E                           You have fulfilled",
-        "\u003Cce\u003E                           your contract with",
-        "\u003Cce\u003E                           Molag Bal.  Now to",
-        "\u003Cce\u003E                          collect your reward."
+        "<ce>                          =monster_ is dead.",
+        "<ce>                           You have fulfilled",
+        "<ce>                           your contract with",
+        "<ce>                           Molag Bal.  Now to",
+        "<ce>                          collect your reward."
       ]
     },
     {
       "id": 1040,
       "lines": [
-        "\u003Cce\u003E                       =monster_ lifts %g3 staff",
-        "\u003Cce\u003E                    and disappears in a thunderclap."
+        "<ce>                       =monster_ lifts %g3 staff",
+        "<ce>                    and disappears in a thunderclap."
       ]
     },
     {
       "id": 1060,
       "lines": [
-        "\u003Cce\u003E              A map showing the location of ___hideout_,",
-        "\u003Cce\u003E                       marked with the notation,",
-        "\u003Cce\u003E                  \u0022Remind _dummy_ to lay in supplies.",
-        "\u003Cce\u003E              Indications that Molag Bal has detected me.\u0022"
+        "<ce>              A map showing the location of ___hideout_,",
+        "<ce>                       marked with the notation,",
+        "<ce>                  \"Remind _dummy_ to lay in supplies.",
+        "<ce>              Indications that Molag Bal has detected me.\""
       ]
     }
   ]

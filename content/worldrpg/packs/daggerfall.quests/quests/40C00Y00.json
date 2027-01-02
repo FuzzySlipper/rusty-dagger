@@ -1,7 +1,7 @@
 {
   "format": "worlds-quest.v1",
   "name": "40C00Y00",
-  "displayName": "Nocturnal\u0027s Quest",
+  "displayName": "Nocturnal's Quest",
   "sourceFile": "40C00Y00.txt",
   "ends": [
     "came-to-nothing",
@@ -296,7 +296,7 @@
       "maxRange": 5,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027Nocturnal\u0027s Quest\u0027 (1stparton) has passed.",
+      "why": "The deadline for 'Nocturnal's Quest' (1stparton) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -314,7 +314,7 @@
       "maxRange": 1,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027Nocturnal\u0027s Quest\u0027 (bonk) has passed.",
+      "why": "The deadline for 'Nocturnal's Quest' (bonk) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -332,7 +332,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027s.22\u0027 for \u0027Nocturnal\u0027s Quest\u0027 is due.",
+      "why": "Timed milestone 's.22' for 'Nocturnal's Quest' is due.",
       "actions": [
         {
           "kind": "create-foe",
@@ -358,7 +358,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027betrayquestor\u0027 for \u0027Nocturnal\u0027s Quest\u0027 is due.",
+      "why": "Timed milestone 'betrayquestor' for 'Nocturnal's Quest' is due.",
       "actions": [
         {
           "kind": "notify-step-came"
@@ -552,25 +552,30 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "killed-foe",
-          "symbol": "monster",
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "monster1",
-          "count": 1
-        }
-      ],
+      "when": [],
       "actions": [
         {
           "kind": "say",
           "messageId": 1035
         }
       ],
-      "needs": "killed-foe(monster) and killed-foe(monster1)"
+      "needs": "killed-foe(monster) or killed-foe(monster1)",
+      "anyOf": [
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "monster",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "monster1",
+            "count": 1
+          }
+        ]
+      ]
     },
     {
       "name": "s.06",
@@ -894,23 +899,7 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:s.19",
-          "factValue": "s.17"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:s.20",
-          "factValue": "s.17"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:s.21",
-          "factValue": "s.17"
-        }
-      ],
+      "when": [],
       "starts": [
         "s.22"
       ],
@@ -954,7 +943,30 @@
           ]
         }
       ],
-      "needs": "fact-equals and fact-equals and fact-equals"
+      "needs": "fact-equals or fact-equals or fact-equals",
+      "anyOf": [
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:s.19",
+            "factValue": "s.17"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:s.20",
+            "factValue": "s.17"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:s.21",
+            "factValue": "s.17"
+          }
+        ]
+      ]
     },
     {
       "name": "s.18",
@@ -964,24 +976,31 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:s.19",
-          "factValue": "s.18"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:s.20",
-          "factValue": "s.18"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:s.21",
-          "factValue": "s.18"
-        }
-      ],
-      "needs": "fact-equals and fact-equals and fact-equals"
+      "when": [],
+      "needs": "fact-equals or fact-equals or fact-equals",
+      "anyOf": [
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:s.19",
+            "factValue": "s.18"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:s.20",
+            "factValue": "s.18"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:s.21",
+            "factValue": "s.18"
+          }
+        ]
+      ]
     },
     {
       "name": "s.19",
@@ -1478,76 +1497,76 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                      You wish, %pcn, for power.",
-        "\u003Cce\u003E                 With it you can thrash at shadows and",
-        "\u003Cce\u003E                  have a hope. If I brought you this",
-        "\u003Cce\u003E                 hope, what would you bring me? Would",
-        "\u003Cce\u003E                  you destroy one who brings me pain?"
+        "<ce>                      You wish, %pcn, for power.",
+        "<ce>                 With it you can thrash at shadows and",
+        "<ce>                  have a hope. If I brought you this",
+        "<ce>                 hope, what would you bring me? Would",
+        "<ce>                  you destroy one who brings me pain?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                As I thought, no heart at all. We shall",
-        "\u003Cce\u003E                have no contract then, you and I, and,",
-        "\u003Cce\u003E                   disappointed, return I to my cold",
-        "\u003Cce\u003E                palace. The souls within are no kinder",
-        "\u003Cce\u003E               than those here, but there, they follow."
+        "<ce>                As I thought, no heart at all. We shall",
+        "<ce>                have no contract then, you and I, and,",
+        "<ce>                   disappointed, return I to my cold",
+        "<ce>                palace. The souls within are no kinder",
+        "<ce>               than those here, but there, they follow."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                Would you? You would be my anesthesia?",
-        "\u003Cce\u003E               You will go to the lair of the _monster_",
-        "\u003Cce\u003E                =monster_ at ___mondung_ and slay %g2?",
-        "\u003Cce\u003E                    Ah, %pcf, for that I would give",
-        "\u003Cce\u003E                     to you my _artifact_ which I",
-        "\u003Cce\u003E                have entrusted to my slave _qgfriend_.",
-        "\u003Cce\u003E                      After =monster_ lies dead,",
-        "\u003Cce\u003E                    go to ___qgfriend_ and meet my",
-        "\u003Cce\u003E                    slave at __qgfriend_. You will",
-        "\u003Cce\u003E                 recognize %g2 easily - a =qgfriend_.",
-        "\u003Cce\u003E                There you will receive the _artifact_.",
-        "\u003Cce\u003E                   And now, I must return to my cold",
-        "\u003Cce\u003E                palace of Oblivion. I will await news."
+        "<ce>                Would you? You would be my anesthesia?",
+        "<ce>               You will go to the lair of the _monster_",
+        "<ce>                =monster_ at ___mondung_ and slay %g2?",
+        "<ce>                    Ah, %pcf, for that I would give",
+        "<ce>                     to you my _artifact_ which I",
+        "<ce>                have entrusted to my slave _qgfriend_.",
+        "<ce>                      After =monster_ lies dead,",
+        "<ce>                    go to ___qgfriend_ and meet my",
+        "<ce>                    slave at __qgfriend_. You will",
+        "<ce>                 recognize %g2 easily - a =qgfriend_.",
+        "<ce>                There you will receive the _artifact_.",
+        "<ce>                   And now, I must return to my cold",
+        "<ce>                palace of Oblivion. I will await news."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "\u003Cce\u003E                      No. You must be looking for",
-        "\u003Cce\u003E                        a different =qgfriend_.",
-        "\u003Cce\u003E                       My name isn\u0027t _qgfriend_."
+        "<ce>                      No. You must be looking for",
+        "<ce>                        a different =qgfriend_.",
+        "<ce>                       My name isn't _qgfriend_."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                           So, you\u0027re %pcn,",
-        "\u003Cce\u003E                        right? I\u0027m _qgfriend_.",
-        "\u003Cce\u003E               I must say, I was wondering what kind of",
-        "\u003Cce\u003E                %ra it took to glide into a _monster_\u0027s",
-        "\u003Cce\u003E                stronghold, murder the owner, and trip",
-        "\u003Cce\u003E                    right on out. Very impressive.",
-        "\u003Cce\u003E                  Nocturnal is likewise intrigued by",
-        "\u003Cce\u003E                   you, hence this gift: _artifact_.",
-        "\u003Cce\u003E                       Be careful with it, %pcf."
+        "<ce>                           So, you're %pcn,",
+        "<ce>                        right? I'm _qgfriend_.",
+        "<ce>               I must say, I was wondering what kind of",
+        "<ce>                %ra it took to glide into a _monster_'s",
+        "<ce>                stronghold, murder the owner, and trip",
+        "<ce>                    right on out. Very impressive.",
+        "<ce>                  Nocturnal is likewise intrigued by",
+        "<ce>                   you, hence this gift: _artifact_.",
+        "<ce>                       Be careful with it, %pcf."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "=monster_ is a sneaky one -- %g brings the whole Mages Guild under suspicion.",
-        "\u003C---\u003E",
-        "I can\u0027t trust anyone at the Mages Guild, knowing =monster_ is a member.",
-        "\u003C---\u003E",
-        "Mages say =monster_ is hiding from Oblivion\u0027s wrath at ___fakedung_.",
-        "\u003C---\u003E",
+        "<--->",
+        "I can't trust anyone at the Mages Guild, knowing =monster_ is a member.",
+        "<--->",
+        "Mages say =monster_ is hiding from Oblivion's wrath at ___fakedung_.",
+        "<--->",
         "Mages are gathering to scour ___fakedung_ for that scoundrel =monster_.",
-        "\u003C---\u003E",
+        "<--->",
         "I saw a bunch of mages heading out to ___fakedung_.",
-        "\u003C---\u003E",
+        "<--->",
         "I heard that traitor =monster_ is now hiding out in ___fakedung_."
       ]
     },
@@ -1555,31 +1574,31 @@
       "id": 1006,
       "lines": [
         "I knew =monster_ was in some kind of trouble, why else would %g leave so quickly?",
-        "\u003C---\u003E",
+        "<--->",
         "The Mages Guild must have decided =monster_ was a liability to their image."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "Well, I can\u0027t say I\u0027m surprised about =monster_; %g3 past caught up to %g2.",
-        "\u003C---\u003E",
-        "I don\u0027t even think the Archmagister is sad to hear of the death of =monster_."
+        "Well, I can't say I'm surprised about =monster_; %g3 past caught up to %g2.",
+        "<--->",
+        "I don't even think the Archmagister is sad to hear of the death of =monster_."
       ]
     },
     {
       "id": 1011,
       "lines": [
         "_qgfriend_ is one of the regulars at __qgfriend_, just %di of here.",
-        "\u003C---\u003E",
-        "_qgfriend_ is a =qgfriend_ who haunts __qgfriend_. That\u0027s to the %di."
+        "<--->",
+        "_qgfriend_ is a =qgfriend_ who haunts __qgfriend_. That's to the %di."
       ]
     },
     {
       "id": 1012,
       "lines": [
         "_qgfriend_ is an agent of Nocturnal, operating out of __qgfriend_ %di of here.",
-        "\u003C---\u003E",
+        "<--->",
         "_qgfriend_ is one of the slaves of Nocturnal, Daedra Lady of the Night."
       ]
     },
@@ -1587,7 +1606,7 @@
       "id": 1013,
       "lines": [
         "Nocturnal is the mysterious Lady of the Night, one of the Daedric Regents.",
-        "\u003C---\u003E",
+        "<--->",
         "Nocturnal is a Regent of Oblivion, whose sphere is darkness and mystery."
       ]
     },
@@ -1600,35 +1619,35 @@
     {
       "id": 1015,
       "lines": [
-        "Mages say =monster_ is hiding from Oblivion\u0027s wrath at ___fakedung_.",
-        "\u003C---\u003E",
+        "Mages say =monster_ is hiding from Oblivion's wrath at ___fakedung_.",
+        "<--->",
         "Mages are gathering to scour ___fakedung_ for that scoundrel =monster_.",
-        "\u003C---\u003E",
+        "<--->",
         "I saw a bunch of mages heading out to ___fakedung_.",
-        "\u003C---\u003E",
+        "<--->",
         "I heard that traitor =monster_ is now hiding out in ___fakedung_."
       ]
     },
     {
       "id": 1016,
       "lines": [
-        "\u003Cce\u003E                           %oth!  =monster_,",
-        "\u003Cce\u003E                     Oblivion\u0027s agent is upon us!",
-        "\u003Cce\u003E                 I\u0027ve moved the most valuable reagents",
-        "\u003Cce\u003E                          to ___fakedung_ and",
-        "\u003Cce\u003E                  plan to meet you there after you\u0027ve",
-        "\u003Cce\u003E                      dealt with that pesky %ra.",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E                                  N."
+        "<ce>                           %oth!  =monster_,",
+        "<ce>                     Oblivion's agent is upon us!",
+        "<ce>                 I've moved the most valuable reagents",
+        "<ce>                          to ___fakedung_ and",
+        "<ce>                  plan to meet you there after you've",
+        "<ce>                      dealt with that pesky %ra.",
+        "<ce>                                    ",
+        "<ce>                                  N."
       ]
     },
     {
       "id": 1017,
       "lines": [
-        "\u003Cce\u003E                         A voice seems to echo",
-        "\u003Cce\u003E                        in your ear: =monster_",
-        "\u003Cce\u003E                      ...sure...special place...",
-        "\u003Cce\u003E                                news..."
+        "<ce>                         A voice seems to echo",
+        "<ce>                        in your ear: =monster_",
+        "<ce>                      ...sure...special place...",
+        "<ce>                                news..."
       ]
     },
     {
@@ -1636,8 +1655,8 @@
       "lines": [
         "%qdt:",
         " When I arrived at ___mondung_",
-        " an echo mentioned a \u0027special",
-        " place\u0027 inside."
+        " an echo mentioned a 'special",
+        " place' inside."
       ]
     },
     {
@@ -1656,7 +1675,7 @@
         " I now have a contract with Nocturnal,",
         " one of the Daedric Princes of Oblivion. I have agreed",
         " to slay the _monster_ =monster_ in %g3 stronghold of",
-        " ___mondung_ in exchange for Nocturnal\u0027s",
+        " ___mondung_ in exchange for Nocturnal's",
         " artifact, the _artifact_. I must have the deed",
         " done and meet her agent _qgfriend_",
         " in __qgfriend_ of ___qgfriend_",
@@ -1707,156 +1726,156 @@
     {
       "id": 1030,
       "lines": [
-        "\u003Cce\u003E                   Wait!  I know that Nocturnal has",
-        "\u003Cce\u003E                  sent you, and that she has promised",
-        "\u003Cce\u003E                   you the _artifact_.  But if it is",
-        "\u003Cce\u003E                  truly power you seek, I can top her",
-        "\u003Cce\u003E                  offer -- if you cease your attack,",
-        "\u003Cce\u003E                 I will tell you where to find _bow_.",
-        "\u003Cce\u003E                       Do you agree to my offer?"
+        "<ce>                   Wait!  I know that Nocturnal has",
+        "<ce>                  sent you, and that she has promised",
+        "<ce>                   you the _artifact_.  But if it is",
+        "<ce>                  truly power you seek, I can top her",
+        "<ce>                  offer -- if you cease your attack,",
+        "<ce>                 I will tell you where to find _bow_.",
+        "<ce>                       Do you agree to my offer?"
       ]
     },
     {
       "id": 1031,
       "lines": [
-        "\u003Cce\u003E                   Wait!  I know that Nocturnal has",
-        "\u003Cce\u003E                  sent you, and that she has promised",
-        "\u003Cce\u003E                   you the _artifact_.  But if it is",
-        "\u003Cce\u003E                  truly power you seek, I can top her",
-        "\u003Cce\u003E                  offer -- if you cease your attack,",
-        "\u003Cce\u003E               I will tell you where to find the _ring_.",
-        "\u003Cce\u003E                       Do you agree to my offer?"
+        "<ce>                   Wait!  I know that Nocturnal has",
+        "<ce>                  sent you, and that she has promised",
+        "<ce>                   you the _artifact_.  But if it is",
+        "<ce>                  truly power you seek, I can top her",
+        "<ce>                  offer -- if you cease your attack,",
+        "<ce>               I will tell you where to find the _ring_.",
+        "<ce>                       Do you agree to my offer?"
       ]
     },
     {
       "id": 1032,
       "lines": [
-        "\u003Cce\u003E                   Wait!  I know that Nocturnal has",
-        "\u003Cce\u003E                  sent you, and that she has promised",
-        "\u003Cce\u003E                   you the _artifact_.  But if it is",
-        "\u003Cce\u003E                  truly power you seek, I can top her",
-        "\u003Cce\u003E                  offer -- if you cease your attack,",
-        "\u003Cce\u003E              I will tell you where to find the _staff_.",
-        "\u003Cce\u003E                       Do you agree to my offer?"
+        "<ce>                   Wait!  I know that Nocturnal has",
+        "<ce>                  sent you, and that she has promised",
+        "<ce>                   you the _artifact_.  But if it is",
+        "<ce>                  truly power you seek, I can top her",
+        "<ce>                  offer -- if you cease your attack,",
+        "<ce>              I will tell you where to find the _staff_.",
+        "<ce>                       Do you agree to my offer?"
       ]
     },
     {
       "id": 1035,
       "lines": [
-        "\u003Cce\u003E                       You have slain =monster_.",
-        "\u003Cce\u003E                       Prince Nocturnal will now",
-        "\u003Cce\u003E                             rest easier."
+        "<ce>                       You have slain =monster_.",
+        "<ce>                       Prince Nocturnal will now",
+        "<ce>                             rest easier."
       ]
     },
     {
       "id": 1040,
       "lines": [
-        "\u003Cce\u003E                      Excellent.  I knew you had",
-        "\u003Cce\u003E                      a mercenary\u0027s heart.  _bow_",
-        "\u003Cce\u003E                      lies hidden in ___bowdung_.",
-        "\u003Cce\u003E                     You have only to find it and",
-        "\u003Cce\u003E                       you will be a power to be",
-        "\u003Cce\u003E                      reckoned with indeed.  Now,",
-        "\u003Cce\u003E                     I bid you good day, lest you",
-        "\u003Cce\u003E                      decide to claim both _bow_",
-        "\u003Cce\u003E                         and the _artifact_ by",
-        "\u003Cce\u003E                    killing me.  A mercenary heart",
-        "\u003Cce\u003E                      such as yours should not be",
-        "\u003Cce\u003E                           trusted too far!"
+        "<ce>                      Excellent.  I knew you had",
+        "<ce>                      a mercenary's heart.  _bow_",
+        "<ce>                      lies hidden in ___bowdung_.",
+        "<ce>                     You have only to find it and",
+        "<ce>                       you will be a power to be",
+        "<ce>                      reckoned with indeed.  Now,",
+        "<ce>                     I bid you good day, lest you",
+        "<ce>                      decide to claim both _bow_",
+        "<ce>                         and the _artifact_ by",
+        "<ce>                    killing me.  A mercenary heart",
+        "<ce>                      such as yours should not be",
+        "<ce>                           trusted too far!"
       ]
     },
     {
       "id": 1041,
       "lines": [
-        "\u003Cce\u003E                      Excellent.  I knew you had",
-        "\u003Cce\u003E                   a mercenary\u0027s heart.  The _ring_",
-        "\u003Cce\u003E                     lies hidden in ___ringdung_.",
-        "\u003Cce\u003E                     You have only to find it and",
-        "\u003Cce\u003E                       you will be a power to be",
-        "\u003Cce\u003E                      reckoned with indeed.  Now,",
-        "\u003Cce\u003E                     I bid you good day, lest you",
-        "\u003Cce\u003E                    decide to claim both the _ring_",
-        "\u003Cce\u003E                         and the _artifact_ by",
-        "\u003Cce\u003E                    killing me.  A mercenary heart",
-        "\u003Cce\u003E                      such as yours should not be",
-        "\u003Cce\u003E                           trusted too far!"
+        "<ce>                      Excellent.  I knew you had",
+        "<ce>                   a mercenary's heart.  The _ring_",
+        "<ce>                     lies hidden in ___ringdung_.",
+        "<ce>                     You have only to find it and",
+        "<ce>                       you will be a power to be",
+        "<ce>                      reckoned with indeed.  Now,",
+        "<ce>                     I bid you good day, lest you",
+        "<ce>                    decide to claim both the _ring_",
+        "<ce>                         and the _artifact_ by",
+        "<ce>                    killing me.  A mercenary heart",
+        "<ce>                      such as yours should not be",
+        "<ce>                           trusted too far!"
       ]
     },
     {
       "id": 1042,
       "lines": [
-        "\u003Cce\u003E                      Excellent.  I knew you had",
-        "\u003Cce\u003E                   a mercenary\u0027s heart.  The _staff_",
-        "\u003Cce\u003E                     lies hidden in ___staffdung_.",
-        "\u003Cce\u003E                     You have only to find it and",
-        "\u003Cce\u003E                       you will be a power to be",
-        "\u003Cce\u003E                      reckoned with indeed.  Now,",
-        "\u003Cce\u003E                     I bid you good day, lest you",
-        "\u003Cce\u003E                   decide to claim both the _staff_",
-        "\u003Cce\u003E                         and the _artifact_ by",
-        "\u003Cce\u003E                    killing me.  A mercenary heart",
-        "\u003Cce\u003E                      such as yours should not be",
-        "\u003Cce\u003E                           trusted too far!"
+        "<ce>                      Excellent.  I knew you had",
+        "<ce>                   a mercenary's heart.  The _staff_",
+        "<ce>                     lies hidden in ___staffdung_.",
+        "<ce>                     You have only to find it and",
+        "<ce>                       you will be a power to be",
+        "<ce>                      reckoned with indeed.  Now,",
+        "<ce>                     I bid you good day, lest you",
+        "<ce>                   decide to claim both the _staff_",
+        "<ce>                         and the _artifact_ by",
+        "<ce>                    killing me.  A mercenary heart",
+        "<ce>                      such as yours should not be",
+        "<ce>                           trusted too far!"
       ]
     },
     {
       "id": 1045,
       "lines": [
-        "\u003Cce\u003E                 Mocking laughter echoes in your mind,",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E                  \u0022You should have known better than",
-        "\u003Cce\u003E                   to trust me, %pcn.  Perhaps this",
-        "\u003Cce\u003E                   shadow of power can satisfy your",
-        "\u003Cce\u003E                     craving for a time, while you",
-        "\u003Cce\u003E                     rage vainly against those who",
-        "\u003Cce\u003E                 actually possess it.  Me for example.",
-        "\u003Cce\u003E                  I do hope sweet Nocturnal won\u0027t be",
-        "\u003Cce\u003E                 too displeased with your treachery.\u0022",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E                 _bow_ crumbles to dust in your hand."
+        "<ce>                 Mocking laughter echoes in your mind,",
+        "<ce>                                    ",
+        "<ce>                  \"You should have known better than",
+        "<ce>                   to trust me, %pcn.  Perhaps this",
+        "<ce>                   shadow of power can satisfy your",
+        "<ce>                     craving for a time, while you",
+        "<ce>                     rage vainly against those who",
+        "<ce>                 actually possess it.  Me for example.",
+        "<ce>                  I do hope sweet Nocturnal won't be",
+        "<ce>                 too displeased with your treachery.\"",
+        "<ce>                                    ",
+        "<ce>                 _bow_ crumbles to dust in your hand."
       ]
     },
     {
       "id": 1046,
       "lines": [
-        "\u003Cce\u003E                 Mocking laughter echoes in your mind,",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E                  \u0022You should have known better than",
-        "\u003Cce\u003E                   to trust me, %pcn.  Perhaps this",
-        "\u003Cce\u003E                   shadow of power can satisfy your",
-        "\u003Cce\u003E                     craving for a time, while you",
-        "\u003Cce\u003E                     rage vainly against those who",
-        "\u003Cce\u003E                 actually possess it.  Me for example.",
-        "\u003Cce\u003E                  I do hope sweet Nocturnal won\u0027t be",
-        "\u003Cce\u003E                 too displeased with your treachery.\u0022",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E               The _ring_ crumbles to dust in your hand."
+        "<ce>                 Mocking laughter echoes in your mind,",
+        "<ce>                                    ",
+        "<ce>                  \"You should have known better than",
+        "<ce>                   to trust me, %pcn.  Perhaps this",
+        "<ce>                   shadow of power can satisfy your",
+        "<ce>                     craving for a time, while you",
+        "<ce>                     rage vainly against those who",
+        "<ce>                 actually possess it.  Me for example.",
+        "<ce>                  I do hope sweet Nocturnal won't be",
+        "<ce>                 too displeased with your treachery.\"",
+        "<ce>                                    ",
+        "<ce>               The _ring_ crumbles to dust in your hand."
       ]
     },
     {
       "id": 1047,
       "lines": [
-        "\u003Cce\u003E                 Mocking laughter echoes in your mind,",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E                  \u0022You should have known better than",
-        "\u003Cce\u003E                   to trust me, %pcn.  Perhaps this",
-        "\u003Cce\u003E                   shadow of power can satisfy your",
-        "\u003Cce\u003E                     craving for a time, while you",
-        "\u003Cce\u003E                     rage vainly against those who",
-        "\u003Cce\u003E                 actually possess it.  Me for example.",
-        "\u003Cce\u003E                  I do hope sweet Nocturnal won\u0027t be",
-        "\u003Cce\u003E                 too displeased with your treachery.\u0022",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E              The _staff_ crumbles to dust in your hand."
+        "<ce>                 Mocking laughter echoes in your mind,",
+        "<ce>                                    ",
+        "<ce>                  \"You should have known better than",
+        "<ce>                   to trust me, %pcn.  Perhaps this",
+        "<ce>                   shadow of power can satisfy your",
+        "<ce>                     craving for a time, while you",
+        "<ce>                     rage vainly against those who",
+        "<ce>                 actually possess it.  Me for example.",
+        "<ce>                  I do hope sweet Nocturnal won't be",
+        "<ce>                 too displeased with your treachery.\"",
+        "<ce>                                    ",
+        "<ce>              The _staff_ crumbles to dust in your hand."
       ]
     },
     {
       "id": 1050,
       "lines": [
-        "\u003Cce\u003E                 Nocturnal was most impressed at your",
-        "\u003Cce\u003E                    daring, %pcn.  She asked me to",
-        "\u003Cce\u003E                   kill you quickly as a reward for",
-        "\u003Cce\u003E                       such audacious treachery."
+        "<ce>                 Nocturnal was most impressed at your",
+        "<ce>                    daring, %pcn.  She asked me to",
+        "<ce>                   kill you quickly as a reward for",
+        "<ce>                       such audacious treachery."
       ]
     }
   ]

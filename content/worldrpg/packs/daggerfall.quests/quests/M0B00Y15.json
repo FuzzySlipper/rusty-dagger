@@ -105,7 +105,7 @@
       "maxRange": 1,
       "usesTravelDuration": false,
       "isDestinationClock": true,
-      "why": "The deadline for \u0027Hunt for Giant Rodents\u0027 (2dung) has passed.",
+      "why": "The deadline for 'Hunt for Giant Rodents' (2dung) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -168,25 +168,30 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "killed-foe",
-          "symbol": "rats",
-          "count": 4
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "monster",
-          "count": 4
-        }
-      ],
+      "when": [],
       "actions": [
         {
           "kind": "say",
           "messageId": 1020
         }
       ],
-      "needs": "killed-foe(rats) and killed-foe(monster)"
+      "needs": "killed-foe(rats) or killed-foe(monster)",
+      "anyOf": [
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "rats",
+            "count": 4
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "monster",
+            "count": 4
+          }
+        ]
+      ]
     },
     {
       "name": "s.02",
@@ -353,84 +358,84 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                            I am _qgiver_.",
-        "\u003Cce\u003E                I have a relatively menial job, if you",
-        "\u003Cce\u003E                are willing to take it. Actually, some",
-        "\u003Cce\u003E                members prefer these jobs because they",
-        "\u003Cce\u003E                pay just as well as the more difficult",
-        "\u003Cce\u003E                ones. A house here in town is infested",
-        "\u003Cce\u003E                by giant rodents. The wife claims they",
-        "\u003Cce\u003E                 are rats, the husband claims they are",
-        "\u003Cce\u003E                bats. Either way, they want them gone.",
-        "\u003Cce\u003E                          Are you interested?"
+        "<ce>                            I am _qgiver_.",
+        "<ce>                I have a relatively menial job, if you",
+        "<ce>                are willing to take it. Actually, some",
+        "<ce>                members prefer these jobs because they",
+        "<ce>                pay just as well as the more difficult",
+        "<ce>                ones. A house here in town is infested",
+        "<ce>                by giant rodents. The wife claims they",
+        "<ce>                 are rats, the husband claims they are",
+        "<ce>                bats. Either way, they want them gone.",
+        "<ce>                          Are you interested?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                  Obviously you have no love for the",
-        "\u003Cce\u003E                 Fighters Guild. I will make sure to",
-        "\u003Cce\u003E                   tell them what you really think."
+        "<ce>                  Obviously you have no love for the",
+        "<ce>                 Fighters Guild. I will make sure to",
+        "<ce>                   tell them what you really think."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                    The bats have infested _house_.",
-        "\u003Cce\u003E                 Go there and kill them all and you\u0027ll",
-        "\u003Cce\u003E                 get your pay. I can only give you one",
-        "\u003Cce\u003E                        day to finish this one."
+        "<ce>                    The bats have infested _house_.",
+        "<ce>                 Go there and kill them all and you'll",
+        "<ce>                 get your pay. I can only give you one",
+        "<ce>                        day to finish this one."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                    Killing bats, even giant ones,",
-        "\u003Cce\u003E                    doesn\u0027t take much skill, but it",
-        "\u003Cce\u003E                          pays the same, eh?"
+        "<ce>                    Killing bats, even giant ones,",
+        "<ce>                    doesn't take much skill, but it",
+        "<ce>                          pays the same, eh?"
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "\u003Cce\u003E                   Some idiot didn\u0027t repair her roof",
-        "\u003Cce\u003E                   for a couple of months. Now she\u0027s",
-        "\u003Cce\u003E                     got giant bats in her house."
+        "<ce>                   Some idiot didn't repair her roof",
+        "<ce>                   for a couple of months. Now she's",
+        "<ce>                     got giant bats in her house."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "\u003Cce\u003E                   Did you hear about the woman that",
-        "\u003Cce\u003E                    had to abandon her home? It was",
-        "\u003Cce\u003E                    overrun with giant bats and she",
-        "\u003Cce\u003E                  didn\u0027t have enough gold to pay the",
-        "\u003Cce\u003E                     Fighters Guild to kill them."
+        "<ce>                   Did you hear about the woman that",
+        "<ce>                    had to abandon her home? It was",
+        "<ce>                    overrun with giant bats and she",
+        "<ce>                  didn't have enough gold to pay the",
+        "<ce>                     Fighters Guild to kill them."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "\u003Cce\u003E                 I heard the Fighters Guild sent some",
-        "\u003Cce\u003E                   %ra over to kill the bats in that",
-        "\u003Cce\u003E                 woman\u0027s home. Cost her a bundle, but",
-        "\u003Cce\u003E                 I suppose it\u0027s better than abandoning",
-        "\u003Cce\u003E                               her home."
+        "<ce>                 I heard the Fighters Guild sent some",
+        "<ce>                   %ra over to kill the bats in that",
+        "<ce>                 woman's home. Cost her a bundle, but",
+        "<ce>                 I suppose it's better than abandoning",
+        "<ce>                               her home."
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "\u003Cce\u003E                  So you killed the giant bats. Don\u0027t",
-        "\u003Cce\u003E                  get too full of yourself. They were",
-        "\u003Cce\u003E                           only giant bats."
+        "<ce>                  So you killed the giant bats. Don't",
+        "<ce>                  get too full of yourself. They were",
+        "<ce>                           only giant bats."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "\u003Cce\u003E                 You couldn\u0027t even take care of giant",
-        "\u003Cce\u003E                     bats. You are hopeless %pcn."
+        "<ce>                 You couldn't even take care of giant",
+        "<ce>                     bats. You are hopeless %pcn."
       ]
     },
     {
@@ -446,22 +451,22 @@
     {
       "id": 1011,
       "lines": [
-        "\u003Cce\u003E  You faintly hear the sound of several rats\u0027 claws",
-        "\u003Cce\u003E  scratching the ground. They seem to be drawing closer."
+        "<ce>  You faintly hear the sound of several rats' claws",
+        "<ce>  scratching the ground. They seem to be drawing closer."
       ]
     },
     {
       "id": 1012,
       "lines": [
-        "\u003Cce\u003E  You faintly hear the sound of several bats chittering.",
-        "\u003Cce\u003E  They seem to be drawing closer."
+        "<ce>  You faintly hear the sound of several bats chittering.",
+        "<ce>  They seem to be drawing closer."
       ]
     },
     {
       "id": 1020,
       "lines": [
-        "\u003Cce\u003E                That\u0027s most of them. The Fighters Guild",
-        "\u003Cce\u003E                     won\u0027t quibble over the rest."
+        "<ce>                That's most of them. The Fighters Guild",
+        "<ce>                     won't quibble over the rest."
       ]
     }
   ]

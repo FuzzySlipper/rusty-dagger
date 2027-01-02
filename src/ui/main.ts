@@ -4,7 +4,7 @@ import { mountChoices } from './choices.js';
 import { mountConfirm } from './confirm.js';
 import { mountDeath } from './death.js';
 import { DEVELOPER_KEY, mountDeveloperTools } from './developer.js';
-import { mountDialogue } from './dialogue.js';
+import { mountServices } from './services.js';
 import { mountDungeonText } from './dungeon-text.js';
 import { mountNoticeBoard } from './notice-board.js';
 import { mountEntry } from './entry.js';
@@ -150,7 +150,7 @@ export function mountProductUi(root: HTMLElement, context: RustyApplicationUiCon
   let radialRevision: string | null = null;
   const tutorial = mountTutorial(shell, send, keys);
   const entry = mountEntry(shell, send, menu.creation, () => { if (menu.dialog.open) menu.dialog.close(); });
-  const dialogue = mountDialogue(shell, send, ask);
+  const dialogue = mountServices(shell, send, ask);
   // The travel map's view is where the ruleset's map camera draws; the world map comes after it, so it stacks over it.
   const expedition = mountExpedition(shell, send, () => menu.open(), (name, element) => context.viewport.anchor(name, element), () => worldMap.open());
   const worldMap = mountWorldMap(shell, send);
@@ -326,10 +326,12 @@ export function mountProductUi(root: HTMLElement, context: RustyApplicationUiCon
     dialogue.update(value, dead || worldsTalk.open(), spellbook);
     expedition.update(!dead && isExpeditionProjection(value.expedition) ? value.expedition : null);
     worldMap.update(!dead && isWorldMapProjection(value.worldMap) ? value.worldMap : null);
-    questAnswerRequired = Boolean(value.quests?.offer || value.quests?.pending
-      || value.quests?.deliveries.some(message => message.delivery === 'popup' || message.delivery === 'letter'));
+    // While Worlds Talk is open, pending quest offers are answered directly through Worlds Talk topics.
+    const questProjection = worldsTalk.open() && value.quests ? { ...value.quests, offer: null } : value.quests;
+    questAnswerRequired = Boolean(questProjection?.offer || questProjection?.pending
+      || questProjection?.deliveries.some(message => message.delivery === 'popup' || message.delivery === 'letter'));
     const overTalk = questAnswerRequired && !dead && dialogue.window.open;
-    renderQuestMessages(overTalk ? questsOverTalk : quests, value.quests, send);
+    renderQuestMessages(overTalk ? questsOverTalk : quests, questProjection, send);
     renderQuestMessages(overTalk ? quests : questsOverTalk, undefined, send);
     if (overTalk && !questsOverTalk.open) questsOverTalk.showModal();
     else if (!overTalk && questsOverTalk.open) questsOverTalk.close();

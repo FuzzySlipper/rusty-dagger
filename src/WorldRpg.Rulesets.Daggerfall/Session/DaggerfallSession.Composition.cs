@@ -1015,6 +1015,7 @@ internal sealed partial class DaggerfallSession
                 State.Currency.ReceiveGold, State.HeldEnchantments.Refresh, _actorIdentities, _uniqueItems, _itemOwnership.Entity, _equipmentMoves);
             State.Quests.BindItems(State.QuestItems);
             State.Quests.BindPlacementNpcs(State.Npcs);
+            State.Quests.BindActorLossQuery(id => State.ActorLedger.TryGet(id, out ActorLedgerEntry? entry) && entry?.Location?.Kind == ActorLocationKind.Dead);
             State.Npcs.BindQuestPresence(State.Quests.IsNpcUnavailable);
             State.Quests.BindItemInteractions((amount, goldOnly) => goldOnly ? State.Currency.TrySpendGold(amount) : State.Currency.TrySpendCarried(amount),
                 (instance, symbol, recipient, operation, queued) => _questItemPlacement.Give(instance, symbol, recipient, operation, queued));
@@ -1063,7 +1064,7 @@ internal sealed partial class DaggerfallSession
                 }, useSanguineRose: _artifacts.UseSanguineRose, useSkullCorruption: _artifacts.UseSkullCorruption, useItemSpell: item => _itemCastTriggers.Use(item),
                 useAzurasStar: item => ItemSouls.UseAzurasStar(State.Inventory.GetDurableItemId(new(item.EntityId)).Value), usePotion: key => Casting.UsePotion(actors.Player.DurableId, key), useQuestItem: State.Quests.UseItem,
                 isAzurasStar: metadata => DaggerfallSoulGems.IsStar(metadata, definitions.Magic), castsOnUse: DaggerfallItemCastTriggers.CastsOnUse, carriedLight: CarriedLight));
-            _inventoryUi.BookOpened += _ => RequestPanel(DaggerfallPanel.Book);
+            _inventoryUi.BookOpened += book => _ = WorldsUi?.OpenBook(book.BookId);
             _lootUi = new DaggerfallLootPresentation(_corpseLoot, _inventoryUi, _groundContainers,
                 id => DaggerfallActorDisplayName.For(id, State.Npcs, DefinitionsByActor, definitions.Mobiles, definitions.ActorCatalog));
             _interactions = new DaggerfallOpenInteractions(
@@ -1076,7 +1077,8 @@ internal sealed partial class DaggerfallSession
                 bankOpen: () => Banking.ActiveRegion is not null, dispelOpen: () => DispelChoice.Pending is not null, identifyOpen: () => IdentifyChoice.Open, teleportOpen: () => TeleportChoice.Pending is not null, createItemOpen: () => CreateItemChoice.Pending is not null, legalOpen: () => Law.ModalOpen,
                 tutorialOpen: () => _tutorial.Shown, expeditionOpen: () => Expedition.Open, worldMapOpen: () => _travelPanel?.WorldMapOpen == true,
                 noticeBoardOpen: () => NoticeBoardPanel.IsOpen,
-                closeBank: () => Banking.Close());
+                closeBank: () => Banking.Close(),
+                worldsShellOpen: () => WorldsUi?.IsAnyOpen == true);
             itemInstances.StackChanged += State.Quests.ObserveStackChange;
             itemInstances.Transferred += questItemExits.Moved;
             // Only a held bundle lives as long as its item is worn and whole. A used or striking item's
@@ -1843,7 +1845,9 @@ internal sealed partial class DaggerfallSession
                 State.Variables, _input, _hud, _inventoryUi, _lootUi, characterActions, LocalMap, ActivationPanel, Spellbook, makers, SummoningPanel,
                 EconomyPanels, travelPanel, RestPanel, textActions, _lootActions, _deathScreen,
                 new DaggerfallUiDispatch.SessionCalls(ChooseLegal, AnswerQuestOffer, ToggleWeapon, RequestPanel,
-                    request => _saveSlotRequest = request, key => _bundleChoice.Choose(key, _mode, _newGameInitialized), _bundleChoice.StartUnderChoice, open => _interactions.SetMenuOpen(open), _quit.Request, _quit.Applied, () => _interactions.HoldsWorldOpen),
+                    request => _saveSlotRequest = request, key => _bundleChoice.Choose(key, _mode, _newGameInitialized), _bundleChoice.StartUnderChoice, open => _interactions.SetMenuOpen(open), _quit.Request, _quit.Applied, () => _interactions.HoldsWorldOpen,
+                    OpenJournal: () => WorldsUi?.OpenJournal(),
+                    ReturnToTalk: () => _ = WorldsUi?.ReturnToTalk()),
                 Presentation, InputRefusals, NoticeBoardPanel);
             InputReadout = new DaggerfallInputReadout(PlayerAttack, State.Actors, _guard, Casting, definitions, () => _appearance.DrawnHeld,
                 () => State.WeaponDrawn, InputRefusals);                                                  // UiProjection
@@ -1866,7 +1870,8 @@ internal sealed partial class DaggerfallSession
                 FeudVendetta.DescribeActiveVendetta);
             WorldsUi = new DaggerfallWorldsUiShells(_notebook, ActivationPanel, () => _dialogue, State.Containers, State.Inventory,
                 definitions, State.ItemInstances, State.Encumbrance, State.Actors.Player, engine.Spatial, () => _spatial.Session,
-                State.Quests, _questTexts, _time, SocialJournal);
+                State.Quests, _questTexts, _time, SocialJournal,
+                openBank: revision => EconomyPanels.OpenCurrentBank(revision));
             HudFrames = new DaggerfallHudFrames(_hud, State.Actors, Presentation, State.PlayerControl, Slots, _inventoryUi, EconomyPanels, _lootUi,
                 _characterUi, definitions, CurrentTextContext, Options, _input.Controls, ActivationPanel, State.Swimming, State.Effects, State.Quests, _questTexts, _time,
                 _notebook, State.Transport, State.Inventory, TransportAccess, State.Property, State.Wagon, DungeonText, _deathScreen, RestPanel,

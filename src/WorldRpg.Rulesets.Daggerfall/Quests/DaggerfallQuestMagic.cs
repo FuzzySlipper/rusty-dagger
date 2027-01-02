@@ -49,11 +49,12 @@ internal sealed partial class DaggerfallQuestInstances
             foreach (WorldsQuestWaitSpec wait in doc.Waits)
             {
                 if (!wq.Waits.Contains(wait.Name)) continue;
-                for (int index = 0; index < wait.When.Count; index++)
+                int index = 0;
+                foreach (WorldsQuestConditionSpec cond in wait.AllConditions())
                 {
-                    WorldsQuestConditionSpec cond = wait.When[index];
+                    int currentIndex = index++;
                     if (cond.Kind is not ("cast-spell-do" or "cast-effect-do")) continue;
-                    DaggerfallQuestTaskOperation operation = DaggerfallWorldsQuestOps.FromCondition(cond, index);
+                    DaggerfallQuestTaskOperation operation = DaggerfallWorldsQuestOps.FromCondition(cond, currentIndex);
                     bool match;
                     try
                     {
@@ -68,7 +69,7 @@ internal sealed partial class DaggerfallQuestInstances
                     catch (NotSupportedException) { continue; }
                     if (match)
                     {
-                        string key = ReceiptKey(wait.Name, "cond", index);
+                        string key = ReceiptKey(wait.Name, "cond", currentIndex);
                         instance.SetReceipt(key, instance.GetReceipt(key) with { ObservedCastSequence = bundle.Sequence });
                         matchedAny = true;
                     }

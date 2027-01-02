@@ -153,7 +153,7 @@
       "maxRange": 2,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027A Delivery\u0027 (traveltime) has passed.",
+      "why": "The deadline for 'A Delivery' (traveltime) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -253,19 +253,24 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "injured-foe",
-          "symbol": "thief",
-          "messageId": 1011
-        },
-        {
-          "kind": "injured-foe",
-          "symbol": "spellsword",
-          "messageId": 1011
-        }
-      ],
-      "needs": "injured-foe(thief) and injured-foe(spellsword)"
+      "when": [],
+      "needs": "injured-foe(thief) or injured-foe(spellsword)",
+      "anyOf": [
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "thief",
+            "messageId": 1011
+          }
+        ],
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "spellsword",
+            "messageId": 1011
+          }
+        ]
+      ]
     }
   ],
   "reminders": [],
@@ -274,76 +279,76 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                       Blessings upon you, %pcn.",
-        "\u003Cce\u003E                       __qgiver_ needs you to run",
-        "\u003Cce\u003E                         an errand for us. This",
-        "\u003Cce\u003E                          _religitem_ needs to",
-        "\u003Cce\u003E                       be delivered to ___priest_",
-        "\u003Cce\u003E                     within =traveltime_ days. You",
-        "\u003Cce\u003E                       will receive a temple fee",
-        "\u003Cce\u003E                       of _gold_ gold pieces. Can",
-        "\u003Cce\u003E                           you do it for us?"
+        "<ce>                       Blessings upon you, %pcn.",
+        "<ce>                       __qgiver_ needs you to run",
+        "<ce>                         an errand for us. This",
+        "<ce>                          _religitem_ needs to",
+        "<ce>                       be delivered to ___priest_",
+        "<ce>                     within =traveltime_ days. You",
+        "<ce>                       will receive a temple fee",
+        "<ce>                       of _gold_ gold pieces. Can",
+        "<ce>                           you do it for us?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                      Sigh. I shall have to find",
-        "\u003Cce\u003E                       some other temple servant",
-        "\u003Cce\u003E                         to perform this task."
+        "<ce>                      Sigh. I shall have to find",
+        "<ce>                       some other temple servant",
+        "<ce>                         to perform this task."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                       Here is the _religitem_.",
-        "\u003Cce\u003E                          Take it to _priest_",
-        "\u003Cce\u003E                      of __priest_ in ___priest_.",
-        "\u003Cce\u003E                     Oh, I almost forgot to mention",
-        "\u003Cce\u003E                        that a rival temple may",
-        "\u003Cce\u003E                      send out thugs to stop you."
+        "<ce>                       Here is the _religitem_.",
+        "<ce>                          Take it to _priest_",
+        "<ce>                      of __priest_ in ___priest_.",
+        "<ce>                     Oh, I almost forgot to mention",
+        "<ce>                        that a rival temple may",
+        "<ce>                      send out thugs to stop you."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                         %god\u0027s favor upon you",
-        "\u003Cce\u003E                         %pcn. This _religitem_",
-        "\u003Cce\u003E                        is sorely needed here. I",
-        "\u003Cce\u003E                       understand that you are to",
-        "\u003Cce\u003E                        be given a temple fee of",
-        "\u003Cce\u003E                          _gold_ gold pieces."
+        "<ce>                         %god's favor upon you",
+        "<ce>                         %pcn. This _religitem_",
+        "<ce>                        is sorely needed here. I",
+        "<ce>                       understand that you are to",
+        "<ce>                        be given a temple fee of",
+        "<ce>                          _gold_ gold pieces."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "I got a boil the other day ... but it healed.",
-        "\u003C---\u003E",
+        "<--->",
         "I just had a three hour conversation about the weather.",
-        "\u003C---\u003E",
+        "<--->",
         "The weather is pretty usual for this time of year.",
-        "\u003C---\u003E",
+        "<--->",
         "It seems a trifle coolish in %cn for this time of year.",
-        "\u003C---\u003E",
+        "<--->",
         "It sure is a lot warmer today than this time last year.",
-        "\u003C---\u003E",
+        "<--->",
         "My great aunt is going to a specialist across the Bay.",
-        "\u003C---\u003E",
-        "It\u0027s always funny what time it gets dark around here.",
-        "\u003C---\u003E",
+        "<--->",
+        "It's always funny what time it gets dark around here.",
+        "<--->",
         "We should erect a war statue around here.",
-        "\u003C---\u003E",
-        "The kids these days with their magic. %oth, I don\u0027t know.",
-        "\u003C---\u003E",
+        "<--->",
+        "The kids these days with their magic. %oth, I don't know.",
+        "<--->",
         "I had the weirdest dream last night.",
-        "\u003C---\u003E",
+        "<--->",
         "I heard a great joke. %jok",
-        "\u003C---\u003E",
-        "%jok Actually, that\u0027s a joke.",
-        "\u003C---\u003E",
+        "<--->",
+        "%jok Actually, that's a joke.",
+        "<--->",
         "%jok Can you explain that to me?",
-        "\u003C---\u003E",
+        "<--->",
         "The legal system in %reg has its good points and bad ones."
       ]
     },
@@ -385,10 +390,10 @@
     {
       "id": 1011,
       "lines": [
-        "\u003Cce\u003E                         That _religitem_ will",
-        "\u003Cce\u003E                      never make it to __priest_.",
-        "\u003Cce\u003E                        Instead, I shall deliver",
-        "\u003Cce\u003E                            them your head!"
+        "<ce>                         That _religitem_ will",
+        "<ce>                      never make it to __priest_.",
+        "<ce>                        Instead, I shall deliver",
+        "<ce>                            them your head!"
       ]
     }
   ]

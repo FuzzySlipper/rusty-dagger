@@ -56,7 +56,7 @@
       "maxRange": 1,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027s.01\u0027 for \u0027S0000103\u0027 is due.",
+      "why": "Timed milestone 's.01' for 'S0000103' is due.",
       "closes": [
         "s.00"
       ],
@@ -79,7 +79,7 @@
       "maxRange": 1,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027S0000103\u0027 (s.02) has passed.",
+      "why": "The deadline for 'S0000103' (s.02) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -124,16 +124,7 @@
       ],
       "repeats": true,
       "retriggers": true,
-      "when": [
-        {
-          "kind": "injured-foe",
-          "symbol": "f.01"
-        },
-        {
-          "kind": "injured-foe",
-          "symbol": "f.00"
-        }
-      ],
+      "when": [],
       "starts": [
         "s.01"
       ],
@@ -143,7 +134,21 @@
           "messageId": 1015
         }
       ],
-      "needs": "injured-foe(f.01) and injured-foe(f.00)"
+      "needs": "injured-foe(f.01) or injured-foe(f.00)",
+      "anyOf": [
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "f.01"
+          }
+        ],
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "f.00"
+          }
+        ]
+      ]
     },
     {
       "name": "s.03",
@@ -175,7 +180,7 @@
       "opens": [
         "s.04"
       ],
-      "needs": "Step \u0027persist.57\u0027"
+      "needs": "Step 'persist.57'"
     },
     {
       "name": "s.04",
@@ -210,7 +215,7 @@
           }
         }
       ],
-      "needs": "Step \u0027s.04\u0027"
+      "needs": "Step 's.04'"
     },
     {
       "name": "s.05",
@@ -221,7 +226,7 @@
       "repeats": false,
       "retriggers": false,
       "when": [],
-      "needs": "Global link \u0027s.05\u0027"
+      "needs": "Global link 's.05'"
     },
     {
       "name": "s.06",
@@ -232,7 +237,7 @@
       "repeats": false,
       "retriggers": false,
       "when": [],
-      "needs": "Global link \u0027s.06\u0027"
+      "needs": "Global link 's.06'"
     },
     {
       "name": "s.07",
@@ -243,7 +248,7 @@
       "repeats": false,
       "retriggers": false,
       "when": [],
-      "needs": "Global link \u0027s.07\u0027"
+      "needs": "Global link 's.07'"
     },
     {
       "name": "s.08",
@@ -254,7 +259,7 @@
       "repeats": false,
       "retriggers": false,
       "when": [],
-      "needs": "Global link \u0027s.08\u0027"
+      "needs": "Global link 's.08'"
     },
     {
       "name": "s.09",
@@ -265,7 +270,7 @@
       "repeats": false,
       "retriggers": false,
       "when": [],
-      "needs": "Global link \u0027s.09\u0027"
+      "needs": "Global link 's.09'"
     },
     {
       "name": "s.10",
@@ -276,7 +281,7 @@
       "repeats": false,
       "retriggers": false,
       "when": [],
-      "needs": "Global link \u0027s.10\u0027"
+      "needs": "Global link 's.10'"
     },
     {
       "name": "s.11",
@@ -287,7 +292,7 @@
       "repeats": false,
       "retriggers": false,
       "when": [],
-      "needs": "Global link \u0027s.11\u0027"
+      "needs": "Global link 's.11'"
     },
     {
       "name": "s.12",
@@ -428,20 +433,20 @@
     {
       "id": 1015,
       "lines": [
-        "\u003Cce\u003E                  None may defy the King of Worms and",
-        "\u003Cce\u003E                  live to tell of it. You have denied",
-        "\u003Cce\u003E                    him the Totem of Tiber Septim.",
-        "\u003Cce\u003E                  Therefore I will slay you and bring",
-        "\u003Cce\u003E                              it to him.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                 I will take the Totem and drink from",
-        "\u003Cce\u003E               your veins on this night. Just surrender",
-        "\u003Cce\u003E                  and it will be relatively painless.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                  The King of Worms wants the Totem.",
-        "\u003Cce\u003E                   Since he has no reason to believe",
-        "\u003Cce\u003E                 that you might give it to him of your",
-        "\u003Cce\u003E                 own free will, I am here to kill you."
+        "<ce>                  None may defy the King of Worms and",
+        "<ce>                  live to tell of it. You have denied",
+        "<ce>                    him the Totem of Tiber Septim.",
+        "<ce>                  Therefore I will slay you and bring",
+        "<ce>                              it to him.",
+        "                                     <--->",
+        "<ce>                 I will take the Totem and drink from",
+        "<ce>               your veins on this night. Just surrender",
+        "<ce>                  and it will be relatively painless.",
+        "                                     <--->",
+        "<ce>                  The King of Worms wants the Totem.",
+        "<ce>                   Since he has no reason to believe",
+        "<ce>                 that you might give it to him of your",
+        "<ce>                 own free will, I am here to kill you."
       ]
     }
   ]

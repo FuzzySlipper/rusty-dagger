@@ -1,7 +1,7 @@
 {
   "format": "worlds-quest.v1",
   "name": "W0C00Y00",
-  "displayName": "Hermaeus Mora\u0027s Quest",
+  "displayName": "Hermaeus Mora's Quest",
   "sourceFile": "W0C00Y00.txt",
   "ends": [
     "came-to-nothing",
@@ -215,7 +215,7 @@
       "maxRange": 5,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027Hermaeus Mora\u0027s Quest\u0027 (1stparton) has passed.",
+      "why": "The deadline for 'Hermaeus Mora's Quest' (1stparton) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -270,34 +270,7 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "clicked-npc",
-          "symbol": "contact"
-        },
-        {
-          "kind": "step-logic",
-          "terms": [
-            {
-              "op": "when",
-              "step": "mondead"
-            }
-          ]
-        },
-        {
-          "kind": "step-logic",
-          "terms": [
-            {
-              "op": "when",
-              "step": "s.10"
-            },
-            {
-              "op": "and",
-              "step": "mondead"
-            }
-          ]
-        }
-      ],
+      "when": [],
       "ends": "completed",
       "actions": [
         {
@@ -308,7 +281,43 @@
           "step": 0
         }
       ],
-      "needs": "clicked-npc(contact) and step-logic and step-logic"
+      "needs": "clicked-npc(contact) and step-logic or clicked-npc(contact) and step-logic",
+      "anyOf": [
+        [
+          {
+            "kind": "clicked-npc",
+            "symbol": "contact"
+          },
+          {
+            "kind": "step-logic",
+            "terms": [
+              {
+                "op": "when",
+                "step": "mondead"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "clicked-npc",
+            "symbol": "contact"
+          },
+          {
+            "kind": "step-logic",
+            "terms": [
+              {
+                "op": "when",
+                "step": "s.10"
+              },
+              {
+                "op": "and",
+                "step": "mondead"
+              }
+            ]
+          }
+        ]
+      ]
     },
     {
       "name": "mondead",
@@ -553,70 +562,70 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                Power, yes, is an allusive but eloquent",
-        "\u003Cce\u003E               prosecution. One of my minions possesses",
-        "\u003Cce\u003E              an ancient tome called the Oghma Infinium,",
-        "\u003Cce\u003E               which bequeaths great power on those who",
-        "\u003Cce\u003E                 read its pages. If you exterminate a",
-        "\u003Cce\u003E                 certain scrofulous patrician who has",
-        "\u003Cce\u003E                aroused my displeasure, I will arrange",
-        "\u003Cce\u003E                  a meeting between you and the book.",
-        "\u003Cce\u003E                          Is this agreeable?"
+        "<ce>                Power, yes, is an allusive but eloquent",
+        "<ce>               prosecution. One of my minions possesses",
+        "<ce>              an ancient tome called the Oghma Infinium,",
+        "<ce>               which bequeaths great power on those who",
+        "<ce>                 read its pages. If you exterminate a",
+        "<ce>                 certain scrofulous patrician who has",
+        "<ce>                aroused my displeasure, I will arrange",
+        "<ce>                  a meeting between you and the book.",
+        "<ce>                          Is this agreeable?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E               You answer negatively. Am I to understand",
-        "\u003Cce\u003E                that you sought power, but seek it for",
-        "\u003Cce\u003E                 free? You ought to have sought wisdom",
-        "\u003Cce\u003E                 instead, for that is what you need. I",
-        "\u003Cce\u003E                 bid you a very disappointed goodbye."
+        "<ce>               You answer negatively. Am I to understand",
+        "<ce>                that you sought power, but seek it for",
+        "<ce>                 free? You ought to have sought wisdom",
+        "<ce>                 instead, for that is what you need. I",
+        "<ce>                 bid you a very disappointed goodbye."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                Very well. This socialite I referred to",
-        "\u003Cce\u003E                  resides at the palace of __palace_.",
-        "\u003Cce\u003E                For the record, the name of your quarry",
-        "\u003Cce\u003E                              is _enemy_.",
-        "\u003Cce\u003E                 Kill %g2 and proceed to ___contact_,",
-        "\u003Cce\u003E                      where my servant _contact_",
-        "\u003Cce\u003E                 will wait for you in a library. I do",
-        "\u003Cce\u003E                   not think there is anything to be",
-        "\u003Cce\u003E                 gained by continuing this interview.",
-        "\u003Cce\u003E                    Fail me not in this, %pcf, and",
-        "\u003Cce\u003E                 the power thou craves will be thine."
+        "<ce>                Very well. This socialite I referred to",
+        "<ce>                  resides at the palace of __palace_.",
+        "<ce>                For the record, the name of your quarry",
+        "<ce>                              is _enemy_.",
+        "<ce>                 Kill %g2 and proceed to ___contact_,",
+        "<ce>                      where my servant _contact_",
+        "<ce>                 will wait for you in a library. I do",
+        "<ce>                   not think there is anything to be",
+        "<ce>                 gained by continuing this interview.",
+        "<ce>                    Fail me not in this, %pcf, and",
+        "<ce>                 the power thou craves will be thine."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "\u003Cce\u003E                        Listen, if you\u0027re %pcf,",
-        "\u003Cce\u003E                       go back and kill _enemy_",
-        "\u003Cce\u003E                     again. Hermaeus Mora tells me",
-        "\u003Cce\u003E                       not to give you the book,",
-        "\u003Cce\u003E                       \u0027cause %g\u0027s still alive.",
-        "\u003Cce\u003E                      I\u0027m sorry, but that\u0027s that."
+        "<ce>                        Listen, if you're %pcf,",
+        "<ce>                       go back and kill _enemy_",
+        "<ce>                     again. Hermaeus Mora tells me",
+        "<ce>                       not to give you the book,",
+        "<ce>                       'cause %g's still alive.",
+        "<ce>                      I'm sorry, but that's that."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                %pcf, I underestimated you. I told Mora",
-        "\u003Cce\u003E             you couldn\u0027t do it, but here you are, and all",
-        "\u003Cce\u003E                  %reg is in an uproar over _enemy_\u0027s",
-        "\u003Cce\u003E                death. As promised, the book. Remember:",
-        "\u003Cce\u003E                      you can only read it once.",
-        "\u003Cce\u003E                         See you later, maybe."
+        "<ce>                %pcf, I underestimated you. I told Mora",
+        "<ce>             you couldn't do it, but here you are, and all",
+        "<ce>                  %reg is in an uproar over _enemy_'s",
+        "<ce>                death. As promised, the book. Remember:",
+        "<ce>                      you can only read it once.",
+        "<ce>                         See you later, maybe."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "They say _enemy_ got all %g3 power direct from the daedra themselves.",
-        "\u003C---\u003E",
+        "<--->",
         "_enemy_ must have made a deal with the daedra. No one can be that lucky."
       ]
     },
@@ -624,15 +633,15 @@
       "id": 1006,
       "lines": [
         "_enemy_ left %reg quick as you like. I guess %g3 past caught up with %g2.",
-        "\u003C---\u003E",
-        "You can cheat the daedra. _enemy_ did. Had to run away, but %g\u0027s still alive."
+        "<--->",
+        "You can cheat the daedra. _enemy_ did. Had to run away, but %g's still alive."
       ]
     },
     {
       "id": 1007,
       "lines": [
         "What goes around, comes around. _enemy_ tried to cheat fate, so they say.",
-        "\u003C---\u003E",
+        "<--->",
         "I can still hear _enemy_ bragging about cheating the daedra. What a fool."
       ]
     },
@@ -640,7 +649,7 @@
       "id": 1011,
       "lines": [
         "Just a =contact_ who deals with the daedra.",
-        "\u003C---\u003E",
+        "<--->",
         "Some =contact_ who practically lives at __contact_."
       ]
     },
@@ -648,7 +657,7 @@
       "id": 1012,
       "lines": [
         "The Daedra Prince of Forbidden Knowledge, the wisest of the infernal ones.",
-        "\u003C---\u003E",
+        "<--->",
         "Hermaeus Mora has a mind as old as Tamriel. And a body of slime."
       ]
     },
@@ -656,7 +665,7 @@
       "id": 1013,
       "lines": [
         "The Oghma Infinium is the book of knowledge. But knowledge can be forgotten.",
-        "\u003C---\u003E",
+        "<--->",
         "It is the book that gifts its readers with stronger bodies and abler minds."
       ]
     },
@@ -669,7 +678,7 @@
         " back on a contract with him. _enemy_",
         " resides in the Palace of __palace_.",
         " In exchange for killing %g2 and getting to",
-        " Hermaeus Mora\u0027s contact in ___contact_,",
+        " Hermaeus Mora's contact in ___contact_,",
         " _contact_, in =1stparton_ days or",
         " less, I will be given the book of knowledge,",
         " the Oghma Infinium. _contact_",
@@ -679,35 +688,35 @@
     {
       "id": 1030,
       "lines": [
-        "\u003Cce\u003E                    Hermaeus Mora will be pleased--",
-        "\u003Cce\u003E                        you have slain _enemy_."
+        "<ce>                    Hermaeus Mora will be pleased--",
+        "<ce>                        you have slain _enemy_."
       ]
     },
     {
       "id": 1035,
       "lines": [
-        "\u003Cce\u003E             No!  Wait!  I swear, I meant to pay Lord Mora",
-        "\u003Cce\u003E                  back.  Don\u0027t kill me, I beg of you!",
-        "\u003Cce\u003E            Here, spare my life and take this _magic_ back",
-        "\u003Cce\u003E              to him as a token of my goodwill and a down",
-        "\u003Cce\u003E               payment on what I owe.  Please, will you?"
+        "<ce>             No!  Wait!  I swear, I meant to pay Lord Mora",
+        "<ce>                  back.  Don't kill me, I beg of you!",
+        "<ce>            Here, spare my life and take this _magic_ back",
+        "<ce>              to him as a token of my goodwill and a down",
+        "<ce>               payment on what I owe.  Please, will you?"
       ]
     },
     {
       "id": 1040,
       "lines": [
-        "\u003Cce\u003E             Hmm, well, thanks for the _magic_, I guess...",
-        "\u003Cce\u003E                   Now, let\u0027s get down to business."
+        "<ce>             Hmm, well, thanks for the _magic_, I guess...",
+        "<ce>                   Now, let's get down to business."
       ]
     },
     {
       "id": 1045,
       "lines": [
-        "\u003Cce\u003E              You\u0027re telling me you let that little worm",
-        "\u003Cce\u003E             live, and you bring me this pathetic _magic_",
-        "\u003Cce\u003E               instead of _enemy_\u0027s blood on your hands?",
-        "\u003Cce\u003E             Hermaeus Mora will be very unhappy with this",
-        "\u003Cce\u003E                                 news."
+        "<ce>              You're telling me you let that little worm",
+        "<ce>             live, and you bring me this pathetic _magic_",
+        "<ce>               instead of _enemy_'s blood on your hands?",
+        "<ce>             Hermaeus Mora will be very unhappy with this",
+        "<ce>                                 news."
       ]
     }
   ]

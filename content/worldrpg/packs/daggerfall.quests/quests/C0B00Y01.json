@@ -371,7 +371,7 @@
       "maxRange": 1,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027The Heretic\u0027 (queston) has passed.",
+      "why": "The deadline for 'The Heretic' (queston) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -389,7 +389,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027s.04\u0027 for \u0027The Heretic\u0027 is due.",
+      "why": "Timed milestone 's.04' for 'The Heretic' is due.",
       "starts": [
         "s.06"
       ],
@@ -419,7 +419,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027s.06\u0027 for \u0027The Heretic\u0027 is due.",
+      "why": "Timed milestone 's.06' for 'The Heretic' is due.",
       "actions": [
         {
           "kind": "give-pc",
@@ -441,7 +441,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027s.14\u0027 for \u0027The Heretic\u0027 is due.",
+      "why": "Timed milestone 's.14' for 'The Heretic' is due.",
       "starts": [
         "s.16"
       ],
@@ -471,7 +471,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027s.16\u0027 for \u0027The Heretic\u0027 is due.",
+      "why": "Timed milestone 's.16' for 'The Heretic' is due.",
       "opens": [
         "s.16a"
       ],
@@ -607,22 +607,7 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "toting-item-clicked-npc",
-          "targets": [
-            "letter9",
-            "qgiver"
-          ]
-        },
-        {
-          "kind": "toting-item-clicked-npc",
-          "targets": [
-            "finger",
-            "qgiver"
-          ]
-        }
-      ],
+      "when": [],
       "ends": "completed",
       "actions": [
         {
@@ -633,7 +618,27 @@
           "step": 0
         }
       ],
-      "needs": "toting-item-clicked-npc and toting-item-clicked-npc"
+      "needs": "toting-item-clicked-npc(letter9) or toting-item-clicked-npc(finger)",
+      "anyOf": [
+        [
+          {
+            "kind": "toting-item-clicked-npc",
+            "targets": [
+              "letter9",
+              "qgiver"
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "toting-item-clicked-npc",
+            "targets": [
+              "finger",
+              "qgiver"
+            ]
+          }
+        ]
+      ]
     },
     {
       "name": "s.03",
@@ -1131,85 +1136,85 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                        %god be with you, %pct.",
-        "\u003Cce\u003E                   You may have heard of _prophet_.",
-        "\u003Cce\u003E                 If you have not yet, you will. We are",
-        "\u003Cce\u003E                  investigating %g3 claims that %g is",
-        "\u003Cce\u003E                    a prophet. We are not, I think,",
-        "\u003Cce\u003E                   censorious by nature, but we must",
-        "\u003Cce\u003E                     ever be alert to the presence",
-        "\u003Cce\u003E                  of heretical influences. Would you",
-        "\u003Cce\u003E                    be available to assist in this",
-        "\u003Cce\u003E                       important investigation?",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                  It falls upon us to investigate the",
-        "\u003Cce\u003E                       claims of _prophet_ that",
-        "\u003Cce\u003E                  %g has seen the face and heard the",
-        "\u003Cce\u003E                      words of %god. Perhaps you",
-        "\u003Cce\u003E                      have time to assist in this",
-        "\u003Cce\u003E                               inquiry?"
+        "<ce>                        %god be with you, %pct.",
+        "<ce>                   You may have heard of _prophet_.",
+        "<ce>                 If you have not yet, you will. We are",
+        "<ce>                  investigating %g3 claims that %g is",
+        "<ce>                    a prophet. We are not, I think,",
+        "<ce>                   censorious by nature, but we must",
+        "<ce>                     ever be alert to the presence",
+        "<ce>                  of heretical influences. Would you",
+        "<ce>                    be available to assist in this",
+        "<ce>                       important investigation?",
+        "                                     <--->",
+        "<ce>                  It falls upon us to investigate the",
+        "<ce>                       claims of _prophet_ that",
+        "<ce>                  %g has seen the face and heard the",
+        "<ce>                      words of %god. Perhaps you",
+        "<ce>                      have time to assist in this",
+        "<ce>                               inquiry?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                         That\u0027s a pity, %pct.",
-        "\u003Cce\u003E                   I hope you will find time in your",
-        "\u003Cce\u003E                     busy schedule for the temple",
-        "\u003Cce\u003E                          in the near future."
+        "<ce>                         That's a pity, %pct.",
+        "<ce>                   I hope you will find time in your",
+        "<ce>                     busy schedule for the temple",
+        "<ce>                          in the near future."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                 Good. We have already sent one of the",
-        "\u003Cce\u003E                        Temple, _priest_ to the",
-        "\u003Cce\u003E                    desacralized ___mondung_, where",
-        "\u003Cce\u003E                    _prophet_ asserts that %g first",
-        "\u003Cce\u003E                        witnessed the miracle.",
-        "\u003Cce\u003E                     If _priest_ needs assistance,",
-        "\u003Cce\u003E                I will send for you. In the meanwhile,",
-        "\u003Cce\u003E                 I want you to find some more-secular",
-        "\u003Cce\u003E                       information on _prophet_,",
-        "\u003Cce\u003E                   by asking around in %g3 hometown,",
-        "\u003Cce\u003E                          __tavern_. A loyal",
-        "\u003Cce\u003E                       cleric of ours, _contact_",
-        "\u003Cce\u003E                      will meet you in _tavern_.",
-        "\u003Cce\u003E                  I want to see evidence of the true",
-        "\u003Cce\u003E                          nature of _prophet_",
-        "\u003Cce\u003E                   in no more than =queston_ days. I",
-        "\u003Cce\u003E                  would leave immediately. May Great",
-        "\u003Cce\u003E                   %god bless your enterprise, %pct."
+        "<ce>                 Good. We have already sent one of the",
+        "<ce>                        Temple, _priest_ to the",
+        "<ce>                    desacralized ___mondung_, where",
+        "<ce>                    _prophet_ asserts that %g first",
+        "<ce>                        witnessed the miracle.",
+        "<ce>                     If _priest_ needs assistance,",
+        "<ce>                I will send for you. In the meanwhile,",
+        "<ce>                 I want you to find some more-secular",
+        "<ce>                       information on _prophet_,",
+        "<ce>                   by asking around in %g3 hometown,",
+        "<ce>                          __tavern_. A loyal",
+        "<ce>                       cleric of ours, _contact_",
+        "<ce>                      will meet you in _tavern_.",
+        "<ce>                  I want to see evidence of the true",
+        "<ce>                          nature of _prophet_",
+        "<ce>                   in no more than =queston_ days. I",
+        "<ce>                  would leave immediately. May Great",
+        "<ce>                   %god bless your enterprise, %pct."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                     Well done, %pct. I tremble to",
-        "\u003Cce\u003E                    think what _prophet_ might have",
-        "\u003Cce\u003E                   done to our temple had %g spread",
-        "\u003Cce\u003E                        %g3 profane word. %god",
-        "\u003Cce\u003E                    bless you and keep you, goodly",
-        "\u003Cce\u003E                       %ra. Here, a small token",
-        "\u003Cce\u003E                    of the esteem of your brethren."
+        "<ce>                     Well done, %pct. I tremble to",
+        "<ce>                    think what _prophet_ might have",
+        "<ce>                   done to our temple had %g spread",
+        "<ce>                        %g3 profane word. %god",
+        "<ce>                    bless you and keep you, goodly",
+        "<ce>                       %ra. Here, a small token",
+        "<ce>                    of the esteem of your brethren."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "Say what you want about _prophet_\u0027s religion, but %g\u0027s a persuasive writer.",
-        "\u003C---\u003E",
+        "Say what you want about _prophet_'s religion, but %g's a persuasive writer.",
+        "<--->",
         "__qgiver_ is real nervous about having a revolutionary like _prophet_ around.",
-        "\u003C---\u003E",
-        "I read about _prophet_\u0027s miracle in %g3 tract. I must say, it\u0027s persuasive."
+        "<--->",
+        "I read about _prophet_'s miracle in %g3 tract. I must say, it's persuasive."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "_prophet_\u0027s gone on to preach %g3 evangelium to the heathen folk of Tamriel.",
-        "\u003C---\u003E",
-        "_prophet_\u0027s left the Bay, but %g3 work is not yet complete."
+        "_prophet_'s gone on to preach %g3 evangelium to the heathen folk of Tamriel.",
+        "<--->",
+        "_prophet_'s left the Bay, but %g3 work is not yet complete."
       ]
     },
     {
@@ -1221,7 +1226,7 @@
     {
       "id": 1008,
       "lines": [
-        "For what thou hast done for the faith, I\u0027d be happy to help thee."
+        "For what thou hast done for the faith, I'd be happy to help thee."
       ]
     },
     {
@@ -1253,15 +1258,15 @@
         " still partly dreaming. Deep within the stinking",
         " recesses of the profaned temple, I was met with",
         " a great fire and from the flames I heard the",
-        " same voice speak: \u0022Welcome.\u0022",
-        "      \u0022Who art thou?\u0022 I addressed the flame.",
-        "      \u0022I am what __qgiver_ doth",
+        " same voice speak: \"Welcome.\"",
+        "      \"Who art thou?\" I addressed the flame.",
+        "      \"I am what __qgiver_ doth",
         " proclaim to worship, but with every act and",
         " thought defile my divinity. To thee I called",
         " so that a new __qgiver_ might be",
         " created, one led by truth and true insight,",
         " and understanding of my Being. The heathen",
-        " need insight, and you shall be it.\u0022",
+        " need insight, and you shall be it.\"",
         "      The God told me more that day, but while",
         " the wicked __qgiver_ continues",
         " their policy of quashing any who dare to",
@@ -1288,32 +1293,32 @@
         " to me. All other assignments and investigations",
         " take lower priority.",
         " ",
-        "\u003Cce\u003E                               _qgiver_"
+        "<ce>                               _qgiver_"
       ]
     },
     {
       "id": 1013,
       "lines": [
-        "\u003Cce\u003E                 Ah hello, %pcf. Welcome to __tavern_.",
-        "\u003Cce\u003E              The whole town\u0027s in a buzz about that young",
-        "\u003Cce\u003E                     _prophet_. But %g isn\u0027t even",
-        "\u003Cce\u003E                   here -- %g\u0027s in __prophouse_ at a",
-        "\u003Cce\u003E                  tavern called _prophouse_, working",
-        "\u003Cce\u003E               on a new tract about what this mysterious",
-        "\u003Cce\u003E                     spirit of ___mondung_ had to",
-        "\u003Cce\u003E                 say about the moral disintegration of",
-        "\u003Cce\u003E                      __qgiver_. Here\u0027s a copy of",
-        "\u003Cce\u003E                the original tractate, so you know what",
-        "\u003Cce\u003E                      this _prophet_\u0027s all about.",
-        "\u003Cce\u003E              Dangerous character from what I\u0027ve seen so",
-        "\u003Cce\u003E                 far. I\u0027m communicating with _lover_,",
-        "\u003Cce\u003E                   a =lover_ in ___lover_ with whom",
-        "\u003Cce\u003E                      _prophet_ had some kind of",
-        "\u003Cce\u003E                relationship. It wouldn\u0027t be a bad idea",
-        "\u003Cce\u003E                      for you to go to ___lover_",
-        "\u003Cce\u003E                   and see if you can\u0027t persuade %g2",
-        "\u003Cce\u003E                to talk to us. Hope all this is helpful",
-        "\u003Cce\u003E                          information, %pcf."
+        "<ce>                 Ah hello, %pcf. Welcome to __tavern_.",
+        "<ce>              The whole town's in a buzz about that young",
+        "<ce>                     _prophet_. But %g isn't even",
+        "<ce>                   here -- %g's in __prophouse_ at a",
+        "<ce>                  tavern called _prophouse_, working",
+        "<ce>               on a new tract about what this mysterious",
+        "<ce>                     spirit of ___mondung_ had to",
+        "<ce>                 say about the moral disintegration of",
+        "<ce>                      __qgiver_. Here's a copy of",
+        "<ce>                the original tractate, so you know what",
+        "<ce>                      this _prophet_'s all about.",
+        "<ce>              Dangerous character from what I've seen so",
+        "<ce>                 far. I'm communicating with _lover_,",
+        "<ce>                   a =lover_ in ___lover_ with whom",
+        "<ce>                      _prophet_ had some kind of",
+        "<ce>                relationship. It wouldn't be a bad idea",
+        "<ce>                      for you to go to ___lover_",
+        "<ce>                   and see if you can't persuade %g2",
+        "<ce>                to talk to us. Hope all this is helpful",
+        "<ce>                          information, %pcf."
       ]
     },
     {
@@ -1326,7 +1331,7 @@
         " Dear %pcn,",
         " ",
         " ",
-        "      There\u0027s been a horrible accident",
+        "      There's been a horrible accident",
         " here at _tavern_, involving",
         " _contact_. Please come here",
         " when you can.",
@@ -1340,71 +1345,71 @@
     {
       "id": 1015,
       "lines": [
-        "\u003Cce\u003E                        A young lad hands you a",
-        "\u003Cce\u003E                       letter and scurries off."
+        "<ce>                        A young lad hands you a",
+        "<ce>                       letter and scurries off."
       ]
     },
     {
       "id": 1016,
       "lines": [
-        "\u003Cce\u003E                     %oth, %pcf, it was dreadful.",
-        "\u003Cce\u003E                    The tavernkeep found _contact_",
-        "\u003Cce\u003E                     in one of the rooms, %g3 body",
-        "\u003Cce\u003E                    defiled in the most horrifying",
-        "\u003Cce\u003E                     way, a grim parody of the old",
-        "\u003Cce\u003E                       __qgiver_ mortuary rites.",
-        "\u003Cce\u003E                         It was _prophet_, no",
-        "\u003Cce\u003E                    doubt. This relic was found in",
-        "\u003Cce\u003E                       _contact_\u0027s chest cavity.",
-        "\u003Cce\u003E                            See if _lover_",
-        "\u003Cce\u003E                        in ___lover_ recognizes",
-        "\u003Cce\u003E                                  it."
+        "<ce>                     %oth, %pcf, it was dreadful.",
+        "<ce>                    The tavernkeep found _contact_",
+        "<ce>                     in one of the rooms, %g3 body",
+        "<ce>                    defiled in the most horrifying",
+        "<ce>                     way, a grim parody of the old",
+        "<ce>                       __qgiver_ mortuary rites.",
+        "<ce>                         It was _prophet_, no",
+        "<ce>                    doubt. This relic was found in",
+        "<ce>                       _contact_'s chest cavity.",
+        "<ce>                            See if _lover_",
+        "<ce>                        in ___lover_ recognizes",
+        "<ce>                                  it."
       ]
     },
     {
       "id": 1017,
       "lines": [
         "_lover_ -- ah, poor =lover_. Well, %g keeps mostly to %g2self.",
-        "\u003C---\u003E",
+        "<--->",
         "_lover_ is a =lover_ in __lover_. They say %g mourns for %g3 lost love.",
-        "\u003C---\u003E",
-        "No matter what anyone tells you, _lover_\u0027s lover is not dead. Mad, not dead.",
-        "\u003C---\u003E",
+        "<--->",
+        "No matter what anyone tells you, _lover_'s lover is not dead. Mad, not dead.",
+        "<--->",
         "_lover_ is one of the tragedies in ___lover_. They say %g3 lover went mad."
       ]
     },
     {
       "id": 1018,
       "lines": [
-        "\u003Cce\u003E                 Whatever they say, I never knew that",
-        "\u003Cce\u003E                       _prophet_. Tell _contact_",
-        "\u003Cce\u003E                       %g has the wrong =lover_."
+        "<ce>                 Whatever they say, I never knew that",
+        "<ce>                       _prophet_. Tell _contact_",
+        "<ce>                       %g has the wrong =lover_."
       ]
     },
     {
       "id": 1019,
       "lines": [
-        "\u003Cce\u003E                      _prophet_ would kill me if",
-        "\u003Cce\u003E                   %g knew I was talking to you. But",
-        "\u003Cce\u003E                  I know that you couldn\u0027t be working",
-        "\u003Cce\u003E                   for %g2. Here\u0027s a letter %g wrote",
-        "\u003Cce\u003E                   to me about a month ago. I think",
-        "\u003Cce\u003E                        it explains everything."
+        "<ce>                      _prophet_ would kill me if",
+        "<ce>                   %g knew I was talking to you. But",
+        "<ce>                  I know that you couldn't be working",
+        "<ce>                   for %g2. Here's a letter %g wrote",
+        "<ce>                   to me about a month ago. I think",
+        "<ce>                        it explains everything."
       ]
     },
     {
       "id": 1020,
       "lines": [
-        "\u003Cce\u003E                      _relartifact_! %oth, that\u0027s",
-        "\u003Cce\u003E                      poor _prophet_\u0027s property.",
-        "\u003Cce\u003E                     %oth, I knew %g was unstable,",
-        "\u003Cce\u003E                but I never thought %g\u0027d really do it.",
-        "\u003Cce\u003E                      %oth, poor _contact_. If I",
-        "\u003Cce\u003E                  had helped %g2, %g\u0027d still be alive",
-        "\u003Cce\u003E                  today. This won\u0027t make up for what",
-        "\u003Cce\u003E                 I\u0027ve done by failing to act, but you",
-        "\u003Cce\u003E                will know what to do with this letter.",
-        "\u003Cce\u003E                         May %god forgive me."
+        "<ce>                      _relartifact_! %oth, that's",
+        "<ce>                      poor _prophet_'s property.",
+        "<ce>                     %oth, I knew %g was unstable,",
+        "<ce>                but I never thought %g'd really do it.",
+        "<ce>                      %oth, poor _contact_. If I",
+        "<ce>                  had helped %g2, %g'd still be alive",
+        "<ce>                  today. This won't make up for what",
+        "<ce>                 I've done by failing to act, but you",
+        "<ce>                will know what to do with this letter.",
+        "<ce>                         May %god forgive me."
       ]
     },
     {
@@ -1439,7 +1444,7 @@
         " glory of the gods of the universe. Filthy",
         " =lover_, torment me no longer.",
         " ",
-        "\u003Cce\u003E                               _prophet_"
+        "<ce>                               _prophet_"
       ]
     },
     {
@@ -1452,109 +1457,109 @@
       "id": 1023,
       "lines": [
         "_replace_ is that =replace_. Affiliated with __qgiver_ somehow.",
-        "\u003C---\u003E",
+        "<--->",
         "_replace_ was an old friend of _contact_ before the ... accident."
       ]
     },
     {
       "id": 1024,
       "lines": [
-        "\u003Cce\u003E                        Oh! That\u0027s _prophet_\u0027s",
-        "\u003Cce\u003E                       _relartifact_! %oth, poor",
-        "\u003Cce\u003E                       _contact_. Why don\u0027t you",
-        "\u003Cce\u003E                    bring that letter I gave you to",
-        "\u003Cce\u003E                         someone at __qgiver_?",
-        "\u003Cce\u003E                  Surely, that is enough to discredit",
-        "\u003Cce\u003E                         _prophet_, isn\u0027t it?"
+        "<ce>                        Oh! That's _prophet_'s",
+        "<ce>                       _relartifact_! %oth, poor",
+        "<ce>                       _contact_. Why don't you",
+        "<ce>                    bring that letter I gave you to",
+        "<ce>                         someone at __qgiver_?",
+        "<ce>                  Surely, that is enough to discredit",
+        "<ce>                         _prophet_, isn't it?"
       ]
     },
     {
       "id": 1025,
       "lines": [
-        "\u003Cce\u003E                       %pcf, I thought that you",
-        "\u003Cce\u003E                   were supposed to be investigating",
-        "\u003Cce\u003E                      the situation in __tavern_.",
-        "\u003Cce\u003E                     Well, as long as you\u0027re here,",
-        "\u003Cce\u003E                    I have something different for",
-        "\u003Cce\u003E                    you to do. I\u0027ve found some torn",
-        "\u003Cce\u003E                   up letters, scraps really, about",
-        "\u003Cce\u003E                          a =lover_ somewhere",
-        "\u003Cce\u003E                          in ___lover_ by the",
-        "\u003Cce\u003E                        name of _lover_. See if",
-        "\u003Cce\u003E                   you can\u0027t find something on %g2.",
-        "\u003Cce\u003E                    I don\u0027t know if %g\u0027ll talk, but",
-        "\u003Cce\u003E                           it\u0027s worth a try."
+        "<ce>                       %pcf, I thought that you",
+        "<ce>                   were supposed to be investigating",
+        "<ce>                      the situation in __tavern_.",
+        "<ce>                     Well, as long as you're here,",
+        "<ce>                    I have something different for",
+        "<ce>                    you to do. I've found some torn",
+        "<ce>                   up letters, scraps really, about",
+        "<ce>                          a =lover_ somewhere",
+        "<ce>                          in ___lover_ by the",
+        "<ce>                        name of _lover_. See if",
+        "<ce>                   you can't find something on %g2.",
+        "<ce>                    I don't know if %g'll talk, but",
+        "<ce>                           it's worth a try."
       ]
     },
     {
       "id": 1026,
       "lines": [
-        "\u003Cce\u003E                     You pick up a scrap of flesh,",
-        "\u003Cce\u003E               carefully, even ritualistically",
-        "\u003Cce\u003E                      stripped from a =priest_\u0027s",
-        "\u003Cce\u003E                    hand. This was once a finger of",
-        "\u003Cce\u003E                               _priest_."
+        "<ce>                     You pick up a scrap of flesh,",
+        "<ce>               carefully, even ritualistically",
+        "<ce>                      stripped from a =priest_'s",
+        "<ce>                    hand. This was once a finger of",
+        "<ce>                               _priest_."
       ]
     },
     {
       "id": 1027,
       "lines": [
         "Truly nauseating.",
-        "\u003C---\u003E",
+        "<--->",
         "A hacked-off finger.",
-        "\u003C---\u003E",
-        "A chunk of somebody\u0027s hand.",
-        "\u003C---\u003E",
+        "<--->",
+        "A chunk of somebody's hand.",
+        "<--->",
         "Extremely tasteless.",
-        "\u003C---\u003E",
+        "<--->",
         "Not bad with a little salt and honey.",
-        "\u003C---\u003E",
+        "<--->",
         "It looks like an old __qgiver_ ceremony. They used to do that to corpses.",
-        "\u003C---\u003E",
+        "<--->",
         "When in __qgiver_, _prophet_ used to dissect cadavers just that precisely.",
-        "\u003C---\u003E",
+        "<--->",
         "__qgiver_ abandoned that kind of funereal dissection, but _prophet_ espouses it."
       ]
     },
     {
       "id": 1028,
       "lines": [
-        "\u003Cce\u003E                        It was nice of _priest_",
-        "\u003Cce\u003E                  to give me a hand, don\u0027t you think?",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                   %oth, what was I supposed to do?",
-        "\u003Cce\u003E                        _priest_ threatened to",
-        "\u003Cce\u003E                         finger me, after all.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                  What an amusing plaything you have,",
-        "\u003Cce\u003E                       %pcf. See how it points."
+        "<ce>                        It was nice of _priest_",
+        "<ce>                  to give me a hand, don't you think?",
+        "                                     <--->",
+        "<ce>                   %oth, what was I supposed to do?",
+        "<ce>                        _priest_ threatened to",
+        "<ce>                         finger me, after all.",
+        "                                     <--->",
+        "<ce>                  What an amusing plaything you have,",
+        "<ce>                       %pcf. See how it points."
       ]
     },
     {
       "id": 1029,
       "lines": [
-        "\u003Cce\u003E                    How they come to persecute me.",
-        "\u003Cce\u003E                  Abandon your unholy abuse, hound of",
-        "\u003Cce\u003E                         __qgiver_. I am under",
-        "\u003Cce\u003E                   protection of my god ... and the",
-        "\u003Cce\u003E                              %t of %reg."
+        "<ce>                    How they come to persecute me.",
+        "<ce>                  Abandon your unholy abuse, hound of",
+        "<ce>                         __qgiver_. I am under",
+        "<ce>                   protection of my god ... and the",
+        "<ce>                              %t of %reg."
       ]
     },
     {
       "id": 1030,
       "lines": [
-        "\u003Cce\u003E                       _lover_! False creature,",
-        "\u003Cce\u003E                      deceiver! How %g will pay!",
-        "\u003Cce\u003E                            =fighter_, deal",
-        "\u003Cce\u003E                            with this %ra!"
+        "<ce>                       _lover_! False creature,",
+        "<ce>                      deceiver! How %g will pay!",
+        "<ce>                            =fighter_, deal",
+        "<ce>                            with this %ra!"
       ]
     },
     {
       "id": 1031,
       "lines": [
-        "\u003Cce\u003E                       Thank %god, I was afraid",
-        "\u003Cce\u003E                      I had lost that. Thank you,",
-        "\u003Cce\u003E                               good %ra."
+        "<ce>                       Thank %god, I was afraid",
+        "<ce>                      I had lost that. Thank you,",
+        "<ce>                               good %ra."
       ]
     },
     {
@@ -1567,9 +1572,9 @@
         " but it might be a good idea to go",
         " visit a =lover_ named",
         " _lover_ in ___lover_.",
-        " _contact_ doesn\u0027t know the",
+        " _contact_ doesn't know the",
         " relationship between the two,",
-        " but it\u0027s worth investigating."
+        " but it's worth investigating."
       ]
     },
     {
@@ -1639,10 +1644,10 @@
       "id": 1038,
       "lines": [
         "_prophet_ may be the greatest leader to come out of __tavern_.",
-        "\u003C---\u003E",
+        "<--->",
         "_prophet_ spends %g3 time in %g3 room in _prophouse_, writing.",
-        "\u003C---\u003E",
-        "_prophet_ hasn\u0027t ever gotten on well with __qgiver_. "
+        "<--->",
+        "_prophet_ hasn't ever gotten on well with __qgiver_. "
       ]
     }
   ]

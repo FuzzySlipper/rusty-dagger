@@ -137,7 +137,7 @@
       "maxRange": 2,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027Hunt for a Lycanthrope\u0027 (1stparton) has passed.",
+      "why": "The deadline for 'Hunt for a Lycanthrope' (1stparton) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -246,27 +246,34 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "killed-foe",
-          "symbol": "werewolf",
-          "messageId": 1020,
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "wereboar",
-          "messageId": 1020,
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "bear",
-          "messageId": 1021,
-          "count": 1
-        }
-      ],
-      "needs": "killed-foe(werewolf) and killed-foe(wereboar) and killed-foe(bear)"
+      "when": [],
+      "needs": "killed-foe(werewolf) or killed-foe(wereboar) or killed-foe(bear)",
+      "anyOf": [
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "werewolf",
+            "messageId": 1020,
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "wereboar",
+            "messageId": 1020,
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "bear",
+            "messageId": 1021,
+            "count": 1
+          }
+        ]
+      ]
     },
     {
       "name": "s.06",
@@ -438,51 +445,51 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E          We\u0027ve got a little job you might be interested in.",
-        "\u003Cce\u003E            Seems there\u0027s a loup -- whatcha call your basic",
-        "\u003Cce\u003E             werewolf, wereboar, or some kind o\u0027 werebeasty",
-        "\u003Cce\u003E                 that\u0027s been bothering a lot of farmers",
-        "\u003Cce\u003E              in the area, and we need someone to kill it.",
-        "\u003Cce\u003E          It\u0027ll mean _reward_ gold in your pocket. That sound",
-        "\u003Cce\u003E                          interesting to you?"
+        "<ce>          We've got a little job you might be interested in.",
+        "<ce>            Seems there's a loup -- whatcha call your basic",
+        "<ce>             werewolf, wereboar, or some kind o' werebeasty",
+        "<ce>                 that's been bothering a lot of farmers",
+        "<ce>              in the area, and we need someone to kill it.",
+        "<ce>          It'll mean _reward_ gold in your pocket. That sound",
+        "<ce>                          interesting to you?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E              Fine. Guess someone else\u0027ll have to do it."
+        "<ce>              Fine. Guess someone else'll have to do it."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                  Great. You\u0027ll find the loup over in",
-        "\u003Cce\u003E                     ___mondung_. We need the poor",
-        "\u003Cce\u003E                 brute dead in =1stparton_ days, so you",
-        "\u003Cce\u003E                      better be on your way, kid."
+        "<ce>                  Great. You'll find the loup over in",
+        "<ce>                     ___mondung_. We need the poor",
+        "<ce>                 brute dead in =1stparton_ days, so you",
+        "<ce>                      better be on your way, kid."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "\u003Cce\u003E               Loup too much for you, kid, or didn\u0027t you",
-        "\u003Cce\u003E               even try? Ah well, it\u0027s probably moved on",
-        "\u003Cce\u003E                        by now anyhow. Too bad."
+        "<ce>               Loup too much for you, kid, or didn't you",
+        "<ce>               even try? Ah well, it's probably moved on",
+        "<ce>                        by now anyhow. Too bad."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                Good job, Loup-killer. Enjoy yer gold."
+        "<ce>                Good job, Loup-killer. Enjoy yer gold."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "I\u0027ve heard there\u0027s some kind of werewolf on the loose around here.",
-        "\u003C---\u003E",
-        "I hear the wereboar\u0027s found a lair in someplace called ___mondung_.",
-        "\u003C---\u003E",
+        "I've heard there's some kind of werewolf on the loose around here.",
+        "<--->",
+        "I hear the wereboar's found a lair in someplace called ___mondung_.",
+        "<--->",
         "Didja hear that howling last night? Wolf howling?"
       ]
     },
@@ -490,7 +497,7 @@
       "id": 1006,
       "lines": [
         "Werewolves are real nomads, I guess. I hear our loup moved down south.",
-        "\u003C---\u003E",
+        "<--->",
         "My cousin tells me that our wereboar was spotted down south a ways."
       ]
     },
@@ -498,37 +505,37 @@
       "id": 1007,
       "lines": [
         "I hear they found out that werething was a priest during the day!",
-        "\u003C---\u003E",
+        "<--->",
         "A lot of people feel safer knowing that werebeast is dead.",
-        "\u003C---\u003E",
+        "<--->",
         "You heard about that werewolf some %ra hunted down?"
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "\u003Cce\u003E           Thanks for taking care of that werecritter %pcf."
+        "<ce>           Thanks for taking care of that werecritter %pcf."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "\u003Cce\u003E                  Get outta here. You\u0027re so pathetic.",
-        "\u003Cce\u003E                  You couldn\u0027t even handle a werewolf."
+        "<ce>                  Get outta here. You're so pathetic.",
+        "<ce>                  You couldn't even handle a werewolf."
       ]
     },
     {
       "id": 1020,
       "lines": [
-        "\u003Cce\u003E                   The lycanthrope threat is ended."
+        "<ce>                   The lycanthrope threat is ended."
       ]
     },
     {
       "id": 1021,
       "lines": [
-        "\u003Cce\u003E                     This must be the \u0022werebeast\u0022",
-        "\u003Cce\u003E                      everyone is afraid of. Just",
-        "\u003Cce\u003E                       an ordinary grizzly bear."
+        "<ce>                     This must be the \"werebeast\"",
+        "<ce>                      everyone is afraid of. Just",
+        "<ce>                       an ordinary grizzly bear."
       ]
     },
     {
@@ -547,10 +554,10 @@
     {
       "id": 1080,
       "lines": [
-        "\u003Cce\u003E                    Here\u0027s a map to a place called",
-        "\u003Cce\u003E                     ___newdung_.  All the killing",
-        "\u003Cce\u003E                      and treasure you can handle.",
-        "\u003Cce\u003E                          Knock yourself out."
+        "<ce>                    Here's a map to a place called",
+        "<ce>                     ___newdung_.  All the killing",
+        "<ce>                      and treasure you can handle.",
+        "<ce>                          Knock yourself out."
       ]
     }
   ]

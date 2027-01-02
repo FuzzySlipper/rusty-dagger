@@ -196,7 +196,7 @@
       "maxRange": 2,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027Antique Ivory\u0027 (time) has passed.",
+      "why": "The deadline for 'Antique Ivory' (time) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -214,7 +214,7 @@
       "maxRange": 1,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027s.01\u0027 for \u0027Antique Ivory\u0027 is due.",
+      "why": "Timed milestone 's.01' for 'Antique Ivory' is due.",
       "actions": [
         {
           "kind": "notify-step-came"
@@ -308,7 +308,7 @@
         "s.06",
         "s.05"
       ],
-      "needs": "Step \u0027persist.189\u0027"
+      "needs": "Step 'persist.189'"
     },
     {
       "name": "greklith",
@@ -458,25 +458,30 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "killed-foe",
-          "symbol": "guard",
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "posse",
-          "count": 1
-        }
-      ],
+      "when": [],
       "actions": [
         {
           "kind": "say",
           "messageId": 1061
         }
       ],
-      "needs": "killed-foe(guard) and killed-foe(posse)"
+      "needs": "killed-foe(guard) or killed-foe(posse)",
+      "anyOf": [
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "guard",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "posse",
+            "count": 1
+          }
+        ]
+      ]
     },
     {
       "name": "s.09",
@@ -876,45 +881,45 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                     %pcf, a simple game.  An item",
-        "\u003Cce\u003E                     in a house that needs lifting.",
-        "\u003Cce\u003E                           Are you up for it?"
+        "<ce>                     %pcf, a simple game.  An item",
+        "<ce>                     in a house that needs lifting.",
+        "<ce>                           Are you up for it?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                  You\u0027ll go far in the Thieves Guild",
-        "\u003Cce\u003E                  with that attitude.  Sure you will."
+        "<ce>                  You'll go far in the Thieves Guild",
+        "<ce>                  with that attitude.  Sure you will."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                    That\u0027s the spirit.  As I said,",
-        "\u003Cce\u003E                     nothing complicated about this",
-        "\u003Cce\u003E                     job.  A client wants to get a",
-        "\u003Cce\u003E                    hold of a certain antique ivory",
-        "\u003Cce\u003E                     piece which currently resides",
-        "\u003Cce\u003E                     in _target_ here in __target_.",
-        "\u003Cce\u003E                     You have two days to bring it",
-        "\u003Cce\u003E                      to me, for a finder\u0027s fee of",
-        "\u003Cce\u003E                             _reward_ gold."
+        "<ce>                    That's the spirit.  As I said,",
+        "<ce>                     nothing complicated about this",
+        "<ce>                     job.  A client wants to get a",
+        "<ce>                    hold of a certain antique ivory",
+        "<ce>                     piece which currently resides",
+        "<ce>                     in _target_ here in __target_.",
+        "<ce>                     You have two days to bring it",
+        "<ce>                      to me, for a finder's fee of",
+        "<ce>                             _reward_ gold."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "\u003Cce\u003E                      The _heist_?  Where is it?"
+        "<ce>                      The _heist_?  Where is it?"
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                  Excellent work, %pcf.  Just the way",
-        "\u003Cce\u003E                  I like these jobs to go, no fuss, no",
-        "\u003Cce\u003E                  muss.  Here\u0027s the _reward_ gold, and",
-        "\u003Cce\u003E                  congratulations on a job well done."
+        "<ce>                  Excellent work, %pcf.  Just the way",
+        "<ce>                  I like these jobs to go, no fuss, no",
+        "<ce>                  muss.  Here's the _reward_ gold, and",
+        "<ce>                  congratulations on a job well done."
       ]
     },
     {
@@ -932,8 +937,8 @@
     {
       "id": 1007,
       "lines": [
-        "\u003Cce\u003ESomeone broke in to _target_ and got away with _dummy_\u0027s precious antique",
-        "\u003Cce\u003E           ivory, right under the noses of all those guards!"
+        "<ce>Someone broke in to _target_ and got away with _dummy_'s precious antique",
+        "<ce>           ivory, right under the noses of all those guards!"
       ]
     },
     {
@@ -945,13 +950,13 @@
     {
       "id": 1009,
       "lines": [
-        "I can\u0027t seem to forget the botch you made of that simple heist."
+        "I can't seem to forget the botch you made of that simple heist."
       ]
     },
     {
       "id": 1011,
       "lines": [
-        "\u003Cce\u003E _target_ is swarming with hired guards these days.  I don\u0027t know why."
+        "<ce> _target_ is swarming with hired guards these days.  I don't know why."
       ]
     },
     {
@@ -980,84 +985,84 @@
     {
       "id": 1040,
       "lines": [
-        "\u003Cce\u003E                  This looks like the piece of ivory",
-        "\u003Cce\u003E                    _questgiver_ sent you to steal."
+        "<ce>                  This looks like the piece of ivory",
+        "<ce>                    _questgiver_ sent you to steal."
       ]
     },
     {
       "id": 1050,
       "lines": [
-        "\u003Cce\u003E                    %pcf, what are you doing here?",
-        "\u003Cce\u003E                    I don\u0027t know how you could botch",
-        "\u003Cce\u003E                     such a simple job, but if you",
-        "\u003Cce\u003E                  don\u0027t get yourself and that blasted",
-        "\u003Cce\u003E                   ivory out of town, we\u0027re all going",
-        "\u003Cce\u003E                  to end up in the slammer, or worse.",
-        "\u003Cce\u003E                  I don\u0027t give a damn about your skin,",
-        "\u003Cce\u003E                 but the Thieves Guild has a reputation",
-        "\u003Cce\u003E                 to uphold, and we promised our client",
-        "\u003Cce\u003E                 that item.  Get over to __safehouse_.",
-        "\u003Cce\u003E                 _contact_ will meet you in _safehouse_",
-        "\u003Cce\u003E                     there.  Don\u0027t screw up again."
+        "<ce>                    %pcf, what are you doing here?",
+        "<ce>                    I don't know how you could botch",
+        "<ce>                     such a simple job, but if you",
+        "<ce>                  don't get yourself and that blasted",
+        "<ce>                   ivory out of town, we're all going",
+        "<ce>                  to end up in the slammer, or worse.",
+        "<ce>                  I don't give a damn about your skin,",
+        "<ce>                 but the Thieves Guild has a reputation",
+        "<ce>                 to uphold, and we promised our client",
+        "<ce>                 that item.  Get over to __safehouse_.",
+        "<ce>                 _contact_ will meet you in _safehouse_",
+        "<ce>                     there.  Don't screw up again."
       ]
     },
     {
       "id": 1051,
       "lines": [
-        "\u003Cce\u003E                   Well, if it isn\u0027t %pcn, the Inept",
-        "\u003Cce\u003E                   Catburglar?  At least you managed",
-        "\u003Cce\u003E                  to get through with the item.  Says",
-        "\u003Cce\u003E                   something about your brawn, if not",
-        "\u003Cce\u003E                   your brains.  You didn\u0027t actually",
-        "\u003Cce\u003E                   expect to still get paid, did you?"
+        "<ce>                   Well, if it isn't %pcn, the Inept",
+        "<ce>                   Catburglar?  At least you managed",
+        "<ce>                  to get through with the item.  Says",
+        "<ce>                   something about your brawn, if not",
+        "<ce>                   your brains.  You didn't actually",
+        "<ce>                   expect to still get paid, did you?"
       ]
     },
     {
       "id": 1052,
       "lines": [
-        "\u003Cce\u003E                  You\u0027re smarter than you look.  Now",
-        "\u003Cce\u003E                   run along before we decide to turn",
-        "\u003Cce\u003E                    you over to the __target_ guard."
+        "<ce>                  You're smarter than you look.  Now",
+        "<ce>                   run along before we decide to turn",
+        "<ce>                    you over to the __target_ guard."
       ]
     },
     {
       "id": 1053,
       "lines": [
-        "\u003Cce\u003E                 Then we\u0027re just going to have to take",
-        "\u003Cce\u003E                         it off your dead body."
+        "<ce>                 Then we're just going to have to take",
+        "<ce>                         it off your dead body."
       ]
     },
     {
       "id": 1060,
       "lines": [
-        "\u003Cce\u003E                  %oth, you\u0027re a feisty one, aintcha?",
-        "\u003Cce\u003E                  Better get outta here before I have",
-        "\u003Cce\u003E                           to really hurt ya."
+        "<ce>                  %oth, you're a feisty one, aintcha?",
+        "<ce>                  Better get outta here before I have",
+        "<ce>                           to really hurt ya."
       ]
     },
     {
       "id": 1061,
       "lines": [
-        "\u003Cce\u003E                     This %ra scum killed =guard_!"
+        "<ce>                     This %ra scum killed =guard_!"
       ]
     },
     {
       "id": 1062,
       "lines": [
-        "\u003Cce\u003E                   Don\u0027t move, or I\u0027ll cut you down",
-        "\u003Cce\u003E                  where you stand!  Give us the ivory",
-        "\u003Cce\u003E                        you stole from _target_",
-        "\u003Cce\u003E                          and I\u0027ll let you go."
+        "<ce>                   Don't move, or I'll cut you down",
+        "<ce>                  where you stand!  Give us the ivory",
+        "<ce>                        you stole from _target_",
+        "<ce>                          and I'll let you go."
       ]
     },
     {
       "id": 1063,
       "lines": [
-        "\u003Cce\u003E                  We know how to deal with murdering",
-        "\u003Cce\u003E                     scum like you.  =posse_, just",
-        "\u003Cce\u003E                    be careful not to get any blood",
-        "\u003Cce\u003E                    on _dummy_\u0027s ivory when you cut",
-        "\u003Cce\u003E                           this %ra\u0027s throat."
+        "<ce>                  We know how to deal with murdering",
+        "<ce>                     scum like you.  =posse_, just",
+        "<ce>                    be careful not to get any blood",
+        "<ce>                    on _dummy_'s ivory when you cut",
+        "<ce>                           this %ra's throat."
       ]
     }
   ]

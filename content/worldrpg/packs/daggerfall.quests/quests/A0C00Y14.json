@@ -237,7 +237,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027The Delivery Boy\u0027 (oneday) has passed.",
+      "why": "The deadline for 'The Delivery Boy' (oneday) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -588,64 +588,7 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "toting-item-clicked-npc",
-          "targets": [
-            "jewelry",
-            "pickuplocal"
-          ]
-        },
-        {
-          "kind": "toting-item-clicked-npc",
-          "targets": [
-            "mensclothing",
-            "pickuplocal"
-          ]
-        },
-        {
-          "kind": "toting-item-clicked-npc",
-          "targets": [
-            "painting",
-            "pickuplocal"
-          ]
-        },
-        {
-          "kind": "toting-item-clicked-npc",
-          "targets": [
-            "potion",
-            "pickuplocal"
-          ]
-        },
-        {
-          "kind": "toting-item-clicked-npc",
-          "targets": [
-            "weapon",
-            "pickuplocal"
-          ]
-        },
-        {
-          "kind": "toting-item-clicked-npc",
-          "targets": [
-            "book",
-            "pickuplocal"
-          ]
-        },
-        {
-          "kind": "toting-item-clicked-npc",
-          "targets": [
-            "ingredient",
-            "pickuplocal"
-          ]
-        },
-        {
-          "kind": "toting-item-clicked-npc",
-          "targets": [
-            "womensclothing",
-            "pickuplocal"
-          ]
-        }
-      ],
+      "when": [],
       "ends": "completed",
       "actions": [
         {
@@ -656,7 +599,81 @@
           "step": 0
         }
       ],
-      "needs": "toting-item-clicked-npc and toting-item-clicked-npc and toting-item-clicked-npc and toting-item-clicked-npc and toting-item-clicked-npc and toting-item-clicked-npc and toting-item-clicked-npc and toting-item-clicked-npc"
+      "needs": "toting-item-clicked-npc(jewelry) or toting-item-clicked-npc(mensclothing) or toting-item-clicked-npc(painting) or toting-item-clicked-npc(potion) or toting-item-clicked-npc(weapon) or toting-item-clicked-npc(book) or toting-item-clicked-npc(ingredient) or toting-item-clicked-npc(womensclothing)",
+      "anyOf": [
+        [
+          {
+            "kind": "toting-item-clicked-npc",
+            "targets": [
+              "jewelry",
+              "pickuplocal"
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "toting-item-clicked-npc",
+            "targets": [
+              "mensclothing",
+              "pickuplocal"
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "toting-item-clicked-npc",
+            "targets": [
+              "painting",
+              "pickuplocal"
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "toting-item-clicked-npc",
+            "targets": [
+              "potion",
+              "pickuplocal"
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "toting-item-clicked-npc",
+            "targets": [
+              "weapon",
+              "pickuplocal"
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "toting-item-clicked-npc",
+            "targets": [
+              "book",
+              "pickuplocal"
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "toting-item-clicked-npc",
+            "targets": [
+              "ingredient",
+              "pickuplocal"
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "toting-item-clicked-npc",
+            "targets": [
+              "womensclothing",
+              "pickuplocal"
+            ]
+          }
+        ]
+      ]
     },
     {
       "name": "s.14",
@@ -1133,91 +1150,91 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                       My name is _questgiver_.",
-        "\u003Cce\u003E                      I have a simple task. If you",
-        "\u003Cce\u003E                    could see your way to delivering",
-        "\u003Cce\u003E                      an item to a friend of mine,",
-        "\u003Cce\u003E                    I would be grateful to the tune",
-        "\u003Cce\u003E                     of _gold_ gold pieces. What do",
-        "\u003Cce\u003E                             you say, %pcf?",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                         Hi, I\u0027m _questgiver_.",
-        "\u003Cce\u003E                     I need someone to drop off an",
-        "\u003Cce\u003E                     item for me. It\u0027s just a short",
-        "\u003Cce\u003E                     trip across town, but I\u0027m too",
-        "\u003Cce\u003E                  busy right now. There\u0027s _gold_ gold",
-        "\u003Cce\u003E                             in it for ya."
+        "<ce>                       My name is _questgiver_.",
+        "<ce>                      I have a simple task. If you",
+        "<ce>                    could see your way to delivering",
+        "<ce>                      an item to a friend of mine,",
+        "<ce>                    I would be grateful to the tune",
+        "<ce>                     of _gold_ gold pieces. What do",
+        "<ce>                             you say, %pcf?",
+        "                                     <--->",
+        "<ce>                         Hi, I'm _questgiver_.",
+        "<ce>                     I need someone to drop off an",
+        "<ce>                     item for me. It's just a short",
+        "<ce>                     trip across town, but I'm too",
+        "<ce>                  busy right now. There's _gold_ gold",
+        "<ce>                             in it for ya."
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                               Too bad.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                     You don\u0027t have to get uppity",
-        "\u003Cce\u003E                               about it!",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                   I\u0027ll have to find someone willing",
-        "\u003Cce\u003E                         to work for a living."
+        "<ce>                               Too bad.",
+        "                                     <--->",
+        "<ce>                     You don't have to get uppity",
+        "<ce>                               about it!",
+        "                                     <--->",
+        "<ce>                   I'll have to find someone willing",
+        "<ce>                         to work for a living."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                   Great! Here is the package. Take",
-        "\u003Cce\u003E                      it to _pickuplocal_ here in",
-        "\u003Cce\u003E                    town. %G will pay you. It needs",
-        "\u003Cce\u003E                   to be there by this time tomorrow.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                   At last, someone willing to work",
-        "\u003Cce\u003E                    for a living. Just take this to",
-        "\u003Cce\u003E                      _pickuplocal_ here in town.",
-        "\u003Cce\u003E                    %G\u0027ll give you the _gold_ gold.",
-        "\u003Cce\u003E                       Get it to %g2 by this time",
-        "\u003Cce\u003E                               tomorrow."
+        "<ce>                   Great! Here is the package. Take",
+        "<ce>                      it to _pickuplocal_ here in",
+        "<ce>                    town. %G will pay you. It needs",
+        "<ce>                   to be there by this time tomorrow.",
+        "                                     <--->",
+        "<ce>                   At last, someone willing to work",
+        "<ce>                    for a living. Just take this to",
+        "<ce>                      _pickuplocal_ here in town.",
+        "<ce>                    %G'll give you the _gold_ gold.",
+        "<ce>                       Get it to %g2 by this time",
+        "<ce>                               tomorrow."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                       I was hoping _questgiver_",
-        "\u003Cce\u003E                would be able to get this to me in time.",
-        "\u003Cce\u003E                      %G has been so busy lately.",
-        "\u003Cce\u003E                  Here is the _gold_ %g promised you."
+        "<ce>                       I was hoping _questgiver_",
+        "<ce>                would be able to get this to me in time.",
+        "<ce>                      %G has been so busy lately.",
+        "<ce>                  Here is the _gold_ %g promised you."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "\u003Cce\u003E                   The weather generally stinks this",
-        "\u003Cce\u003E                             time of year."
+        "<ce>                   The weather generally stinks this",
+        "<ce>                             time of year."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "\u003Cce\u003E                 I hear the queen is having an affair!"
+        "<ce>                 I hear the queen is having an affair!"
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "\u003Cce\u003E                     Are all %ra people this nosy?"
+        "<ce>                     Are all %ra people this nosy?"
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "\u003Cce\u003E                 Thank you for delivering that package",
-        "\u003Cce\u003E                              for me, %pcf."
+        "<ce>                 Thank you for delivering that package",
+        "<ce>                              for me, %pcf."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "\u003Cce\u003E                    Thief! You took my package and",
-        "\u003Cce\u003E                      _pickuplocal_ never got it.",
-        "\u003Cce\u003E                        I would never help you."
+        "<ce>                    Thief! You took my package and",
+        "<ce>                      _pickuplocal_ never got it.",
+        "<ce>                        I would never help you."
       ]
     },
     {
@@ -1236,85 +1253,85 @@
     {
       "id": 1011,
       "lines": [
-        "\u003Cce\u003E                    This book has some sentimental",
-        "\u003Cce\u003E                      value. _pickuplocal_ has not",
-        "\u003Cce\u003E                         seen a copy of _book_",
-        "\u003Cce\u003E                               in years."
+        "<ce>                    This book has some sentimental",
+        "<ce>                      value. _pickuplocal_ has not",
+        "<ce>                         seen a copy of _book_",
+        "<ce>                               in years."
       ]
     },
     {
       "id": 1012,
       "lines": [
-        "\u003Cce\u003E                       _pickuplocal_ needs this",
-        "\u003Cce\u003E                       _ingredient_ for a special",
-        "\u003Cce\u003E                           brew %g is making."
+        "<ce>                       _pickuplocal_ needs this",
+        "<ce>                       _ingredient_ for a special",
+        "<ce>                           brew %g is making."
       ]
     },
     {
       "id": 1013,
       "lines": [
-        "\u003Cce\u003E                       This _jewelry_ is a gift",
-        "\u003Cce\u003E                       to _pickuplocal_ that will",
-        "\u003Cce\u003E                     seal my arrangement with %g2."
+        "<ce>                       This _jewelry_ is a gift",
+        "<ce>                       to _pickuplocal_ that will",
+        "<ce>                     seal my arrangement with %g2."
       ]
     },
     {
       "id": 1014,
       "lines": [
-        "\u003Cce\u003E                   This is a special _mensclothing_",
-        "\u003Cce\u003E                        that my mother made for",
-        "\u003Cce\u003E                   _pickuplocal_ for the celebration."
+        "<ce>                   This is a special _mensclothing_",
+        "<ce>                        that my mother made for",
+        "<ce>                   _pickuplocal_ for the celebration."
       ]
     },
     {
       "id": 1015,
       "lines": [
-        "\u003Cce\u003E                    _pickuplocal_ commissioned this",
-        "\u003Cce\u003E                          _painting_. It needs to be there",
-        "\u003Cce\u003E                          for %g3 gathering tomorrow."
+        "<ce>                    _pickuplocal_ commissioned this",
+        "<ce>                          _painting_. It needs to be there",
+        "<ce>                          for %g3 gathering tomorrow."
       ]
     },
     {
       "id": 1016,
       "lines": [
-        "\u003Cce\u003E                       _pickuplocal_ needs this",
-        "\u003Cce\u003E                     _potion_ as soon as possible."
+        "<ce>                       _pickuplocal_ needs this",
+        "<ce>                     _potion_ as soon as possible."
       ]
     },
     {
       "id": 1017,
       "lines": [
-        "\u003Cce\u003E                        _pickuplocal_ has been",
-        "\u003Cce\u003E                       threatened. This _weapon_",
-        "\u003Cce\u003E                     should put %g3 fears to rest."
+        "<ce>                        _pickuplocal_ has been",
+        "<ce>                       threatened. This _weapon_",
+        "<ce>                     should put %g3 fears to rest."
       ]
     },
     {
       "id": 1018,
       "lines": [
-        "\u003Cce\u003E                  I bought this fine _womensclothing_",
-        "\u003Cce\u003E                      for _pickuplocal_\u0027s wedding.",
-        "\u003Cce\u003E                  It would be dreadfully embarrassing",
-        "\u003Cce\u003E                     if it does not arrive in time."
+        "<ce>                  I bought this fine _womensclothing_",
+        "<ce>                      for _pickuplocal_'s wedding.",
+        "<ce>                  It would be dreadfully embarrassing",
+        "<ce>                     if it does not arrive in time."
       ]
     },
     {
       "id": 1019,
       "lines": [
-        "\u003Cce\u003E                    What do you want? _questgiver_?",
-        "\u003Cce\u003E                    Yes, %g promised to send over a",
-        "\u003Cce\u003E                     package sometime today. If you",
-        "\u003Cce\u003E                     go find %g2, %g might even pay",
-        "\u003Cce\u003E                      you to bring it over to me."
+        "<ce>                    What do you want? _questgiver_?",
+        "<ce>                    Yes, %g promised to send over a",
+        "<ce>                     package sometime today. If you",
+        "<ce>                     go find %g2, %g might even pay",
+        "<ce>                      you to bring it over to me."
       ]
     },
     {
       "id": 1020,
       "lines": [
-        "\u003Cce\u003E                       I overheard _questgiver_",
-        "\u003Cce\u003E                       saying %g would pay you to",
-        "\u003Cce\u003E                     deliver the package. Just give",
-        "\u003Cce\u003E                     it to me and I won\u0027t hurt you."
+        "<ce>                       I overheard _questgiver_",
+        "<ce>                       saying %g would pay you to",
+        "<ce>                     deliver the package. Just give",
+        "<ce>                     it to me and I won't hurt you."
       ]
     }
   ]

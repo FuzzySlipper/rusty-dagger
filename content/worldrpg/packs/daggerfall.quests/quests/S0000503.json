@@ -321,7 +321,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027s.00\u0027 for \u0027Former Student Part III\u0027 is due.",
+      "why": "Timed milestone 's.00' for 'Former Student Part III' is due.",
       "opens": [
         "s.01"
       ],
@@ -356,7 +356,7 @@
       "maxRange": 1,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027s.02\u0027 for \u0027Former Student Part III\u0027 is due.",
+      "why": "Timed milestone 's.02' for 'Former Student Part III' is due.",
       "actions": [
         {
           "kind": "notify-step-came"
@@ -373,7 +373,7 @@
       "maxRange": 2,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027s.10\u0027 for \u0027Former Student Part III\u0027 is due.",
+      "why": "Timed milestone 's.10' for 'Former Student Part III' is due.",
       "actions": [
         {
           "kind": "notify-step-came"
@@ -390,7 +390,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027s.11\u0027 for \u0027Former Student Part III\u0027 is due.",
+      "why": "Timed milestone 's.11' for 'Former Student Part III' is due.",
       "actions": [
         {
           "kind": "say",
@@ -415,7 +415,7 @@
       "maxRange": 5,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027keytime\u0027 for \u0027Former Student Part III\u0027 is due.",
+      "why": "Timed milestone 'keytime' for 'Former Student Part III' is due.",
       "starts": [
         "s.21"
       ],
@@ -445,7 +445,7 @@
       "maxRange": 1,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027s.21\u0027 for \u0027Former Student Part III\u0027 is due.",
+      "why": "Timed milestone 's.21' for 'Former Student Part III' is due.",
       "actions": [
         {
           "kind": "notify-step-came"
@@ -462,7 +462,7 @@
       "maxRange": 2,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027s.31\u0027 for \u0027Former Student Part III\u0027 is due.",
+      "why": "Timed milestone 's.31' for 'Former Student Part III' is due.",
       "actions": [
         {
           "kind": "notify-step-came"
@@ -644,35 +644,40 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "step-logic",
-          "terms": [
-            {
-              "op": "when",
-              "step": "s.21"
-            },
-            {
-              "op": "and-not",
-              "step": "s.19"
-            }
-          ]
-        },
-        {
-          "kind": "step-logic",
-          "terms": [
-            {
-              "op": "when",
-              "step": "s.02"
-            },
-            {
-              "op": "and-not",
-              "step": "s.08"
-            }
-          ]
-        }
-      ],
-      "needs": "step-logic and step-logic"
+      "when": [],
+      "needs": "step-logic or step-logic",
+      "anyOf": [
+        [
+          {
+            "kind": "step-logic",
+            "terms": [
+              {
+                "op": "when",
+                "step": "s.21"
+              },
+              {
+                "op": "and-not",
+                "step": "s.19"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "step-logic",
+            "terms": [
+              {
+                "op": "when",
+                "step": "s.02"
+              },
+              {
+                "op": "and-not",
+                "step": "s.08"
+              }
+            ]
+          }
+        ]
+      ]
     },
     {
       "name": "s.08",
@@ -954,7 +959,7 @@
           "messageId": 1040
         }
       ],
-      "needs": "Step \u0027s.18\u0027"
+      "needs": "Step 's.18'"
     },
     {
       "name": "s.19",
@@ -966,38 +971,7 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "step-logic",
-          "terms": [
-            {
-              "op": "when",
-              "step": "s.03"
-            },
-            {
-              "op": "and",
-              "step": "house1"
-            },
-            {
-              "op": "and",
-              "step": "spouse"
-            }
-          ]
-        },
-        {
-          "kind": "step-logic",
-          "terms": [
-            {
-              "op": "when",
-              "step": "s.14"
-            },
-            {
-              "op": "and",
-              "step": "s.03"
-            }
-          ]
-        }
-      ],
+      "when": [],
       "starts": [
         "s.31"
       ],
@@ -1023,7 +997,43 @@
           ]
         }
       ],
-      "needs": "step-logic and step-logic"
+      "needs": "step-logic or step-logic",
+      "anyOf": [
+        [
+          {
+            "kind": "step-logic",
+            "terms": [
+              {
+                "op": "when",
+                "step": "s.03"
+              },
+              {
+                "op": "and",
+                "step": "house1"
+              },
+              {
+                "op": "and",
+                "step": "spouse"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "step-logic",
+            "terms": [
+              {
+                "op": "when",
+                "step": "s.14"
+              },
+              {
+                "op": "and",
+                "step": "s.03"
+              }
+            ]
+          }
+        ]
+      ]
     },
     {
       "name": "s.22",
@@ -1035,41 +1045,46 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "step-logic",
-          "terms": [
-            {
-              "op": "when",
-              "step": "s.31"
-            },
-            {
-              "op": "and-not",
-              "step": "s.30"
-            }
-          ]
-        },
-        {
-          "kind": "step-logic",
-          "terms": [
-            {
-              "op": "when",
-              "step": "s.10"
-            },
-            {
-              "op": "and-not",
-              "step": "s.12"
-            }
-          ]
-        }
-      ],
+      "when": [],
       "actions": [
         {
           "kind": "say",
           "messageId": 1071
         }
       ],
-      "needs": "step-logic and step-logic"
+      "needs": "step-logic or step-logic",
+      "anyOf": [
+        [
+          {
+            "kind": "step-logic",
+            "terms": [
+              {
+                "op": "when",
+                "step": "s.31"
+              },
+              {
+                "op": "and-not",
+                "step": "s.30"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "step-logic",
+            "terms": [
+              {
+                "op": "when",
+                "step": "s.10"
+              },
+              {
+                "op": "and-not",
+                "step": "s.12"
+              }
+            ]
+          }
+        ]
+      ]
     },
     {
       "name": "readmap",
@@ -1502,7 +1517,7 @@
       "lines": [
         "%qdt:",
         " I have agreed to help _rebel_",
-        " \u0022liberate\u0022 a map to ___itemdung_",
+        " \"liberate\" a map to ___itemdung_",
         " from the Mages Guild of __magesguild_."
       ]
     },
@@ -1531,161 +1546,161 @@
     {
       "id": 1030,
       "lines": [
-        "\u003Cce\u003E                    A tattered map to ___itemdung_."
+        "<ce>                    A tattered map to ___itemdung_."
       ]
     },
     {
       "id": 1040,
       "lines": [
-        "\u003Cce\u003E               It was good of you to come.  I have a new",
-        "\u003Cce\u003E             project that I think you might be interested",
-        "\u003Cce\u003E               in.  It will involve a little raid on our",
-        "\u003Cce\u003E                 friends at the Mages Guild, however.",
-        "\u003Cce\u003E                           What do you say?"
+        "<ce>               It was good of you to come.  I have a new",
+        "<ce>             project that I think you might be interested",
+        "<ce>               in.  It will involve a little raid on our",
+        "<ce>                 friends at the Mages Guild, however.",
+        "<ce>                           What do you say?"
       ]
     },
     {
       "id": 1041,
       "lines": [
-        "\u003Cce\u003E                Have it your way.  I thought you and I",
-        "\u003Cce\u003E                       were friends, that\u0027s all."
+        "<ce>                Have it your way.  I thought you and I",
+        "<ce>                       were friends, that's all."
       ]
     },
     {
       "id": 1042,
       "lines": [
-        "\u003Cce\u003E             I knew you couldn\u0027t resist!  Here\u0027s the plan.",
-        "\u003Cce\u003E             For some time now, I have been searching for",
-        "\u003Cce\u003E                the location of ___itemdung_, reputedly",
-        "\u003Cce\u003E           the resting place of a hoard of magical objects,",
-        "\u003Cce\u003E              including one _item_ that I need for my own",
-        "\u003Cce\u003E              purposes -- another story for another time.",
-        "\u003Cce\u003E             The issue at hand is that I have learned that",
-        "\u003Cce\u003E               the Mages Guild of __magesguild_ has come",
-        "\u003Cce\u003E               into possession of a map to ___itemdung_.",
-        "\u003Cce\u003E           I still have a few friends in the Guild, despite",
-        "\u003Cce\u003E             the official ban against me... The Guild has",
-        "\u003Cce\u003E             no idea what they have, so it is up to us to",
-        "\u003Cce\u003E              liberate the map so that it can be used to",
-        "\u003Cce\u003E                          its full potential."
+        "<ce>             I knew you couldn't resist!  Here's the plan.",
+        "<ce>             For some time now, I have been searching for",
+        "<ce>                the location of ___itemdung_, reputedly",
+        "<ce>           the resting place of a hoard of magical objects,",
+        "<ce>              including one _item_ that I need for my own",
+        "<ce>              purposes -- another story for another time.",
+        "<ce>             The issue at hand is that I have learned that",
+        "<ce>               the Mages Guild of __magesguild_ has come",
+        "<ce>               into possession of a map to ___itemdung_.",
+        "<ce>           I still have a few friends in the Guild, despite",
+        "<ce>             the official ban against me... The Guild has",
+        "<ce>             no idea what they have, so it is up to us to",
+        "<ce>              liberate the map so that it can be used to",
+        "<ce>                          its full potential."
       ]
     },
     {
       "id": 1043,
       "lines": [
-        "\u003Cce\u003E                         Yes, this is the map!"
+        "<ce>                         Yes, this is the map!"
       ]
     },
     {
       "id": 1044,
       "lines": [
-        "\u003Cce\u003E                       _rebel_ raises his staff.",
-        "\u003Cce\u003E           \u0022Ladies, gentlemen, we really must be going now.\u0022",
-        "\u003Cce\u003E               A sphere of light bursts from the staff,",
-        "\u003Cce\u003E                     blinding you for an instant."
+        "<ce>                       _rebel_ raises his staff.",
+        "<ce>           \"Ladies, gentlemen, we really must be going now.\"",
+        "<ce>               A sphere of light bursts from the staff,",
+        "<ce>                     blinding you for an instant."
       ]
     },
     {
       "id": 1045,
       "lines": [
-        "\u003Cce\u003E           I think it would be best to separate for the time",
-        "\u003Cce\u003E           being, to let this hornet\u0027s nest calm down a bit.",
-        "\u003Cce\u003E           I have one more matter to attend to before we can",
-        "\u003Cce\u003E                   enter ___itemdung_ ... unless you",
-        "\u003Cce\u003E                    would like to handle it for me?"
+        "<ce>           I think it would be best to separate for the time",
+        "<ce>           being, to let this hornet's nest calm down a bit.",
+        "<ce>           I have one more matter to attend to before we can",
+        "<ce>                   enter ___itemdung_ ... unless you",
+        "<ce>                    would like to handle it for me?"
       ]
     },
     {
       "id": 1046,
       "lines": [
-        "\u003Cce\u003E          Very well.  ___itemdung_ cannot be entered without",
-        "\u003Cce\u003E          the key, a _key_ which I have learned is somewhere",
-        "\u003Cce\u003E           in ___keydung_.  Once you get the _key_, meet me",
-        "\u003Cce\u003E           in _tavern_ in __tavern_, say, in =keytime_ days."
+        "<ce>          Very well.  ___itemdung_ cannot be entered without",
+        "<ce>          the key, a _key_ which I have learned is somewhere",
+        "<ce>           in ___keydung_.  Once you get the _key_, meet me",
+        "<ce>           in _tavern_ in __tavern_, say, in =keytime_ days."
       ]
     },
     {
       "id": 1047,
       "lines": [
-        "\u003Cce\u003E            No matter.  I will need, say, =keytime_ days to",
-        "\u003Cce\u003E             take care of this business.  I will meet you",
-        "\u003Cce\u003E                    back in __tavern_, at _tavern_,",
-        "\u003Cce\u003E                    when I have acquired the key to",
-        "\u003Cce\u003E                       ___itemdung_.  Good luck!"
+        "<ce>            No matter.  I will need, say, =keytime_ days to",
+        "<ce>             take care of this business.  I will meet you",
+        "<ce>                    back in __tavern_, at _tavern_,",
+        "<ce>                    when I have acquired the key to",
+        "<ce>                       ___itemdung_.  Good luck!"
       ]
     },
     {
       "id": 1050,
       "lines": [
-        "\u003Cce\u003E           This must be the _key_, the key to ___itemdung_."
+        "<ce>           This must be the _key_, the key to ___itemdung_."
       ]
     },
     {
       "id": 1051,
       "lines": [
-        "\u003Cce\u003E          With this _key_ in our possession, we are ready to",
-        "\u003Cce\u003E               brave ___itemdung_.  Lead on, my friend!"
+        "<ce>          With this _key_ in our possession, we are ready to",
+        "<ce>               brave ___itemdung_.  Lead on, my friend!"
       ]
     },
     {
       "id": 1052,
       "lines": [
-        "\u003Cce\u003E                         A hollow voice booms,",
-        "\u003Cce\u003E                   \u0022Intruders are not welcome here!\u0022"
+        "<ce>                         A hollow voice booms,",
+        "<ce>                   \"Intruders are not welcome here!\""
       ]
     },
     {
       "id": 1053,
       "lines": [
-        "\u003Cce\u003E              You are too late, _rebel_!  It was a simple",
-        "\u003Cce\u003E              matter to follow you to ___itemdung_, once",
-        "\u003Cce\u003E              you had found the _key_ for me.  The _item_",
-        "\u003Cce\u003E                     is now mine, and mine alone!"
+        "<ce>              You are too late, _rebel_!  It was a simple",
+        "<ce>              matter to follow you to ___itemdung_, once",
+        "<ce>              you had found the _key_ for me.  The _item_",
+        "<ce>                     is now mine, and mine alone!"
       ]
     },
     {
       "id": 1054,
       "lines": [
-        "\u003Cce\u003E             \u0022Well, friend %pcf, an enjoyable little jaunt,",
-        "\u003Cce\u003E             eh?  I\u0027ll take the _item_ and be on my way.\u0022",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E                  Do you give the _item_ to _rebel_?"
+        "<ce>             \"Well, friend %pcf, an enjoyable little jaunt,",
+        "<ce>             eh?  I'll take the _item_ and be on my way.\"",
+        "<ce>                                    ",
+        "<ce>                  Do you give the _item_ to _rebel_?"
       ]
     },
     {
       "id": 1055,
       "lines": [
-        "\u003Cce\u003E                           Until next time!"
+        "<ce>                           Until next time!"
       ]
     },
     {
       "id": 1056,
       "lines": [
-        "\u003Cce\u003E                     So, your true colors at last.",
-        "\u003Cce\u003E                   I only asked for one small thing,",
-        "\u003Cce\u003E                       yet your greed apparently",
-        "\u003Cce\u003E                           knows no bounds."
+        "<ce>                     So, your true colors at last.",
+        "<ce>                   I only asked for one small thing,",
+        "<ce>                       yet your greed apparently",
+        "<ce>                           knows no bounds."
       ]
     },
     {
       "id": 1070,
       "lines": [
-        "\u003Cce\u003E                   A shadow flits overhead.  A raven",
-        "\u003Cce\u003E                  circles, cawing out harshly before",
-        "\u003Cce\u003E                      disappearing into the west:",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E                          \u0022No time!  No time!",
-        "\u003Cce\u003E                               _tavern_,",
-        "\u003Cce\u003E                               __tavern_",
-        "\u003Cce\u003E                             ____tavern_!\u0022"
+        "<ce>                   A shadow flits overhead.  A raven",
+        "<ce>                  circles, cawing out harshly before",
+        "<ce>                      disappearing into the west:",
+        "<ce>                                    ",
+        "<ce>                          \"No time!  No time!",
+        "<ce>                               _tavern_,",
+        "<ce>                               __tavern_",
+        "<ce>                             ____tavern_!\""
       ]
     },
     {
       "id": 1071,
       "lines": [
-        "\u003Cce\u003E                          %pcf, are you lost?",
-        "\u003Cce\u003E                         I\u0027m afraid I\u0027ll have",
-        "\u003Cce\u003E                           to leave you now."
+        "<ce>                          %pcf, are you lost?",
+        "<ce>                         I'm afraid I'll have",
+        "<ce>                           to leave you now."
       ]
     }
   ]

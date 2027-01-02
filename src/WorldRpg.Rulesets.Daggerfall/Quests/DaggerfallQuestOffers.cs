@@ -29,11 +29,13 @@ internal sealed partial class DaggerfallQuestInstances
     {
         foreach (WorldsQuestWaitSpec wait in doc.Waits)
         {
-            for (int i = 0; i < wait.When.Count; i++)
+            int i = 0;
+            foreach (WorldsQuestConditionSpec cond in wait.AllConditions())
             {
-                WorldsQuestConditionSpec cond = wait.When[i];
-                if (cond.Kind is "step-logic" or "fact-equals") continue;
-                if (!OfferActionSupported(DaggerfallWorldsQuestOps.FromCondition(cond, i))) return false;
+                if (cond.Kind is not ("step-logic" or "fact-equals")
+                    && !OfferActionSupported(DaggerfallWorldsQuestOps.FromCondition(cond, i)))
+                    return false;
+                i++;
             }
             if (wait.Actions is { } actions && !OfferActionsSupported(actions)) return false;
         }

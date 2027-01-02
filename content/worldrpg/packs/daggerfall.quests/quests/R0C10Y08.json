@@ -171,7 +171,7 @@
       "maxRange": 5,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "Timed milestone \u00271stparton\u0027 for \u0027Theft from a Temple\u0027 is due.",
+      "why": "Timed milestone '1stparton' for 'Theft from a Temple' is due.",
       "actions": [
         {
           "kind": "notify-step-came"
@@ -188,7 +188,7 @@
       "maxRange": 3,
       "usesTravelDuration": true,
       "isDestinationClock": true,
-      "why": "Timed milestone \u00272ndparton\u0027 for \u0027Theft from a Temple\u0027 is due.",
+      "why": "Timed milestone '2ndparton' for 'Theft from a Temple' is due.",
       "actions": [
         {
           "kind": "notify-step-came"
@@ -317,30 +317,7 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "step-logic",
-          "terms": [
-            {
-              "op": "when",
-              "step": "2ndparton"
-            }
-          ]
-        },
-        {
-          "kind": "step-logic",
-          "terms": [
-            {
-              "op": "when",
-              "step": "1stparton"
-            },
-            {
-              "op": "and-not",
-              "step": "s.05"
-            }
-          ]
-        }
-      ],
+      "when": [],
       "ends": "expired",
       "actions": [
         {
@@ -350,7 +327,35 @@
           ]
         }
       ],
-      "needs": "step-logic and step-logic"
+      "needs": "step-logic or step-logic",
+      "anyOf": [
+        [
+          {
+            "kind": "step-logic",
+            "terms": [
+              {
+                "op": "when",
+                "step": "2ndparton"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "step-logic",
+            "terms": [
+              {
+                "op": "when",
+                "step": "1stparton"
+              },
+              {
+                "op": "and-not",
+                "step": "s.05"
+              }
+            ]
+          }
+        ]
+      ]
     },
     {
       "name": "s.05",
@@ -445,65 +450,65 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                      If you could, %pcf, I am in",
-        "\u003Cce\u003E              need of assistance from someone I know isn\u0027t",
-        "\u003Cce\u003E              a complete buffoon. I sent another mercenary",
-        "\u003Cce\u003E              out to deliver a small package to a temple,",
-        "\u003Cce\u003E            nothing of great value, but damned if it wasn\u0027t",
-        "\u003Cce\u003E               stolen. Well, at least this idiotic hired",
-        "\u003Cce\u003E                hand paid attention to where the bandits",
-        "\u003Cce\u003E                   went. Do you think you could help",
-        "\u003Cce\u003E                     me out and get my parcel back?"
+        "<ce>                      If you could, %pcf, I am in",
+        "<ce>              need of assistance from someone I know isn't",
+        "<ce>              a complete buffoon. I sent another mercenary",
+        "<ce>              out to deliver a small package to a temple,",
+        "<ce>            nothing of great value, but damned if it wasn't",
+        "<ce>               stolen. Well, at least this idiotic hired",
+        "<ce>                hand paid attention to where the bandits",
+        "<ce>                   went. Do you think you could help",
+        "<ce>                     me out and get my parcel back?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                 %oth, I was afraid you were going to",
-        "\u003Cce\u003E              say that. Ah well, I suppose that is better",
-        "\u003Cce\u003E                      than saying yes and failing."
+        "<ce>                 %oth, I was afraid you were going to",
+        "<ce>              say that. Ah well, I suppose that is better",
+        "<ce>                      than saying yes and failing."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                      Thank you in advance, %pcf.",
-        "\u003Cce\u003E              Now, the complications. The bandits sold the",
-        "\u003Cce\u003E                    _item_ to a temple, _itemplace_",
-        "\u003Cce\u003E                     in __itemplace_. It apparently",
-        "\u003Cce\u003E               has some sort of religious significance to",
-        "\u003Cce\u003E              them. In order to avoid embarrassment, I need",
-        "\u003Cce\u003E                   you to steal the _item_ out of the",
-        "\u003Cce\u003E                  temple and get it to _transporter_.",
-        "\u003Cce\u003E                  You\u0027ll find %g2 at _inn_ in __inn_.",
-        "\u003Cce\u003E           The _item_ must be in the moronic _transporter_\u0027s",
-        "\u003Cce\u003E          hands within =1stparton_ days; and you must be back",
-        "\u003Cce\u003E            here from __inn_ in =2ndparton_ days after that,",
-        "\u003Cce\u003E          understand?  Not a lot of time. I\u0027m counting on you,",
-        "\u003Cce\u003E                     %pcf. Good luck and farewell."
+        "<ce>                      Thank you in advance, %pcf.",
+        "<ce>              Now, the complications. The bandits sold the",
+        "<ce>                    _item_ to a temple, _itemplace_",
+        "<ce>                     in __itemplace_. It apparently",
+        "<ce>               has some sort of religious significance to",
+        "<ce>              them. In order to avoid embarrassment, I need",
+        "<ce>                   you to steal the _item_ out of the",
+        "<ce>                  temple and get it to _transporter_.",
+        "<ce>                  You'll find %g2 at _inn_ in __inn_.",
+        "<ce>           The _item_ must be in the moronic _transporter_'s",
+        "<ce>          hands within =1stparton_ days; and you must be back",
+        "<ce>            here from __inn_ in =2ndparton_ days after that,",
+        "<ce>          understand?  Not a lot of time. I'm counting on you,",
+        "<ce>                     %pcf. Good luck and farewell."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "\u003Cce\u003E              Yes? You didn\u0027t expect a reward before you",
-        "\u003Cce\u003E                 actually did anything, did you, %pcf?"
+        "<ce>              Yes? You didn't expect a reward before you",
+        "<ce>                 actually did anything, did you, %pcf?"
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                   %oth, welcome back, %pcf. I don\u0027t",
-        "\u003Cce\u003E             know why I hired that mental deficient in the",
-        "\u003Cce\u003E              first place. Well, here\u0027s your _reward_ gold",
-        "\u003Cce\u003E                   pieces. You certainly deserve it."
+        "<ce>                   %oth, welcome back, %pcf. I don't",
+        "<ce>             know why I hired that mental deficient in the",
+        "<ce>              first place. Well, here's your _reward_ gold",
+        "<ce>                   pieces. You certainly deserve it."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "_itemplace_ is tightening up their security for some reason.",
-        "\u003C---\u003E",
+        "<--->",
         "For some reason, _itemplace_ is more worried about thieves than usual."
       ]
     },
@@ -511,7 +516,7 @@
       "id": 1006,
       "lines": [
         "_itemplace_ recovered some kind of _item_ that was stolen.",
-        "\u003C---\u003E",
+        "<--->",
         "_itemplace_ recovered their stolen _item_ and moved it to a safer place."
       ]
     },
@@ -519,52 +524,52 @@
       "id": 1007,
       "lines": [
         "Some kind of valuable _item_ was stolen from _itemplace_.",
-        "\u003C---\u003E",
-        "It\u0027s getting so even temples are having break-ins. Shocking."
+        "<--->",
+        "It's getting so even temples are having break-ins. Shocking."
       ]
     },
     {
       "id": 1008,
       "lines": [
         "Fearfully good to see you again. How may I help you?",
-        "\u003C---\u003E",
-        "You\u0027re the %ra who helped me with that unpleasantness with the temple, yes?"
+        "<--->",
+        "You're the %ra who helped me with that unpleasantness with the temple, yes?"
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "\u003Cce\u003E                        %oth, it\u0027s you. Come to",
-        "\u003Cce\u003E                  apologize for your sloppy questing,",
-        "\u003Cce\u003E                     I suppose. Well, don\u0027t bother.",
-        "\u003Cce\u003E                          I haven\u0027t the time."
+        "<ce>                        %oth, it's you. Come to",
+        "<ce>                  apologize for your sloppy questing,",
+        "<ce>                     I suppose. Well, don't bother.",
+        "<ce>                          I haven't the time."
       ]
     },
     {
       "id": 1010,
       "lines": [
-        "\u003Cce\u003E                     Thank %god you arrived, %pcf.",
-        "\u003Cce\u003E                   Listen, hurry back to _questgiver_",
-        "\u003Cce\u003E                 -- %g will pretend to forget you ever",
-        "\u003Cce\u003E                 existed and you won\u0027t get a copper if",
-        "\u003Cce\u003E                  you\u0027re not back in =2ndparton_ days.",
-        "\u003Cce\u003E                      Believe me, I know %g3 ways."
+        "<ce>                     Thank %god you arrived, %pcf.",
+        "<ce>                   Listen, hurry back to _questgiver_",
+        "<ce>                 -- %g will pretend to forget you ever",
+        "<ce>                 existed and you won't get a copper if",
+        "<ce>                  you're not back in =2ndparton_ days.",
+        "<ce>                      Believe me, I know %g3 ways."
       ]
     },
     {
       "id": 1011,
       "lines": [
-        "\u003Cce\u003E           _transporter_ is a nervous-looking =transporter_",
-        "\u003Cce\u003E                   with connections to _questgiver_.",
-        "                                     \u003C---\u003E",
-        "A =transporter_ -- %g\u0027s %di of here at __transporter_."
+        "<ce>           _transporter_ is a nervous-looking =transporter_",
+        "<ce>                   with connections to _questgiver_.",
+        "                                     <--->",
+        "A =transporter_ -- %g's %di of here at __transporter_."
       ]
     },
     {
       "id": 1012,
       "lines": [
-        "\u003Cce\u003E                        You pick up the _item_.",
-        "\u003Cce\u003E                    Now to get it to _transporter_."
+        "<ce>                        You pick up the _item_.",
+        "<ce>                    Now to get it to _transporter_."
       ]
     },
     {
@@ -581,13 +586,13 @@
         " Finally, I have to return for my reward.",
         " I have =2ndparton_ days to travel from",
         " __inn_ to __questgiver_,",
-        " _questgiver_\u0027s home in ___questgiver_."
+        " _questgiver_'s home in ___questgiver_."
       ]
     },
     {
       "id": 1020,
       "lines": [
-        "\u003Cce\u003E           Stop, thief!  Vile desecrator of our holy _item_!"
+        "<ce>           Stop, thief!  Vile desecrator of our holy _item_!"
       ]
     }
   ]

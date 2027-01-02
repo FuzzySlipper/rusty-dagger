@@ -139,7 +139,7 @@
       "maxRange": 2,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027A Powerful Spirit\u0027 (1stparton) has passed.",
+      "why": "The deadline for 'A Powerful Spirit' (1stparton) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -238,33 +238,42 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "killed-foe",
-          "symbol": "mummy",
-          "messageId": 1020,
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "ghost",
-          "messageId": 1020,
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "wraith",
-          "messageId": 1020,
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "zombie",
-          "messageId": 1020,
-          "count": 1
-        }
-      ],
-      "needs": "killed-foe(mummy) and killed-foe(ghost) and killed-foe(wraith) and killed-foe(zombie)"
+      "when": [],
+      "needs": "killed-foe(mummy) or killed-foe(ghost) or killed-foe(wraith) or killed-foe(zombie)",
+      "anyOf": [
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "mummy",
+            "messageId": 1020,
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "ghost",
+            "messageId": 1020,
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "wraith",
+            "messageId": 1020,
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "zombie",
+            "messageId": 1020,
+            "count": 1
+          }
+        ]
+      ]
     },
     {
       "name": "s.05",
@@ -388,80 +397,80 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E              The whole philosophy of the Benevolence of",
-        "\u003Cce\u003E                 Mara forbids us to harm another living",
-        "\u003Cce\u003E                creature willingly. We do, however, have",
-        "\u003Cce\u003E                a situation that unfortunately calls for",
-        "\u003Cce\u003E                direct and fatal action. If we agreed to",
-        "\u003Cce\u003E              pay you _reward_ gold, would you be prepared",
-        "\u003Cce\u003E                  to destroy an unclean spirit that is",
-        "\u003Cce\u003E                  haunting one of our sacred shrines?"
+        "<ce>              The whole philosophy of the Benevolence of",
+        "<ce>                 Mara forbids us to harm another living",
+        "<ce>                creature willingly. We do, however, have",
+        "<ce>                a situation that unfortunately calls for",
+        "<ce>                direct and fatal action. If we agreed to",
+        "<ce>              pay you _reward_ gold, would you be prepared",
+        "<ce>                  to destroy an unclean spirit that is",
+        "<ce>                  haunting one of our sacred shrines?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                  It is an assignment of considerable",
-        "\u003Cce\u003E                 danger, but I\u0027m disappointed that you",
-        "\u003Cce\u003E                       will not even consider it."
+        "<ce>                  It is an assignment of considerable",
+        "<ce>                 danger, but I'm disappointed that you",
+        "<ce>                       will not even consider it."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                 There is an abandoned temple, not too",
-        "\u003Cce\u003E                   far from here called ___mondung_.",
-        "\u003Cce\u003E               It has been sacred to our Benevolence for",
-        "\u003Cce\u003E                centuries. We do not worship there, but",
-        "\u003Cce\u003E             we attempt to keep it free of evil influence.",
-        "\u003Cce\u003E                Unfortunately, the spirit that haunts it",
-        "\u003Cce\u003E                is too powerful for us to repel. If you",
-        "\u003Cce\u003E                  are not back in =1stparton_ days, we",
-        "\u003Cce\u003E               will assume that you have failed and send",
-        "\u003Cce\u003E               the Maran Knights instead. Obviously, your",
-        "\u003Cce\u003E                  reward will then be forfeit. Go with",
-        "\u003Cce\u003E                      the blessing of the Goddess."
+        "<ce>                 There is an abandoned temple, not too",
+        "<ce>                   far from here called ___mondung_.",
+        "<ce>               It has been sacred to our Benevolence for",
+        "<ce>                centuries. We do not worship there, but",
+        "<ce>             we attempt to keep it free of evil influence.",
+        "<ce>                Unfortunately, the spirit that haunts it",
+        "<ce>                is too powerful for us to repel. If you",
+        "<ce>                  are not back in =1stparton_ days, we",
+        "<ce>               will assume that you have failed and send",
+        "<ce>               the Maran Knights instead. Obviously, your",
+        "<ce>                  reward will then be forfeit. Go with",
+        "<ce>                      the blessing of the Goddess."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "\u003Cce\u003E                       Why do you linger, %pcf?",
-        "\u003Cce\u003E                The spirit still desecrates our temple."
+        "<ce>                       Why do you linger, %pcf?",
+        "<ce>                The spirit still desecrates our temple."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                 You have done a great service to the",
-        "\u003Cce\u003E                       Benevolence of Mara, %pcf.",
-        "\u003Cce\u003E                     A favor that will not soon be",
-        "\u003Cce\u003E                  forgotten. Enjoy your _reward_ gold",
-        "\u003Cce\u003E                           -- you deserve it."
+        "<ce>                 You have done a great service to the",
+        "<ce>                       Benevolence of Mara, %pcf.",
+        "<ce>                     A favor that will not soon be",
+        "<ce>                  forgotten. Enjoy your _reward_ gold",
+        "<ce>                           -- you deserve it."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "That ___mondung_ has always been creepy. Now it\u0027s supposed to be haunted.",
-        "\u003C---\u003E",
-        "As far as I\u0027m concerned, leave the haunt alone. No one goes near it anyway."
+        "That ___mondung_ has always been creepy. Now it's supposed to be haunted.",
+        "<--->",
+        "As far as I'm concerned, leave the haunt alone. No one goes near it anyway."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "I wish they had just left ___mondung_ alone. Now the wraith\u0027s out here with us.",
-        "\u003C---\u003E",
+        "I wish they had just left ___mondung_ alone. Now the wraith's out here with us.",
+        "<--->",
         "Typical. They chase the ghosts out to where they can do real harm."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "You know, even with ___mondung_ free of ghosts, I ain\u0027t going there.",
-        "\u003C---\u003E",
-        "The Benevolence of Mara\u0027s happy that their ___mondung_ is clean again."
+        "You know, even with ___mondung_ free of ghosts, I ain't going there.",
+        "<--->",
+        "The Benevolence of Mara's happy that their ___mondung_ is clean again."
       ]
     },
     {
@@ -492,8 +501,8 @@
     {
       "id": 1020,
       "lines": [
-        "\u003Cce\u003E                  \u0022My spirit will now rest at peace.\u0022",
-        "\u003Cce\u003E                     ___mondung_ has been cleansed."
+        "<ce>                  \"My spirit will now rest at peace.\"",
+        "<ce>                     ___mondung_ has been cleansed."
       ]
     }
   ]

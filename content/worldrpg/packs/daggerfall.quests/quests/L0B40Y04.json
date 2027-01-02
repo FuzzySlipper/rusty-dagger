@@ -169,7 +169,7 @@
       "maxRange": 2,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027Concerns of a Noble\u0027 (1stparton) has passed.",
+      "why": "The deadline for 'Concerns of a Noble' (1stparton) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -261,33 +261,42 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "killed-foe",
-          "symbol": "f.01",
-          "messageId": 1021,
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "f.02",
-          "messageId": 1021,
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "f.03",
-          "messageId": 1021,
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "f.00",
-          "messageId": 1021,
-          "count": 1
-        }
-      ],
-      "needs": "killed-foe(f.01) and killed-foe(f.02) and killed-foe(f.03) and killed-foe(f.00)"
+      "when": [],
+      "needs": "killed-foe(f.01) or killed-foe(f.02) or killed-foe(f.03) or killed-foe(f.00)",
+      "anyOf": [
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "f.01",
+            "messageId": 1021,
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "f.02",
+            "messageId": 1021,
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "f.03",
+            "messageId": 1021,
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "f.00",
+            "messageId": 1021,
+            "count": 1
+          }
+        ]
+      ]
     },
     {
       "name": "s.06",
@@ -411,75 +420,75 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                 This little excursion is not for just",
-        "\u003Cce\u003E                  anyone, but I feel you\u0027d enjoy the",
-        "\u003Cce\u003E                 challenge of the experience. We have",
-        "\u003Cce\u003E                a client who wants to call accounts on",
-        "\u003Cce\u003E                    a member of the royal family of",
-        "\u003Cce\u003E                       ___mondung_. When I heard",
-        "\u003Cce\u003E                  that, I thought of you. Interested?"
+        "<ce>                 This little excursion is not for just",
+        "<ce>                  anyone, but I feel you'd enjoy the",
+        "<ce>                 challenge of the experience. We have",
+        "<ce>                a client who wants to call accounts on",
+        "<ce>                    a member of the royal family of",
+        "<ce>                       ___mondung_. When I heard",
+        "<ce>                  that, I thought of you. Interested?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                    Oh, well. Probably wise, but it",
-        "\u003Cce\u003E                      does smack a little of ...",
-        "\u003Cce\u003E                        dare I say, cowardice?"
+        "<ce>                    Oh, well. Probably wise, but it",
+        "<ce>                      does smack a little of ...",
+        "<ce>                        dare I say, cowardice?"
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                 I just knew you could not resist this",
-        "\u003Cce\u003E                    one. Fair warning, your target,",
-        "\u003Cce\u003E                  _knight_ is no pampered princeling.",
-        "\u003Cce\u003E                  The client is also one of the royal",
-        "\u003Cce\u003E                family, worried that _knight_ is going",
-        "\u003Cce\u003E                 to worm a way to the throne. And from",
-        "\u003Cce\u003E                 what I\u0027ve heard, %g has the power to",
-        "\u003Cce\u003E                  do just that. Our client wants %g2",
-        "\u003Cce\u003E               extinct in =1stparton_ days. We will give",
-        "\u003Cce\u003E                     you that time to account and",
-        "\u003Cce\u003E                      return to make your report.",
-        "\u003Cce\u003E                   May Mephala walk with you, %pcf."
+        "<ce>                 I just knew you could not resist this",
+        "<ce>                    one. Fair warning, your target,",
+        "<ce>                  _knight_ is no pampered princeling.",
+        "<ce>                  The client is also one of the royal",
+        "<ce>                family, worried that _knight_ is going",
+        "<ce>                 to worm a way to the throne. And from",
+        "<ce>                 what I've heard, %g has the power to",
+        "<ce>                  do just that. Our client wants %g2",
+        "<ce>               extinct in =1stparton_ days. We will give",
+        "<ce>                     you that time to account and",
+        "<ce>                      return to make your report.",
+        "<ce>                   May Mephala walk with you, %pcf."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "\u003Cce\u003E                   I don\u0027t know who you think you\u0027ve",
-        "\u003Cce\u003E                    killed, but it wasn\u0027t _knight_.",
-        "\u003Cce\u003E                 Get your butt over to the palace and",
-        "\u003Cce\u003E                    do what we were contracted for."
+        "<ce>                   I don't know who you think you've",
+        "<ce>                    killed, but it wasn't _knight_.",
+        "<ce>                 Get your butt over to the palace and",
+        "<ce>                    do what we were contracted for."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                    Beautiful, %pcf, truly. Brings",
-        "\u003Cce\u003E                 tears to these weary eyes. As lovely",
-        "\u003Cce\u003E                  an accounting as I\u0027ve ever seen. I",
-        "\u003Cce\u003E                  feel like writing a poem. Why don\u0027t",
-        "\u003Cce\u003E                you take your _reward_ gold pieces and",
-        "\u003Cce\u003E                   get the hell out of here so I can",
-        "\u003Cce\u003E                  write a ballad about it? Seriously,",
-        "\u003Cce\u003E                         I\u0027m very proud, %pcf."
+        "<ce>                    Beautiful, %pcf, truly. Brings",
+        "<ce>                 tears to these weary eyes. As lovely",
+        "<ce>                  an accounting as I've ever seen. I",
+        "<ce>                  feel like writing a poem. Why don't",
+        "<ce>                you take your _reward_ gold pieces and",
+        "<ce>                   get the hell out of here so I can",
+        "<ce>                  write a ballad about it? Seriously,",
+        "<ce>                         I'm very proud, %pcf."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "I know what I\u0027m talking about. _knight_ is going to be our next ruler.",
-        "\u003C---\u003E",
-        "Someday _knight_ is going to be our ruler. Then we\u0027ll know real tyranny."
+        "I know what I'm talking about. _knight_ is going to be our next ruler.",
+        "<--->",
+        "Someday _knight_ is going to be our ruler. Then we'll know real tyranny."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "_knight_ left the court for a while, but %g\u0027ll be back. That\u0027s for certain.",
-        "\u003C---\u003E",
+        "_knight_ left the court for a while, but %g'll be back. That's for certain.",
+        "<--->",
         "And the royal opera continues. I wonder what made _knight_ leave court."
       ]
     },
@@ -487,22 +496,22 @@
       "id": 1007,
       "lines": [
         "They ought to declare it a %reg holiday. _knight_ death day! Hooray!",
-        "\u003C---\u003E",
-        "I can\u0027t help but be suspicious about _knight_\u0027s sudden death. Too convenient."
+        "<--->",
+        "I can't help but be suspicious about _knight_'s sudden death. Too convenient."
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "I\u0027m still thinking about that knight\u0027s accounting. It was truly sublime, %pcf."
+        "I'm still thinking about that knight's accounting. It was truly sublime, %pcf."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "\u003Cce\u003E                 I know it was a difficult assignment.",
-        "\u003Cce\u003E                Nigh impossible. But still, you failed,",
-        "\u003Cce\u003E                 and I have no tolerance for failure."
+        "<ce>                 I know it was a difficult assignment.",
+        "<ce>                Nigh impossible. But still, you failed,",
+        "<ce>                 and I have no tolerance for failure."
       ]
     },
     {
@@ -519,9 +528,9 @@
     {
       "id": 1021,
       "lines": [
-        "\u003Cce\u003E                     \u0022I could...have been your...",
-        "\u003Cce\u003E                    next...ruler,\u0022 moans _knight_.",
-        "\u003Cce\u003E                   The contract has been fulfilled."
+        "<ce>                     \"I could...have been your...",
+        "<ce>                    next...ruler,\" moans _knight_.",
+        "<ce>                   The contract has been fulfilled."
       ]
     }
   ]

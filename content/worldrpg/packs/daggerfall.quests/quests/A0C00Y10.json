@@ -77,7 +77,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027s.00\u0027 for \u0027The Duel\u0027 is due.",
+      "why": "Timed milestone 's.00' for 'The Duel' is due.",
       "actions": [
         {
           "kind": "place-foe",
@@ -98,7 +98,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027The Duel\u0027 (s.01) has passed.",
+      "why": "The deadline for 'The Duel' (s.01) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -116,7 +116,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027s.02\u0027 for \u0027The Duel\u0027 is due.",
+      "why": "Timed milestone 's.02' for 'The Duel' is due.",
       "actions": [
         {
           "kind": "hide-npc",
@@ -227,18 +227,7 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:begin",
-          "factValue": "s.05"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:s.03",
-          "factValue": "s.05"
-        }
-      ],
+      "when": [],
       "ends": "completed",
       "actions": [
         {
@@ -246,7 +235,23 @@
           "messageId": 1027
         }
       ],
-      "needs": "fact-equals and fact-equals"
+      "needs": "fact-equals or fact-equals",
+      "anyOf": [
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:begin",
+            "factValue": "s.05"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:s.03",
+            "factValue": "s.05"
+          }
+        ]
+      ]
     },
     {
       "name": "s.06",
@@ -343,45 +348,45 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E              Excuse me?! Can\u0027t you see I\u0027m busy, you smelly",
-        "\u003Cce\u003E             %ra? Are you looking for trouble or something?",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E           What? What did you say? I hope I didn\u0027t hear you",
-        "\u003Cce\u003E                 say something. Did you say something?",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E            Can\u0027t you see I\u0027m busy?! And not in a good mood,",
-        "\u003Cce\u003E               I might add! If you don\u0027t leave now, there",
-        "\u003Cce\u003E                could be trouble. Is that what you want?",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E            Well, excuse me! Didn\u0027t want to get in your way,",
-        "\u003Cce\u003E               you fat %ra pig. You want to step outside?"
+        "<ce>              Excuse me?! Can't you see I'm busy, you smelly",
+        "<ce>             %ra? Are you looking for trouble or something?",
+        "                                     <--->",
+        "<ce>           What? What did you say? I hope I didn't hear you",
+        "<ce>                 say something. Did you say something?",
+        "                                     <--->",
+        "<ce>            Can't you see I'm busy?! And not in a good mood,",
+        "<ce>               I might add! If you don't leave now, there",
+        "<ce>                could be trouble. Is that what you want?",
+        "                                     <--->",
+        "<ce>            Well, excuse me! Didn't want to get in your way,",
+        "<ce>               you fat %ra pig. You want to step outside?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                  That\u0027s more like it. Now shove off.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E            I didn\u0027t think so. Go on with whatever you do.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                Didn\u0027t think you would say yes, anyway.",
-        "\u003Cce\u003E                       Now begone with yourself."
+        "<ce>                  That's more like it. Now shove off.",
+        "                                     <--->",
+        "<ce>            I didn't think so. Go on with whatever you do.",
+        "                                     <--->",
+        "<ce>                Didn't think you would say yes, anyway.",
+        "<ce>                       Now begone with yourself."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                    Oh... you want to play, do you?",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                     I think we\u0027ve got a live one!",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                       Well... looks like my day",
-        "\u003Cce\u003E                       just got more interesting!",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                 You really are as stupid as you look!",
-        "\u003Cce\u003E                       Fine, %ra, I\u0027ll play too.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E          So that\u0027s the way you want it! I\u0027m game to any %ra!"
+        "<ce>                    Oh... you want to play, do you?",
+        "                                     <--->",
+        "<ce>                     I think we've got a live one!",
+        "                                     <--->",
+        "<ce>                       Well... looks like my day",
+        "<ce>                       just got more interesting!",
+        "                                     <--->",
+        "<ce>                 You really are as stupid as you look!",
+        "<ce>                       Fine, %ra, I'll play too.",
+        "                                     <--->",
+        "<ce>          So that's the way you want it! I'm game to any %ra!"
       ]
     },
     {
@@ -395,145 +400,145 @@
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                    As you gaze down on your fallen",
-        "\u003Cce\u003E                     adversary, you know that your",
-        "\u003Cce\u003E                       honor has been satisfied."
+        "<ce>                    As you gaze down on your fallen",
+        "<ce>                     adversary, you know that your",
+        "<ce>                       honor has been satisfied."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "\u003Cce\u003E                      _giver_ has challenged some",
-        "\u003Cce\u003E                        wandering %ra to a duel!"
+        "<ce>                      _giver_ has challenged some",
+        "<ce>                        wandering %ra to a duel!"
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "\u003Cce\u003E                     Aren\u0027t you that coward, %pcn?",
-        "\u003Cce\u003E                    You refused a duel, didn\u0027t you?",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                         I heard that _giver_",
-        "\u003Cce\u003E                 challenged someone to a duel, and the",
-        "\u003Cce\u003E                        sap didn\u0027t even show up!"
+        "<ce>                     Aren't you that coward, %pcn?",
+        "<ce>                    You refused a duel, didn't you?",
+        "                                     <--->",
+        "<ce>                         I heard that _giver_",
+        "<ce>                 challenged someone to a duel, and the",
+        "<ce>                        sap didn't even show up!"
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "\u003Cce\u003E                       You\u0027re the %ra that beat",
-        "\u003Cce\u003E                          _giver_\u0027s champion!",
-        "\u003Cce\u003E                               Well done!",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                        I heard the _giver_ was",
-        "\u003Cce\u003E                    publicly embarrassed when some",
-        "\u003Cce\u003E       wandering adventurer beat %g3 champion. Serves %g2 right."
+        "<ce>                       You're the %ra that beat",
+        "<ce>                          _giver_'s champion!",
+        "<ce>                               Well done!",
+        "                                     <--->",
+        "<ce>                        I heard the _giver_ was",
+        "<ce>                    publicly embarrassed when some",
+        "<ce>       wandering adventurer beat %g3 champion. Serves %g2 right."
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "\u003Cce\u003E                    %oth. I had hoped never to see",
-        "\u003Cce\u003E                 you again. You bested my champion in a",
-        "\u003Cce\u003E                  duel, but I am an honorable person.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                  Don\u0027t hurt me! You beat my champion",
-        "\u003Cce\u003E                     in a duel, isn\u0027t that enough?"
+        "<ce>                    %oth. I had hoped never to see",
+        "<ce>                 you again. You bested my champion in a",
+        "<ce>                  duel, but I am an honorable person.",
+        "                                     <--->",
+        "<ce>                  Don't hurt me! You beat my champion",
+        "<ce>                     in a duel, isn't that enough?"
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "\u003Cce\u003E                  Hah! You didn\u0027t even bother to show",
-        "\u003Cce\u003E                  up for the duel. Thought I wouldn\u0027t",
-        "\u003Cce\u003E                    remember, eh? Shove off, coward!"
+        "<ce>                  Hah! You didn't even bother to show",
+        "<ce>                  up for the duel. Thought I wouldn't",
+        "<ce>                    remember, eh? Shove off, coward!"
       ]
     },
     {
       "id": 1016,
       "lines": [
-        "\u003Cce\u003E                     Oh, smelly one. \u0027Tis not your",
-        "\u003Cce\u003E                      lucky day. How about a duel?",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E               Then we shall settle this like warriors.",
-        "\u003Cce\u003E                       What do you say to a duel?",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                  I settle my arguments the old way.",
-        "\u003Cce\u003E                           How about a duel?",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                   We\u0027ll settle this one. At least,",
-        "\u003Cce\u003E                    I will! How about a duel later?"
+        "<ce>                     Oh, smelly one. 'Tis not your",
+        "<ce>                      lucky day. How about a duel?",
+        "                                     <--->",
+        "<ce>               Then we shall settle this like warriors.",
+        "<ce>                       What do you say to a duel?",
+        "                                     <--->",
+        "<ce>                  I settle my arguments the old way.",
+        "<ce>                           How about a duel?",
+        "                                     <--->",
+        "<ce>                   We'll settle this one. At least,",
+        "<ce>                    I will! How about a duel later?"
       ]
     },
     {
       "id": 1018,
       "lines": [
-        "\u003Cce\u003E             Excellent! Ha ha! A duel it is. But not here,",
-        "\u003Cce\u003E              pig. Six hours from now, at _inn_. I\u0027ll see",
-        "\u003Cce\u003E                               you there.",
+        "<ce>             Excellent! Ha ha! A duel it is. But not here,",
+        "<ce>              pig. Six hours from now, at _inn_. I'll see",
+        "<ce>                               you there.",
         " ",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                  A bad decision, %ra. The duel is on",
-        "\u003Cce\u003E                       then. Meet me at _inn_ in",
-        "\u003Cce\u003E                      six hours. I\u0027ll be waiting!",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E             Don\u0027t push too hard. Effort like that killed",
-        "\u003Cce\u003E             a horse of mine ... and it may kill you! Meet",
-        "\u003Cce\u003E                   me at _inn_ and we\u0027ll settle this.",
-        "\u003Cce\u003E                 Be there in six hours. I must prepare.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E             A duel it is! You\u0027ll be sorry... but you had",
-        "\u003Cce\u003E                your chance to keep walking. Meet me at",
-        "\u003Cce\u003E             _inn_ in six hours and we\u0027ll settle this one."
+        "                                     <--->",
+        "<ce>                  A bad decision, %ra. The duel is on",
+        "<ce>                       then. Meet me at _inn_ in",
+        "<ce>                      six hours. I'll be waiting!",
+        "                                     <--->",
+        "<ce>             Don't push too hard. Effort like that killed",
+        "<ce>             a horse of mine ... and it may kill you! Meet",
+        "<ce>                   me at _inn_ and we'll settle this.",
+        "<ce>                 Be there in six hours. I must prepare.",
+        "                                     <--->",
+        "<ce>             A duel it is! You'll be sorry... but you had",
+        "<ce>                your chance to keep walking. Meet me at",
+        "<ce>             _inn_ in six hours and we'll settle this one."
       ]
     },
     {
       "id": 1019,
       "lines": [
-        "\u003Cce\u003E                    Then the %ra is not a coward as",
-        "\u003Cce\u003E                     _giver_ said you were. %G paid",
-        "\u003Cce\u003E                  me well to come here and cut you to",
-        "\u003Cce\u003E                pieces. And I shall. Prepare for battle!",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E              It\u0027s you! _giver_ said you would be here,",
-        "\u003Cce\u003E                    and I always finish %g3 fights.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                  You should watch who you mess with.",
-        "\u003Cce\u003E                 _giver_ has many friends. Now prepare",
-        "\u003Cce\u003E                                to die!"
+        "<ce>                    Then the %ra is not a coward as",
+        "<ce>                     _giver_ said you were. %G paid",
+        "<ce>                  me well to come here and cut you to",
+        "<ce>                pieces. And I shall. Prepare for battle!",
+        "                                     <--->",
+        "<ce>              It's you! _giver_ said you would be here,",
+        "<ce>                    and I always finish %g3 fights.",
+        "                                     <--->",
+        "<ce>                  You should watch who you mess with.",
+        "<ce>                 _giver_ has many friends. Now prepare",
+        "<ce>                                to die!"
       ]
     },
     {
       "id": 1025,
       "lines": [
-        "\u003Cce\u003E            This could get ugly. Not as ugly as you, but I",
-        "\u003Cce\u003E             have no problem cutting your head off for such",
-        "\u003Cce\u003E           words! You want this to turn into a battle, do ya?",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                You\u0027re lookin\u0027 for a fight, aren\u0027t you?",
-        "\u003Cce\u003E                     Is that what you want, child?",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                  Oh... we do have a live one... with",
-        "\u003Cce\u003E                  weapons! You want to use that on me?",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E          The two fights I got into yesterday didn\u0027t end well",
-        "\u003Cce\u003E           for the other pigs! You want to take me on, do ya?"
+        "<ce>            This could get ugly. Not as ugly as you, but I",
+        "<ce>             have no problem cutting your head off for such",
+        "<ce>           words! You want this to turn into a battle, do ya?",
+        "                                     <--->",
+        "<ce>                You're lookin' for a fight, aren't you?",
+        "<ce>                     Is that what you want, child?",
+        "                                     <--->",
+        "<ce>                  Oh... we do have a live one... with",
+        "<ce>                  weapons! You want to use that on me?",
+        "                                     <--->",
+        "<ce>          The two fights I got into yesterday didn't end well",
+        "<ce>           for the other pigs! You want to take me on, do ya?"
       ]
     },
     {
       "id": 1027,
       "lines": [
-        "\u003Cce\u003E                   I didn\u0027t think so. Now shove off.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                  That\u0027s more like it. Now leave me.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                   Now we see who you are. Goodbye.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                  Pass on by then. I don\u0027t have time",
-        "\u003Cce\u003E                            to waste on you.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                    Then move along. I have a busy",
-        "\u003Cce\u003E                               day ahead."
+        "<ce>                   I didn't think so. Now shove off.",
+        "                                     <--->",
+        "<ce>                  That's more like it. Now leave me.",
+        "                                     <--->",
+        "<ce>                   Now we see who you are. Goodbye.",
+        "                                     <--->",
+        "<ce>                  Pass on by then. I don't have time",
+        "<ce>                            to waste on you.",
+        "                                     <--->",
+        "<ce>                    Then move along. I have a busy",
+        "<ce>                               day ahead."
       ]
     }
   ]

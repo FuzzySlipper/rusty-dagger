@@ -51,13 +51,14 @@ internal sealed partial class DaggerfallQuestInstances : IDaggerfallQuestItemDro
         foreach (WorldsQuestWaitSpec wait in doc.Waits)
         {
             if (!wq.Waits.Contains(wait.Name)) continue;
-            for (int index = 0; index < wait.When.Count; index++)
+            int index = 0;
+            foreach (WorldsQuestConditionSpec cond in wait.AllConditions())
             {
-                WorldsQuestConditionSpec cond = wait.When[index];
+                int currentIndex = index++;
                 if (cond.Kind != "dropped-at") continue;
-                DaggerfallQuestTaskOperation op = DaggerfallWorldsQuestOps.FromCondition(cond, index);
+                DaggerfallQuestTaskOperation op = DaggerfallWorldsQuestOps.FromCondition(cond, currentIndex);
                 if (op.Targets.Length >= 2 && op.Targets[0] == symbol)
-                    yield return (instance, ReceiptKey(wait.Name, "cond", index), op);
+                    yield return (instance, ReceiptKey(wait.Name, "cond", currentIndex), op);
             }
         }
     }

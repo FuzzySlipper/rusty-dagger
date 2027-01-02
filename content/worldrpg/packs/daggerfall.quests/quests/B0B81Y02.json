@@ -316,7 +316,7 @@
       "maxRange": 2,
       "usesTravelDuration": true,
       "isDestinationClock": true,
-      "why": "Timed milestone \u00272dung\u0027 for \u0027The Lost Artifact\u0027 is due.",
+      "why": "Timed milestone '2dung' for 'The Lost Artifact' is due.",
       "actions": [
         {
           "kind": "notify-step-came"
@@ -333,7 +333,7 @@
       "maxRange": 1,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027The Lost Artifact\u0027 (s.30) has passed.",
+      "why": "The deadline for 'The Lost Artifact' (s.30) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -419,24 +419,29 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "killed-foe",
-          "symbol": "f.01",
-          "messageId": 1011,
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "f.00",
-          "messageId": 1011,
-          "count": 1
-        }
-      ],
+      "when": [],
       "opens": [
         "readmap"
       ],
-      "needs": "killed-foe(f.01) and killed-foe(f.00)"
+      "needs": "killed-foe(f.01) or killed-foe(f.00)",
+      "anyOf": [
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "f.01",
+            "messageId": 1011,
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "f.00",
+            "messageId": 1011,
+            "count": 1
+          }
+        ]
+      ]
     },
     {
       "name": "s.02",
@@ -906,25 +911,34 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "clicked-item",
-          "symbol": "i.02"
-        },
-        {
-          "kind": "clicked-item",
-          "symbol": "i.03"
-        },
-        {
-          "kind": "clicked-item",
-          "symbol": "i.01"
-        },
-        {
-          "kind": "clicked-item",
-          "symbol": "i.04"
-        }
-      ],
-      "needs": "clicked-item(i.02) and clicked-item(i.03) and clicked-item(i.01) and clicked-item(i.04)"
+      "when": [],
+      "needs": "clicked-item(i.02) or clicked-item(i.03) or clicked-item(i.01) or clicked-item(i.04)",
+      "anyOf": [
+        [
+          {
+            "kind": "clicked-item",
+            "symbol": "i.02"
+          }
+        ],
+        [
+          {
+            "kind": "clicked-item",
+            "symbol": "i.03"
+          }
+        ],
+        [
+          {
+            "kind": "clicked-item",
+            "symbol": "i.01"
+          }
+        ],
+        [
+          {
+            "kind": "clicked-item",
+            "symbol": "i.04"
+          }
+        ]
+      ]
     },
     {
       "name": "yes",
@@ -934,28 +948,7 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:s.14",
-          "factValue": "yes"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:s.15",
-          "factValue": "yes"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:s.16",
-          "factValue": "yes"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:potion",
-          "factValue": "yes"
-        }
-      ],
+      "when": [],
       "opens": [
         "s.25"
       ],
@@ -990,7 +983,37 @@
           ]
         }
       ],
-      "needs": "fact-equals and fact-equals and fact-equals and fact-equals"
+      "needs": "fact-equals or fact-equals or fact-equals or fact-equals",
+      "anyOf": [
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:s.14",
+            "factValue": "yes"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:s.15",
+            "factValue": "yes"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:s.16",
+            "factValue": "yes"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:potion",
+            "factValue": "yes"
+          }
+        ]
+      ]
     },
     {
       "name": "no",
@@ -1000,35 +1023,44 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:s.14",
-          "factValue": "no"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:s.15",
-          "factValue": "no"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:s.16",
-          "factValue": "no"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:potion",
-          "factValue": "no"
-        }
-      ],
+      "when": [],
       "actions": [
         {
           "kind": "say",
           "messageId": 1030
         }
       ],
-      "needs": "fact-equals and fact-equals and fact-equals and fact-equals"
+      "needs": "fact-equals or fact-equals or fact-equals or fact-equals",
+      "anyOf": [
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:s.14",
+            "factValue": "no"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:s.15",
+            "factValue": "no"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:s.16",
+            "factValue": "no"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:potion",
+            "factValue": "no"
+          }
+        ]
+      ]
     },
     {
       "name": "totemreward2",
@@ -1352,51 +1384,51 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                         I am _qgiver_ of this",
-        "\u003Cce\u003E                     knightly order. I have a most",
-        "\u003Cce\u003E                       dangerous quest %pcf. You",
-        "\u003Cce\u003E                     are one of the few that could",
-        "\u003Cce\u003E                    possibly take it on. A lich is",
-        "\u003Cce\u003E                     raising an army of undead. We",
-        "\u003Cce\u003E                     need someone to go in and put",
-        "\u003Cce\u003E                             a stop to it."
+        "<ce>                         I am _qgiver_ of this",
+        "<ce>                     knightly order. I have a most",
+        "<ce>                       dangerous quest %pcf. You",
+        "<ce>                     are one of the few that could",
+        "<ce>                    possibly take it on. A lich is",
+        "<ce>                     raising an army of undead. We",
+        "<ce>                     need someone to go in and put",
+        "<ce>                             a stop to it."
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                          I understand, %pcn.",
-        "\u003Cce\u003E                    This is too dangerous even for",
-        "\u003Cce\u003E                    you. There are one or two other",
-        "\u003Cce\u003E                     heroes that might be able to",
-        "\u003Cce\u003E                    pull this one off. I\u0027ll go ask",
-        "\u003Cce\u003E                                 them."
+        "<ce>                          I understand, %pcn.",
+        "<ce>                    This is too dangerous even for",
+        "<ce>                    you. There are one or two other",
+        "<ce>                     heroes that might be able to",
+        "<ce>                    pull this one off. I'll go ask",
+        "<ce>                                 them."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                    You are brave indeed. The lich",
-        "\u003Cce\u003E                       has made ___dungeon_ into",
-        "\u003Cce\u003E                    its lair. Go there and destroy",
-        "\u003Cce\u003E                    the foul thing. In =2dung_ days",
-        "\u003Cce\u003E                    we will send out someone else,",
-        "\u003Cce\u003E                        should you not return."
+        "<ce>                    You are brave indeed. The lich",
+        "<ce>                       has made ___dungeon_ into",
+        "<ce>                    its lair. Go there and destroy",
+        "<ce>                    the foul thing. In =2dung_ days",
+        "<ce>                    we will send out someone else,",
+        "<ce>                        should you not return."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                        Hail to the hero, %pcn!",
-        "\u003Cce\u003E                       Well done! Your name shall",
-        "\u003Cce\u003E                     be recorded in the histories."
+        "<ce>                        Hail to the hero, %pcn!",
+        "<ce>                       Well done! Your name shall",
+        "<ce>                     be recorded in the histories."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "%reg is bracing itself for the Lich\u0027s onslaught.",
-        "\u003C---\u003E",
+        "%reg is bracing itself for the Lich's onslaught.",
+        "<--->",
         "All %reg is praying that ==qgiver_ can kill that Lich."
       ]
     },
@@ -1404,30 +1436,30 @@
       "id": 1006,
       "lines": [
         "The Lich has temporarily left ___dungeon_. Temporarily.",
-        "\u003C---\u003E",
-        "The Lich will return to ___dungeon_. That\u0027s a certainty."
+        "<--->",
+        "The Lich will return to ___dungeon_. That's a certainty."
       ]
     },
     {
       "id": 1007,
       "lines": [
         "%reg is saved, and we have ==qgiver_ to thank.",
-        "\u003C---\u003E",
+        "<--->",
         "A %ra knight from ==qgiver_ defeated that Arch-Lich."
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "It\u0027d be rude of me not to help the rescuer of %reg, eh?"
+        "It'd be rude of me not to help the rescuer of %reg, eh?"
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "You\u0027re lucky that Lich didn\u0027t destroy all %reg, %pcf.",
-        "\u003C---\u003E",
-        "%reg was in serious danger from that Lich. And you didn\u0027t care."
+        "You're lucky that Lich didn't destroy all %reg, %pcf.",
+        "<--->",
+        "%reg was in serious danger from that Lich. And you didn't care."
       ]
     },
     {
@@ -1445,10 +1477,10 @@
     {
       "id": 1011,
       "lines": [
-        "\u003Cce\u003E                       The lich is dead. Without",
-        "\u003Cce\u003E                       his magical support, the",
-        "\u003Cce\u003E                      army of undead will return",
-        "\u003Cce\u003E                             to the grave."
+        "<ce>                       The lich is dead. Without",
+        "<ce>                       his magical support, the",
+        "<ce>                      army of undead will return",
+        "<ce>                             to the grave."
       ]
     },
     {
@@ -1468,111 +1500,111 @@
     {
       "id": 1028,
       "lines": [
-        "\u003Cce\u003E                        Sorry, %pcn. You didn\u0027t",
-        "\u003Cce\u003E                     come back for so long that we",
-        "\u003Cce\u003E                    thought you were dead. Another",
-        "\u003Cce\u003E                    guild member took up the quest."
+        "<ce>                        Sorry, %pcn. You didn't",
+        "<ce>                     come back for so long that we",
+        "<ce>                    thought you were dead. Another",
+        "<ce>                    guild member took up the quest."
       ]
     },
     {
       "id": 1030,
       "lines": [
-        "\u003Cce\u003E                   You trudged all the way down here",
-        "\u003Cce\u003E                   to speak to me and now you don\u0027t",
-        "\u003Cce\u003E                   want to continue? Inconceivable!",
-        "\u003Cce\u003E                         Get out of my sight!"
+        "<ce>                   You trudged all the way down here",
+        "<ce>                   to speak to me and now you don't",
+        "<ce>                   want to continue? Inconceivable!",
+        "<ce>                         Get out of my sight!"
       ]
     },
     {
       "id": 1031,
       "lines": [
-        "\u003Cce\u003E                     A pox upon you for disturbing",
-        "\u003Cce\u003E                       me %pcn. %oth, of course",
-        "\u003Cce\u003E                I know your name, and no I\u0027m not going",
-        "\u003Cce\u003E                   to tell you mine. What\u0027s the use",
-        "\u003Cce\u003E                    in bein\u0027 a wizard if you can\u0027t",
-        "\u003Cce\u003E                    know things normal folks don\u0027t.",
-        "\u003Cce\u003E                   I also know why you\u0027re here. You",
-        "\u003Cce\u003E                      want Chrysamere, except you",
-        "\u003Cce\u003E                   didn\u0027t know it by name, did you?",
-        "\u003Cce\u003E                     The only way you\u0027re gonna get",
-        "\u003Cce\u003E                   it is if you do me a favor first."
+        "<ce>                     A pox upon you for disturbing",
+        "<ce>                       me %pcn. %oth, of course",
+        "<ce>                I know your name, and no I'm not going",
+        "<ce>                   to tell you mine. What's the use",
+        "<ce>                    in bein' a wizard if you can't",
+        "<ce>                    know things normal folks don't.",
+        "<ce>                   I also know why you're here. You",
+        "<ce>                      want Chrysamere, except you",
+        "<ce>                   didn't know it by name, did you?",
+        "<ce>                     The only way you're gonna get",
+        "<ce>                   it is if you do me a favor first."
       ]
     },
     {
       "id": 1032,
       "lines": [
-        "\u003Cce\u003E                     A pox upon you for disturbing",
-        "\u003Cce\u003E                       me %pcn. %oth, of course",
-        "\u003Cce\u003E                  I know your name. What\u0027s the use in",
-        "\u003Cce\u003E                   bein\u0027 a wizard if you can\u0027t know",
-        "\u003Cce\u003E                     things normal folks don\u0027t. I",
-        "\u003Cce\u003E                    also know why you\u0027re here. You",
-        "\u003Cce\u003E                    want The Necromancer\u0027s Amulet,",
-        "\u003Cce\u003E                     except you didn\u0027t know it by",
-        "\u003Cce\u003E                      name, did you? The only way",
-        "\u003Cce\u003E                     you\u0027re gonna get it is if you",
-        "\u003Cce\u003E                         do me a favor first."
+        "<ce>                     A pox upon you for disturbing",
+        "<ce>                       me %pcn. %oth, of course",
+        "<ce>                  I know your name. What's the use in",
+        "<ce>                   bein' a wizard if you can't know",
+        "<ce>                     things normal folks don't. I",
+        "<ce>                    also know why you're here. You",
+        "<ce>                    want The Necromancer's Amulet,",
+        "<ce>                     except you didn't know it by",
+        "<ce>                      name, did you? The only way",
+        "<ce>                     you're gonna get it is if you",
+        "<ce>                         do me a favor first."
       ]
     },
     {
       "id": 1033,
       "lines": [
-        "\u003Cce\u003E                     A pox upon you for disturbing",
-        "\u003Cce\u003E                       me %pcn. %oth, of course",
-        "\u003Cce\u003E                  I know your name. What\u0027s the use in",
-        "\u003Cce\u003E                   bein\u0027 a wizard if you can\u0027t know",
-        "\u003Cce\u003E                     things normal folks don\u0027t. I",
-        "\u003Cce\u003E                    also know why you\u0027re here. You",
-        "\u003Cce\u003E                   want The Staff of Magnus, except",
-        "\u003Cce\u003E                    you didn\u0027t know it by name, did",
-        "\u003Cce\u003E                  you? The only way you\u0027re gonna get",
-        "\u003Cce\u003E                   it is if you do me a favor first."
+        "<ce>                     A pox upon you for disturbing",
+        "<ce>                       me %pcn. %oth, of course",
+        "<ce>                  I know your name. What's the use in",
+        "<ce>                   bein' a wizard if you can't know",
+        "<ce>                     things normal folks don't. I",
+        "<ce>                    also know why you're here. You",
+        "<ce>                   want The Staff of Magnus, except",
+        "<ce>                    you didn't know it by name, did",
+        "<ce>                  you? The only way you're gonna get",
+        "<ce>                   it is if you do me a favor first."
       ]
     },
     {
       "id": 1034,
       "lines": [
-        "\u003Cce\u003E                     A pox upon you for disturbing",
-        "\u003Cce\u003E                       me %pcn. %oth, of course",
-        "\u003Cce\u003E                  I know your name. What\u0027s the use in",
-        "\u003Cce\u003E                   bein\u0027 a wizard if you can\u0027t know",
-        "\u003Cce\u003E                     things normal folks don\u0027t. I",
-        "\u003Cce\u003E                     also know why you\u0027re here. You",
-        "\u003Cce\u003E                    want The Warlock\u0027s Ring, except",
-        "\u003Cce\u003E                    you didn\u0027t know it by name, did",
-        "\u003Cce\u003E                  you? The only way you\u0027re gonna get",
-        "\u003Cce\u003E                   it is if you do me a favor first."
+        "<ce>                     A pox upon you for disturbing",
+        "<ce>                       me %pcn. %oth, of course",
+        "<ce>                  I know your name. What's the use in",
+        "<ce>                   bein' a wizard if you can't know",
+        "<ce>                     things normal folks don't. I",
+        "<ce>                     also know why you're here. You",
+        "<ce>                    want The Warlock's Ring, except",
+        "<ce>                    you didn't know it by name, did",
+        "<ce>                  you? The only way you're gonna get",
+        "<ce>                   it is if you do me a favor first."
       ]
     },
     {
       "id": 1035,
       "lines": [
-        "\u003Cce\u003E                    You see, I don\u0027t actually know",
-        "\u003Cce\u003E                   where your artifact is. My great",
-        "\u003Cce\u003E                    grandfather once sought for it.",
-        "\u003Cce\u003E                   According to family history, when",
-        "\u003Cce\u003E                   he found it the Mages Guild took",
-        "\u003Cce\u003E                   it from him and hid it somewhere.",
-        "\u003Cce\u003E                   His spirit has never rested easy",
-        "\u003Cce\u003E                    since. If you have this lock of",
-        "\u003Cce\u003E                   my hair with you when his spirit",
-        "\u003Cce\u003E                    is put to rest, he may tell you",
-        "\u003Cce\u003E                     where to find what you seek.",
-        "\u003Cce\u003E                        He haunts ___dungeon3_."
+        "<ce>                    You see, I don't actually know",
+        "<ce>                   where your artifact is. My great",
+        "<ce>                    grandfather once sought for it.",
+        "<ce>                   According to family history, when",
+        "<ce>                   he found it the Mages Guild took",
+        "<ce>                   it from him and hid it somewhere.",
+        "<ce>                   His spirit has never rested easy",
+        "<ce>                    since. If you have this lock of",
+        "<ce>                   my hair with you when his spirit",
+        "<ce>                    is put to rest, he may tell you",
+        "<ce>                     where to find what you seek.",
+        "<ce>                        He haunts ___dungeon3_."
       ]
     },
     {
       "id": 1040,
       "lines": [
-        "\u003Cce\u003E                    You hold a token of my lineage,",
-        "\u003Cce\u003E                     a bit of hair from one of my",
-        "\u003Cce\u003E                    decendants. Know ye that I have",
-        "\u003Cce\u003E                     wandered these halls for long",
-        "\u003Cce\u003E                    decades waiting for this sign.",
-        "\u003Cce\u003E                       Go to the _mageguild_ in",
-        "\u003Cce\u003E                        __mageguild_. There you",
-        "\u003Cce\u003E                      will find what I once lost."
+        "<ce>                    You hold a token of my lineage,",
+        "<ce>                     a bit of hair from one of my",
+        "<ce>                    decendants. Know ye that I have",
+        "<ce>                     wandered these halls for long",
+        "<ce>                    decades waiting for this sign.",
+        "<ce>                       Go to the _mageguild_ in",
+        "<ce>                        __mageguild_. There you",
+        "<ce>                      will find what I once lost."
       ]
     },
     {
@@ -1593,7 +1625,7 @@
       "id": 1042,
       "lines": [
         "%qdt:",
-        " _wizard_\u0027s great grandfather has told me",
+        " _wizard_'s great grandfather has told me",
         " that I can find the artifact at _mageguild_",
         " in __mageguild_."
       ]

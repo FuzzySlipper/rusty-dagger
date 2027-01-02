@@ -116,7 +116,7 @@
       "maxRange": 2,
       "usesTravelDuration": true,
       "isDestinationClock": true,
-      "why": "The deadline for \u0027The Army of Undead\u0027 (2dung) has passed.",
+      "why": "The deadline for 'The Army of Undead' (2dung) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -174,21 +174,26 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "killed-foe",
-          "symbol": "f.00",
-          "messageId": 1011,
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "f.01",
-          "messageId": 1011,
-          "count": 1
-        }
-      ],
-      "needs": "killed-foe(f.00) and killed-foe(f.01)"
+      "when": [],
+      "needs": "killed-foe(f.00) or killed-foe(f.01)",
+      "anyOf": [
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "f.00",
+            "messageId": 1011,
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "f.01",
+            "messageId": 1011,
+            "count": 1
+          }
+        ]
+      ]
     },
     {
       "name": "success",
@@ -304,43 +309,43 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                      I am _qgiver_ of ==qgiver_.",
-        "\u003Cce\u003E                     I have a most dangerous quest",
-        "\u003Cce\u003E                        %pcn. You are one of the",
-        "\u003Cce\u003E                      few that could possibly take",
-        "\u003Cce\u003E                      it on. A lich is raising an",
-        "\u003Cce\u003E                    army of undead. We need someone",
-        "\u003Cce\u003E                     to go in and put a stop to it."
+        "<ce>                      I am _qgiver_ of ==qgiver_.",
+        "<ce>                     I have a most dangerous quest",
+        "<ce>                        %pcn. You are one of the",
+        "<ce>                      few that could possibly take",
+        "<ce>                      it on. A lich is raising an",
+        "<ce>                    army of undead. We need someone",
+        "<ce>                     to go in and put a stop to it."
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                          I understand, %pcn.",
-        "\u003Cce\u003E                     This is too dangerous even for",
-        "\u003Cce\u003E                    you. There are one or two other",
-        "\u003Cce\u003E                      heroes that might be able to",
-        "\u003Cce\u003E                     pull this one off. I\u0027ll go ask",
-        "\u003Cce\u003E                                 them."
+        "<ce>                          I understand, %pcn.",
+        "<ce>                     This is too dangerous even for",
+        "<ce>                    you. There are one or two other",
+        "<ce>                      heroes that might be able to",
+        "<ce>                     pull this one off. I'll go ask",
+        "<ce>                                 them."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                    You are brave indeed. The lich",
-        "\u003Cce\u003E                       has made ___dungeon_ into",
-        "\u003Cce\u003E                     its lair. Go there and destroy",
-        "\u003Cce\u003E                    the foul thing. In =2dung_ days",
-        "\u003Cce\u003E                     we will send out someone else,",
-        "\u003Cce\u003E                         should you not return."
+        "<ce>                    You are brave indeed. The lich",
+        "<ce>                       has made ___dungeon_ into",
+        "<ce>                     its lair. Go there and destroy",
+        "<ce>                    the foul thing. In =2dung_ days",
+        "<ce>                     we will send out someone else,",
+        "<ce>                         should you not return."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                        Hail to the hero, %pcn!",
-        "\u003Cce\u003E                      Well done! Your name will be",
-        "\u003Cce\u003E                     recorded in all the histories."
+        "<ce>                        Hail to the hero, %pcn!",
+        "<ce>                      Well done! Your name will be",
+        "<ce>                     recorded in all the histories."
       ]
     },
     {
@@ -353,7 +358,7 @@
       "id": 1006,
       "lines": [
         "The Lich of ___dungeon_ went across the Bay, I hear.",
-        "\u003C---\u003E",
+        "<--->",
         "The Lich is gathering forces outside of %reg."
       ]
     },
@@ -361,7 +366,7 @@
       "id": 1007,
       "lines": [
         "Thank %god for ==qgiver_. They saved us all.",
-        "\u003C---\u003E",
+        "<--->",
         "A %ra from ==qgiver_ destroyed the Lich of ___dungeon_."
       ]
     },
@@ -375,7 +380,7 @@
       "id": 1009,
       "lines": [
         "After the ___dungeon_ debacle, you have a lot of nerve returning.",
-        "\u003C---\u003E",
+        "<--->",
         "I trusted you to slay that lich. Think of my situation!"
       ]
     },
@@ -394,10 +399,10 @@
     {
       "id": 1011,
       "lines": [
-        "\u003Cce\u003E                       The lich is dead. Without",
-        "\u003Cce\u003E                        his magical support, the",
-        "\u003Cce\u003E                     army of undead will return to",
-        "\u003Cce\u003E                               the grave."
+        "<ce>                       The lich is dead. Without",
+        "<ce>                        his magical support, the",
+        "<ce>                     army of undead will return to",
+        "<ce>                               the grave."
       ]
     }
   ]

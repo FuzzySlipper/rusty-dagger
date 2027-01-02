@@ -1,7 +1,64 @@
 {
   "loading": null,
   "worldsJournal": null,
-  "worldsTalk": null,
+  "worldsTalk": {
+    "who": "Morganna Hawkwing",
+    "title": "Morganna Hawkwing",
+    "chosen": 0,
+    "topics": [
+      {
+        "id": "directions",
+        "label": "1",
+        "words": "Where is this place?",
+        "whyNot": "",
+        "asked": false
+      },
+      {
+        "id": "news",
+        "label": "2",
+        "words": "Any news?",
+        "whyNot": "",
+        "asked": false
+      },
+      {
+        "id": "notice-board",
+        "label": "3",
+        "words": "What\u0027s on the notice board?",
+        "whyNot": "",
+        "asked": false
+      },
+      {
+        "id": "referral",
+        "label": "4",
+        "words": "Any contacts nearby?",
+        "whyNot": "",
+        "asked": false
+      },
+      {
+        "id": "introduce:102584481432964",
+        "label": "5",
+        "words": "Ask for an introduction to King Gothryd",
+        "whyNot": "",
+        "asked": false
+      },
+      {
+        "id": "direction:npc:1000000000017",
+        "label": "6",
+        "words": "Where is Morganna Hawkwing?",
+        "whyNot": "",
+        "asked": false
+      },
+      {
+        "id": "direction:site:17:180",
+        "label": "7",
+        "words": "Where is Hand-authored Waypoint?",
+        "whyNot": "",
+        "asked": false
+      }
+    ],
+    "said": "How can I help you, stranger?",
+    "keys": "1\u20139 or Enter: ask \u00B7 Esc: leave"
+  },
   "worldsPack": null,
   "timeControl": {
     "enabled": false,
@@ -274,6 +331,7 @@
     "dialogue": {
       "revision": "1",
       "targetLabel": "Morganna Hawkwing",
+      "activeService": null,
       "questContacts": [],
       "bankAvailable": false,
       "services": [

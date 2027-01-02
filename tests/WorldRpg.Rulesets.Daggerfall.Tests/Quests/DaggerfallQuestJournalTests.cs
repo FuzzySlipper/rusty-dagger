@@ -48,7 +48,7 @@ public sealed class DaggerfallQuestJournalTests
 
         // Like the donor notebook, only a quest that logged something leaves a finished record.
         DaggerfallFinishedQuestSave record = Assert.Single(instances.Finished);
-        Assert.Equal(new DaggerfallFinishedQuestSave("short", "short.txt", false, finishedAt.ToAbsoluteSeconds()), record);
+        Assert.Equal(new DaggerfallFinishedQuestSave("short", "short.txt", false, finishedAt.ToAbsoluteSeconds(), "completed"), record);
 
         instances.Advance(variables, finishedAt.Advance(8 * DaggerfallCalendar.SecondsPerDay, out _));
         Assert.Empty(instances.All);

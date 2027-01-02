@@ -154,7 +154,7 @@
       "maxRange": 5,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027Hunt for Undead\u0027 (qtime) has passed.",
+      "why": "The deadline for 'Hunt for Undead' (qtime) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -357,23 +357,7 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "killed-foe",
-          "symbol": "monster1",
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "monster2",
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "monster3",
-          "count": 1
-        }
-      ],
+      "when": [],
       "opens": [
         "s.09"
       ],
@@ -383,7 +367,30 @@
           "messageId": 1060
         }
       ],
-      "needs": "killed-foe(monster1) and killed-foe(monster2) and killed-foe(monster3)"
+      "needs": "killed-foe(monster1) or killed-foe(monster2) or killed-foe(monster3)",
+      "anyOf": [
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "monster1",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "monster2",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "monster3",
+            "count": 1
+          }
+        ]
+      ]
     },
     {
       "name": "s.07",
@@ -562,53 +569,53 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E               %pct, I have a dangerous mission for you.",
-        "\u003Cce\u003E              I will tell you up front it involves slaying",
-        "\u003Cce\u003E                   a rather powerful undead creature.",
-        "\u003Cce\u003E                   Are you still willing to undertake",
-        "\u003Cce\u003E                      this task for __questgiver_?"
+        "<ce>               %pct, I have a dangerous mission for you.",
+        "<ce>              I will tell you up front it involves slaying",
+        "<ce>                   a rather powerful undead creature.",
+        "<ce>                   Are you still willing to undertake",
+        "<ce>                      this task for __questgiver_?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                  Well, I certainly cannot blame you.",
-        "\u003Cce\u003E                      I myself would not dare it."
+        "<ce>                  Well, I certainly cannot blame you.",
+        "<ce>                      I myself would not dare it."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                 Your courage honors our order, %pcf.",
-        "\u003Cce\u003E                   We wish to begin cleansing a place",
-        "\u003Cce\u003E                    called ___mondung_.  Long ago it",
-        "\u003Cce\u003E                    was one of our temples, but its",
-        "\u003Cce\u003E                  desecrated corridors are now haunted",
-        "\u003Cce\u003E                  by some undead apparition.  You must",
-        "\u003Cce\u003E                 slay this unquiet spirit and sprinkle",
-        "\u003Cce\u003E                 its body with this specially prepared",
-        "\u003Cce\u003E                 holy water.  If you have not returned",
-        "\u003Cce\u003E                in =qtime_ days I will burn incense for",
-        "\u003Cce\u003E                your departed soul and send someone else",
-        "\u003Cce\u003E                 to avenge you.  May %god go with you."
+        "<ce>                 Your courage honors our order, %pcf.",
+        "<ce>                   We wish to begin cleansing a place",
+        "<ce>                    called ___mondung_.  Long ago it",
+        "<ce>                    was one of our temples, but its",
+        "<ce>                  desecrated corridors are now haunted",
+        "<ce>                  by some undead apparition.  You must",
+        "<ce>                 slay this unquiet spirit and sprinkle",
+        "<ce>                 its body with this specially prepared",
+        "<ce>                 holy water.  If you have not returned",
+        "<ce>                in =qtime_ days I will burn incense for",
+        "<ce>                your departed soul and send someone else",
+        "<ce>                 to avenge you.  May %god go with you."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "\u003Cce\u003E                   %pct, if you did not wish to help",
-        "\u003Cce\u003E                    cleanse ___mondung_, you should",
-        "\u003Cce\u003E                        have told me so before."
+        "<ce>                   %pct, if you did not wish to help",
+        "<ce>                    cleanse ___mondung_, you should",
+        "<ce>                        have told me so before."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                Praise %god, you have returned safely!",
-        "\u003Cce\u003E                    Our seers already reported that",
-        "\u003Cce\u003E                    the evil within ___mondung_ had",
-        "\u003Cce\u003E                   been cleansed.  You have done well",
-        "\u003Cce\u003E                    in the service of __questgiver_."
+        "<ce>                Praise %god, you have returned safely!",
+        "<ce>                    Our seers already reported that",
+        "<ce>                    the evil within ___mondung_ had",
+        "<ce>                   been cleansed.  You have done well",
+        "<ce>                    in the service of __questgiver_."
       ]
     },
     {
@@ -620,28 +627,28 @@
     {
       "id": 1006,
       "lines": [
-        "\u003Cce\u003EIt looks like the evil within ___mondung_ is too strong for __questgiver_",
-        "\u003Cce\u003E                             to drive out."
+        "<ce>It looks like the evil within ___mondung_ is too strong for __questgiver_",
+        "<ce>                             to drive out."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "\u003Cce\u003E __questgiver_ sent one of their order to begin cleansing ___mondung_."
+        "<ce> __questgiver_ sent one of their order to begin cleansing ___mondung_."
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "\u003Cce\u003E       Greetings, %pcf.  Your foray into ___mondung_ was a great",
-        "\u003Cce\u003E                              help to us."
+        "<ce>       Greetings, %pcf.  Your foray into ___mondung_ was a great",
+        "<ce>                              help to us."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "\u003Cce\u003E        What can I do for you?  You failed me when I asked you",
-        "\u003Cce\u003E             for help with the evil spirit of ___mondung_."
+        "<ce>        What can I do for you?  You failed me when I asked you",
+        "<ce>             for help with the evil spirit of ___mondung_."
       ]
     },
     {
@@ -653,7 +660,7 @@
         " to slay an undead creature haunting",
         " ___mondung_.  %G gave me a vial",
         " of specially prepared holy water",
-        " which I must sprinkle on the monster\u0027s",
+        " which I must sprinkle on the monster's",
         " body in order to prevent its spirit",
         " from returning.  I have =qtime_ days",
         " to return to _questgiver_ or %g",
@@ -672,7 +679,7 @@
         " of ___priest_, who will place the",
         " final blessing on a vial of specially",
         " prepared holy water.  I need to sprinkle",
-        " it on the monster\u0027s body in order to",
+        " it on the monster's body in order to",
         " prevent its spirit from returning to",
         " ___mondung_.  I have =qtime_ days",
         " to return to _questgiver_ or %g",
@@ -682,39 +689,39 @@
     {
       "id": 1050,
       "lines": [
-        "\u003Cce\u003E                Ah, wait, I am so forgetful these days!",
-        "\u003Cce\u003E                 You first need to take the holy water",
-        "\u003Cce\u003E                      to _priest_, of __priest_ in",
-        "\u003Cce\u003E                  ___priest_.  %G will place the final",
-        "\u003Cce\u003E                            blessing on it."
+        "<ce>                Ah, wait, I am so forgetful these days!",
+        "<ce>                 You first need to take the holy water",
+        "<ce>                      to _priest_, of __priest_ in",
+        "<ce>                  ___priest_.  %G will place the final",
+        "<ce>                            blessing on it."
       ]
     },
     {
       "id": 1051,
       "lines": [
-        "\u003Cce\u003E                   _priest_ takes the vial from you",
-        "\u003Cce\u003E                  without a word.  %G gravely blesses",
-        "\u003Cce\u003E                    it, then you.  %G hands it back",
-        "\u003Cce\u003E                    and returns to %g3 meditations."
+        "<ce>                   _priest_ takes the vial from you",
+        "<ce>                  without a word.  %G gravely blesses",
+        "<ce>                    it, then you.  %G hands it back",
+        "<ce>                    and returns to %g3 meditations."
       ]
     },
     {
       "id": 1060,
       "lines": [
-        "\u003Cce\u003E                      \u0022I am =monster1_!  You may",
-        "\u003Cce\u003E                       slay my material form, but",
-        "\u003Cce\u003E                       I will always return to my",
-        "\u003Cce\u003E                       home here in ___mondung_!\u0022"
+        "<ce>                      \"I am =monster1_!  You may",
+        "<ce>                       slay my material form, but",
+        "<ce>                       I will always return to my",
+        "<ce>                       home here in ___mondung_!\""
       ]
     },
     {
       "id": 1061,
       "lines": [
-        "\u003Cce\u003E                    As you sprinkle the holy water",
-        "\u003Cce\u003E                      over =monster1_\u0027s remains, a",
-        "\u003Cce\u003E                     despairing wail echoes through",
-        "\u003Cce\u003E                     the dark halls of ___mondung_,",
-        "\u003Cce\u003E                    slowly fading into the distance."
+        "<ce>                    As you sprinkle the holy water",
+        "<ce>                      over =monster1_'s remains, a",
+        "<ce>                     despairing wail echoes through",
+        "<ce>                     the dark halls of ___mondung_,",
+        "<ce>                    slowly fading into the distance."
       ]
     }
   ]

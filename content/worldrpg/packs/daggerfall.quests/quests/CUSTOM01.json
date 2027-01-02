@@ -124,7 +124,7 @@
       "maxRange": 2,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027From Dusk Till Dead\u0027 (timelimit) has passed.",
+      "why": "The deadline for 'From Dusk Till Dead' (timelimit) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -265,18 +265,7 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "killed-foe",
-          "symbol": "zombie",
-          "count": 4
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "skeleton",
-          "count": 4
-        }
-      ],
+      "when": [],
       "actions": [
         {
           "kind": "say",
@@ -295,7 +284,23 @@
           }
         }
       ],
-      "needs": "killed-foe(zombie) and killed-foe(skeleton)"
+      "needs": "killed-foe(zombie) or killed-foe(skeleton)",
+      "anyOf": [
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "zombie",
+            "count": 4
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "skeleton",
+            "count": 4
+          }
+        ]
+      ]
     },
     {
       "name": "necromancerdead",
@@ -376,60 +381,60 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003EI hope you\u0027re not afraid of the dark, %pcn...",
-        "\u003Cce\u003ESome necromancer is raising hordes of zombies",
-        "\u003Cce\u003Eand skeletons at ___graveyard_.",
-        "\u003Cce\u003EWe have a contract to end this villain\u0027s life",
-        "\u003Cce\u003Eand put a stop to their evil deeds.",
-        "\u003Cce\u003EThere\u0027s _reward_ gold in it for you."
+        "<ce>I hope you're not afraid of the dark, %pcn...",
+        "<ce>Some necromancer is raising hordes of zombies",
+        "<ce>and skeletons at ___graveyard_.",
+        "<ce>We have a contract to end this villain's life",
+        "<ce>and put a stop to their evil deeds.",
+        "<ce>There's _reward_ gold in it for you."
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003ENecromancers are tricky business, %pcn.",
-        "\u003Cce\u003EI don\u0027t blame you for passing on this one."
+        "<ce>Necromancers are tricky business, %pcn.",
+        "<ce>I don't blame you for passing on this one."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003EGreat. Go to ___graveyard_",
-        "\u003Cce\u003Eafter dark and slay zombies and skeletons",
-        "\u003Cce\u003Ein the graveyard outside until",
-        "\u003Cce\u003Ethe necromancer is enraged enough",
-        "\u003Cce\u003Eto come out of hiding and face you.",
-        "\u003Cce\u003EYou\u0027ll have =timeLimit_ days to get back to me when done.",
-        "\u003Cce\u003EI\u0027ll have your _reward_ gold waiting for you."
+        "<ce>Great. Go to ___graveyard_",
+        "<ce>after dark and slay zombies and skeletons",
+        "<ce>in the graveyard outside until",
+        "<ce>the necromancer is enraged enough",
+        "<ce>to come out of hiding and face you.",
+        "<ce>You'll have =timeLimit_ days to get back to me when done.",
+        "<ce>I'll have your _reward_ gold waiting for you."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "\u003Cce\u003EI\u0027m disappointed in you, %pcn.",
-        "\u003Cce\u003ENow I have to give the contract to someone more reliable."
+        "<ce>I'm disappointed in you, %pcn.",
+        "<ce>Now I have to give the contract to someone more reliable."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003EGood job, hero. You\u0027ve saved many innocent lives."
+        "<ce>Good job, hero. You've saved many innocent lives."
       ]
     },
     {
       "id": 1020,
       "lines": [
-        "\u003Cce\u003EAs this undead falls, you feel the ground",
-        "\u003Cce\u003Evibrate underfoot. The necromancer is here!"
+        "<ce>As this undead falls, you feel the ground",
+        "<ce>vibrate underfoot. The necromancer is here!"
       ]
     },
     {
       "id": 1030,
       "lines": [
-        "\u003Cce\u003E\u0022You\u0027ll pay... with your... soul!\u0022",
-        "\u003Cce\u003EThe necromancer slumps to the ground.",
-        "\u003Cce\u003ETheir undead army will disperse and",
-        "\u003Cce\u003Eno longer threaten nearby villages."
+        "<ce>\"You'll pay... with your... soul!\"",
+        "<ce>The necromancer slumps to the ground.",
+        "<ce>Their undead army will disperse and",
+        "<ce>no longer threaten nearby villages."
       ]
     },
     {

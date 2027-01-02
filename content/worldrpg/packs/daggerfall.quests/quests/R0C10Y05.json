@@ -168,7 +168,7 @@
       "maxRange": 2,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027Deadly Diplomacy\u0027 (1stparton) has passed.",
+      "why": "The deadline for 'Deadly Diplomacy' (1stparton) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -272,28 +272,7 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "killed-foe",
-          "symbol": "giant",
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "wereboar",
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "vampire",
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "mage",
-          "count": 1
-        }
-      ],
+      "when": [],
       "actions": [
         {
           "kind": "say",
@@ -306,7 +285,37 @@
           ]
         }
       ],
-      "needs": "killed-foe(giant) and killed-foe(wereboar) and killed-foe(vampire) and killed-foe(mage)"
+      "needs": "killed-foe(giant) or killed-foe(wereboar) or killed-foe(vampire) or killed-foe(mage)",
+      "anyOf": [
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "giant",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "wereboar",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "vampire",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "mage",
+            "count": 1
+          }
+        ]
+      ]
     },
     {
       "name": "s.06",
@@ -420,31 +429,40 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "injured-foe",
-          "symbol": "wereboar"
-        },
-        {
-          "kind": "injured-foe",
-          "symbol": "vampire"
-        },
-        {
-          "kind": "injured-foe",
-          "symbol": "mage"
-        },
-        {
-          "kind": "injured-foe",
-          "symbol": "giant"
-        }
-      ],
+      "when": [],
       "actions": [
         {
           "kind": "say",
           "messageId": 1030
         }
       ],
-      "needs": "injured-foe(wereboar) and injured-foe(vampire) and injured-foe(mage) and injured-foe(giant)"
+      "needs": "injured-foe(wereboar) or injured-foe(vampire) or injured-foe(mage) or injured-foe(giant)",
+      "anyOf": [
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "wereboar"
+          }
+        ],
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "vampire"
+          }
+        ],
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "mage"
+          }
+        ],
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "giant"
+          }
+        ]
+      ]
     }
   ],
   "reminders": [
@@ -463,113 +481,113 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                      You may be aware that I am",
-        "\u003Cce\u003E                        forming an alliance with",
-        "\u003Cce\u003E                       _qgfriend_. To cement our",
-        "\u003Cce\u003E                       friendship, I have agreed",
-        "\u003Cce\u003E                        to arrange the death of",
-        "\u003Cce\u003E                         a consistent threat to",
-        "\u003Cce\u003E                          %g2 -- some sort of",
-        "\u003Cce\u003E                      monster. This foul parasite",
-        "\u003Cce\u003E                        lives in a decrepit old",
-        "\u003Cce\u003E                       place called ___mondung_.",
-        "\u003Cce\u003E                          %G has agreed to pay",
-        "\u003Cce\u003E                    the creature\u0027s assassin _reward_",
-        "\u003Cce\u003E                        gold in return. Not too",
-        "\u003Cce\u003E                      bad, I\u0027m sure you\u0027ll agree.",
-        "\u003Cce\u003E                        So, does this sound like",
-        "\u003Cce\u003E                       your sort of an adventure,",
-        "\u003Cce\u003E                                 %pcn?"
+        "<ce>                      You may be aware that I am",
+        "<ce>                        forming an alliance with",
+        "<ce>                       _qgfriend_. To cement our",
+        "<ce>                       friendship, I have agreed",
+        "<ce>                        to arrange the death of",
+        "<ce>                         a consistent threat to",
+        "<ce>                          %g2 -- some sort of",
+        "<ce>                      monster. This foul parasite",
+        "<ce>                        lives in a decrepit old",
+        "<ce>                       place called ___mondung_.",
+        "<ce>                          %G has agreed to pay",
+        "<ce>                    the creature's assassin _reward_",
+        "<ce>                        gold in return. Not too",
+        "<ce>                      bad, I'm sure you'll agree.",
+        "<ce>                        So, does this sound like",
+        "<ce>                       your sort of an adventure,",
+        "<ce>                                 %pcn?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E            Really? How inconsiderate of you to leave me in",
-        "\u003Cce\u003E                          the lurch like this."
+        "<ce>            Really? How inconsiderate of you to leave me in",
+        "<ce>                          the lurch like this."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                      Recognize a good deal when",
-        "\u003Cce\u003E                        you hear it, eh? I told",
-        "\u003Cce\u003E                      _qgfriend_ that the monster",
-        "\u003Cce\u003E                   would be dead in =1stparton_ days",
-        "\u003Cce\u003E                      or %g could go out and hire",
-        "\u003Cce\u003E                       someone else. So kill the",
-        "\u003Cce\u003E                        creature and get over to",
-        "\u003Cce\u003E                         ___qgfriend_ and find",
-        "\u003Cce\u003E                     %g2 before the time runs out."
+        "<ce>                      Recognize a good deal when",
+        "<ce>                        you hear it, eh? I told",
+        "<ce>                      _qgfriend_ that the monster",
+        "<ce>                   would be dead in =1stparton_ days",
+        "<ce>                      or %g could go out and hire",
+        "<ce>                       someone else. So kill the",
+        "<ce>                        creature and get over to",
+        "<ce>                         ___qgfriend_ and find",
+        "<ce>                     %g2 before the time runs out."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "\u003Cce\u003E                     Better get on the road, %pcf.",
-        "\u003Cce\u003E                             Time is short."
+        "<ce>                     Better get on the road, %pcf.",
+        "<ce>                             Time is short."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                 Yes, I\u0027ve already heard word that our",
-        "\u003Cce\u003E                _giant_ pestilence is at an end. I don\u0027t",
-        "\u003Cce\u003E                     know where _questgiver_ found",
-        "\u003Cce\u003E             you, but I\u0027m glad %g did. Here\u0027s your _reward_",
-        "\u003Cce\u003E                 gold piece reward. Thank you for your",
-        "\u003Cce\u003E                             service, %pcf."
+        "<ce>                 Yes, I've already heard word that our",
+        "<ce>                _giant_ pestilence is at an end. I don't",
+        "<ce>                     know where _questgiver_ found",
+        "<ce>             you, but I'm glad %g did. Here's your _reward_",
+        "<ce>                 gold piece reward. Thank you for your",
+        "<ce>                             service, %pcf."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "There\u0027s a monster in ___mondung_ that\u0027s been bothering _qgfriend_.",
-        "\u003C---\u003E",
+        "There's a monster in ___mondung_ that's been bothering _qgfriend_.",
+        "<--->",
         "That monster in ___mondung_ has a horde of bats and rats apparently."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "Now that monster =giant_ knows its lair is known, it\u0027s moved on.",
-        "\u003C---\u003E",
-        "\u003Cce\u003E           The monster =giant_ has moved out of ___mondung_,",
-        "\u003Cce\u003E                     but still plagues _qgfriend_."
+        "Now that monster =giant_ knows its lair is known, it's moved on.",
+        "<--->",
+        "<ce>           The monster =giant_ has moved out of ___mondung_,",
+        "<ce>                     but still plagues _qgfriend_."
       ]
     },
     {
       "id": 1007,
       "lines": [
         "The curse of =giant_ has finally been wiped from %reg.",
-        "\u003C---\u003E",
+        "<--->",
         "A holy %ra warrior has destroyed =giant_, blight of our land."
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "Ah, my friend, =giant_\u0027s nemesis! What may I do for you?",
-        "\u003C---\u003E",
-        "\u003Cce\u003E           You have aided me in forming my alliances, %pcf.",
-        "\u003Cce\u003E                       With what can I help you?"
+        "Ah, my friend, =giant_'s nemesis! What may I do for you?",
+        "<--->",
+        "<ce>           You have aided me in forming my alliances, %pcf.",
+        "<ce>                       With what can I help you?"
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "\u003Cce\u003E                   Your failure to slay that monster",
-        "\u003Cce\u003E                  complicated matters. I have no time",
-        "\u003Cce\u003E                            for such as you."
+        "<ce>                   Your failure to slay that monster",
+        "<ce>                  complicated matters. I have no time",
+        "<ce>                            for such as you."
       ]
     },
     {
       "id": 1011,
       "lines": [
-        "\u003Cce\u003E                   =qgfriend_, yes? A possible ally",
-        "\u003Cce\u003E                     of _questgiver_ with a problem",
-        "\u003Cce\u003E                    with that thing in ___mondung_.",
-        "                                     \u003C---\u003E",
+        "<ce>                   =qgfriend_, yes? A possible ally",
+        "<ce>                     of _questgiver_ with a problem",
+        "<ce>                    with that thing in ___mondung_.",
+        "                                     <--->",
         "_qgfriend_ is the blood enemy of =giant_."
       ]
     },
@@ -597,18 +615,18 @@
     {
       "id": 1021,
       "lines": [
-        "\u003Cce\u003E                   Oh, I almost forgot. I don\u0027t know",
-        "\u003Cce\u003E                what kind of monster haunts ___mondung_,",
-        "\u003Cce\u003E                 but the name =giant_ has been rumored",
-        "\u003Cce\u003E                    to be the source of the terror."
+        "<ce>                   Oh, I almost forgot. I don't know",
+        "<ce>                what kind of monster haunts ___mondung_,",
+        "<ce>                 but the name =giant_ has been rumored",
+        "<ce>                    to be the source of the terror."
       ]
     },
     {
       "id": 1030,
       "lines": [
-        "\u003Cce\u003E               Who dares disturb =giant_ the Terrible in",
-        "\u003Cce\u003E               %g3 lair?  Your skull will soon hang on my",
-        "\u003Cce\u003E                           wall as a trophy!"
+        "<ce>               Who dares disturb =giant_ the Terrible in",
+        "<ce>               %g3 lair?  Your skull will soon hang on my",
+        "<ce>                           wall as a trophy!"
       ]
     }
   ]

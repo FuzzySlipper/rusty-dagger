@@ -277,7 +277,7 @@ internal sealed class DaggerfallHudProjection(IUiService ui, IReadOnlyList<Dagge
         if (activation is not null) fields = [.. fields, ("activation", builder.Object(
             ("message", builder.String(activation.Message)),
             ("applied", builder.Boolean(activation.Applied)),
-            ("dialogue", activation.Dialogue is null ? builder.Null() : Dialogue(builder, activation.Dialogue))))];
+            ("dialogue", activation.Dialogue is null ? builder.Null() : Dialogue(builder, activation.Dialogue, frame.WorldsUi?.ActiveService))))];
         if (quests is not null) fields = [.. fields, ("quests", Quests(builder, quests))];
         fields = [.. fields, ("help", builder.Array(Help.Select(page => HelpPage(builder, page)).ToArray()))];
         if (frame.TutorialOffer is { } offer)
@@ -631,9 +631,10 @@ internal sealed class DaggerfallHudProjection(IUiService ui, IReadOnlyList<Dagge
     /// <summary>A float preference as the shortest decimal that names it, which a float widened to double is not.</summary>
     private static uint Setting(UiValueBuilder builder, float value) => builder.Number((double)(decimal)value);
 
-    internal static uint Dialogue(UiValueBuilder builder, DaggerfallDialogueView dialogue) => builder.Object(
+    internal static uint Dialogue(UiValueBuilder builder, DaggerfallDialogueView dialogue, string? activeService = null) => builder.Object(
         ("revision", builder.String(dialogue.Revision)),
         ("targetLabel", builder.String(dialogue.TargetLabel)),
+        ("activeService", activeService is null ? builder.Null() : builder.String(activeService)),
         ("questContacts", builder.Array(dialogue.QuestContacts.Select(contact => builder.Object(
             ("instance", builder.String(contact.InstanceId)), ("symbol", builder.String(contact.Symbol)))).ToArray())),
         ("bankAvailable", builder.Boolean(dialogue.BankAvailable)),

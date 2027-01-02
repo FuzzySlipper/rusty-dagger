@@ -30,6 +30,7 @@ internal sealed partial class DaggerfallQuestInstances
                         && npc.Kind == DaggerfallNpcKind.Questor
                         && npc.StableKey == instance.InstanceId + "/" + resource.Symbol)
                         _placementNpcs.SetPresence(id, DaggerfallNpcPresence.Removed);
+                _pendingEvents.Add(DaggerfallWorldsQuestEvents.ActorDied);
                 break;
             case DaggerfallQuestTaskOperationKind.CreateNpc:
                 if (resource.IsNpcDestroyed || resource.SelectedPerson!.Individual || resource.SelectedPerson.QuestorId is not null
@@ -58,16 +59,20 @@ internal sealed partial class DaggerfallQuestInstances
         {
             DaggerfallWorldsQuestDocument doc = Document(instance.SourceFile);
             foreach (WorldsQuestWaitSpec wait in doc.Waits)
-                for (int index = 0; index < wait.When.Count; index++)
+            {
+                int index = 0;
+                foreach (WorldsQuestConditionSpec cond in wait.AllConditions())
                 {
-                    if (wait.When[index].Kind != "npc-available") continue;
-                    DaggerfallQuestTaskOperation op = DaggerfallWorldsQuestOps.FromCondition(wait.When[index], index);
+                    int currentIndex = index++;
+                    if (cond.Kind != "npc-available") continue;
+                    DaggerfallQuestTaskOperation op = DaggerfallWorldsQuestOps.FromCondition(cond, currentIndex);
                     handled |= AvailableNpcFaction(op) == faction;
-                    string key = ReceiptKey(wait.Name, "cond", index);
+                    string key = ReceiptKey(wait.Name, "cond", currentIndex);
                     var prior = instance.GetReceipt(key);
                     if (prior.NpcAvailability?.ActorId != actor)
                         instance.SetReceipt(key, prior with { NpcAvailability = new(actor, false) });
                 }
+            }
         }
         return handled;
     }

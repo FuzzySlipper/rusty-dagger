@@ -570,24 +570,29 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "injured-foe",
-          "symbol": "f.03",
-          "messageId": 1020
-        },
-        {
-          "kind": "injured-foe",
-          "symbol": "f.04"
-        }
-      ],
+      "when": [],
       "actions": [
         {
           "kind": "say",
           "messageId": 1020
         }
       ],
-      "needs": "injured-foe(f.03) and injured-foe(f.04)"
+      "needs": "injured-foe(f.03) or injured-foe(f.04)",
+      "anyOf": [
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "f.03",
+            "messageId": 1020
+          }
+        ],
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "f.04"
+          }
+        ]
+      ]
     },
     {
       "name": "s.12",
@@ -628,16 +633,7 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "injured-foe",
-          "symbol": "f.00"
-        },
-        {
-          "kind": "injured-foe",
-          "symbol": "f.05"
-        }
-      ],
+      "when": [],
       "actions": [
         {
           "kind": "say",
@@ -651,7 +647,21 @@
           "step": 1
         }
       ],
-      "needs": "injured-foe(f.00) and injured-foe(f.05)"
+      "needs": "injured-foe(f.00) or injured-foe(f.05)",
+      "anyOf": [
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "f.00"
+          }
+        ],
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "f.05"
+          }
+        ]
+      ]
     },
     {
       "name": "greklith",
@@ -661,19 +671,24 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "injured-foe",
-          "symbol": "f.01",
-          "messageId": 1021
-        },
-        {
-          "kind": "injured-foe",
-          "symbol": "f.02",
-          "messageId": 1021
-        }
-      ],
-      "needs": "injured-foe(f.01) and injured-foe(f.02)"
+      "when": [],
+      "needs": "injured-foe(f.01) or injured-foe(f.02)",
+      "anyOf": [
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "f.01",
+            "messageId": 1021
+          }
+        ],
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "f.02",
+            "messageId": 1021
+          }
+        ]
+      ]
     },
     {
       "name": "s.15",

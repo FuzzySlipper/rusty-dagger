@@ -487,18 +487,7 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:s.06",
-          "factValue": "s.11"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:s.10",
-          "factValue": "s.11"
-        }
-      ],
+      "when": [],
       "actions": [
         {
           "kind": "get-item",
@@ -507,7 +496,23 @@
           ]
         }
       ],
-      "needs": "fact-equals and fact-equals"
+      "needs": "fact-equals or fact-equals",
+      "anyOf": [
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:s.06",
+            "factValue": "s.11"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:s.10",
+            "factValue": "s.11"
+          }
+        ]
+      ]
     },
     {
       "name": "s.12",

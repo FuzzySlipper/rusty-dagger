@@ -133,9 +133,11 @@ public sealed class DaggerfallWorldsUiShellsTests
         Assert.Equal("quest-active:journal-live", session.WorldsUi.JournalView.Text!.Id);
         Assert.NotEmpty(session.WorldsUi.JournalView.Text!.Words);
 
-        // Complete the quest and verify it moves cleanly from Active Quests to Finished Quests.
+        // Close journal, complete the quest so play ticks tombstone it, then reopen Worlds Journal and verify it moved to Finished Quests.
+        session.Update(new ProductUpdate(OuterUpdate(4), [WorldsIntent(JournalPage.Intent, new { act = "close", number = 3 })]));
         session.State.Quests.Complete("journal-live", "done");
-        session.Update(new ProductUpdate(OuterUpdate(4), [WorldsIntent(JournalPage.Intent, new { act = "back", number = 3 })]));
+        session.Update(new ProductUpdate(OuterUpdate(5), []));
+        session.WorldsUi.OpenJournal();
         Assert.DoesNotContain(session.WorldsUi.JournalView.Lines, line => line.Id == "quest-active:journal-live");
         Assert.Contains(session.WorldsUi.JournalView.Lines, line => line.Id == "quest-finished:journal-live" && line.Under == "Finished Quests");
     }
@@ -163,5 +165,115 @@ public sealed class DaggerfallWorldsUiShellsTests
 
         Assert.Null(session.State.Quests.ReadOffer());
         Assert.Single(session.State.Quests.All, q => q.SourceFile == "00B00Y00.txt" && q.Lifecycle == DaggerfallQuestLifecycle.Active);
+    }
+
+    [Fact]
+    public void Production_journal_action_and_npc_activation_enter_and_exit_worlds_shells_including_merchant_services()
+    {
+        using var fixture = SourceBackedGuildBankSessionFixture.Create();
+        using DaggerfallSession session = fixture.Start(fixture.KnightlyProfile);
+        session.ApplyProductMode(ProductMode.Playing);
+
+        // 1. Journal menu action (`journal-open`) opens Worlds Journal directly and requests Modal; closing returns Playing.
+        ProductInputEvent journalOpen = new()
+        {
+            Kind = InputEventKind.DirectProductPayload,
+            ValueKind = InputValueKind.ProductPayload,
+            PayloadContract = "dagger.ui.action.v1"u8.ToArray(),
+            PayloadData = Encoding.UTF8.GetBytes("""{"action":"journal-open"}"""),
+        };
+        session.Update(new ProductUpdate(OuterUpdate(1), [journalOpen]));
+        Assert.True(session.WorldsUi.JournalView.IsOpen);
+        Assert.Equal(ProductMode.Modal, session.PendingModeRequest);
+
+        session.Update(new ProductUpdate(OuterUpdate(2), [WorldsIntent(JournalPage.Intent, new { act = "close", number = 1 })]));
+        Assert.False(session.WorldsUi.JournalView.IsOpen);
+        Assert.Null(session.PendingModeRequest);
+
+        // 2. Activating an NPC automatically enters Worlds Talk on the next update without manual OpenTalk().
+        DaggerfallNpc provider = session.State.Npcs.All.First(value => value.Appearance.FactionId == 368);
+        DaggerfallActivationTarget target = session.Dialogue.NpcTargets().Single(t => t.Entity == session.State.Actors.Get(provider.DurableId).Actor.Entity);
+        Assert.True(session.Dialogue.ActivateNpc(new(false, target)).Applied);
+        session.Update(new ProductUpdate(OuterUpdate(3), []));
+        Assert.True(session.WorldsUi.TalkView.IsOpen);
+        Assert.Equal(ProductMode.Modal, session.PendingModeRequest);
+
+        // 3. Non-talk service (if offered) can be entered from Worlds Talk without ending the conversation, then return via dialogue-talk.
+        var serviceTopic = session.WorldsUi.TalkView.Topics.FirstOrDefault(t => t.Id.StartsWith("service:", StringComparison.Ordinal));
+        if (serviceTopic is not null)
+        {
+            string speaker = session.WorldsUi.TalkView.Who!;
+            int idx = session.WorldsUi.TalkView.Topics.ToList().FindIndex(t => t.Id == serviceTopic.Id);
+            session.Update(new ProductUpdate(OuterUpdate(4), [WorldsIntent(TalkPage.Intent,
+                new { act = "choose", who = speaker, line = idx, id = serviceTopic.Id, words = serviceTopic.Words })]));
+            Assert.False(session.WorldsUi.TalkView.IsOpen);
+            Assert.Equal(serviceTopic.Id["service:".Length..], session.WorldsUi.ActiveService);
+            Assert.NotNull(session.ActivationPanel.View.Dialogue);
+
+            string rev = session.ActivationPanel.View.Dialogue!.Revision;
+            ProductInputEvent backToTalk = new()
+            {
+                Kind = InputEventKind.DirectProductPayload,
+                ValueKind = InputValueKind.ProductPayload,
+                PayloadContract = "dagger.ui.action.v1"u8.ToArray(),
+                PayloadData = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new { action = "dialogue-talk", revision = rev })),
+            };
+            session.Update(new ProductUpdate(OuterUpdate(5), [backToTalk]));
+            Assert.Null(session.WorldsUi.ActiveService);
+            Assert.True(session.WorldsUi.TalkView.IsOpen);
+        }
+
+        // 4. Closing Worlds Talk ends the live conversation cleanly.
+        session.Update(new ProductUpdate(OuterUpdate(6), [WorldsIntent(TalkPage.Intent, new { act = "close" })]));
+        Assert.False(session.WorldsUi.TalkView.IsOpen);
+        Assert.Null(session.ActivationPanel.View.Dialogue);
+    }
+
+    [Fact]
+    public void Merchant_npc_activation_enters_worlds_talk_then_opens_trade_service_and_returns_to_talk()
+    {
+        using var fixture = SourceBackedServiceSessionFixture.Create();
+        var source = fixture.GuildProvider("buy-magic-items");
+        using DaggerfallSession session = fixture.Start(source.Profile);
+        session.ApplyProductMode(ProductMode.Playing);
+        int guildFaction = source.Profile.InteriorBuilding!.FactionId;
+        session.State.Social.JoinGuild(guildFaction, 0);
+        for (int day = 1; day <= 4; day++) session.State.Social.PromoteGuild(guildFaction, day);
+
+        DaggerfallNpc merchant = session.State.Npcs.All.Single(value => value.StableKey == source.Placement.Id);
+        DaggerfallActivationTarget target = session.Dialogue.NpcTargets().Single(t => t.Identity.Value == (ulong)merchant.DurableId);
+        Assert.True(session.Dialogue.ActivateNpc(new(false, target)).Applied);
+        session.Update(new ProductUpdate(OuterUpdate(1), []));
+
+        // Activating the merchant automatically opens Worlds Talk with the Trade service topic.
+        Assert.True(session.WorldsUi.TalkView.IsOpen);
+        int tradeIndex = session.WorldsUi.TalkView.Topics.ToList().FindIndex(t => t.Id == "service:trade");
+        Assert.True(tradeIndex >= 0, "Expected merchant Worlds Talk to expose 'service:trade'.");
+
+        // Selecting Trade switches cleanly to the merchant service page without ending the conversation.
+        string speaker = session.WorldsUi.TalkView.Who!;
+        var tradeTopic = session.WorldsUi.TalkView.Topics[tradeIndex];
+        session.Update(new ProductUpdate(OuterUpdate(2), [WorldsIntent(TalkPage.Intent,
+            new { act = "choose", who = speaker, line = tradeIndex, id = tradeTopic.Id, words = tradeTopic.Words })]));
+        Assert.False(session.WorldsUi.TalkView.IsOpen);
+        Assert.Equal("trade", session.WorldsUi.ActiveService);
+        Assert.NotNull(session.ActivationPanel.View.Dialogue?.Merchant);
+
+        // Returning to Talk via dialogue-talk re-opens Worlds Talk; closing exits cleanly.
+        string rev = session.ActivationPanel.View.Dialogue!.Revision;
+        ProductInputEvent backToTalk = new()
+        {
+            Kind = InputEventKind.DirectProductPayload,
+            ValueKind = InputValueKind.ProductPayload,
+            PayloadContract = "dagger.ui.action.v1"u8.ToArray(),
+            PayloadData = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new { action = "dialogue-talk", revision = rev })),
+        };
+        session.Update(new ProductUpdate(OuterUpdate(3), [backToTalk]));
+        Assert.Null(session.WorldsUi.ActiveService);
+        Assert.True(session.WorldsUi.TalkView.IsOpen);
+
+        session.Update(new ProductUpdate(OuterUpdate(4), [WorldsIntent(TalkPage.Intent, new { act = "close" })]));
+        Assert.False(session.WorldsUi.TalkView.IsOpen);
+        Assert.Null(session.ActivationPanel.View.Dialogue);
     }
 }

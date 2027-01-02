@@ -157,7 +157,7 @@
       "maxRange": 2,
       "usesTravelDuration": true,
       "isDestinationClock": true,
-      "why": "The deadline for \u0027The Exorcism\u0027 (2dung) has passed.",
+      "why": "The deadline for 'The Exorcism' (2dung) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -215,21 +215,26 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "killed-foe",
-          "symbol": "wraith",
-          "messageId": 1011,
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "ghost",
-          "messageId": 1011,
-          "count": 1
-        }
-      ],
-      "needs": "killed-foe(wraith) and killed-foe(ghost)"
+      "when": [],
+      "needs": "killed-foe(wraith) or killed-foe(ghost)",
+      "anyOf": [
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "wraith",
+            "messageId": 1011,
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "ghost",
+            "messageId": 1011,
+            "count": 1
+          }
+        ]
+      ]
     },
     {
       "name": "s.02",
@@ -361,42 +366,42 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                            I am _qgiver_.",
-        "\u003Cce\u003E                        One of the local nobles,",
-        "\u003Cce\u003E                      _nobleman_, has just gotten",
-        "\u003Cce\u003E                        the deed to an abandoned",
-        "\u003Cce\u003E                      piece of property. Too late,",
-        "\u003Cce\u003E                      %g found out it is haunted.",
-        "\u003Cce\u003E                      Someone needs to go out and",
-        "\u003Cce\u003E                      banish the ghost that haunts",
-        "\u003Cce\u003E                      it. Are you willing to take",
-        "\u003Cce\u003E                             up this quest?"
+        "<ce>                            I am _qgiver_.",
+        "<ce>                        One of the local nobles,",
+        "<ce>                      _nobleman_, has just gotten",
+        "<ce>                        the deed to an abandoned",
+        "<ce>                      piece of property. Too late,",
+        "<ce>                      %g found out it is haunted.",
+        "<ce>                      Someone needs to go out and",
+        "<ce>                      banish the ghost that haunts",
+        "<ce>                      it. Are you willing to take",
+        "<ce>                             up this quest?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                        Ghosts are normally the",
-        "\u003Cce\u003E                      temple\u0027s problem. Maybe I\u0027ll",
-        "\u003Cce\u003E                      turn this one over to them."
+        "<ce>                        Ghosts are normally the",
+        "<ce>                      temple's problem. Maybe I'll",
+        "<ce>                      turn this one over to them."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                       _nobleman_ wants to begin",
-        "\u003Cce\u003E                    rebuilding within =2dung_ days.",
-        "\u003Cce\u003E                    %G has the deed to ___dungeon_,",
-        "\u003Cce\u003E                     where you\u0027ll find the spirit."
+        "<ce>                       _nobleman_ wants to begin",
+        "<ce>                    rebuilding within =2dung_ days.",
+        "<ce>                    %G has the deed to ___dungeon_,",
+        "<ce>                     where you'll find the spirit."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                       _nobleman_ will be quite",
-        "\u003Cce\u003E                      pleased. %G has even offered",
-        "\u003Cce\u003E                       to dedicate a fountain in",
-        "\u003Cce\u003E                               your name."
+        "<ce>                       _nobleman_ will be quite",
+        "<ce>                      pleased. %G has even offered",
+        "<ce>                       to dedicate a fountain in",
+        "<ce>                               your name."
       ]
     },
     {
@@ -445,9 +450,9 @@
     {
       "id": 1011,
       "lines": [
-        "\u003Cce\u003E                      The ghost has been laid to",
-        "\u003Cce\u003E                        rest. _nobleman_ can now",
-        "\u003Cce\u003E                          rebuild ___dungeon_."
+        "<ce>                      The ghost has been laid to",
+        "<ce>                        rest. _nobleman_ can now",
+        "<ce>                          rebuild ___dungeon_."
       ]
     }
   ]

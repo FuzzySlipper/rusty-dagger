@@ -176,7 +176,7 @@
       "maxRange": 4,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027Arms Supply\u0027 (1stparton) has passed.",
+      "why": "The deadline for 'Arms Supply' (1stparton) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -369,7 +369,7 @@
           }
         }
       ],
-      "needs": "Step \u0027persist.171\u0027"
+      "needs": "Step 'persist.171'"
     },
     {
       "name": "s.06",
@@ -409,23 +409,7 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:s.06",
-          "factValue": "yes"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:s.09",
-          "factValue": "yes"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:greklith",
-          "factValue": "yes"
-        }
-      ],
+      "when": [],
       "actions": [
         {
           "kind": "take-item",
@@ -463,7 +447,30 @@
           "step": 1
         }
       ],
-      "needs": "fact-equals and fact-equals and fact-equals"
+      "needs": "fact-equals or fact-equals or fact-equals",
+      "anyOf": [
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:s.06",
+            "factValue": "yes"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:s.09",
+            "factValue": "yes"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:greklith",
+            "factValue": "yes"
+          }
+        ]
+      ]
     },
     {
       "name": "no",
@@ -473,24 +480,31 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:s.06",
-          "factValue": "no"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:s.09",
-          "factValue": "no"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:greklith",
-          "factValue": "no"
-        }
-      ],
-      "needs": "fact-equals and fact-equals and fact-equals"
+      "when": [],
+      "needs": "fact-equals or fact-equals or fact-equals",
+      "anyOf": [
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:s.06",
+            "factValue": "no"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:s.09",
+            "factValue": "no"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:greklith",
+            "factValue": "no"
+          }
+        ]
+      ]
     },
     {
       "name": "s.09",
@@ -570,68 +584,68 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                    Awright, %pcf, this is a simple",
-        "\u003Cce\u003E                sort of assignment. One you should have",
-        "\u003Cce\u003E                  no trouble with. All you gotta do is",
-        "\u003Cce\u003E               bring this _weapons_ over to our agent in",
-        "\u003Cce\u003E                          ___contact_, get %g3",
-        "\u003Cce\u003E                   payment for it, and bring it back.",
-        "\u003Cce\u003E                    Think you can handle that, %pcf?"
+        "<ce>                    Awright, %pcf, this is a simple",
+        "<ce>                sort of assignment. One you should have",
+        "<ce>                  no trouble with. All you gotta do is",
+        "<ce>               bring this _weapons_ over to our agent in",
+        "<ce>                          ___contact_, get %g3",
+        "<ce>                   payment for it, and bring it back.",
+        "<ce>                    Think you can handle that, %pcf?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                   No? How much more simple you want",
-        "\u003Cce\u003E                   yer assignment to be? Stand still",
-        "\u003Cce\u003E                    while I slap you with eels? And",
-        "\u003Cce\u003E                   that might not be such a bad idea!",
-        "\u003Cce\u003E                          %oth, what a waste."
+        "<ce>                   No? How much more simple you want",
+        "<ce>                   yer assignment to be? Stand still",
+        "<ce>                    while I slap you with eels? And",
+        "<ce>                   that might not be such a bad idea!",
+        "<ce>                          %oth, what a waste."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                     Okay then, your contact is a",
-        "\u003Cce\u003E                            =contact_, about",
-        "\u003Cce\u003E                   what you\u0027d expect. Supposed to be",
-        "\u003Cce\u003E                    hanging around a nook they call",
-        "\u003Cce\u003E                       __contact_ in ___contact_.",
-        "\u003Cce\u003E                           Now, _contact_ has",
-        "\u003Cce\u003E                    picked up some loot out there in",
-        "\u003Cce\u003E                         ___contact_ and wants",
-        "\u003Cce\u003E                   you to bring it back to us. If you",
-        "\u003Cce\u003E                  think you can handle all that, we\u0027ll",
-        "\u003Cce\u003E                expect you back here in =1stparton_ days",
-        "\u003Cce\u003E                  with no excuses. All right then. Go."
+        "<ce>                     Okay then, your contact is a",
+        "<ce>                            =contact_, about",
+        "<ce>                   what you'd expect. Supposed to be",
+        "<ce>                    hanging around a nook they call",
+        "<ce>                       __contact_ in ___contact_.",
+        "<ce>                           Now, _contact_ has",
+        "<ce>                    picked up some loot out there in",
+        "<ce>                         ___contact_ and wants",
+        "<ce>                   you to bring it back to us. If you",
+        "<ce>                  think you can handle all that, we'll",
+        "<ce>                expect you back here in =1stparton_ days",
+        "<ce>                  with no excuses. All right then. Go."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "\u003Cce\u003E                    Yeah, you\u0027re back, but where\u0027s",
-        "\u003Cce\u003E                           _contact_\u0027s loot?",
-        "\u003Cce\u003E                   You\u0027re not thinking about getting",
-        "\u003Cce\u003E                      smart on us, are you, %pcf?",
-        "\u003Cce\u003E                    \u0027Cause if you are, think again."
+        "<ce>                    Yeah, you're back, but where's",
+        "<ce>                           _contact_'s loot?",
+        "<ce>                   You're not thinking about getting",
+        "<ce>                      smart on us, are you, %pcf?",
+        "<ce>                    'Cause if you are, think again."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                       Oh, that\u0027s a nice _gems_.",
-        "\u003Cce\u003E                           _contact_ gave you",
-        "\u003Cce\u003E                      that? %oth, %g must be doing",
-        "\u003Cce\u003E                        okay out in ___contact_.",
-        "\u003Cce\u003E                        Good going, %pcf. Here\u0027s",
-        "\u003Cce\u003E                    _reward_ gold for your trouble."
+        "<ce>                       Oh, that's a nice _gems_.",
+        "<ce>                           _contact_ gave you",
+        "<ce>                      that? %oth, %g must be doing",
+        "<ce>                        okay out in ___contact_.",
+        "<ce>                        Good going, %pcf. Here's",
+        "<ce>                    _reward_ gold for your trouble."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "The city guards are watching everyone with weapons like hawks these days.",
-        "\u003C---\u003E",
+        "<--->",
         "The %t is apparently scared of assassination. The guards are out in force."
       ]
     },
@@ -639,16 +653,16 @@
       "id": 1006,
       "lines": [
         "They arrested some =contact_. Apparently, %g was an arms dealer.",
-        "\u003C---\u003E",
-        "The Thieves Guild isn\u0027t so hot. One of them got arrested in __contact_."
+        "<--->",
+        "The Thieves Guild isn't so hot. One of them got arrested in __contact_."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "I hear they\u0027re smuggling _weapons_s in. That takes a lot of nerve.",
-        "\u003C---\u003E",
-        "The %t was paranoid about the Thieves Guild\u0027s smuggling, but %g\u0027s over it now."
+        "I hear they're smuggling _weapons_s in. That takes a lot of nerve.",
+        "<--->",
+        "The %t was paranoid about the Thieves Guild's smuggling, but %g's over it now."
       ]
     },
     {
@@ -660,53 +674,53 @@
     {
       "id": 1009,
       "lines": [
-        "\u003Cce\u003E               If you ain\u0027t got nothing from _contact_,",
-        "\u003Cce\u003E                  I ain\u0027t innerested in talking, %pcf."
+        "<ce>               If you ain't got nothing from _contact_,",
+        "<ce>                  I ain't innerested in talking, %pcf."
       ]
     },
     {
       "id": 1010,
       "lines": [
-        "\u003Cce\u003E                      Well done, %pcf. I couldn\u0027t",
-        "\u003Cce\u003E                  have made it here as easily carrying",
-        "\u003Cce\u003E                   that _weapons_. Here\u0027s a sample of",
-        "\u003Cce\u003E                  what I\u0027ve stolen so far... a _gems_.",
-        "\u003Cce\u003E                   Bring it back to _questgiver_ and",
-        "\u003Cce\u003E                     let %g2 know I\u0027m fine. Thanks",
-        "\u003Cce\u003E                      again, %pcf. See you later."
+        "<ce>                      Well done, %pcf. I couldn't",
+        "<ce>                  have made it here as easily carrying",
+        "<ce>                   that _weapons_. Here's a sample of",
+        "<ce>                  what I've stolen so far... a _gems_.",
+        "<ce>                   Bring it back to _questgiver_ and",
+        "<ce>                     let %g2 know I'm fine. Thanks",
+        "<ce>                      again, %pcf. See you later."
       ]
     },
     {
       "id": 1020,
       "lines": [
-        "\u003Cce\u003E                       Halt in the name of %nrn!",
-        "\u003Cce\u003E                        I know you are smuggling",
-        "\u003Cce\u003E                       weapons. Surrender or face",
-        "\u003Cce\u003E                           the consequences."
+        "<ce>                       Halt in the name of %nrn!",
+        "<ce>                        I know you are smuggling",
+        "<ce>                       weapons. Surrender or face",
+        "<ce>                           the consequences."
       ]
     },
     {
       "id": 1021,
       "lines": [
-        "\u003Cce\u003E                      I heard you were smuggling",
-        "\u003Cce\u003E                       _weapons_s for the Thieves",
-        "\u003Cce\u003E                       Guild. Give them to me and",
-        "\u003Cce\u003E                        I will spare your life."
+        "<ce>                      I heard you were smuggling",
+        "<ce>                       _weapons_s for the Thieves",
+        "<ce>                       Guild. Give them to me and",
+        "<ce>                        I will spare your life."
       ]
     },
     {
       "id": 1022,
       "lines": [
-        "\u003Cce\u003E                       We want those _weapons_s.",
-        "\u003Cce\u003E                         Turn them over and we",
-        "\u003Cce\u003E                      won\u0027t rough you up too bad."
+        "<ce>                       We want those _weapons_s.",
+        "<ce>                         Turn them over and we",
+        "<ce>                      won't rough you up too bad."
       ]
     },
     {
       "id": 1023,
       "lines": [
-        "\u003Cce\u003E                      Now get out of here before",
-        "\u003Cce\u003E                             you get hurt."
+        "<ce>                      Now get out of here before",
+        "<ce>                             you get hurt."
       ]
     },
     {

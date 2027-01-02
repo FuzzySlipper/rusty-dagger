@@ -35,7 +35,7 @@ internal sealed partial class DaggerfallQuestInstances
         DaggerfallWorldsQuestDocument doc = Document(instance.SourceFile);
         var wq = WorldsQuest(instance);
         bool watched = wq is { IsOpen: true } && doc.Waits.Any(wait =>
-            wq.Waits.Contains(wait.Name) && wait.When.Any(c => c.Kind == "item-used"
+            wq.Waits.Contains(wait.Name) && wait.AllConditions().Any(c => c.Kind == "item-used"
                 && (c.Symbol == symbol || (c.Targets is { Count: > 0 } && c.Targets[0] == symbol))));
         if (watched)
         {

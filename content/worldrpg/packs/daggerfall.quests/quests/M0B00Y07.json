@@ -120,7 +120,7 @@
       "maxRange": 2,
       "usesTravelDuration": true,
       "isDestinationClock": true,
-      "why": "The deadline for \u0027Unwanted Houseguest\u0027 (2dung) has passed.",
+      "why": "The deadline for 'Unwanted Houseguest' (2dung) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -187,21 +187,26 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "killed-foe",
-          "symbol": "monster",
-          "messageId": 1011,
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "bear",
-          "messageId": 1012,
-          "count": 1
-        }
-      ],
-      "needs": "killed-foe(monster) and killed-foe(bear)"
+      "when": [],
+      "needs": "killed-foe(monster) or killed-foe(bear)",
+      "anyOf": [
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "monster",
+            "messageId": 1011,
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "bear",
+            "messageId": 1012,
+            "count": 1
+          }
+        ]
+      ]
     },
     {
       "name": "s.02",
@@ -384,47 +389,47 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                 Every once in a while we get an idiot",
-        "\u003Cce\u003E                 like this client. Some fool left his",
-        "\u003Cce\u003E               back door open and a wild animal got in.",
-        "\u003Cce\u003E                He seems rather confused as to whether",
-        "\u003Cce\u003E                it is a bear or a tiger, but in either",
-        "\u003Cce\u003E                  case, it wanted to eat him. We need",
-        "\u003Cce\u003E                  you to go and slay the animal. Your",
-        "\u003Cce\u003E                     standard fee is _gold_ gold.",
-        "\u003Cce\u003E                         Want to take it %pcn?"
+        "<ce>                 Every once in a while we get an idiot",
+        "<ce>                 like this client. Some fool left his",
+        "<ce>               back door open and a wild animal got in.",
+        "<ce>                He seems rather confused as to whether",
+        "<ce>                it is a bear or a tiger, but in either",
+        "<ce>                  case, it wanted to eat him. We need",
+        "<ce>                  you to go and slay the animal. Your",
+        "<ce>                     standard fee is _gold_ gold.",
+        "<ce>                         Want to take it %pcn?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                  Gotcha. Let the tiger have him. The",
-        "\u003Cce\u003E                  guy is a fool for letting it in in",
-        "\u003Cce\u003E                         the first place, eh?"
+        "<ce>                  Gotcha. Let the tiger have him. The",
+        "<ce>                  guy is a fool for letting it in in",
+        "<ce>                         the first place, eh?"
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                     Great. Go over to _house_ in",
-        "\u003Cce\u003E                    __house_. I\u0027ll give you =2dung_",
-        "\u003Cce\u003E                  days to kill it and get back to me."
+        "<ce>                     Great. Go over to _house_ in",
+        "<ce>                    __house_. I'll give you =2dung_",
+        "<ce>                  days to kill it and get back to me."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                        No great difficulties I",
-        "\u003Cce\u003E                      trust? Thought not. Here\u0027s",
-        "\u003Cce\u003E                           your _gold_ gold."
+        "<ce>                        No great difficulties I",
+        "<ce>                      trust? Thought not. Here's",
+        "<ce>                           your _gold_ gold."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "\u003Cce\u003E                   I hear there\u0027s a tiger trapped in",
-        "\u003Cce\u003E                      _house_. He\u0027s going to have",
-        "\u003Cce\u003E                        to pay to get it slain."
+        "<ce>                   I hear there's a tiger trapped in",
+        "<ce>                      _house_. He's going to have",
+        "<ce>                        to pay to get it slain."
       ]
     },
     {
@@ -436,7 +441,7 @@
     {
       "id": 1007,
       "lines": [
-        "Didn\u0027t you kill that rampaging tiger that got into _house_?"
+        "Didn't you kill that rampaging tiger that got into _house_?"
       ]
     },
     {
@@ -466,22 +471,22 @@
     {
       "id": 1011,
       "lines": [
-        "\u003Cce\u003E                        The _monster_ is dead."
+        "<ce>                        The _monster_ is dead."
       ]
     },
     {
       "id": 1012,
       "lines": [
-        "\u003Cce\u003E                          The _bear_ is dead."
+        "<ce>                          The _bear_ is dead."
       ]
     },
     {
       "id": 1080,
       "lines": [
-        "\u003Cce\u003E                      Hey, I just remembered, one",
-        "\u003Cce\u003E                       of the members just found",
-        "\u003Cce\u003E                       this map to ___newdung_.",
-        "\u003Cce\u003E                   Don\u0027t kill everything in one day."
+        "<ce>                      Hey, I just remembered, one",
+        "<ce>                       of the members just found",
+        "<ce>                       this map to ___newdung_.",
+        "<ce>                   Don't kill everything in one day."
       ]
     }
   ]

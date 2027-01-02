@@ -142,7 +142,7 @@
       "maxRange": 2,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027The Veteran\u0027 (1stparton) has passed.",
+      "why": "The deadline for 'The Veteran' (1stparton) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -235,33 +235,42 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "killed-foe",
-          "symbol": "f.00",
-          "messageId": 1021,
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "f.03",
-          "messageId": 1021,
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "f.02",
-          "messageId": 1021,
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "f.01",
-          "messageId": 1021,
-          "count": 1
-        }
-      ],
-      "needs": "killed-foe(f.00) and killed-foe(f.03) and killed-foe(f.02) and killed-foe(f.01)"
+      "when": [],
+      "needs": "killed-foe(f.00) or killed-foe(f.03) or killed-foe(f.02) or killed-foe(f.01)",
+      "anyOf": [
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "f.00",
+            "messageId": 1021,
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "f.03",
+            "messageId": 1021,
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "f.02",
+            "messageId": 1021,
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "f.01",
+            "messageId": 1021,
+            "count": 1
+          }
+        ]
+      ]
     },
     {
       "name": "s.06",
@@ -375,29 +384,38 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "injured-foe",
-          "symbol": "f.03",
-          "messageId": 1022
-        },
-        {
-          "kind": "injured-foe",
-          "symbol": "f.02",
-          "messageId": 1022
-        },
-        {
-          "kind": "injured-foe",
-          "symbol": "f.01",
-          "messageId": 1022
-        },
-        {
-          "kind": "injured-foe",
-          "symbol": "f.00",
-          "messageId": 1023
-        }
-      ],
-      "needs": "injured-foe(f.03) and injured-foe(f.02) and injured-foe(f.01) and injured-foe(f.00)"
+      "when": [],
+      "needs": "injured-foe(f.03) or injured-foe(f.02) or injured-foe(f.01) or injured-foe(f.00)",
+      "anyOf": [
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "f.03",
+            "messageId": 1022
+          }
+        ],
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "f.02",
+            "messageId": 1022
+          }
+        ],
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "f.01",
+            "messageId": 1022
+          }
+        ],
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "f.00",
+            "messageId": 1023
+          }
+        ]
+      ]
     }
   ],
   "reminders": [
@@ -417,62 +435,62 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                  This could be a tough one, even for",
-        "\u003Cce\u003E                    you %pcf. It\u0027s one of the best",
-        "\u003Cce\u003E                     fighters in all of %reg. Are",
-        "\u003Cce\u003E                      you sure you want this job?"
+        "<ce>                  This could be a tough one, even for",
+        "<ce>                    you %pcf. It's one of the best",
+        "<ce>                     fighters in all of %reg. Are",
+        "<ce>                      you sure you want this job?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                   Don\u0027t blame you a bit. This could",
-        "\u003Cce\u003E                        be a bit too dangerous."
+        "<ce>                   Don't blame you a bit. This could",
+        "<ce>                        be a bit too dangerous."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                  Somehow I thought you might try for",
-        "\u003Cce\u003E     this one. It\u0027s your funeral. This mark is no arena gladiator.",
-        "\u003Cce\u003E                   We\u0027re talking about a veteran of",
-        "\u003Cce\u003E                 the Betony war. Killed 9 men, if the",
-        "\u003Cce\u003E                  stories are right. Go to _mondung_",
-        "\u003Cce\u003E                     in ___mondung_. You\u0027ll be able",
-        "\u003Cce\u003E                  to identify the mark easily because",
-        "\u003Cce\u003E                   of the limp. A spear in the knee",
-        "\u003Cce\u003E                  during the war caused it. Get back",
-        "\u003Cce\u003E                       here in =1stparton_ days."
+        "<ce>                  Somehow I thought you might try for",
+        "<ce>     this one. It's your funeral. This mark is no arena gladiator.",
+        "<ce>                   We're talking about a veteran of",
+        "<ce>                 the Betony war. Killed 9 men, if the",
+        "<ce>                  stories are right. Go to _mondung_",
+        "<ce>                     in ___mondung_. You'll be able",
+        "<ce>                  to identify the mark easily because",
+        "<ce>                   of the limp. A spear in the knee",
+        "<ce>                  during the war caused it. Get back",
+        "<ce>                       here in =1stparton_ days."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "\u003Cce\u003E                   I don\u0027t know who you think you\u0027ve",
-        "\u003Cce\u003E                   killed, but it wasn\u0027t the target.",
-        "\u003Cce\u003E                      Get back to ___mondung_ and",
-        "\u003Cce\u003E                  finish what we were contracted for."
+        "<ce>                   I don't know who you think you've",
+        "<ce>                   killed, but it wasn't the target.",
+        "<ce>                      Get back to ___mondung_ and",
+        "<ce>                  finish what we were contracted for."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                    What a battle! I heard about it",
-        "\u003Cce\u003E                 already. Street gossip is faster than",
-        "\u003Cce\u003E              a horse you know. Here\u0027s the _reward_ gold",
-        "\u003Cce\u003E                       pieces for the job, %pcf."
+        "<ce>                    What a battle! I heard about it",
+        "<ce>                 already. Street gossip is faster than",
+        "<ce>              a horse you know. Here's the _reward_ gold",
+        "<ce>                       pieces for the job, %pcf."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "Such a shame, what\u0027s happening in Daggerfall."
+        "Such a shame, what's happening in Daggerfall."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "I hear the queen is pregnant. At least that\u0027s what everyone is saying."
+        "I hear the queen is pregnant. At least that's what everyone is saying."
       ]
     },
     {
@@ -506,24 +524,24 @@
     {
       "id": 1021,
       "lines": [
-        "\u003Cce\u003E                 \u0022You have succeeded...where all...the",
-        "\u003Cce\u003E               soldiers in the...war of Betony failed.\u0022",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E                   The contract has been fulfilled."
+        "<ce>                 \"You have succeeded...where all...the",
+        "<ce>               soldiers in the...war of Betony failed.\"",
+        "<ce>                                    ",
+        "<ce>                   The contract has been fulfilled."
       ]
     },
     {
       "id": 1022,
       "lines": [
-        "\u003Cce\u003E                   \u0022Do not think me a cripple, just",
-        "\u003Cce\u003E                   because I have a limp. I\u0027ll still",
-        "\u003Cce\u003E                       tear you limb from limb!\u0022"
+        "<ce>                   \"Do not think me a cripple, just",
+        "<ce>                   because I have a limp. I'll still",
+        "<ce>                       tear you limb from limb!\""
       ]
     },
     {
       "id": 1023,
       "lines": [
-        "\u003Cce\u003E                   This isn\u0027t a man! It\u0027s a vampire!"
+        "<ce>                   This isn't a man! It's a vampire!"
       ]
     }
   ]

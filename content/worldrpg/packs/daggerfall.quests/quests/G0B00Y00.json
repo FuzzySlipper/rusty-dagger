@@ -125,7 +125,7 @@
       "maxRange": 2,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027The Arm of Fury\u0027 (queston) has passed.",
+      "why": "The deadline for 'The Arm of Fury' (queston) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -224,33 +224,42 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "killed-foe",
-          "symbol": "assassin",
-          "messageId": 1020,
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "knight",
-          "messageId": 1020,
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "spellsword",
-          "messageId": 1020,
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "nightblade",
-          "messageId": 1020,
-          "count": 1
-        }
-      ],
-      "needs": "killed-foe(assassin) and killed-foe(knight) and killed-foe(spellsword) and killed-foe(nightblade)"
+      "when": [],
+      "needs": "killed-foe(assassin) or killed-foe(knight) or killed-foe(spellsword) or killed-foe(nightblade)",
+      "anyOf": [
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "assassin",
+            "messageId": 1020,
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "knight",
+            "messageId": 1020,
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "spellsword",
+            "messageId": 1020,
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "nightblade",
+            "messageId": 1020,
+            "count": 1
+          }
+        ]
+      ]
     },
     {
       "name": "s.05",
@@ -374,69 +383,69 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E               Our order demands retribution on a former",
-        "\u003Cce\u003E                member who has turned traitor. Will you",
-        "\u003Cce\u003E                  be the strong arm of our fury, %pcf?",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                  The Goddess has spoken to us in our",
-        "\u003Cce\u003E                 auguries, and she demands the blood of",
-        "\u003Cce\u003E                 the foul villain who has profaned her",
-        "\u003Cce\u003E                  name. Help us to appease our angered",
-        "\u003Cce\u003E                           mistress Kynareth."
+        "<ce>               Our order demands retribution on a former",
+        "<ce>                member who has turned traitor. Will you",
+        "<ce>                  be the strong arm of our fury, %pcf?",
+        "                                     <--->",
+        "<ce>                  The Goddess has spoken to us in our",
+        "<ce>                 auguries, and she demands the blood of",
+        "<ce>                 the foul villain who has profaned her",
+        "<ce>                  name. Help us to appease our angered",
+        "<ce>                           mistress Kynareth."
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                 An ignoble reply. I expected better."
+        "<ce>                 An ignoble reply. I expected better."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                  Very good. The traitor is a killer",
-        "\u003Cce\u003E                   who has taken refuge in ___mondun_",
-        "\u003Cce\u003E                  to the %di. If you have not returned",
-        "\u003Cce\u003E                 in =queston_ days, your honor will be",
-        "\u003Cce\u003E               forfeit and another will take your place.",
-        "\u003Cce\u003E                     Do not fail us in this, %pcf."
+        "<ce>                  Very good. The traitor is a killer",
+        "<ce>                   who has taken refuge in ___mondun_",
+        "<ce>                  to the %di. If you have not returned",
+        "<ce>                 in =queston_ days, your honor will be",
+        "<ce>               forfeit and another will take your place.",
+        "<ce>                     Do not fail us in this, %pcf."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "\u003Cce\u003E                  The traitor is not dead. Do not try",
-        "\u003Cce\u003E                       to convince me otherwise."
+        "<ce>                  The traitor is not dead. Do not try",
+        "<ce>                       to convince me otherwise."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                Well done. You have reason to be proud."
+        "<ce>                Well done. You have reason to be proud."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "That skulker ran off to ___mondun_ like the hounds of hell were behind him.",
-        "\u003C---\u003E",
-        "\u003Cce\u003E             _qgiver_ can\u0027t just let the shiftless bum go",
-        "\u003Cce\u003E                after what %g did to the Kynaran Order."
+        "<--->",
+        "<ce>             _qgiver_ can't just let the shiftless bum go",
+        "<ce>                after what %g did to the Kynaran Order."
       ]
     },
     {
       "id": 1006,
       "lines": [
         "The traitor is apparently tougher than _qgiver_ thought. What an escape.",
-        "\u003C---\u003E",
+        "<--->",
         "The renegade has moved north I hear, but the memory still plagues the order."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "The traitor\u0027s story just proves it: you don\u0027t play around with the Kynaran Order.",
-        "\u003C---\u003E",
+        "The traitor's story just proves it: you don't play around with the Kynaran Order.",
+        "<--->",
         "I always thought the Order would be more merciful to that dolt."
       ]
     },
@@ -466,10 +475,10 @@
     {
       "id": 1020,
       "lines": [
-        "\u003Cce\u003E                    \u0022So...the Kynaran Order...sent",
-        "\u003Cce\u003E                    you to kill...me. Tell them...I",
-        "\u003Cce\u003E                           spit on their...\u0022",
-        "\u003Cce\u003E                          The traitor is dead."
+        "<ce>                    \"So...the Kynaran Order...sent",
+        "<ce>                    you to kill...me. Tell them...I",
+        "<ce>                           spit on their...\"",
+        "<ce>                          The traitor is dead."
       ]
     }
   ]

@@ -209,7 +209,7 @@
       "maxRange": 2,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027traveltime\u0027 for \u0027The Escort\u0027 is due.",
+      "why": "Timed milestone 'traveltime' for 'The Escort' is due.",
       "actions": [
         {
           "kind": "notify-step-came"
@@ -226,7 +226,7 @@
       "maxRange": 1,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027The Escort\u0027 (extratime) has passed.",
+      "why": "The deadline for 'The Escort' (extratime) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -401,28 +401,7 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "injured-foe",
-          "symbol": "mages",
-          "messageId": 1021
-        },
-        {
-          "kind": "injured-foe",
-          "symbol": "guards",
-          "messageId": 1020
-        },
-        {
-          "kind": "injured-foe",
-          "symbol": "f.03",
-          "messageId": 1023
-        },
-        {
-          "kind": "injured-foe",
-          "symbol": "f.01",
-          "messageId": 1022
-        }
-      ],
+      "when": [],
       "opens": [
         "yes",
         "no"
@@ -437,7 +416,37 @@
           "messageId": 1019
         }
       ],
-      "needs": "injured-foe(mages) and injured-foe(guards) and injured-foe(f.03) and injured-foe(f.01)"
+      "needs": "injured-foe(mages) or injured-foe(guards) or injured-foe(f.03) or injured-foe(f.01)",
+      "anyOf": [
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "mages",
+            "messageId": 1021
+          }
+        ],
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "guards",
+            "messageId": 1020
+          }
+        ],
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "f.03",
+            "messageId": 1023
+          }
+        ],
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "f.01",
+            "messageId": 1022
+          }
+        ]
+      ]
     },
     {
       "name": "s.06",
@@ -526,7 +535,7 @@
       "opens": [
         "s.06"
       ],
-      "needs": "Step \u0027persist.215\u0027"
+      "needs": "Step 'persist.215'"
     },
     {
       "name": "no",
@@ -940,97 +949,97 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                          I am _questgiver_.",
-        "\u003Cce\u003E              I am in need of an escort. Would you protect",
-        "\u003Cce\u003E                  me on my journey to __destination_?",
-        "\u003Cce\u003E               It\u0027s less than =traveltime_ days from here.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                       My name is _questgiver_.",
-        "\u003Cce\u003E                  I have to get out of ___questgiver_",
-        "\u003Cce\u003E             right away. I want to hire you to guard me on",
-        "\u003Cce\u003E                     my journey to __destination_.",
-        "\u003Cce\u003E                   I can pay you _gold_ gold pieces.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E             You have to help me! My name is _questgiver_.",
-        "\u003Cce\u003E                 I need to get to __destination_ within",
-        "\u003Cce\u003E                =traveltime_ days and I need an escort."
+        "<ce>                          I am _questgiver_.",
+        "<ce>              I am in need of an escort. Would you protect",
+        "<ce>                  me on my journey to __destination_?",
+        "<ce>               It's less than =traveltime_ days from here.",
+        "                                     <--->",
+        "<ce>                       My name is _questgiver_.",
+        "<ce>                  I have to get out of ___questgiver_",
+        "<ce>             right away. I want to hire you to guard me on",
+        "<ce>                     my journey to __destination_.",
+        "<ce>                   I can pay you _gold_ gold pieces.",
+        "                                     <--->",
+        "<ce>             You have to help me! My name is _questgiver_.",
+        "<ce>                 I need to get to __destination_ within",
+        "<ce>                =traveltime_ days and I need an escort."
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                   I guess I\u0027ll have to find someone",
-        "\u003Cce\u003E                   else to protect me on my journey.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                            Heartless oaf!"
+        "<ce>                   I guess I'll have to find someone",
+        "<ce>                   else to protect me on my journey.",
+        "                                     <--->",
+        "<ce>                            Heartless oaf!"
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                       Blessings upon you, %pcn.",
-        "\u003Cce\u003E                  I travel light, so I\u0027m ready to go.",
-        "\u003Cce\u003E                    I know you don\u0027t work for free.",
-        "\u003Cce\u003E                      Take me to _destination_ in",
-        "\u003Cce\u003E              __destination_ and I\u0027ll pay you _gold_ gold",
-        "\u003Cce\u003E                           when we get there."
+        "<ce>                       Blessings upon you, %pcn.",
+        "<ce>                  I travel light, so I'm ready to go.",
+        "<ce>                    I know you don't work for free.",
+        "<ce>                      Take me to _destination_ in",
+        "<ce>              __destination_ and I'll pay you _gold_ gold",
+        "<ce>                           when we get there."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                        Ah! _destination_! You",
-        "\u003Cce\u003E                    have fulfilled your part of the",
-        "\u003Cce\u003E                      bargain. Here is the gold I",
-        "\u003Cce\u003E                             promised you."
+        "<ce>                        Ah! _destination_! You",
+        "<ce>                    have fulfilled your part of the",
+        "<ce>                      bargain. Here is the gold I",
+        "<ce>                             promised you."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "\u003Cce\u003E                   I hear the guards are looking for",
-        "\u003Cce\u003E                 _questgiver_. %G had to flee town.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                 Don\u0027t you know? The Thieves Guild is",
-        "\u003Cce\u003E                   after _questgiver_. Or was it the",
-        "\u003Cce\u003E                      Dark Brotherhood? I forget.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                     I heard _questgiver_ has been",
-        "\u003Cce\u003E                   forced to marry. %G has to get to",
-        "\u003Cce\u003E                       __destination_ before the",
-        "\u003Cce\u003E                       pregnancy begins to show."
+        "<ce>                   I hear the guards are looking for",
+        "<ce>                 _questgiver_. %G had to flee town.",
+        "                                     <--->",
+        "<ce>                 Don't you know? The Thieves Guild is",
+        "<ce>                   after _questgiver_. Or was it the",
+        "<ce>                      Dark Brotherhood? I forget.",
+        "                                     <--->",
+        "<ce>                     I heard _questgiver_ has been",
+        "<ce>                   forced to marry. %G has to get to",
+        "<ce>                       __destination_ before the",
+        "<ce>                       pregnancy begins to show."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "\u003Cce\u003E                     They caught _questgiver_. %G",
-        "\u003Cce\u003E                      will stand trial next week."
+        "<ce>                     They caught _questgiver_. %G",
+        "<ce>                      will stand trial next week."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "\u003Cce\u003E                    Did you hear? Some %ra smuggled",
-        "\u003Cce\u003E                     _questgiver_ out of town just",
-        "\u003Cce\u003E                   in time. Otherwise they would have",
-        "\u003Cce\u003E                         beheaded %g2 for sure."
+        "<ce>                    Did you hear? Some %ra smuggled",
+        "<ce>                     _questgiver_ out of town just",
+        "<ce>                   in time. Otherwise they would have",
+        "<ce>                         beheaded %g2 for sure."
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "\u003Cce\u003E                   Thanks for getting me out of that",
-        "\u003Cce\u003E                     town, %pcf. I have recommended",
-        "\u003Cce\u003E                     you to several of my friends."
+        "<ce>                   Thanks for getting me out of that",
+        "<ce>                     town, %pcf. I have recommended",
+        "<ce>                     you to several of my friends."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "\u003Cce\u003E                    You! Because you wouldn\u0027t help",
-        "\u003Cce\u003E                    me get out of town, the Thieves",
-        "\u003Cce\u003E                     Guild took my shop! Go away."
+        "<ce>                    You! Because you wouldn't help",
+        "<ce>                    me get out of town, the Thieves",
+        "<ce>                     Guild took my shop! Go away."
       ]
     },
     {
@@ -1048,74 +1057,74 @@
     {
       "id": 1019,
       "lines": [
-        "\u003Cce\u003E                        _questgiver_ says, \u0022Ha!",
-        "\u003Cce\u003E                     I hired this %ra to protect me",
-        "\u003Cce\u003E                        from this. %pcn, are you",
-        "\u003Cce\u003E                        going to turn me over?\u0022"
+        "<ce>                        _questgiver_ says, \"Ha!",
+        "<ce>                     I hired this %ra to protect me",
+        "<ce>                        from this. %pcn, are you",
+        "<ce>                        going to turn me over?\""
       ]
     },
     {
       "id": 1020,
       "lines": [
-        "\u003Cce\u003E                    Halt! I have a warrant for the",
-        "\u003Cce\u003E                     arrest of _questgiver_ in the",
-        "\u003Cce\u003E                    name of %reg. We don\u0027t want you,",
-        "\u003Cce\u003E                    just %g2. Turn %g2 over and you",
-        "\u003Cce\u003E                              can go free."
+        "<ce>                    Halt! I have a warrant for the",
+        "<ce>                     arrest of _questgiver_ in the",
+        "<ce>                    name of %reg. We don't want you,",
+        "<ce>                    just %g2. Turn %g2 over and you",
+        "<ce>                              can go free."
       ]
     },
     {
       "id": 1021,
       "lines": [
-        "\u003Cce\u003E                   There is no need for us to fight.",
-        "\u003Cce\u003E                   Our quarrel is with _questgiver_.",
-        "\u003Cce\u003E                    The Mages Guild does not accept",
-        "\u003Cce\u003E                     treachery lightly. Give %g2 to",
-        "\u003Cce\u003E                     us and you can be on your way."
+        "<ce>                   There is no need for us to fight.",
+        "<ce>                   Our quarrel is with _questgiver_.",
+        "<ce>                    The Mages Guild does not accept",
+        "<ce>                     treachery lightly. Give %g2 to",
+        "<ce>                     us and you can be on your way."
       ]
     },
     {
       "id": 1022,
       "lines": [
-        "\u003Cce\u003E                      Out of the way, %ra. We want",
-        "\u003Cce\u003E                         _questgiver_, and you",
-        "\u003Cce\u003E                   can\u0027t stop us. Just turn %g2 over.",
-        "\u003Cce\u003E                         Hey, _questgiver_. You",
-        "\u003Cce\u003E                    didn\u0027t think you could cheat the",
-        "\u003Cce\u003E                    Thieves Guild and live, did you?"
+        "<ce>                      Out of the way, %ra. We want",
+        "<ce>                         _questgiver_, and you",
+        "<ce>                   can't stop us. Just turn %g2 over.",
+        "<ce>                         Hey, _questgiver_. You",
+        "<ce>                    didn't think you could cheat the",
+        "<ce>                    Thieves Guild and live, did you?"
       ]
     },
     {
       "id": 1023,
       "lines": [
-        "\u003Cce\u003E                           Stand aside, %ra.",
-        "\u003Cce\u003E                       _questgiver_ is wanted by",
-        "\u003Cce\u003E                       the Dark Brotherhood. You",
-        "\u003Cce\u003E                      aren\u0027t such a fool as to try",
-        "\u003Cce\u003E                        to protect %g2, are you?"
+        "<ce>                           Stand aside, %ra.",
+        "<ce>                       _questgiver_ is wanted by",
+        "<ce>                       the Dark Brotherhood. You",
+        "<ce>                      aren't such a fool as to try",
+        "<ce>                        to protect %g2, are you?"
       ]
     },
     {
       "id": 1030,
       "lines": [
-        "\u003Cce\u003E                         _questgiver_ is slain",
-        "\u003Cce\u003E                        right before your eyes."
+        "<ce>                         _questgiver_ is slain",
+        "<ce>                        right before your eyes."
       ]
     },
     {
       "id": 1040,
       "lines": [
-        "\u003Cce\u003E                  Have it your way. Kill them both!"
+        "<ce>                  Have it your way. Kill them both!"
       ]
     },
     {
       "id": 1050,
       "lines": [
-        "\u003Cce\u003E                          Are you lost, %pcn?",
-        "\u003Cce\u003E                      I guess I\u0027ll have to find my",
-        "\u003Cce\u003E                       own way to __destination_.",
-        "\u003Cce\u003E                     Thanks for nothing, worthless",
-        "\u003Cce\u003E                                wretch."
+        "<ce>                          Are you lost, %pcn?",
+        "<ce>                      I guess I'll have to find my",
+        "<ce>                       own way to __destination_.",
+        "<ce>                     Thanks for nothing, worthless",
+        "<ce>                                wretch."
       ]
     }
   ]

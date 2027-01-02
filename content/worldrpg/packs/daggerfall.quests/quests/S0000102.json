@@ -56,7 +56,7 @@
       "maxRange": 1,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027s.01\u0027 for \u0027S0000102\u0027 is due.",
+      "why": "Timed milestone 's.01' for 'S0000102' is due.",
       "closes": [
         "s.00"
       ],
@@ -79,7 +79,7 @@
       "maxRange": 1,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027S0000102\u0027 (s.02) has passed.",
+      "why": "The deadline for 'S0000102' (s.02) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -148,16 +148,7 @@
       ],
       "repeats": true,
       "retriggers": true,
-      "when": [
-        {
-          "kind": "injured-foe",
-          "symbol": "f.01"
-        },
-        {
-          "kind": "injured-foe",
-          "symbol": "f.00"
-        }
-      ],
+      "when": [],
       "starts": [
         "s.01"
       ],
@@ -167,7 +158,21 @@
           "messageId": 1015
         }
       ],
-      "needs": "injured-foe(f.01) and injured-foe(f.00)"
+      "needs": "injured-foe(f.01) or injured-foe(f.00)",
+      "anyOf": [
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "f.01"
+          }
+        ],
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "f.00"
+          }
+        ]
+      ]
     },
     {
       "name": "s.03",
@@ -178,7 +183,7 @@
       "repeats": false,
       "retriggers": false,
       "when": [],
-      "needs": "Global link \u0027s.03\u0027"
+      "needs": "Global link 's.03'"
     },
     {
       "name": "s.04",
@@ -189,7 +194,7 @@
       "repeats": false,
       "retriggers": false,
       "when": [],
-      "needs": "Global link \u0027s.04\u0027"
+      "needs": "Global link 's.04'"
     },
     {
       "name": "s.05",
@@ -200,7 +205,7 @@
       "repeats": false,
       "retriggers": false,
       "when": [],
-      "needs": "Global link \u0027s.05\u0027"
+      "needs": "Global link 's.05'"
     },
     {
       "name": "s.06",
@@ -211,7 +216,7 @@
       "repeats": false,
       "retriggers": false,
       "when": [],
-      "needs": "Global link \u0027s.06\u0027"
+      "needs": "Global link 's.06'"
     },
     {
       "name": "s.07",
@@ -222,7 +227,7 @@
       "repeats": false,
       "retriggers": false,
       "when": [],
-      "needs": "Global link \u0027s.07\u0027"
+      "needs": "Global link 's.07'"
     },
     {
       "name": "s.08",
@@ -233,7 +238,7 @@
       "repeats": false,
       "retriggers": false,
       "when": [],
-      "needs": "Global link \u0027s.08\u0027"
+      "needs": "Global link 's.08'"
     },
     {
       "name": "s.09",
@@ -244,7 +249,7 @@
       "repeats": false,
       "retriggers": false,
       "when": [],
-      "needs": "Global link \u0027s.09\u0027"
+      "needs": "Global link 's.09'"
     },
     {
       "name": "s.10",
@@ -385,18 +390,18 @@
     {
       "id": 1015,
       "lines": [
-        "\u003Cce\u003E                   Gortwog says you must die. We can",
-        "\u003Cce\u003E                  keep all of your stuff, except the",
-        "\u003Cce\u003E                      Totem, which is his bounty.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                     You %ra have never given orcs",
-        "\u003Cce\u003E                   the proper respect. It will be a",
-        "\u003Cce\u003E                     pleasure to kill you for King",
-        "\u003Cce\u003E                   Gortwog and bring him the Totem.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                     King Gortwog says you are an",
-        "\u003Cce\u003E                      untrustworthy %ra. I am to",
-        "\u003Cce\u003E                   kill you and take him the Totem."
+        "<ce>                   Gortwog says you must die. We can",
+        "<ce>                  keep all of your stuff, except the",
+        "<ce>                      Totem, which is his bounty.",
+        "                                     <--->",
+        "<ce>                     You %ra have never given orcs",
+        "<ce>                   the proper respect. It will be a",
+        "<ce>                     pleasure to kill you for King",
+        "<ce>                   Gortwog and bring him the Totem.",
+        "                                     <--->",
+        "<ce>                     King Gortwog says you are an",
+        "<ce>                      untrustworthy %ra. I am to",
+        "<ce>                   kill you and take him the Totem."
       ]
     }
   ]

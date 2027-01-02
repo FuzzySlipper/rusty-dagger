@@ -977,60 +977,7 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "clicked-npc",
-          "symbol": "qgiver"
-        },
-        {
-          "kind": "step-logic",
-          "terms": [
-            {
-              "op": "when",
-              "step": "rescueitem"
-            }
-          ]
-        },
-        {
-          "kind": "clicked-npc",
-          "symbol": "qgiver"
-        },
-        {
-          "kind": "step-logic",
-          "terms": [
-            {
-              "op": "when",
-              "step": "exorcise"
-            }
-          ]
-        },
-        {
-          "kind": "step-logic",
-          "terms": [
-            {
-              "op": "when",
-              "step": "clickpriest"
-            },
-            {
-              "op": "and",
-              "step": "rescueitem"
-            }
-          ]
-        },
-        {
-          "kind": "step-logic",
-          "terms": [
-            {
-              "op": "when",
-              "step": "clickpriest"
-            },
-            {
-              "op": "and",
-              "step": "exorcise"
-            }
-          ]
-        }
-      ],
+      "when": [],
       "ends": "completed",
       "actions": [
         {
@@ -1041,7 +988,69 @@
           "step": 0
         }
       ],
-      "needs": "clicked-npc(qgiver) and step-logic and clicked-npc(qgiver) and step-logic and step-logic and step-logic"
+      "needs": "clicked-npc(qgiver) and step-logic or clicked-npc(qgiver) and step-logic or step-logic or step-logic",
+      "anyOf": [
+        [
+          {
+            "kind": "clicked-npc",
+            "symbol": "qgiver"
+          },
+          {
+            "kind": "step-logic",
+            "terms": [
+              {
+                "op": "when",
+                "step": "rescueitem"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "clicked-npc",
+            "symbol": "qgiver"
+          },
+          {
+            "kind": "step-logic",
+            "terms": [
+              {
+                "op": "when",
+                "step": "exorcise"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "step-logic",
+            "terms": [
+              {
+                "op": "when",
+                "step": "clickpriest"
+              },
+              {
+                "op": "and",
+                "step": "rescueitem"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "step-logic",
+            "terms": [
+              {
+                "op": "when",
+                "step": "clickpriest"
+              },
+              {
+                "op": "and",
+                "step": "exorcise"
+              }
+            ]
+          }
+        ]
+      ]
     }
   ],
   "reminders": [

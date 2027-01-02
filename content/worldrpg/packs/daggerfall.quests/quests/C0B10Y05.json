@@ -185,7 +185,7 @@
       "maxRange": 2,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027The Cursed Weapon\u0027 (traveltime) has passed.",
+      "why": "The deadline for 'The Cursed Weapon' (traveltime) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -326,7 +326,7 @@
           }
         }
       ],
-      "needs": "Step \u0027persist.134\u0027"
+      "needs": "Step 'persist.134'"
     },
     {
       "name": "s.06",
@@ -336,29 +336,38 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "injured-foe",
-          "symbol": "orc2",
-          "messageId": 1011
-        },
-        {
-          "kind": "injured-foe",
-          "symbol": "orc4",
-          "messageId": 1011
-        },
-        {
-          "kind": "injured-foe",
-          "symbol": "orc3",
-          "messageId": 1011
-        },
-        {
-          "kind": "injured-foe",
-          "symbol": "orc1",
-          "messageId": 1011
-        }
-      ],
-      "needs": "injured-foe(orc2) and injured-foe(orc4) and injured-foe(orc3) and injured-foe(orc1)"
+      "when": [],
+      "needs": "injured-foe(orc2) or injured-foe(orc4) or injured-foe(orc3) or injured-foe(orc1)",
+      "anyOf": [
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "orc2",
+            "messageId": 1011
+          }
+        ],
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "orc4",
+            "messageId": 1011
+          }
+        ],
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "orc3",
+            "messageId": 1011
+          }
+        ],
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "orc1",
+            "messageId": 1011
+          }
+        ]
+      ]
     },
     {
       "name": "s.07",
@@ -389,7 +398,7 @@
         {
           "kind": "make-pc-diseased",
           "targets": [
-            "Witches\u0027_Pox"
+            "Witches'_Pox"
           ]
         },
         {
@@ -406,52 +415,52 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                            %pcn, we have a",
-        "\u003Cce\u003E                  very dangerous mission for you. The",
-        "\u003Cce\u003E                  temple has come into the possession",
-        "\u003Cce\u003E                    of an evil, magical weapon long",
-        "\u003Cce\u003E                   sought by the orcs. The temple has",
-        "\u003Cce\u003E                   already been attacked twice by the",
-        "\u003Cce\u003E                   creatures. It needs to be taken to",
-        "\u003Cce\u003E                   a safehaven. Will you do this for",
-        "\u003Cce\u003E                  us? The temple will pay _gold_ gold."
+        "<ce>                            %pcn, we have a",
+        "<ce>                  very dangerous mission for you. The",
+        "<ce>                  temple has come into the possession",
+        "<ce>                    of an evil, magical weapon long",
+        "<ce>                   sought by the orcs. The temple has",
+        "<ce>                   already been attacked twice by the",
+        "<ce>                   creatures. It needs to be taken to",
+        "<ce>                   a safehaven. Will you do this for",
+        "<ce>                  us? The temple will pay _gold_ gold."
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                        I am saddened that your",
-        "\u003Cce\u003E                        loyalty to the temple is",
-        "\u003Cce\u003E                        so low. But in light of",
-        "\u003Cce\u003E                       the danger, I forgive you."
+        "<ce>                        I am saddened that your",
+        "<ce>                        loyalty to the temple is",
+        "<ce>                        so low. But in light of",
+        "<ce>                       the danger, I forgive you."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                         Take this _evilitem_.",
-        "\u003Cce\u003E                            In ___dungeon_,",
-        "\u003Cce\u003E                       you will find _custodian_,",
-        "\u003Cce\u003E                   a servant of this temple for many",
-        "\u003Cce\u003E                   years. %G will safeguard the item",
-        "\u003Cce\u003E                  and keep it out of the hands of the",
-        "\u003Cce\u003E                  orcs. We have bound it in spells to",
-        "\u003Cce\u003E                   protect you from its evil effects.",
-        "\u003Cce\u003E                  However, these spells will wear off",
-        "\u003Cce\u003E                         in =traveltime_ days."
+        "<ce>                         Take this _evilitem_.",
+        "<ce>                            In ___dungeon_,",
+        "<ce>                       you will find _custodian_,",
+        "<ce>                   a servant of this temple for many",
+        "<ce>                   years. %G will safeguard the item",
+        "<ce>                  and keep it out of the hands of the",
+        "<ce>                  orcs. We have bound it in spells to",
+        "<ce>                   protect you from its evil effects.",
+        "<ce>                  However, these spells will wear off",
+        "<ce>                         in =traveltime_ days."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                         Ah, this is the evil",
-        "\u003Cce\u003E                        _evilitem_ that _qgiver_",
-        "\u003Cce\u003E                       spoke of. I shall keep it",
-        "\u003Cce\u003E                       here, where there are many",
-        "\u003Cce\u003E                       defenses to keep it safe.",
-        "\u003Cce\u003E                          _qgiver_ said that I",
-        "\u003Cce\u003E                       should pay you _gold_ gold",
-        "\u003Cce\u003E                       pieces for safe delivery."
+        "<ce>                         Ah, this is the evil",
+        "<ce>                        _evilitem_ that _qgiver_",
+        "<ce>                       spoke of. I shall keep it",
+        "<ce>                       here, where there are many",
+        "<ce>                       defenses to keep it safe.",
+        "<ce>                          _qgiver_ said that I",
+        "<ce>                       should pay you _gold_ gold",
+        "<ce>                       pieces for safe delivery."
       ]
     },
     {
@@ -500,18 +509,18 @@
     {
       "id": 1011,
       "lines": [
-        "\u003Cce\u003E                       You must be the bearer of",
-        "\u003Cce\u003E                       Manshrieker, the holy orc",
-        "\u003Cce\u003E                        weapon of war. Kill the",
-        "\u003Cce\u003E                        human! We must have that",
-        "\u003Cce\u003E                              _evilitem_."
+        "<ce>                       You must be the bearer of",
+        "<ce>                       Manshrieker, the holy orc",
+        "<ce>                        weapon of war. Kill the",
+        "<ce>                        human! We must have that",
+        "<ce>                              _evilitem_."
       ]
     },
     {
       "id": 1012,
       "lines": [
-        "\u003Cce\u003E            The evil _evilitem_ sparks and disintegrates.",
-        "\u003Cce\u003E                      You suddenly feel very sick."
+        "<ce>            The evil _evilitem_ sparks and disintegrates.",
+        "<ce>                      You suddenly feel very sick."
       ]
     }
   ]

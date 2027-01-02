@@ -720,7 +720,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027letterarrivaltime\u0027 for \u0027A Mix-Up\u0027 is due.",
+      "why": "Timed milestone 'letterarrivaltime' for 'A Mix-Up' is due.",
       "opens": [
         "friendofthievesguild",
         "friendofnecros",
@@ -737,7 +737,7 @@
       "maxRange": 5,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027questtimelimit\u0027 for \u0027A Mix-Up\u0027 is due.",
+      "why": "Timed milestone 'questtimelimit' for 'A Mix-Up' is due.",
       "opens": [
         "illkeepthatgem"
       ]
@@ -752,7 +752,7 @@
       "maxRange": 1,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027delay\u0027 for \u0027A Mix-Up\u0027 is due.",
+      "why": "Timed milestone 'delay' for 'A Mix-Up' is due.",
       "actions": [
         {
           "kind": "hide-npc",
@@ -2417,31 +2417,40 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "clicked-item",
-          "symbol": "priestevidenceletter"
-        },
-        {
-          "kind": "clicked-item",
-          "symbol": "thiefevidenceletter"
-        },
-        {
-          "kind": "clicked-item",
-          "symbol": "merchantevidenceletter"
-        },
-        {
-          "kind": "clicked-item",
-          "symbol": "nobleevidenceletter"
-        }
-      ],
+      "when": [],
       "actions": [
         {
           "kind": "say",
           "messageId": 1052
         }
       ],
-      "needs": "clicked-item(priestevidenceletter) and clicked-item(thiefevidenceletter) and clicked-item(merchantevidenceletter) and clicked-item(nobleevidenceletter)"
+      "needs": "clicked-item(priestevidenceletter) or clicked-item(thiefevidenceletter) or clicked-item(merchantevidenceletter) or clicked-item(nobleevidenceletter)",
+      "anyOf": [
+        [
+          {
+            "kind": "clicked-item",
+            "symbol": "priestevidenceletter"
+          }
+        ],
+        [
+          {
+            "kind": "clicked-item",
+            "symbol": "thiefevidenceletter"
+          }
+        ],
+        [
+          {
+            "kind": "clicked-item",
+            "symbol": "merchantevidenceletter"
+          }
+        ],
+        [
+          {
+            "kind": "clicked-item",
+            "symbol": "nobleevidenceletter"
+          }
+        ]
+      ]
     },
     {
       "name": "makevictimreturn",
@@ -2659,7 +2668,7 @@
           "step": 2
         }
       ],
-      "needs": "Step \u0027reminderwitness\u0027"
+      "needs": "Step 'reminderwitness'"
     },
     {
       "name": "victory",
@@ -2814,60 +2823,7 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "step-logic",
-          "terms": [
-            {
-              "op": "when",
-              "step": "clicknoble"
-            },
-            {
-              "op": "and",
-              "step": "deliverlettertothief"
-            }
-          ]
-        },
-        {
-          "kind": "step-logic",
-          "terms": [
-            {
-              "op": "when",
-              "step": "clickpriest"
-            },
-            {
-              "op": "and",
-              "step": "deliverlettertonoble"
-            }
-          ]
-        },
-        {
-          "kind": "step-logic",
-          "terms": [
-            {
-              "op": "when",
-              "step": "clickmerchant"
-            },
-            {
-              "op": "and",
-              "step": "deliverlettertopriest"
-            }
-          ]
-        },
-        {
-          "kind": "step-logic",
-          "terms": [
-            {
-              "op": "when",
-              "step": "clickthief"
-            },
-            {
-              "op": "and",
-              "step": "deliverlettertomerchant"
-            }
-          ]
-        }
-      ],
+      "when": [],
       "actions": [
         {
           "kind": "create-foe",
@@ -2886,7 +2842,69 @@
           "messageId": 1058
         }
       ],
-      "needs": "step-logic and step-logic and step-logic and step-logic"
+      "needs": "step-logic or step-logic or step-logic or step-logic",
+      "anyOf": [
+        [
+          {
+            "kind": "step-logic",
+            "terms": [
+              {
+                "op": "when",
+                "step": "clicknoble"
+              },
+              {
+                "op": "and",
+                "step": "deliverlettertothief"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "step-logic",
+            "terms": [
+              {
+                "op": "when",
+                "step": "clickpriest"
+              },
+              {
+                "op": "and",
+                "step": "deliverlettertonoble"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "step-logic",
+            "terms": [
+              {
+                "op": "when",
+                "step": "clickmerchant"
+              },
+              {
+                "op": "and",
+                "step": "deliverlettertopriest"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "step-logic",
+            "terms": [
+              {
+                "op": "when",
+                "step": "clickthief"
+              },
+              {
+                "op": "and",
+                "step": "deliverlettertomerchant"
+              }
+            ]
+          }
+        ]
+      ]
     },
     {
       "name": "illkeepthatgem",
@@ -2959,78 +2977,78 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                          %oth, you look like",
-        "\u003Cce\u003E                            that %ra, %pcn.",
-        "\u003Cce\u003E                          Is that you, %pcf?",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                       You\u0027re not by any chance",
-        "\u003Cce\u003E                            %pcn, are you?",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                       Wait a minute. You\u0027re not",
-        "\u003Cce\u003E                            %pcn, are you?"
+        "<ce>                          %oth, you look like",
+        "<ce>                            that %ra, %pcn.",
+        "<ce>                          Is that you, %pcf?",
+        "                                     <--->",
+        "<ce>                       You're not by any chance",
+        "<ce>                            %pcn, are you?",
+        "                                     <--->",
+        "<ce>                       Wait a minute. You're not",
+        "<ce>                            %pcn, are you?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                     All right then. Just curious.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                           Good. No offense."
+        "<ce>                     All right then. Just curious.",
+        "                                     <--->",
+        "<ce>                           Good. No offense."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E      \u0022Thief! You\u0027re the one who stole my _gem_! _guard_! Kill!\u0022",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E                As you hear the accusation, you know it",
-        "\u003Cce\u003E                to be false. Mayhap you have filched a",
-        "\u003Cce\u003E                gem from time to time, but there is no",
-        "\u003Cce\u003E                 way this one should be pinned on you.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                \u0022You\u0027ve got a lot of nerve coming back",
-        "\u003Cce\u003E                      here after taking my _gem_!",
-        "\u003Cce\u003E                    My associate =guard_ will take",
-        "\u003Cce\u003E                      care of your business now.\u0022",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E                Something is clearly wrong. This person",
-        "\u003Cce\u003E                  has no reason to be upset with you."
+        "<ce>      \"Thief! You're the one who stole my _gem_! _guard_! Kill!\"",
+        "<ce>                                    ",
+        "<ce>                As you hear the accusation, you know it",
+        "<ce>                to be false. Mayhap you have filched a",
+        "<ce>                gem from time to time, but there is no",
+        "<ce>                 way this one should be pinned on you.",
+        "                                     <--->",
+        "<ce>                \"You've got a lot of nerve coming back",
+        "<ce>                      here after taking my _gem_!",
+        "<ce>                    My associate =guard_ will take",
+        "<ce>                      care of your business now.\"",
+        "<ce>                                    ",
+        "<ce>                Something is clearly wrong. This person",
+        "<ce>                  has no reason to be upset with you."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                    \u0022So, it wasn\u0027t you who stole my",
-        "\u003Cce\u003E                          _gem_ at all. %oth,",
-        "\u003Cce\u003E                  I feel ashamed for wrongly accusing",
-        "\u003Cce\u003E                     you. Here, please accept this",
-        "\u003Cce\u003E                        _reward_ as my apology.",
-        "\u003Cce\u003E                    I\u0027ll make certain that the %cn",
-        "\u003Cce\u003E                      guards know that you\u0027re an",
-        "\u003Cce\u003E                            innocent %ra.\u0022",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E                   You know in your heart that even",
-        "\u003Cce\u003E                  if _qgiver_ speaks on your behalf,",
-        "\u003Cce\u003E                your reputation will never be the same."
+        "<ce>                    \"So, it wasn't you who stole my",
+        "<ce>                          _gem_ at all. %oth,",
+        "<ce>                  I feel ashamed for wrongly accusing",
+        "<ce>                     you. Here, please accept this",
+        "<ce>                        _reward_ as my apology.",
+        "<ce>                    I'll make certain that the %cn",
+        "<ce>                      guards know that you're an",
+        "<ce>                            innocent %ra.\"",
+        "<ce>                                    ",
+        "<ce>                   You know in your heart that even",
+        "<ce>                  if _qgiver_ speaks on your behalf,",
+        "<ce>                your reputation will never be the same."
       ]
     },
     {
       "id": 1005,
       "lines": [
         "They always have the best information in _inn_, __inn_.",
-        "\u003C---\u003E",
-        "_inn_ of __inn_ is the only place I\u0027d go for really choice information.",
-        "\u003C---\u003E",
-        "When they find that %ra thief, there\u0027s going to be a real hanging party.",
-        "\u003C---\u003E",
-        "Poor _qgiver_, but that %ra\u0027s gonna pay twice the price of that _gem_."
+        "<--->",
+        "_inn_ of __inn_ is the only place I'd go for really choice information.",
+        "<--->",
+        "When they find that %ra thief, there's going to be a real hanging party.",
+        "<--->",
+        "Poor _qgiver_, but that %ra's gonna pay twice the price of that _gem_."
       ]
     },
     {
       "id": 1006,
       "lines": [
         "All evidence definitely points to %pcn as the ___qgiver_ thief.",
-        "\u003C---\u003E",
+        "<--->",
         "_qgiver_ is continuing the search for that %ra, almost obsessively."
       ]
     },
@@ -3038,7 +3056,7 @@
       "id": 1007,
       "lines": [
         "It turned out that %pcn was innocent of the ___qgiver_ robbery.",
-        "\u003C---\u003E",
+        "<--->",
         "That %ra mercenary was proven innocent of the ___qgiver_ robbery."
       ]
     },
@@ -3051,8 +3069,8 @@
     {
       "id": 1009,
       "lines": [
-        "\u003Cce\u003E                           Thief! Thief! Get",
-        "\u003Cce\u003E                     out or I\u0027ll call the guards!"
+        "<ce>                           Thief! Thief! Get",
+        "<ce>                     out or I'll call the guards!"
       ]
     },
     {
@@ -3072,7 +3090,7 @@
       "id": 1011,
       "lines": [
         "Poor _qgiver_ lost %g3 _gem_. A witness saw a %ra, like you, at __qgiver_.",
-        "\u003C---\u003E",
+        "<--->",
         "_qgiver_ is still trying to track down the %ra adventurer who stole that gem."
       ]
     },
@@ -3080,27 +3098,27 @@
       "id": 1012,
       "lines": [
         "_merchant_ is a hard-working, basically honest __merchanthome_ merchant.",
-        "\u003C---\u003E",
+        "<--->",
         "Not one to overcharge customers, that _merchant_. At least not too much.",
-        "\u003C---\u003E",
-        "_merchant_, eh? You\u0027ll find %g2 over in _merchanthome_, __merchanthome_ this time of day.",
-        "\u003C---\u003E",
+        "<--->",
+        "_merchant_, eh? You'll find %g2 over in _merchanthome_, __merchanthome_ this time of day.",
+        "<--->",
         "If you listened to _priest_, _merchant_ is a blight on all of %reg.",
-        "\u003C---\u003E",
-        "_merchant_ gets along with most everyone, but %g doesn\u0027t like _thief_."
+        "<--->",
+        "_merchant_ gets along with most everyone, but %g doesn't like _thief_."
       ]
     },
     {
       "id": 1013,
       "lines": [
         "_noble_ is of the royal house of __noblehome_. %oth, %g3 family has ruled forever.",
-        "\u003C---\u003E",
+        "<--->",
         "_noble_ is a typical member of %g3 class -- decadent, ruthless, arrogant.",
-        "\u003C---\u003E",
+        "<--->",
         "_noble_ spends %g3 time over in the _noblehome_, __noblehome_ this time of day.",
-        "\u003C---\u003E",
-        "_thief_ isn\u0027t too fond of _noble_, but most everyone else is.",
-        "\u003C---\u003E",
+        "<--->",
+        "_thief_ isn't too fond of _noble_, but most everyone else is.",
+        "<--->",
         "_noble_ has had a longstanding disdain for ==priest_ and _priest_ specifically"
       ]
     },
@@ -3108,44 +3126,44 @@
       "id": 1014,
       "lines": [
         "_priest_ is a cleric of ==priest_, of course, and quite a zealous one too.",
-        "\u003C---\u003E",
+        "<--->",
         "_priest_ has risen above the scandals that plagued %g3 early days in ==priest_.",
-        "\u003C---\u003E",
+        "<--->",
         "_priest_ usually can be found in meditation at _priesthome_, __priesthome_ right about now.",
-        "\u003C---\u003E",
+        "<--->",
         "Most everyone in __priesthome_, except _noble_, greatly respects _priest_.",
-        "\u003C---\u003E",
+        "<--->",
         "The only person _priest_ obviously dislikes is that =merchant_, _merchant_."
       ]
     },
     {
       "id": 1015,
       "lines": [
-        "_thief_, well, %g\u0027s a retired jewel thief. Or semi-retired, as I understand.",
-        "\u003C---\u003E",
+        "_thief_, well, %g's a retired jewel thief. Or semi-retired, as I understand.",
+        "<--->",
         "_thief_ used to be quite a jewel thief in __thiefhome_ once upon a time.",
-        "\u003C---\u003E",
+        "<--->",
         "Someone told me that _thief_ lurks about _thiefhome_ this time everyday.",
-        "\u003C---\u003E",
-        "_merchant_ doesn\u0027t believe that _thief_ has reformed %g3 life at all.",
-        "\u003C---\u003E",
-        "_thief_ dislikes _noble_, despite the =noble_\u0027s aristocratic blood."
+        "<--->",
+        "_merchant_ doesn't believe that _thief_ has reformed %g3 life at all.",
+        "<--->",
+        "_thief_ dislikes _noble_, despite the =noble_'s aristocratic blood."
       ]
     },
     {
       "id": 1016,
       "lines": [
         "_witness_ is the name of that =witness_ who saw the theft at __qgiver_.",
-        "\u003C---\u003E",
+        "<--->",
         "_witness_ is just a =witness_. You can find %g2 over in __witness_, ___witness_."
       ]
     },
     {
       "id": 1017,
       "lines": [
-        "\u003Cce\u003E             A ragged beggar boy suddenly thrusts a letter",
-        "\u003Cce\u003E            in your hands and disappears before you have a",
-        "\u003Cce\u003E                        second to question him."
+        "<ce>             A ragged beggar boy suddenly thrusts a letter",
+        "<ce>            in your hands and disappears before you have a",
+        "<ce>                        second to question him."
       ]
     },
     {
@@ -3165,7 +3183,7 @@
         " =witness_ you may find lolling about",
         " _inn_. You will probably not",
         " find %g2 the friendliest of persons. After all, %g is",
-        " the witness who saw you at __qgiver_\u0027s,",
+        " the witness who saw you at __qgiver_'s,",
         " stealing the _gem_. Nevertheless, with a little",
         " effort, you might gain some information from the",
         " encounter.",
@@ -3173,7 +3191,7 @@
         " tiresome than being accused of an act of wanton,",
         " diabolic avarice for which you are uncharacteristically",
         " innocent.",
-        "\u003Cce\u003E                          -- The Necromancers"
+        "<ce>                          -- The Necromancers"
       ]
     },
     {
@@ -3193,7 +3211,7 @@
         " speaking with %g2 in public. I understand that %g frequents",
         " _inn_ in __inn_.",
         " ",
-        "\u003Cce\u003E                              The Agents"
+        "<ce>                              The Agents"
       ]
     },
     {
@@ -3203,24 +3221,24 @@
         " ",
         "      Awright, this is gonna be a quick note, but your",
         " pals in the Thieves Guild want to help you out. Now",
-        " we don\u0027t know who actually took that _gem_",
-        " from __qgiver_, but we know you didn\u0027t.",
-        " Let\u0027s face it -- if you had taken that _gem_,",
-        " you wouldn\u0027t be in near as much trouble. You\u0027re a",
+        " we don't know who actually took that _gem_",
+        " from __qgiver_, but we know you didn't.",
+        " Let's face it -- if you had taken that _gem_,",
+        " you wouldn't be in near as much trouble. You're a",
         " smart kid, smart enough to get away with it. But",
         " someone is framing you.",
         "       The person who identified a %ra",
         " who looked like you stealing the _gem_ was a",
         " certain =witness_ by the name of",
-        " _witness_. Couldn\u0027t tell you whether %g\u0027s",
+        " _witness_. Couldn't tell you whether %g's",
         " telling the truth or not, whether %g saw someone",
         " who looked like you or not, but we figure you can",
         " make those inquiries yourself. You can find this",
         " _witness_ in a tavern",
         " called _inn_ right in __inn_.",
-        " Just watch out for yourself. This ain\u0027t a game.",
+        " Just watch out for yourself. This ain't a game.",
         " ",
-        "\u003Cce\u003E                           The Thieves Guild"
+        "<ce>                           The Thieves Guild"
       ]
     },
     {
@@ -3228,19 +3246,19 @@
       "lines": [
         "Dear Friend,",
         " ",
-        "      I know you didn\u0027t do it. You didn\u0027t steal",
+        "      I know you didn't do it. You didn't steal",
         " that _gem_ outta __qgiver_",
         " any more than I did. Who do I suspect? Well,",
-        " there\u0027s this =priest_",
+        " there's this =priest_",
         " in __priesthome_ who would be",
         " just as happy stealing gems and framing people",
         " as I would be drinking a cool ale on a hot",
         " summertide day.",
-        "      I don\u0027t have any evidence, but you might",
+        "      I don't have any evidence, but you might",
         " wanna check into %g2. The name of this cleric",
         " is _priest_. Good luck.",
         " ",
-        "\u003Cce\u003E                               A Friend"
+        "<ce>                               A Friend"
       ]
     },
     {
@@ -3256,13 +3274,13 @@
         " crazy one, %g was. Always trying to find a",
         " way to get rich. And always quick to blame",
         " someone else when %g got caught with %g3",
-        " hands in the cookie jar. That\u0027s how I got",
+        " hands in the cookie jar. That's how I got",
         " put away.",
         "     If I was you Id look to see if my old",
         " freind had something to do with the steeling",
         " at __qgiver_.",
         " ",
-        "\u003Cce\u003E                               A Friend"
+        "<ce>                               A Friend"
       ]
     },
     {
@@ -3289,7 +3307,7 @@
         " powerful friends. Do not face %g2 at a",
         " disadvantage.",
         " ",
-        "\u003Cce\u003E                               A Friend"
+        "<ce>                               A Friend"
       ]
     },
     {
@@ -3298,40 +3316,40 @@
         "Dear %pcn,",
         " ",
         "      Perhaps it would interest you to know",
-        " that there is at least one person who doesn\u0027t",
+        " that there is at least one person who doesn't",
         " think you did it. Or maybe I should say",
         " two people in __thiefhome_",
-        " don\u0027t think you did it. Me and the one who",
+        " don't think you did it. Me and the one who",
         " did it -- a =thief_ who",
         " did do the burglary.",
-        "      Now, the truth is that I don\u0027t have any",
-        " proof, but _thief_, that\u0027s",
+        "      Now, the truth is that I don't have any",
+        " proof, but _thief_, that's",
         " the =thief_, has done that",
         " kind of jewel-robbing before. %oth, %g",
         " even spent time in jail for it.",
-        "      So, maybe _thief_ didn\u0027t",
-        " do it. Maybe. But if %g didn\u0027t, I can tell",
+        "      So, maybe _thief_ didn't",
+        " do it. Maybe. But if %g didn't, I can tell",
         " you this -- %g knows more about who really",
         " did it than you do. So if you want to find",
-        " out who did it and who\u0027s framing you, go",
+        " out who did it and who's framing you, go",
         " find this _thief_ and",
         " ask %g2 some questions.",
-        "\u003Cce\u003E                               A Friend"
+        "<ce>                               A Friend"
       ]
     },
     {
       "id": 1025,
       "lines": [
-        "\u003Cce\u003E                  \u0022It\u0027s you! You\u0027re the one who robbed",
-        "\u003Cce\u003E                          __qgiver_! Guards!",
-        "\u003Cce\u003E                                Guards!\u0022",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E                _witness_ slips you a note as %g flees.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                        \u0022It\u0027s the %ra who robbed",
-        "\u003Cce\u003E                     __qgiver_! Somebody help me!\u0022",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E                _witness_ slips you a note as %g flees."
+        "<ce>                  \"It's you! You're the one who robbed",
+        "<ce>                          __qgiver_! Guards!",
+        "<ce>                                Guards!\"",
+        "<ce>                                    ",
+        "<ce>                _witness_ slips you a note as %g flees.",
+        "                                     <--->",
+        "<ce>                        \"It's the %ra who robbed",
+        "<ce>                     __qgiver_! Somebody help me!\"",
+        "<ce>                                    ",
+        "<ce>                _witness_ slips you a note as %g flees."
       ]
     },
     {
@@ -3342,7 +3360,7 @@
         " from the Necromancers, telling me about",
         " the =witness_ who supposedly",
         " saw me in __qgiver_, stealing",
-        " the _gem_. The person\u0027s name is",
+        " the _gem_. The person's name is",
         " _witness_ and %g frequents",
         " _inn_."
       ]
@@ -3369,7 +3387,7 @@
         "%qdt:",
         " The Thieves Guild",
         " sent me a letter, letting me know that",
-        " they know that I\u0027m innocent of the",
+        " they know that I'm innocent of the",
         " burglary. They also mentioned the name",
         " of the =witness_ who",
         " said %g saw me stealing that _gem_.",
@@ -3387,7 +3405,7 @@
         " a =priest_ named",
         " _priest_ as a possible",
         " agent behind the _gem_ burglary",
-        " for which I\u0027ve been framed."
+        " for which I've been framed."
       ]
     },
     {
@@ -3421,7 +3439,7 @@
         " someone named _thief_",
         " as a notorious jewel-thief living right",
         " in __thiefhome_. Even if %g",
-        " didn\u0027t actually rob __qgiver_,",
+        " didn't actually rob __qgiver_,",
         " a conference may reveal who did."
       ]
     },
@@ -3433,7 +3451,7 @@
         "     Meet me at _withouse_",
         "\t  here in __withouse_.",
         " ",
-        "\u003Cce\u003E                               _witness_"
+        "<ce>                               _witness_"
       ]
     },
     {
@@ -3450,174 +3468,174 @@
     {
       "id": 1035,
       "lines": [
-        "\u003Cce\u003E                      Thank %god you got my note.",
-        "\u003Cce\u003E               I\u0027m sorry about calling the guard, but I",
-        "\u003Cce\u003E               couldn\u0027t be seen talking to you. Listen,",
-        "\u003Cce\u003E                I can\u0027t talk long, but I know now that",
-        "\u003Cce\u003E                you didn\u0027t do it. I told the truth when",
-        "\u003Cce\u003E                      I said I saw a %ra like you",
-        "\u003Cce\u003E                   stealing the _gem_ at __qgiver_,",
-        "\u003Cce\u003E                but then I saw something else. There\u0027s",
-        "\u003Cce\u003E                         this =merchant_ named",
-        "\u003Cce\u003E                       _merchant_ who, I guess,",
-        "\u003Cce\u003E               found out that you were in town and hired",
-        "\u003Cce\u003E               someone who looks a lot like you to steal",
-        "\u003Cce\u003E                      the _gem_ and hide it away.",
-        "\u003Cce\u003E                If you want to clear your name, get the",
-        "\u003Cce\u003E                        gem out of ___mondung_,",
-        "\u003Cce\u003E                        where _merchant_ has it",
-        "\u003Cce\u003E               stashed, or see if you can find any other",
-        "\u003Cce\u003E                       evidence in _thiefhouse_,",
-        "\u003Cce\u003E                      where _merchant_ hangs out.",
-        "\u003Cce\u003E                      Now, I gotta go. Good luck."
+        "<ce>                      Thank %god you got my note.",
+        "<ce>               I'm sorry about calling the guard, but I",
+        "<ce>               couldn't be seen talking to you. Listen,",
+        "<ce>                I can't talk long, but I know now that",
+        "<ce>                you didn't do it. I told the truth when",
+        "<ce>                      I said I saw a %ra like you",
+        "<ce>                   stealing the _gem_ at __qgiver_,",
+        "<ce>                but then I saw something else. There's",
+        "<ce>                         this =merchant_ named",
+        "<ce>                       _merchant_ who, I guess,",
+        "<ce>               found out that you were in town and hired",
+        "<ce>               someone who looks a lot like you to steal",
+        "<ce>                      the _gem_ and hide it away.",
+        "<ce>                If you want to clear your name, get the",
+        "<ce>                        gem out of ___mondung_,",
+        "<ce>                        where _merchant_ has it",
+        "<ce>               stashed, or see if you can find any other",
+        "<ce>                       evidence in _thiefhouse_,",
+        "<ce>                      where _merchant_ hangs out.",
+        "<ce>                      Now, I gotta go. Good luck."
       ]
     },
     {
       "id": 1036,
       "lines": [
-        "\u003Cce\u003E                Listen, you gotta believe me. I really",
-        "\u003Cce\u003E               saw a %ra like you take the _gem_, and I",
-        "\u003Cce\u003E              thought it was you. But that\u0027s before I saw",
-        "\u003Cce\u003E                   _noble_\u0027s cousin in __noblehome_.",
-        "\u003Cce\u003E              That kid looks almost exactly like you, and",
-        "\u003Cce\u003E                     I happen to know that _noble_",
-        "\u003Cce\u003E                    sent %g3 cousin to ___mondung_",
-        "\u003Cce\u003E                just recently. It\u0027d be a great place to",
-        "\u003Cce\u003E                  stash a _gem_. The only other good",
-        "\u003Cce\u003E                     choice would be _thiefhouse_,",
-        "\u003Cce\u003E                     where _noble_ stays at night.",
-        "\u003Cce\u003E               As soon as I saw that cousin, I knew you",
-        "\u003Cce\u003E                were innocent. But you\u0027re going to have",
-        "\u003Cce\u003E                to get the evidence yourself. I have to",
-        "\u003Cce\u003E                      go now. Good luck, friend."
+        "<ce>                Listen, you gotta believe me. I really",
+        "<ce>               saw a %ra like you take the _gem_, and I",
+        "<ce>              thought it was you. But that's before I saw",
+        "<ce>                   _noble_'s cousin in __noblehome_.",
+        "<ce>              That kid looks almost exactly like you, and",
+        "<ce>                     I happen to know that _noble_",
+        "<ce>                    sent %g3 cousin to ___mondung_",
+        "<ce>                just recently. It'd be a great place to",
+        "<ce>                  stash a _gem_. The only other good",
+        "<ce>                     choice would be _thiefhouse_,",
+        "<ce>                     where _noble_ stays at night.",
+        "<ce>               As soon as I saw that cousin, I knew you",
+        "<ce>                were innocent. But you're going to have",
+        "<ce>                to get the evidence yourself. I have to",
+        "<ce>                      go now. Good luck, friend."
       ]
     },
     {
       "id": 1037,
       "lines": [
-        "\u003Cce\u003E               I wasn\u0027t lying when I said I saw someone",
-        "\u003Cce\u003E               who looked like you steal that _gem_ from",
-        "\u003Cce\u003E                    __qgiver_. Then I saw that %ra",
-        "\u003Cce\u003E                   again at _priesthome_, talking to",
-        "\u003Cce\u003E                     _priest_, one of the priests",
-        "\u003Cce\u003E                there. I overheard the two of them say",
-        "\u003Cce\u003E                     something about ___mondung_,",
-        "\u003Cce\u003E                   and I then followed that %ra down",
-        "\u003Cce\u003E                         to _thiefhouse_. From",
-        "\u003Cce\u003E                  there, the %ra went to ___mondung_.",
-        "\u003Cce\u003E                 A few minutes later, you came into my",
-        "\u003Cce\u003E                 tavern. No one will believe your and",
-        "\u003Cce\u003E                       my word against _priest_.",
-        "\u003Cce\u003E              You\u0027re going to have to find some evidence,",
-        "\u003Cce\u003E                       either at ___mondung_ or",
-        "\u003Cce\u003E                      _thiefhouse_ to clear your",
-        "\u003Cce\u003E                   name. Now, I must go. Good luck."
+        "<ce>               I wasn't lying when I said I saw someone",
+        "<ce>               who looked like you steal that _gem_ from",
+        "<ce>                    __qgiver_. Then I saw that %ra",
+        "<ce>                   again at _priesthome_, talking to",
+        "<ce>                     _priest_, one of the priests",
+        "<ce>                there. I overheard the two of them say",
+        "<ce>                     something about ___mondung_,",
+        "<ce>                   and I then followed that %ra down",
+        "<ce>                         to _thiefhouse_. From",
+        "<ce>                  there, the %ra went to ___mondung_.",
+        "<ce>                 A few minutes later, you came into my",
+        "<ce>                 tavern. No one will believe your and",
+        "<ce>                       my word against _priest_.",
+        "<ce>              You're going to have to find some evidence,",
+        "<ce>                       either at ___mondung_ or",
+        "<ce>                      _thiefhouse_ to clear your",
+        "<ce>                   name. Now, I must go. Good luck."
       ]
     },
     {
       "id": 1038,
       "lines": [
-        "\u003Cce\u003E               I guess you got my note. I\u0027m really sorry",
-        "\u003Cce\u003E                 all this happened, %pcf, but I really",
-        "\u003Cce\u003E              did see someone who looked exactly like you",
-        "\u003Cce\u003E                  steal the _gem_ from __qgiver_. The",
-        "\u003Cce\u003E            person who did it was a master of disguise -- a",
-        "\u003Cce\u003E                      master thief named _thief_.",
-        "\u003Cce\u003E            Shortly after the burglary, I was walking past",
-        "\u003Cce\u003E                      _thiefhouse_ when I heard a",
-        "\u003Cce\u003E            voice which I recognized as the thief\u0027s, saying",
-        "\u003Cce\u003E                something about a stash in ___mondung_.",
-        "\u003Cce\u003E             When I saw who was speaking, I recognized the",
-        "\u003Cce\u003E                     renowned _thief_. These days",
-        "\u003Cce\u003E              %g is a respectable member of the community",
-        "\u003Cce\u003E               and it will take evidence to convict %g2.",
-        "\u003Cce\u003E              I can\u0027t help you there, but I imagine what",
-        "\u003Cce\u003E                      you need is in _thiefhouse_",
-        "\u003Cce\u003E                      and ___mondung_. Good luck."
+        "<ce>               I guess you got my note. I'm really sorry",
+        "<ce>                 all this happened, %pcf, but I really",
+        "<ce>              did see someone who looked exactly like you",
+        "<ce>                  steal the _gem_ from __qgiver_. The",
+        "<ce>            person who did it was a master of disguise -- a",
+        "<ce>                      master thief named _thief_.",
+        "<ce>            Shortly after the burglary, I was walking past",
+        "<ce>                      _thiefhouse_ when I heard a",
+        "<ce>            voice which I recognized as the thief's, saying",
+        "<ce>                something about a stash in ___mondung_.",
+        "<ce>             When I saw who was speaking, I recognized the",
+        "<ce>                     renowned _thief_. These days",
+        "<ce>              %g is a respectable member of the community",
+        "<ce>               and it will take evidence to convict %g2.",
+        "<ce>              I can't help you there, but I imagine what",
+        "<ce>                      you need is in _thiefhouse_",
+        "<ce>                      and ___mondung_. Good luck."
       ]
     },
     {
       "id": 1039,
       "lines": [
-        "\u003Cce\u003E                 You got my note, I see. Listen, %pcf,",
-        "\u003Cce\u003E               I know that you didn\u0027t burgle __qgiver_,",
-        "\u003Cce\u003E           but you have to understand that my life won\u0027t be",
-        "\u003Cce\u003E           worth a silver if they see us talking. I work for",
-        "\u003Cce\u003E                       _merchant_, which may not",
-        "\u003Cce\u003E             mean anything to you, but believe you me, %g",
-        "\u003Cce\u003E                 practically runs __merchanthome_. If",
-        "\u003Cce\u003E             you want to clear your name and implicate my",
-        "\u003Cce\u003E              boss, you\u0027re going to have to get some hard",
-        "\u003Cce\u003E             evidence. If I were you, I\u0027d either leave the",
-        "\u003Cce\u003E                 region, or look for something on %g2",
-        "\u003Cce\u003E                      at _thiefhouse_, %g3 house",
-        "\u003Cce\u003E                  in town, or ___mondung_, %g3 secret",
-        "\u003Cce\u003E              treasure trove. Now, I gotta go. You never",
-        "\u003Cce\u003E                             saw me, %pcf."
+        "<ce>                 You got my note, I see. Listen, %pcf,",
+        "<ce>               I know that you didn't burgle __qgiver_,",
+        "<ce>           but you have to understand that my life won't be",
+        "<ce>           worth a silver if they see us talking. I work for",
+        "<ce>                       _merchant_, which may not",
+        "<ce>             mean anything to you, but believe you me, %g",
+        "<ce>                 practically runs __merchanthome_. If",
+        "<ce>             you want to clear your name and implicate my",
+        "<ce>              boss, you're going to have to get some hard",
+        "<ce>             evidence. If I were you, I'd either leave the",
+        "<ce>                 region, or look for something on %g2",
+        "<ce>                      at _thiefhouse_, %g3 house",
+        "<ce>                  in town, or ___mondung_, %g3 secret",
+        "<ce>              treasure trove. Now, I gotta go. You never",
+        "<ce>                             saw me, %pcf."
       ]
     },
     {
       "id": 1040,
       "lines": [
-        "\u003Cce\u003E                  Listen and listen carefully, %pcf.",
-        "\u003Cce\u003E            This is what happened. I witnessed the burglary",
-        "\u003Cce\u003E                   at __qgiver_, but I knew that if",
-        "\u003Cce\u003E           I told the truth about who really did it, no one",
-        "\u003Cce\u003E           would believe me and I\u0027d probably get hanged for",
-        "\u003Cce\u003E            treason. So, I told everyone a stranger did it.",
-        "\u003Cce\u003E            Specifically, you. The real burglar is someone",
-        "\u003Cce\u003E                      beyond suspicion -- _noble_",
-        "\u003Cce\u003E               of the royal house of %reg. You\u0027re going",
-        "\u003Cce\u003E             to need some evidence to prove it and I\u0027m not",
-        "\u003Cce\u003E             going to stick my neck out any more. The only",
-        "\u003Cce\u003E            other thing I can tell you is that, during the",
-        "\u003Cce\u003E                       weekends, _noble_ spends",
-        "\u003Cce\u003E                      %g3 time at ___mondung_ and",
-        "\u003Cce\u003E                      at night, at _thiefhouse_.",
-        "\u003Cce\u003E            Hope you can find some evidence in one of those",
-        "\u003Cce\u003E                   places. Good luck and I\u0027m sorry."
+        "<ce>                  Listen and listen carefully, %pcf.",
+        "<ce>            This is what happened. I witnessed the burglary",
+        "<ce>                   at __qgiver_, but I knew that if",
+        "<ce>           I told the truth about who really did it, no one",
+        "<ce>           would believe me and I'd probably get hanged for",
+        "<ce>            treason. So, I told everyone a stranger did it.",
+        "<ce>            Specifically, you. The real burglar is someone",
+        "<ce>                      beyond suspicion -- _noble_",
+        "<ce>               of the royal house of %reg. You're going",
+        "<ce>             to need some evidence to prove it and I'm not",
+        "<ce>             going to stick my neck out any more. The only",
+        "<ce>            other thing I can tell you is that, during the",
+        "<ce>                       weekends, _noble_ spends",
+        "<ce>                      %g3 time at ___mondung_ and",
+        "<ce>                      at night, at _thiefhouse_.",
+        "<ce>            Hope you can find some evidence in one of those",
+        "<ce>                   places. Good luck and I'm sorry."
       ]
     },
     {
       "id": 1041,
       "lines": [
-        "\u003Cce\u003E                   Hi, %pcf. I couldn\u0027t talk to you",
-        "\u003Cce\u003E             at the tavern -- it was too public. I really",
-        "\u003Cce\u003E              was a witness of the burglary at __qgiver_.",
-        "\u003Cce\u003E           In fact, I did it. But the one who paid me to do",
-        "\u003Cce\u003E           it and the one who said I should blame a stranger",
-        "\u003Cce\u003E                        for it was _priest_, a",
-        "\u003Cce\u003E                    priest of ==priest_. Obviously,",
-        "\u003Cce\u003E            no one\u0027s going to believe you if you just come",
-        "\u003Cce\u003E            out and say it. You\u0027re going to need evidence.",
-        "\u003Cce\u003E                I can tell you that I stashed the _gem_",
-        "\u003Cce\u003E                  in a place called ___mondung_, but",
-        "\u003Cce\u003E           just getting the gem back isn\u0027t going to convince",
-        "\u003Cce\u003E                   anyone. Check out _thiefhouse_ --",
-        "\u003Cce\u003E                  _priest_ spends a lot of time there",
-        "\u003Cce\u003E             at night. Maybe you can find something on %g2",
-        "\u003Cce\u003E              there. Now, I have to go. I\u0027ll deny all of",
-        "\u003Cce\u003E                   this conversation, but right now,",
-        "\u003Cce\u003E                       I\u0027ll wish you good luck."
+        "<ce>                   Hi, %pcf. I couldn't talk to you",
+        "<ce>             at the tavern -- it was too public. I really",
+        "<ce>              was a witness of the burglary at __qgiver_.",
+        "<ce>           In fact, I did it. But the one who paid me to do",
+        "<ce>           it and the one who said I should blame a stranger",
+        "<ce>                        for it was _priest_, a",
+        "<ce>                    priest of ==priest_. Obviously,",
+        "<ce>            no one's going to believe you if you just come",
+        "<ce>            out and say it. You're going to need evidence.",
+        "<ce>                I can tell you that I stashed the _gem_",
+        "<ce>                  in a place called ___mondung_, but",
+        "<ce>           just getting the gem back isn't going to convince",
+        "<ce>                   anyone. Check out _thiefhouse_ --",
+        "<ce>                  _priest_ spends a lot of time there",
+        "<ce>             at night. Maybe you can find something on %g2",
+        "<ce>              there. Now, I have to go. I'll deny all of",
+        "<ce>                   this conversation, but right now,",
+        "<ce>                       I'll wish you good luck."
       ]
     },
     {
       "id": 1042,
       "lines": [
-        "\u003Cce\u003E                  No, I know you didn\u0027t do it, %pcf.",
-        "\u003Cce\u003E                    It was a =thief_ by the name of",
-        "\u003Cce\u003E                 _thief_. Most people in __thiefhouse_",
-        "\u003Cce\u003E            know %g used to be a thief, but they all think",
-        "\u003Cce\u003E              %g\u0027s retired to a life of public service. I",
-        "\u003Cce\u003E              can tell you %g hasn\u0027t. You see, %g picks a",
-        "\u003Cce\u003E             stranger in town to blame all %g3 burglaries",
-        "\u003Cce\u003E             on so %g remains above reproach. I\u0027d love to",
-        "\u003Cce\u003E             see %g2 caught, but you\u0027re going to need some",
-        "\u003Cce\u003E               hard evidence. Most nights %g stays at a",
-        "\u003Cce\u003E                      place called _thiefhouse_,",
-        "\u003Cce\u003E             so I\u0027d look either there or %g3 old hideout,",
-        "\u003Cce\u003E                     ___mondung_. Watch yourself,",
-        "\u003Cce\u003E                         %pcf, and good luck."
+        "<ce>                  No, I know you didn't do it, %pcf.",
+        "<ce>                    It was a =thief_ by the name of",
+        "<ce>                 _thief_. Most people in __thiefhouse_",
+        "<ce>            know %g used to be a thief, but they all think",
+        "<ce>              %g's retired to a life of public service. I",
+        "<ce>              can tell you %g hasn't. You see, %g picks a",
+        "<ce>             stranger in town to blame all %g3 burglaries",
+        "<ce>             on so %g remains above reproach. I'd love to",
+        "<ce>             see %g2 caught, but you're going to need some",
+        "<ce>               hard evidence. Most nights %g stays at a",
+        "<ce>                      place called _thiefhouse_,",
+        "<ce>             so I'd look either there or %g3 old hideout,",
+        "<ce>                     ___mondung_. Watch yourself,",
+        "<ce>                         %pcf, and good luck."
       ]
     },
     {
@@ -3627,7 +3645,7 @@
         " _witness_",
         " told me that _merchant_",
         " was really responsible for the burglary,",
-        " but I\u0027ll need hard evidence to convince",
+        " but I'll need hard evidence to convince",
         " anyone. I may need to go to both",
         " _thiefhouse_ and",
         " ___mondung_ to find all",
@@ -3641,7 +3659,7 @@
         " _witness_",
         " told me that a noble, _noble_",
         " actually engineered the burglary, but, as",
-        " %g is so far above suspicion, I\u0027ll need",
+        " %g is so far above suspicion, I'll need",
         " to find some evidence. The two places",
         " suggested were _thiefhouse_,",
         " where _noble_ frequents at",
@@ -3654,7 +3672,7 @@
         "%qdt:",
         " _witness_",
         " confessed that %g knew who committed the",
-        " burglary and that it wasn\u0027t me. On the other",
+        " burglary and that it wasn't me. On the other",
         " hand, _priest_, the true",
         " engineer behind it, will be difficult to",
         " convict. The two places where I might find",
@@ -3670,10 +3688,10 @@
         " _thief_,",
         " a notorious but supposedly retired jewel",
         " thief was responsible for the burglary for",
-        " which I\u0027ve been framed, at least, according",
+        " which I've been framed, at least, according",
         " to _witness_. Further,",
         " %g says, _thief_ is now",
-        " so well-respected, I\u0027ll need hard evidence",
+        " so well-respected, I'll need hard evidence",
         " to convict %g2. I might be able to find",
         " this evidence in _thiefhouse_",
         " or ___mondung_, or both places."
@@ -3682,9 +3700,9 @@
     {
       "id": 1047,
       "lines": [
-        "\u003Cce\u003E                          You have found the",
-        "\u003Cce\u003E                            _gem_ that was",
-        "\u003Cce\u003E                        stolen from __qgiver_."
+        "<ce>                          You have found the",
+        "<ce>                            _gem_ that was",
+        "<ce>                        stolen from __qgiver_."
       ]
     },
     {
@@ -3708,11 +3726,11 @@
         " your terms, provided that you make certain that",
         " this %ra mercenary is the fool you",
         " suggest. If the worm turns, you know as well as",
-        " I do, that it\u0027s every man for himself. And if",
+        " I do, that it's every man for himself. And if",
         " that =priest_ _priest_",
         " gets involved, %g can destroy the whole affair.",
         "      I will see you soon, my friend.",
-        "\u003Cce\u003E                                 -- %n"
+        "<ce>                                 -- %n"
       ]
     },
     {
@@ -3723,24 +3741,24 @@
         " ",
         " My Darling _noble_,",
         " ",
-        "    What a crafty, wicked thing you are. Don\u0027t",
-        " think for a minute that I didn\u0027t suspect you",
-        " were behind poor _qgiver_\u0027s",
+        "    What a crafty, wicked thing you are. Don't",
+        " think for a minute that I didn't suspect you",
+        " were behind poor _qgiver_'s",
         " misfortune. It was very sweet of you to get",
         " the _gem_ I wanted, but I somehow",
         " thought that you were going to pay for it.",
-        "    I don\u0027t want you to think I\u0027m unappreciative,",
+        "    I don't want you to think I'm unappreciative,",
         " my dearest darling, but if that _gem_",
         " is taken out of ___mondung_",
-        " and anyone traces it to me, you won\u0027t even be",
-        " able to count how many fingers\u0027ll be pointing",
-        " at you. I\u0027d watch out particularly for that",
+        " and anyone traces it to me, you won't even be",
+        " able to count how many fingers'll be pointing",
+        " at you. I'd watch out particularly for that",
         " nasty little _thief_.",
-        " This is the sort of blackmail %g\u0027d love.",
+        " This is the sort of blackmail %g'd love.",
         "    Nevertheless, the _gem_ was a very",
         " sweet thought and I thank you.",
-        "\u003Cce\u003E                                 Love,",
-        "\u003Cce\u003E                                  %n"
+        "<ce>                                 Love,",
+        "<ce>                                  %n"
       ]
     },
     {
@@ -3765,9 +3783,9 @@
         " appropriate castigation this situation merits.",
         " Do not think of challenging the temple.",
         " ",
-        "\u003Cce\u003E                          Yours Regretfully,",
-        "\u003Cce\u003E                                  %n",
-        "\u003Cce\u003E                               ==priest_"
+        "<ce>                          Yours Regretfully,",
+        "<ce>                                  %n",
+        "<ce>                               ==priest_"
       ]
     },
     {
@@ -3778,116 +3796,116 @@
         " ",
         " My Dear _thief_,",
         " ",
-        "    So, you\u0027re back in business, are you? When I",
+        "    So, you're back in business, are you? When I",
         " heard about the affair at __qgiver_,",
         " I had a pleasant rush of nostalgia. Shall I ever",
         " fully forget the good old days when the two of us",
         " were partners? Surely no more than I shall forget",
         " when you framed me for a jewelry job in precisely",
-        " the same way you\u0027re framing that %ra",
-        " mercenary. That was at _merchant_\u0027s",
-        " business, wasn\u0027t it?",
-        "    Don\u0027t worry, this is not a blackmail note. I",
+        " the same way you're framing that %ra",
+        " mercenary. That was at _merchant_'s",
+        " business, wasn't it?",
+        "    Don't worry, this is not a blackmail note. I",
         " will not tell anyone a word ... unless, of course,",
         " they ask. Naturally, my memory may fade should you",
         " tell me where in ___mondung_",
         " you hide that _gem_.",
         "    Please write back with your own reminiscences.",
         " ",
-        "\u003Cce\u003E                                  %n"
+        "<ce>                                  %n"
       ]
     },
     {
       "id": 1052,
       "lines": [
-        "\u003Cce\u003E                This does seem to be some incriminating",
-        "\u003Cce\u003E                evidence. Hopefully you can locate some",
-        "\u003Cce\u003E                 friend of _qgiver_ who can convince %g2",
-        "\u003Cce\u003E                 to come out of hiding after reading it."
+        "<ce>                This does seem to be some incriminating",
+        "<ce>                evidence. Hopefully you can locate some",
+        "<ce>                 friend of _qgiver_ who can convince %g2",
+        "<ce>                 to come out of hiding after reading it."
       ]
     },
     {
       "id": 1053,
       "lines": [
-        "\u003Cce\u003E                   _noble_ was behind that burglary?",
-        "\u003Cce\u003E             Well, well, well. Here\u0027s what you need to do.",
-        "\u003Cce\u003E              I\u0027ll talk to %g3 family -- they\u0027ll be eager",
-        "\u003Cce\u003E                to defuse this situation as cleanly as",
-        "\u003Cce\u003E                    possible. You get the _gem_ to",
-        "\u003Cce\u003E                       _qgiver_ in __qgiver_, so",
-        "\u003Cce\u003E                  %g\u0027s happy. What an amateur burglar",
-        "\u003Cce\u003E                           that _noble_ is."
+        "<ce>                   _noble_ was behind that burglary?",
+        "<ce>             Well, well, well. Here's what you need to do.",
+        "<ce>              I'll talk to %g3 family -- they'll be eager",
+        "<ce>                to defuse this situation as cleanly as",
+        "<ce>                    possible. You get the _gem_ to",
+        "<ce>                       _qgiver_ in __qgiver_, so",
+        "<ce>                  %g's happy. What an amateur burglar",
+        "<ce>                           that _noble_ is."
       ]
     },
     {
       "id": 1054,
       "lines": [
-        "\u003Cce\u003E                       So _thief_ was behind the",
-        "\u003Cce\u003E               burglary that nearly ruined my business,",
-        "\u003Cce\u003E              eh? And now %g\u0027s trying to frame you. Well,",
-        "\u003Cce\u003E                I\u0027ll speak to the authorities and this",
-        "\u003Cce\u003E                 friend of %g3. All I need from you is",
-        "\u003Cce\u003E                   that _gem_. Bring it to _qgiver_",
-        "\u003Cce\u003E                     in __qgiver_ and that\u0027ll not",
-        "\u003Cce\u003E                   only clear you, but improve your",
-        "\u003Cce\u003E                         reputation with %g2."
+        "<ce>                       So _thief_ was behind the",
+        "<ce>               burglary that nearly ruined my business,",
+        "<ce>              eh? And now %g's trying to frame you. Well,",
+        "<ce>                I'll speak to the authorities and this",
+        "<ce>                 friend of %g3. All I need from you is",
+        "<ce>                   that _gem_. Bring it to _qgiver_",
+        "<ce>                     in __qgiver_ and that'll not",
+        "<ce>                   only clear you, but improve your",
+        "<ce>                         reputation with %g2."
       ]
     },
     {
       "id": 1055,
       "lines": [
-        "\u003Cce\u003E                   Blessed %god, this is no forgery!",
-        "\u003Cce\u003E                   The writer is correct. _merchant_",
-        "\u003Cce\u003E                   has reason to fear me. ==priest_",
-        "\u003Cce\u003E                   will see to it that _merchant_ is",
-        "\u003Cce\u003E          brought to the proper authorities, but we must see",
-        "\u003Cce\u003E           to it that you are not considered to be any kind",
-        "\u003Cce\u003E                  of accomplice. If you get the _gem_",
-        "\u003Cce\u003E                   and bring it to _qgiver_, we can",
-        "\u003Cce\u003E              be assured of %g3 goodwill, which we need.",
-        "\u003Cce\u003E                        Hurry to __qgiver_ with",
-        "\u003Cce\u003E                           that _gem_, %pcf."
+        "<ce>                   Blessed %god, this is no forgery!",
+        "<ce>                   The writer is correct. _merchant_",
+        "<ce>                   has reason to fear me. ==priest_",
+        "<ce>                   will see to it that _merchant_ is",
+        "<ce>          brought to the proper authorities, but we must see",
+        "<ce>           to it that you are not considered to be any kind",
+        "<ce>                  of accomplice. If you get the _gem_",
+        "<ce>                   and bring it to _qgiver_, we can",
+        "<ce>              be assured of %g3 goodwill, which we need.",
+        "<ce>                        Hurry to __qgiver_ with",
+        "<ce>                           that _gem_, %pcf."
       ]
     },
     {
       "id": 1056,
       "lines": [
-        "\u003Cce\u003E                    You got this out of _priest_\u0027s",
-        "\u003Cce\u003E                      cell in _thiefhouse_? %oth,",
-        "\u003Cce\u003E                  it\u0027s priceless! Quickly, now, %pcf,",
-        "\u003Cce\u003E                      get that _gem_ to _qgiver_",
-        "\u003Cce\u003E                 and I\u0027ll spread the word around that",
-        "\u003Cce\u003E                      the true thief of __qgiver_",
-        "\u003Cce\u003E                       is a priest of ==priest_!"
+        "<ce>                    You got this out of _priest_'s",
+        "<ce>                      cell in _thiefhouse_? %oth,",
+        "<ce>                  it's priceless! Quickly, now, %pcf,",
+        "<ce>                      get that _gem_ to _qgiver_",
+        "<ce>                 and I'll spread the word around that",
+        "<ce>                      the true thief of __qgiver_",
+        "<ce>                       is a priest of ==priest_!"
       ]
     },
     {
       "id": 1057,
       "lines": [
-        "\u003Cce\u003E                      You\u0027re the thief _witness_",
-        "\u003Cce\u003E                     told everyone about! Guards!",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                         Guards! It\u0027s the %ra",
-        "\u003Cce\u003E                         _witness_ identified",
-        "\u003Cce\u003E                             as the thief!",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                      I have nothing to say to a",
-        "\u003Cce\u003E                     common jewel thief. _witness_",
-        "\u003Cce\u003E                    told me all about you. Guards!",
-        "\u003Cce\u003E                                Guards!"
+        "<ce>                      You're the thief _witness_",
+        "<ce>                     told everyone about! Guards!",
+        "                                     <--->",
+        "<ce>                         Guards! It's the %ra",
+        "<ce>                         _witness_ identified",
+        "<ce>                             as the thief!",
+        "                                     <--->",
+        "<ce>                      I have nothing to say to a",
+        "<ce>                     common jewel thief. _witness_",
+        "<ce>                    told me all about you. Guards!",
+        "<ce>                                Guards!"
       ]
     },
     {
       "id": 1058,
       "lines": [
-        "\u003Cce\u003E                         You mindless %ra! Why",
-        "\u003Cce\u003E                  couldn\u0027t you be content with being",
-        "\u003Cce\u003E                        a scapegoat? _guard4_!",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                       Why couldn\u0027t you just get",
-        "\u003Cce\u003E                 out of %reg and have left everything",
-        "\u003Cce\u003E                           alone, %ra? %oth,",
-        "\u003Cce\u003E                         you\u0027ll wish you had!"
+        "<ce>                         You mindless %ra! Why",
+        "<ce>                  couldn't you be content with being",
+        "<ce>                        a scapegoat? _guard4_!",
+        "                                     <--->",
+        "<ce>                       Why couldn't you just get",
+        "<ce>                 out of %reg and have left everything",
+        "<ce>                           alone, %ra? %oth,",
+        "<ce>                         you'll wish you had!"
       ]
     },
     {
@@ -3902,11 +3920,11 @@
     {
       "id": 1060,
       "lines": [
-        "\u003Cce\u003E                 After all this time, there is nothing",
-        "\u003Cce\u003E             you can do easily to salvage your reputation",
-        "\u003Cce\u003E                          in ___qgiver_. You",
-        "\u003Cce\u003E                would be best to give the place a wide",
-        "\u003Cce\u003E                         berth for some time."
+        "<ce>                 After all this time, there is nothing",
+        "<ce>             you can do easily to salvage your reputation",
+        "<ce>                          in ___qgiver_. You",
+        "<ce>                would be best to give the place a wide",
+        "<ce>                         berth for some time."
       ]
     },
     {
@@ -3974,7 +3992,7 @@
     {
       "id": 1100,
       "lines": [
-        "\u003Cce\u003E              You notice _qgiver_ sneak out of the door."
+        "<ce>              You notice _qgiver_ sneak out of the door."
       ]
     }
   ]

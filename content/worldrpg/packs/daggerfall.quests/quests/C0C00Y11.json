@@ -162,7 +162,7 @@
       "maxRange": 2,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027The Spook\u0027 (traveltime) has passed.",
+      "why": "The deadline for 'The Spook' (traveltime) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -378,29 +378,38 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "killed-foe",
-          "symbol": "ghost",
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "skeleton",
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "wraith",
-          "count": 1
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "zombie",
-          "count": 1
-        }
-      ],
-      "needs": "killed-foe(ghost) and killed-foe(skeleton) and killed-foe(wraith) and killed-foe(zombie)"
+      "when": [],
+      "needs": "killed-foe(ghost) or killed-foe(skeleton) or killed-foe(wraith) or killed-foe(zombie)",
+      "anyOf": [
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "ghost",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "skeleton",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "wraith",
+            "count": 1
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "zombie",
+            "count": 1
+          }
+        ]
+      ]
     },
     {
       "name": "s.07",
@@ -410,29 +419,38 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "injured-foe",
-          "symbol": "wraith",
-          "messageId": 1011
-        },
-        {
-          "kind": "injured-foe",
-          "symbol": "zombie",
-          "messageId": 1011
-        },
-        {
-          "kind": "injured-foe",
-          "symbol": "ghost",
-          "messageId": 1011
-        },
-        {
-          "kind": "injured-foe",
-          "symbol": "skeleton",
-          "messageId": 1011
-        }
-      ],
-      "needs": "injured-foe(wraith) and injured-foe(zombie) and injured-foe(ghost) and injured-foe(skeleton)"
+      "when": [],
+      "needs": "injured-foe(wraith) or injured-foe(zombie) or injured-foe(ghost) or injured-foe(skeleton)",
+      "anyOf": [
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "wraith",
+            "messageId": 1011
+          }
+        ],
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "zombie",
+            "messageId": 1011
+          }
+        ],
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "ghost",
+            "messageId": 1011
+          }
+        ],
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "skeleton",
+            "messageId": 1011
+          }
+        ]
+      ]
     },
     {
       "name": "s.08",
@@ -461,7 +479,7 @@
       "repeats": false,
       "retriggers": false,
       "when": [],
-      "needs": "Step \u0027try\u0027"
+      "needs": "Step 'try'"
     },
     {
       "name": "s.09",
@@ -594,44 +612,44 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                        You are not a member of",
-        "\u003Cce\u003E                            __qgiver_, %pcn.",
-        "\u003Cce\u003E                        However, you seem honest",
-        "\u003Cce\u003E                      enough. I\u0027ll tell you what.",
-        "\u003Cce\u003E                        A house over in __house_",
-        "\u003Cce\u003E                        is being haunted by some",
-        "\u003Cce\u003E                        sort of undead. We need",
-        "\u003Cce\u003E                        someone to exorcise the",
-        "\u003Cce\u003E                         spirit. Do this and it",
-        "\u003Cce\u003E                         may change how we feel",
-        "\u003Cce\u003E                               about you."
+        "<ce>                        You are not a member of",
+        "<ce>                            __qgiver_, %pcn.",
+        "<ce>                        However, you seem honest",
+        "<ce>                      enough. I'll tell you what.",
+        "<ce>                        A house over in __house_",
+        "<ce>                        is being haunted by some",
+        "<ce>                        sort of undead. We need",
+        "<ce>                        someone to exorcise the",
+        "<ce>                         spirit. Do this and it",
+        "<ce>                         may change how we feel",
+        "<ce>                               about you."
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                       This isn\u0027t going to look",
-        "\u003Cce\u003E                           good to __qgiver_."
+        "<ce>                       This isn't going to look",
+        "<ce>                           good to __qgiver_."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                       If the haunt is too tough",
-        "\u003Cce\u003E                      for you to handle yourself,",
-        "\u003Cce\u003E                       don\u0027t do anything stupid.",
-        "\u003Cce\u003E                       Go to _house_ in __house_.",
-        "\u003Cce\u003E                    You have =traveltime_ days or we",
-        "\u003Cce\u003E                        send someone else out to",
-        "\u003Cce\u003E                              do the job."
+        "<ce>                       If the haunt is too tough",
+        "<ce>                      for you to handle yourself,",
+        "<ce>                       don't do anything stupid.",
+        "<ce>                       Go to _house_ in __house_.",
+        "<ce>                    You have =traveltime_ days or we",
+        "<ce>                        send someone else out to",
+        "<ce>                              do the job."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                    So you exorcised the place, eh?",
-        "\u003Cce\u003E                    This will look good for you when",
-        "\u003Cce\u003E                   I speak with the temple hierarchs."
+        "<ce>                    So you exorcised the place, eh?",
+        "<ce>                    This will look good for you when",
+        "<ce>                   I speak with the temple hierarchs."
       ]
     },
     {
@@ -662,7 +680,7 @@
       "id": 1009,
       "lines": [
         "I gave thee a chance before, and it was a waste of breath.",
-        "\u003C---\u003E",
+        "<--->",
         "Do you think that I forgot _house_ already, %pct?"
       ]
     },
@@ -681,28 +699,28 @@
     {
       "id": 1011,
       "lines": [
-        "\u003Cce\u003E                      In life I built this house.",
-        "\u003Cce\u003E                     What right do the living have",
-        "\u003Cce\u003E                    to interrupt my deathly dreams?"
+        "<ce>                      In life I built this house.",
+        "<ce>                     What right do the living have",
+        "<ce>                    to interrupt my deathly dreams?"
       ]
     },
     {
       "id": 1012,
       "lines": [
-        "\u003Cce\u003E                    Well, at least you tried. I\u0027ll",
-        "\u003Cce\u003E                     not speak ill of you, but that",
-        "\u003Cce\u003E                      is all I can promise, %pcn."
+        "<ce>                    Well, at least you tried. I'll",
+        "<ce>                     not speak ill of you, but that",
+        "<ce>                      is all I can promise, %pcn."
       ]
     },
     {
       "id": 1080,
       "lines": [
-        "\u003Cce\u003E                      In addition, here is a map",
-        "\u003Cce\u003E                           to ___newdung_, an",
-        "\u003Cce\u003E                    unclean pit of a place if there",
-        "\u003Cce\u003E                     ever was one.  Do %reg a favor",
-        "\u003Cce\u003E                       and exterminate the vermin",
-        "\u003Cce\u003E                             infesting it."
+        "<ce>                      In addition, here is a map",
+        "<ce>                           to ___newdung_, an",
+        "<ce>                    unclean pit of a place if there",
+        "<ce>                     ever was one.  Do %reg a favor",
+        "<ce>                       and exterminate the vermin",
+        "<ce>                             infesting it."
       ]
     }
   ]

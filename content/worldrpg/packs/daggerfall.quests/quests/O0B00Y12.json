@@ -154,7 +154,7 @@
       "maxRange": 5,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027Drugs Delivery\u0027 (qtime) has passed.",
+      "why": "The deadline for 'Drugs Delivery' (qtime) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -172,7 +172,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027s.01\u0027 for \u0027Drugs Delivery\u0027 is due.",
+      "why": "Timed milestone 's.01' for 'Drugs Delivery' is due.",
       "opens": [
         "readnote"
       ],
@@ -291,22 +291,7 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "toting-item-clicked-npc",
-          "targets": [
-            "drugs",
-            "contact1"
-          ]
-        },
-        {
-          "kind": "toting-item-clicked-npc",
-          "targets": [
-            "drugs",
-            "contact2"
-          ]
-        }
-      ],
+      "when": [],
       "ends": "completed",
       "actions": [
         {
@@ -317,7 +302,27 @@
           "step": 0
         }
       ],
-      "needs": "toting-item-clicked-npc and toting-item-clicked-npc"
+      "needs": "toting-item-clicked-npc(drugs) or toting-item-clicked-npc(drugs)",
+      "anyOf": [
+        [
+          {
+            "kind": "toting-item-clicked-npc",
+            "targets": [
+              "drugs",
+              "contact1"
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "toting-item-clicked-npc",
+            "targets": [
+              "drugs",
+              "contact2"
+            ]
+          }
+        ]
+      ]
     },
     {
       "name": "s.06",
@@ -348,80 +353,80 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                     %pcf, I got a job for you if",
-        "\u003Cce\u003E                      you\u0027re interested.  A little",
-        "\u003Cce\u003E                        package needs delivering",
-        "\u003Cce\u003E                            to ___contact1_.",
-        "\u003Cce\u003E                            What do you say?"
+        "<ce>                     %pcf, I got a job for you if",
+        "<ce>                      you're interested.  A little",
+        "<ce>                        package needs delivering",
+        "<ce>                            to ___contact1_.",
+        "<ce>                            What do you say?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                     Don\u0027t do me any favors, pal."
+        "<ce>                     Don't do me any favors, pal."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                   Great.  Here\u0027s the package, some",
-        "\u003Cce\u003E                      _drugs_.  It needs to be in",
-        "\u003Cce\u003E                        ___contact1_ as soon as",
-        "\u003Cce\u003E                       possible.  _contact1_ will",
-        "\u003Cce\u003E                     meet you there in __contact1_.",
-        "\u003Cce\u003E                      Be careful.  If word of this",
-        "\u003Cce\u003E                       shipment leaks out, we may",
-        "\u003Cce\u003E                    have a bit of trouble with some",
-        "\u003Cce\u003E                     freelance smugglers who think",
-        "\u003Cce\u003E                     they own the business in %reg."
+        "<ce>                   Great.  Here's the package, some",
+        "<ce>                      _drugs_.  It needs to be in",
+        "<ce>                        ___contact1_ as soon as",
+        "<ce>                       possible.  _contact1_ will",
+        "<ce>                     meet you there in __contact1_.",
+        "<ce>                      Be careful.  If word of this",
+        "<ce>                       shipment leaks out, we may",
+        "<ce>                    have a bit of trouble with some",
+        "<ce>                     freelance smugglers who think",
+        "<ce>                     they own the business in %reg."
       ]
     },
     {
       "id": 1003,
       "lines": [
-        "\u003Cce\u003E                  Didn\u0027t I say \u0022as soon as possible\u0022?"
+        "<ce>                  Didn't I say \"as soon as possible\"?"
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                 I\u0027m glad you made it through.  These",
-        "\u003Cce\u003E                 amateurs don\u0027t stand a chance against",
-        "\u003Cce\u003E                 our organization.  Here\u0027s _gold_ gold",
-        "\u003Cce\u003E                     for your services.  Good work."
+        "<ce>                 I'm glad you made it through.  These",
+        "<ce>                 amateurs don't stand a chance against",
+        "<ce>                 our organization.  Here's _gold_ gold",
+        "<ce>                     for your services.  Good work."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "\u003Cce\u003E        I hear the Thieves Guild is having some trouble with an",
-        "\u003Cce\u003E                        upstart smuggling ring."
+        "<ce>        I hear the Thieves Guild is having some trouble with an",
+        "<ce>                        upstart smuggling ring."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "\u003Cce\u003E       It looks like the Thieves Guild is going to have to give",
-        "\u003Cce\u003E                 up its monopoly on smuggling in %reg."
+        "<ce>       It looks like the Thieves Guild is going to have to give",
+        "<ce>                 up its monopoly on smuggling in %reg."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "\u003Cce\u003E     The Thieves Guild seems to have quashed those rival smugglers",
-        "\u003Cce\u003E                     that were giving them trouble."
+        "<ce>     The Thieves Guild seems to have quashed those rival smugglers",
+        "<ce>                     that were giving them trouble."
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "\u003Cce\u003E       Hey, good old %pcn, I remember you.  My reliable courier."
+        "<ce>       Hey, good old %pcn, I remember you.  My reliable courier."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "\u003Cce\u003ESo, the smuggler who can\u0027t deliver the goods returns.  What do you want?"
+        "<ce>So, the smuggler who can't deliver the goods returns.  What do you want?"
       ]
     },
     {
@@ -454,31 +459,31 @@
       "lines": [
         "%pcn --",
         " ",
-        " Sorry I couldn\u0027t meet you in ___contact1_",
+        " Sorry I couldn't meet you in ___contact1_",
         " as planned.  The heat got too intense for me",
-        " to wait around.  I\u0027ve arranged an alternate",
+        " to wait around.  I've arranged an alternate",
         " drop in ___contact2_.  Look for a =contact2_",
         " waiting for you in __contact2_.",
         " ",
-        "\u003Cce\u003E                            Watch your back,",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E                               _contact1_"
+        "<ce>                            Watch your back,",
+        "<ce>                                    ",
+        "<ce>                               _contact1_"
       ]
     },
     {
       "id": 1031,
       "lines": [
-        "\u003Cce\u003E                A small, dirty boy tugs on your sleeve.",
-        "\u003Cce\u003E                   He hands you a scrap of paper then",
-        "\u003Cce\u003E                       dashes off down an alley."
+        "<ce>                A small, dirty boy tugs on your sleeve.",
+        "<ce>                   He hands you a scrap of paper then",
+        "<ce>                       dashes off down an alley."
       ]
     },
     {
       "id": 1035,
       "lines": [
-        "\u003Cce\u003E                When are you Thieves Guild thugs going",
-        "\u003Cce\u003E                  to learn that we control the _drugs_",
-        "\u003Cce\u003E                         business around %reg?"
+        "<ce>                When are you Thieves Guild thugs going",
+        "<ce>                  to learn that we control the _drugs_",
+        "<ce>                         business around %reg?"
       ]
     }
   ]

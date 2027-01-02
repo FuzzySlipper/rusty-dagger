@@ -1,7 +1,7 @@
 {
   "format": "worlds-quest.v1",
   "name": "S0000015",
-  "displayName": "Lysandus\u0027 Revenge",
+  "displayName": "Lysandus' Revenge",
   "sourceFile": "S0000015.txt",
   "ends": [
     "came-to-nothing",
@@ -546,29 +546,7 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "toting-item-clicked-npc",
-          "targets": [
-            "woodbornediary",
-            "eadwyre"
-          ]
-        },
-        {
-          "kind": "toting-item-clicked-npc",
-          "targets": [
-            "woodbornediary",
-            "helseth"
-          ]
-        },
-        {
-          "kind": "toting-item-clicked-npc",
-          "targets": [
-            "woodbornediary",
-            "barenziah"
-          ]
-        }
-      ],
+      "when": [],
       "actions": [
         {
           "kind": "get-item",
@@ -598,7 +576,36 @@
           "step": 50
         }
       ],
-      "needs": "toting-item-clicked-npc and toting-item-clicked-npc and toting-item-clicked-npc"
+      "needs": "toting-item-clicked-npc(woodbornediary) or toting-item-clicked-npc(woodbornediary) or toting-item-clicked-npc(woodbornediary)",
+      "anyOf": [
+        [
+          {
+            "kind": "toting-item-clicked-npc",
+            "targets": [
+              "woodbornediary",
+              "eadwyre"
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "toting-item-clicked-npc",
+            "targets": [
+              "woodbornediary",
+              "helseth"
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "toting-item-clicked-npc",
+            "targets": [
+              "woodbornediary",
+              "barenziah"
+            ]
+          }
+        ]
+      ]
     },
     {
       "name": "s.04",
@@ -608,29 +615,7 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "toting-item-clicked-npc",
-          "targets": [
-            "woodbornediary",
-            "nulfaga"
-          ]
-        },
-        {
-          "kind": "toting-item-clicked-npc",
-          "targets": [
-            "woodbornediary",
-            "medora"
-          ]
-        },
-        {
-          "kind": "toting-item-clicked-npc",
-          "targets": [
-            "woodbornediary",
-            "mynisera"
-          ]
-        }
-      ],
+      "when": [],
       "actions": [
         {
           "kind": "rumor",
@@ -655,7 +640,36 @@
           "step": 25
         }
       ],
-      "needs": "toting-item-clicked-npc and toting-item-clicked-npc and toting-item-clicked-npc"
+      "needs": "toting-item-clicked-npc(woodbornediary) or toting-item-clicked-npc(woodbornediary) or toting-item-clicked-npc(woodbornediary)",
+      "anyOf": [
+        [
+          {
+            "kind": "toting-item-clicked-npc",
+            "targets": [
+              "woodbornediary",
+              "nulfaga"
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "toting-item-clicked-npc",
+            "targets": [
+              "woodbornediary",
+              "medora"
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "toting-item-clicked-npc",
+            "targets": [
+              "woodbornediary",
+              "mynisera"
+            ]
+          }
+        ]
+      ]
     },
     {
       "name": "s.05",
@@ -690,22 +704,7 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "toting-item-clicked-npc",
-          "targets": [
-            "woodbornediary",
-            "aubki"
-          ]
-        },
-        {
-          "kind": "toting-item-clicked-npc",
-          "targets": [
-            "woodbornediary",
-            "gothryd"
-          ]
-        }
-      ],
+      "when": [],
       "actions": [
         {
           "kind": "create-foe",
@@ -742,7 +741,27 @@
           "step": -50
         }
       ],
-      "needs": "toting-item-clicked-npc and toting-item-clicked-npc"
+      "needs": "toting-item-clicked-npc(woodbornediary) or toting-item-clicked-npc(woodbornediary)",
+      "anyOf": [
+        [
+          {
+            "kind": "toting-item-clicked-npc",
+            "targets": [
+              "woodbornediary",
+              "aubki"
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "toting-item-clicked-npc",
+            "targets": [
+              "woodbornediary",
+              "gothryd"
+            ]
+          }
+        ]
+      ]
     },
     {
       "name": "s.07",
@@ -752,22 +771,7 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "toting-item-clicked-npc",
-          "targets": [
-            "woodbornediary",
-            "gortwog"
-          ]
-        },
-        {
-          "kind": "toting-item-clicked-npc",
-          "targets": [
-            "woodbornediary",
-            "kingofworms0"
-          ]
-        }
-      ],
+      "when": [],
       "actions": [
         {
           "kind": "get-item",
@@ -800,7 +804,27 @@
           "step": 20
         }
       ],
-      "needs": "toting-item-clicked-npc and toting-item-clicked-npc"
+      "needs": "toting-item-clicked-npc(woodbornediary) or toting-item-clicked-npc(woodbornediary)",
+      "anyOf": [
+        [
+          {
+            "kind": "toting-item-clicked-npc",
+            "targets": [
+              "woodbornediary",
+              "gortwog"
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "toting-item-clicked-npc",
+            "targets": [
+              "woodbornediary",
+              "kingofworms0"
+            ]
+          }
+        ]
+      ]
     },
     {
       "name": "s.08",
@@ -890,7 +914,7 @@
       "repeats": false,
       "retriggers": false,
       "when": [],
-      "needs": "Global link \u0027s.10\u0027"
+      "needs": "Global link 's.10'"
     },
     {
       "name": "s.11",
@@ -901,7 +925,7 @@
       "repeats": false,
       "retriggers": false,
       "when": [],
-      "needs": "Global link \u0027s.11\u0027"
+      "needs": "Global link 's.11'"
     },
     {
       "name": "s.13",
@@ -952,7 +976,7 @@
       "repeats": false,
       "retriggers": false,
       "when": [],
-      "needs": "Global link \u0027s.12\u0027"
+      "needs": "Global link 's.12'"
     }
   ],
   "reminders": [],
@@ -983,15 +1007,15 @@
       "id": 1005,
       "lines": [
         "There were some strange men here asking about a %ra named %pcn.",
-        "\u003C---\u003E",
-        "Didn\u0027t like the look of those thugs. Thank %god they moved on."
+        "<--->",
+        "Didn't like the look of those thugs. Thank %god they moved on."
       ]
     },
     {
       "id": 1006,
       "lines": [
         "The stars foretell dreams that will never come true.",
-        "\u003C---\u003E",
+        "<--->",
         "There are dangerous portents the oracles of %reg have foreseen."
       ]
     },
@@ -999,16 +1023,16 @@
       "id": 1007,
       "lines": [
         "I hear things are getting kind of rocky in Wayrest.",
-        "\u003C---\u003E",
+        "<--->",
         "I heard that they found the body of King Lysandus!"
       ]
     },
     {
       "id": 1010,
       "lines": [
-        "That looks like Lord Woodborne\u0027s private journal.",
-        "\u003C---\u003E",
-        "Lord Woodborne\u0027s private journal."
+        "That looks like Lord Woodborne's private journal.",
+        "<--->",
+        "Lord Woodborne's private journal."
       ]
     },
     {
@@ -1022,7 +1046,7 @@
         " betrothed. So it should be that when Eadwyre dies",
         " (which he is bound to do, sooner rather than later)",
         " I will be king.",
-        "    If it weren\u0027t for that bitch queen and her brats,",
+        "    If it weren't for that bitch queen and her brats,",
         " I would and could be patient. Never trust a dark elf,",
         " the old saying goes, for you cannot read truth in",
         " their eyes. If Barenziah has her way, Helseth will",
@@ -1030,17 +1054,17 @@
         " off kingdom. Morgiah is already promised to the",
         " heir of Firsthold, but they keep her around to spread",
         " the poison against Elysana, and especially, me.",
-        "    Barenziah doesn\u0027t trust me, this I can tell.",
+        "    Barenziah doesn't trust me, this I can tell.",
         " I will deal with her just as I did with Lysandus.",
         " The fool should have agreed to support me. Gortwog",
-        " and his orcs almost saved him. I\u0027ll deal with those",
+        " and his orcs almost saved him. I'll deal with those",
         " sub-humans once I sit upon the throne of Wayrest.",
         "    First it is important to solidify my power base.",
         " I can (almost certainly) rely on Gothryd to support",
         " my bid for the throne, if Helseth is made heir. I",
         " have a spy network equaling that of Eadwyre, Gothryd,",
         " Akorithi, or the Emperor. Perhaps the Necromancers",
-        " and the Underking\u0027s networks are more extensive, but",
+        " and the Underking's networks are more extensive, but",
         " I doubt it. The problem is raw physical power. I do",
         " not have a standing army. I need the gold to raise"
       ]
@@ -1050,7 +1074,7 @@
       "lines": [
         "%qdt:",
         " I found a most-damning couple of pages",
-        " in Woodborne Hall. I\u0027m sure Lord Woodborne",
+        " in Woodborne Hall. I'm sure Lord Woodborne",
         " would be quite livid if they were to fall",
         " into the wrong hands."
       ]
@@ -1059,7 +1083,7 @@
       "id": 1019,
       "lines": [
         "%qdt:",
-        " Lysandus\u0027 ghost appeared to me and told me",
+        " Lysandus' ghost appeared to me and told me",
         " that only the death or humiliation of his",
         " murderer, Lord Woodborne, would lay his soul",
         " to rest. Lord Woodborne is a noble of Wayrest",
@@ -1071,7 +1095,7 @@
       "id": 1021,
       "lines": [
         "I hear Lord Woodborne was beheaded for treason.",
-        "\u003C---\u003E",
+        "<--->",
         "They caught Lord Woodborne and tried him for treason."
       ]
     },
@@ -1079,95 +1103,95 @@
       "id": 1022,
       "lines": [
         "I heard a flock of Daedra descended upon Lord Woodborne and carried him off.",
-        "\u003C---\u003E",
+        "<--->",
         "Things from beyond the grave rose and assaulted Woodborne Hall!",
-        "--added \u0022and\u0022 to fix poor grammar",
-        "\u003C---\u003E",
+        "--added \"and\" to fix poor grammar",
+        "<--->",
         "I hear Lord Woodborne cheated the Mages Guild. They sent demons to kill him.",
-        "--added \u0022to\u0022 to fix poor grammar"
+        "--added \"to\" to fix poor grammar"
       ]
     },
     {
       "id": 1024,
       "lines": [
         "I heard that Lord Woodborne will be marrying Princess Elysana.",
-        "\u003C---\u003E",
+        "<--->",
         "Lord Woodborne is in high favor these days at Castle Wayrest."
       ]
     },
     {
       "id": 1030,
       "lines": [
-        "\u003Cce\u003E             This means little to me. It is trash fit only",
-        "\u003Cce\u003E            for being burnt. Gothryd and Woodborne plotting",
-        "\u003Cce\u003E                  to kill Lysandus. Really! Go away."
+        "<ce>             This means little to me. It is trash fit only",
+        "<ce>            for being burnt. Gothryd and Woodborne plotting",
+        "<ce>                  to kill Lysandus. Really! Go away."
       ]
     },
     {
       "id": 1031,
       "lines": [
-        "\u003Cce\u003E             This is atrocious! After all the affection we",
-        "\u003Cce\u003E          showered on that fool Woodborne! We nearly married",
-        "\u003Cce\u003E           that villainous swine to Elysana -- nearly handed",
-        "\u003Cce\u003E          the throne of Wayrest to a cad of the first order!",
-        "\u003Cce\u003E           Good %pcf, it was the right thing to do to bring",
-        "\u003Cce\u003E             this to our attention. Rest assured that Lord",
-        "\u003Cce\u003E            Woodborne will be arrested and executed for his",
-        "\u003Cce\u003E           treason, his name barred from the books of honor,",
-        "\u003Cce\u003E              his acquaintances interrogated, his fortune",
-        "\u003Cce\u003E            confiscated. As a gift, please allow me to give",
-        "\u003Cce\u003E             you _reward_ gold pieces as your share of his",
-        "\u003Cce\u003E                        property confiscations."
+        "<ce>             This is atrocious! After all the affection we",
+        "<ce>          showered on that fool Woodborne! We nearly married",
+        "<ce>           that villainous swine to Elysana -- nearly handed",
+        "<ce>          the throne of Wayrest to a cad of the first order!",
+        "<ce>           Good %pcf, it was the right thing to do to bring",
+        "<ce>             this to our attention. Rest assured that Lord",
+        "<ce>            Woodborne will be arrested and executed for his",
+        "<ce>           treason, his name barred from the books of honor,",
+        "<ce>              his acquaintances interrogated, his fortune",
+        "<ce>            confiscated. As a gift, please allow me to give",
+        "<ce>             you _reward_ gold pieces as your share of his",
+        "<ce>                        property confiscations."
       ]
     },
     {
       "id": 1032,
       "lines": [
-        "\u003Cce\u003E                Lord Woodborne is the slayer of my dear",
-        "\u003Cce\u003E               Lysandus. There shall be justice, and it",
-        "\u003Cce\u003E              shall come from my hand! You would do best",
-        "\u003Cce\u003E              to stay clear of Woodborne Hall and Wayrest",
-        "\u003Cce\u003E                          for some time, %pcn."
+        "<ce>                Lord Woodborne is the slayer of my dear",
+        "<ce>               Lysandus. There shall be justice, and it",
+        "<ce>              shall come from my hand! You would do best",
+        "<ce>              to stay clear of Woodborne Hall and Wayrest",
+        "<ce>                          for some time, %pcn."
       ]
     },
     {
       "id": 1033,
       "lines": [
-        "\u003Cce\u003E               This information is quite valuable, %pcf.",
-        "\u003Cce\u003E              Let me gift you with _gold_ gold for giving",
-        "\u003Cce\u003E               it to me. This will be quite handy in the",
-        "\u003Cce\u003E                           coming conflict."
+        "<ce>               This information is quite valuable, %pcf.",
+        "<ce>              Let me gift you with _gold_ gold for giving",
+        "<ce>               it to me. This will be quite handy in the",
+        "<ce>                           coming conflict."
       ]
     },
     {
       "id": 1034,
       "lines": [
-        "\u003Cce\u003E               You were completely correct to bring this",
-        "\u003Cce\u003E               to me. Otherwise, it might have gotten out",
-        "\u003Cce\u003E               where it could do Lord Woodborne damage.",
-        "\u003Cce\u003E                        Guards! Kill this %ra!"
+        "<ce>               You were completely correct to bring this",
+        "<ce>               to me. Otherwise, it might have gotten out",
+        "<ce>               where it could do Lord Woodborne damage.",
+        "<ce>                        Guards! Kill this %ra!"
       ]
     },
     {
       "id": 1040,
       "lines": [
-        "\u003Cce\u003E                      You! You\u0027re that %ra %pcn.",
-        "\u003Cce\u003E              You have been a thorn in my side for a long",
-        "\u003Cce\u003E                 time now. A wiser %ra would have let",
-        "\u003Cce\u003E              sleeping kings lie. Especially when I have",
-        "\u003Cce\u003E             gone to such great lengths to kill them. Yes",
-        "\u003Cce\u003E               %pcf, I killed King Lysandus. And now it",
-        "\u003Cce\u003E               will be a pleasure to slay you. En garde!"
+        "<ce>                      You! You're that %ra %pcn.",
+        "<ce>              You have been a thorn in my side for a long",
+        "<ce>                 time now. A wiser %ra would have let",
+        "<ce>              sleeping kings lie. Especially when I have",
+        "<ce>             gone to such great lengths to kill them. Yes",
+        "<ce>               %pcf, I killed King Lysandus. And now it",
+        "<ce>               will be a pleasure to slay you. En garde!"
       ]
     },
     {
       "id": 1045,
       "lines": [
-        "\u003Cce\u003E                  \u0022I am...done in. It is up...to...to",
-        "\u003Cce\u003E                  Gothryd now. May you...rot in hell",
-        "\u003Cce\u003E                   %pcn. I most...certainly shall.\u0022",
-        "\u003Cce\u003E                                    ",
-        "\u003Cce\u003E                        Lord Woodborne is dead."
+        "<ce>                  \"I am...done in. It is up...to...to",
+        "<ce>                  Gothryd now. May you...rot in hell",
+        "<ce>                   %pcn. I most...certainly shall.\"",
+        "<ce>                                    ",
+        "<ce>                        Lord Woodborne is dead."
       ]
     }
   ]

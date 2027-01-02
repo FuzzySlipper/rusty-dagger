@@ -22,11 +22,13 @@ internal static class DaggerfallQuestMessageDeliveries
     };
 }
 
-/// <summary>A source-backed message awaiting ordinary DOM presentation.</summary>
+/// <summary>A source-backed or direct-notice message awaiting ordinary DOM presentation.</summary>
 internal sealed record DaggerfallQuestMessageDeliverySave(string InstanceId, int MessageId, DaggerfallQuestMessageDelivery Delivery, int Variant = 0)
 {
     [System.Text.Json.Serialization.JsonRequired]
     public ulong Id { get; init; }
+    /// <summary>Optional direct player-facing notice text (used for Worlds deadline/loss explanations without a numeric QRC message).</summary>
+    public string? Text { get; init; }
     internal string EntryId => $"quest-message:{Id}";
 }
 internal sealed record DaggerfallQuestJournalEntrySave(string InstanceId, int Step, int MessageId)
@@ -172,6 +174,26 @@ internal sealed class DaggerfallQuestMessages
 
     /// <summary>Named entry seams for later item, person, and action callers after their own interaction commits.</summary>
     internal void Popup(DaggerfallQuestRuntimeInstance instance, int messageId) => Deliver(instance, messageId, DaggerfallQuestMessageDelivery.Popup);
+
+    /// <summary>
+    /// Delivers a single direct player-facing popup notice (e.g. a Worlds <c>Limit.Why</c> expiry explanation or
+    /// <c>QuestLoss</c> notice) that survives tombstoning and can be dismissed normally. Deduplicated per instance/text.
+    /// </summary>
+    internal void Notice(DaggerfallQuestRuntimeInstance instance, string text)
+    {
+        ArgumentNullException.ThrowIfNull(instance);
+        if (string.IsNullOrWhiteSpace(text)) return;
+        string trimmed = text.Trim();
+        if (_deliveries.Any(d => d.InstanceId == instance.InstanceId
+            && d.Delivery == DaggerfallQuestMessageDelivery.Popup
+            && string.Equals(d.Text, trimmed, StringComparison.Ordinal)))
+            return;
+        _deliveries.Add(new(instance.InstanceId, 0, DaggerfallQuestMessageDelivery.Popup)
+        {
+            Id = checked(++_lastDeliveryId),
+            Text = trimmed,
+        });
+    }
     /// <summary>Donor optional reward text: an absent source message does not cancel the completed reward.</summary>
     internal bool TryPopup(DaggerfallQuestRuntimeInstance instance, int messageId)
     {
@@ -204,6 +226,8 @@ internal sealed class DaggerfallQuestMessages
     internal (string Text, IReadOnlyList<string> Diagnostics) RenderDelivery(DaggerfallQuestRuntimeInstance instance,
         DaggerfallQuestMessageDeliverySave delivery, DaggerfallQuestMessageContext context)
     {
+        if (delivery.Text is { Length: > 0 } directText)
+            return (directText, []);
         var rendered = Render(instance, delivery.MessageId, delivery.Delivery, delivery.Variant, context);
         return (rendered.Text, rendered.Diagnostics);
     }
@@ -331,6 +355,8 @@ internal sealed class DaggerfallQuestMessages
         {
             DaggerfallQuestRuntimeInstance instance = byId.TryGetValue(delivery.InstanceId, out DaggerfallQuestRuntimeInstance? value)
                 ? value : throw new InvalidOperationException($"Quest message delivery refers to missing quest instance '{delivery.InstanceId}'.");
+            if (delivery.Text is { Length: > 0 } directText)
+                return new DaggerfallQuestRenderedMessage(delivery.InstanceId, delivery.MessageId, delivery.Delivery, directText, []) { EntryId = delivery.EntryId };
             (string text, string? signoff, IReadOnlyList<string> diagnostics) = Render(instance, delivery.MessageId, delivery.Delivery, delivery.Variant, context(instance));
             DaggerfallQuestPromptSave? prompt = delivery.Delivery == DaggerfallQuestMessageDelivery.Prompt
                 && _pending?.InstanceId == delivery.InstanceId && _pending.MessageId == delivery.MessageId ? _pending : null;
@@ -418,7 +444,8 @@ internal sealed class DaggerfallQuestMessages
         foreach (DaggerfallQuestMessageDeliverySave delivery in saved.Deliveries)
         {
             DaggerfallQuestRuntimeInstance instance = RequireInstance(delivery.InstanceId, instances);
-            RequireMessage(instance, delivery.MessageId);
+            if (string.IsNullOrWhiteSpace(delivery.Text))
+                RequireMessage(instance, delivery.MessageId);
             if (!Enum.IsDefined(delivery.Delivery)) throw new ArgumentException("Saved quest message delivery has an unknown kind.");
             if (delivery.Id == 0 || delivery.Id > _lastDeliveryId || !deliveryIds.Add(delivery.Id))
                 throw new ArgumentException("Saved quest message delivery identity is malformed or duplicated.");

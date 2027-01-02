@@ -139,7 +139,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027The Exterminator\u0027 (oneday) has passed.",
+      "why": "The deadline for 'The Exterminator' (oneday) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -233,7 +233,7 @@
           ]
         }
       ],
-      "needs": "Step \u0027pickspawn\u0027"
+      "needs": "Step 'pickspawn'"
     },
     {
       "name": "s.03",
@@ -243,35 +243,44 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "killed-foe",
-          "symbol": "bats",
-          "count": 6
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "spiders",
-          "count": 3
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "rats",
-          "count": 7
-        },
-        {
-          "kind": "killed-foe",
-          "symbol": "scorpions",
-          "count": 3
-        }
-      ],
+      "when": [],
       "actions": [
         {
           "kind": "say",
           "messageId": 1011
         }
       ],
-      "needs": "killed-foe(bats) and killed-foe(spiders) and killed-foe(rats) and killed-foe(scorpions)"
+      "needs": "killed-foe(bats) or killed-foe(spiders) or killed-foe(rats) or killed-foe(scorpions)",
+      "anyOf": [
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "bats",
+            "count": 6
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "spiders",
+            "count": 3
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "rats",
+            "count": 7
+          }
+        ],
+        [
+          {
+            "kind": "killed-foe",
+            "symbol": "scorpions",
+            "count": 3
+          }
+        ]
+      ]
     },
     {
       "name": "s.04",
@@ -572,91 +581,91 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                I need help. _qgiver_ at your service,",
-        "\u003Cce\u003E                 although I hope yours will be at mine.",
-        "\u003Cce\u003E                   _house_ is infested with monsters.",
-        "\u003Cce\u003E                Can you kill them for me? I can pay you",
-        "\u003Cce\u003E                          _gold_ gold pieces."
+        "<ce>                I need help. _qgiver_ at your service,",
+        "<ce>                 although I hope yours will be at mine.",
+        "<ce>                   _house_ is infested with monsters.",
+        "<ce>                Can you kill them for me? I can pay you",
+        "<ce>                          _gold_ gold pieces."
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                 I need help! Won\u0027t somebody help me?"
+        "<ce>                 I need help! Won't somebody help me?"
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E             Thank you, thank you, thank you! If they are",
-        "\u003Cce\u003E            not gone by this time tomorrow, I\u0027ll be ruined."
+        "<ce>             Thank you, thank you, thank you! If they are",
+        "<ce>            not gone by this time tomorrow, I'll be ruined."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                What a relief. I hate those things. You",
-        "\u003Cce\u003E                     have been most helpful, %pcn.",
-        "\u003Cce\u003E                Here is the _gold_ gold that I promised."
+        "<ce>                What a relief. I hate those things. You",
+        "<ce>                     have been most helpful, %pcn.",
+        "<ce>                Here is the _gold_ gold that I promised."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "\u003Cce\u003E                   I think it\u0027s hilarious! _qgiver_\u0027s",
-        "\u003Cce\u003E                  _house_ is overrun with giant bugs!",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                    I feel sorry for _qgiver_. %G3",
-        "\u003Cce\u003E                    _house_ has been virtually taken",
-        "\u003Cce\u003E                over by 12-foot-long rats with poisonous",
-        "\u003Cce\u003E                stingers. I hear they can turn a man to",
-        "\u003Cce\u003E                      stone with a single glance!"
+        "<ce>                   I think it's hilarious! _qgiver_'s",
+        "<ce>                  _house_ is overrun with giant bugs!",
+        "                                     <--->",
+        "<ce>                    I feel sorry for _qgiver_. %G3",
+        "<ce>                    _house_ has been virtually taken",
+        "<ce>                over by 12-foot-long rats with poisonous",
+        "<ce>                stingers. I hear they can turn a man to",
+        "<ce>                      stone with a single glance!"
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "\u003Cce\u003E                     _qgiver_ had to sell _house_.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E               I hear someone in the Fighters Guild died",
-        "\u003Cce\u003E                   trying to clear the infestation of",
-        "\u003Cce\u003E                          _qgiver_\u0027s _house_."
+        "<ce>                     _qgiver_ had to sell _house_.",
+        "                                     <--->",
+        "<ce>               I hear someone in the Fighters Guild died",
+        "<ce>                   trying to clear the infestation of",
+        "<ce>                          _qgiver_'s _house_."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "\u003Cce\u003E                    Aren\u0027t you the %ra that helped",
-        "\u003Cce\u003E                     _qgiver_ get rid of the beasts",
-        "\u003Cce\u003E                    that had taken over %g3 _house_?",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                       I hear that _qgiver_ paid",
-        "\u003Cce\u003E                   someone to kill all the creatures",
-        "\u003Cce\u003E                     that had overrun %g3 _house_."
+        "<ce>                    Aren't you the %ra that helped",
+        "<ce>                     _qgiver_ get rid of the beasts",
+        "<ce>                    that had taken over %g3 _house_?",
+        "                                     <--->",
+        "<ce>                       I hear that _qgiver_ paid",
+        "<ce>                   someone to kill all the creatures",
+        "<ce>                     that had overrun %g3 _house_."
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "\u003Cce\u003E                %pcf, I owe you a debt of gratitude for",
-        "\u003Cce\u003E                    clearing my _house_ of monsters.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                Everyone, listen up. I want you to meet",
-        "\u003Cce\u003E             my friend, %pcn, exterminator extraordinaire.",
-        "\u003Cce\u003E               %G rid my _house_ of three dozen monsters!"
+        "<ce>                %pcf, I owe you a debt of gratitude for",
+        "<ce>                    clearing my _house_ of monsters.",
+        "                                     <--->",
+        "<ce>                Everyone, listen up. I want you to meet",
+        "<ce>             my friend, %pcn, exterminator extraordinaire.",
+        "<ce>               %G rid my _house_ of three dozen monsters!"
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "\u003Cce\u003E                  You! You ruined me! I lost _house_",
-        "\u003Cce\u003E                 because you weren\u0027t able to take care",
-        "\u003Cce\u003E                    of a handful of monsters in it.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                  Aren\u0027t you the %ra that failed me?",
-        "\u003Cce\u003E                   I hired you to kill some monsters",
-        "\u003Cce\u003E                     infesting my _house_, and you",
-        "\u003Cce\u003E                     just couldn\u0027t do it. Go away."
+        "<ce>                  You! You ruined me! I lost _house_",
+        "<ce>                 because you weren't able to take care",
+        "<ce>                    of a handful of monsters in it.",
+        "                                     <--->",
+        "<ce>                  Aren't you the %ra that failed me?",
+        "<ce>                   I hired you to kill some monsters",
+        "<ce>                     infesting my _house_, and you",
+        "<ce>                     just couldn't do it. Go away."
       ]
     },
     {
@@ -672,15 +681,15 @@
     {
       "id": 1011,
       "lines": [
-        "\u003Cce\u003E  That should be enough."
+        "<ce>  That should be enough."
       ]
     },
     {
       "id": 1012,
       "lines": [
-        "\u003Cce\u003E  You hear scratching noises coming from the walls.",
-        "\u003Cce\u003E  The creatures will most certainly react poorly",
-        "\u003Cce\u003E  to your intrusion on their territory."
+        "<ce>  You hear scratching noises coming from the walls.",
+        "<ce>  The creatures will most certainly react poorly",
+        "<ce>  to your intrusion on their territory."
       ]
     }
   ]

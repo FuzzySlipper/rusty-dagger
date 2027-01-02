@@ -26,7 +26,7 @@ internal enum DaggerfallUiActionKind
     CharacterBegin, CharacterUpdate, CharacterBackgroundReroll, CharacterCommit, CharacterCancel, CharacterQuickStart,
     CharacterLevelAllocate, CharacterLevelCommit,
     Attack, Loot, WeaponToggle, Menu, TutorialStart, TutorialContinue, TutorialEnd, InputClaimed,
-    DialogueTone, DialogueTopic, DialogueClose, TavernBuy, TrainingCommit, MerchantBuy, MerchantSell, MerchantRepair, MerchantCollectRepair, MerchantIdentify, MerchantShoplift, MerchantQuote,
+    DialogueTone, DialogueTopic, DialogueClose, DialogueReturnToTalk, TavernBuy, TrainingCommit, MerchantBuy, MerchantSell, MerchantRepair, MerchantCollectRepair, MerchantIdentify, MerchantShoplift, MerchantQuote,
     RetainerGive, RetainerTake, RetainerEquip, RetainerUnequip,
     LegalChoice, CreateItemSelect, CreateItemCancel, DispelSelect, DispelCancel, TeleportSelect, IdentifySelect, IdentifyCancel,
     TransportSelect, TransportLeaveShip, TransportBoardShip,
@@ -40,7 +40,7 @@ internal enum DaggerfallUiActionKind
     DungeonTextAnswer, DungeonTextClose,
     NoticeBoardTake, NoticeBoardClose,
     InventoryMove, InventoryInspect, InventoryUse, InventoryDrop, InventorySort,
-    NotebookPage, NotebookAdd, NotebookEdit, NotebookRemove, NotebookMove,
+    NotebookPage, NotebookAdd, NotebookEdit, NotebookRemove, NotebookMove, JournalOpen,
     CurrencyDepositGold, CurrencyWithdrawGold, CurrencyDepositLetters, CurrencyWithdrawLetter, BankTransfer,
     BankOpen, BankLoanIssue, BankLoanRepayAccount, BankLoanRepayCarried,
     LootClose, LootTake, LootTakeAll,
@@ -203,6 +203,7 @@ internal static class DaggerfallUiAction
         new(DaggerfallUiActionKind.DialogueTone, "dialogue-tone", DaggerfallUiPhases.Interaction),
         new(DaggerfallUiActionKind.DialogueTopic, "dialogue-topic", DaggerfallUiPhases.Interaction),
         new(DaggerfallUiActionKind.DialogueClose, "dialogue-close", DaggerfallUiPhases.Interaction),
+        new(DaggerfallUiActionKind.DialogueReturnToTalk, "dialogue-talk", DaggerfallUiPhases.Interaction),
         new(DaggerfallUiActionKind.TavernBuy, "tavern-buy", DaggerfallUiPhases.Interaction),
         new(DaggerfallUiActionKind.TrainingCommit, "training-commit", DaggerfallUiPhases.Interaction),
         new(DaggerfallUiActionKind.MerchantBuy, "merchant-buy", DaggerfallUiPhases.Interaction),
@@ -275,6 +276,7 @@ internal static class DaggerfallUiAction
         new(DaggerfallUiActionKind.NotebookEdit, "notebook-edit", DaggerfallUiPhases.Interaction),
         new(DaggerfallUiActionKind.NotebookRemove, "notebook-remove", DaggerfallUiPhases.Interaction),
         new(DaggerfallUiActionKind.NotebookMove, "notebook-move", DaggerfallUiPhases.Interaction),
+        new(DaggerfallUiActionKind.JournalOpen, "journal-open", DaggerfallUiPhases.Interaction),
         new(DaggerfallUiActionKind.CurrencyDepositGold, "currency-deposit-gold", DaggerfallUiPhases.Interaction),
         new(DaggerfallUiActionKind.CurrencyWithdrawGold, "currency-withdraw-gold", DaggerfallUiPhases.Interaction),
         new(DaggerfallUiActionKind.CurrencyDepositLetters, "currency-deposit-letters", DaggerfallUiPhases.Interaction),
@@ -500,6 +502,8 @@ internal static class DaggerfallUiAction
                     return fields.SetEquals(["action", "revision", "item"])
                         && !string.IsNullOrWhiteSpace(revision) && !string.IsNullOrWhiteSpace(item)
                         ? new(action, revision, item) : null;
+                case DaggerfallUiActionKind.JournalOpen:
+                    return fields.SetEquals(["action"]) ? new(action) : null;
                 case DaggerfallUiActionKind.NotebookPage:
                     return fields.SetEquals(["action", "revision", "page"]) && !string.IsNullOrWhiteSpace(revision) && page is >= 0
                         ? new(action, Revision: revision, Page: page) : null;
@@ -762,6 +766,7 @@ internal static class DaggerfallUiAction
                         ? new(action, Revision: revision, Topic: topic) : null;
                 }
                 case DaggerfallUiActionKind.DialogueClose:
+                case DaggerfallUiActionKind.DialogueReturnToTalk:
                     return fields.SetEquals(["action", "revision"]) && !string.IsNullOrWhiteSpace(revision)
                         ? new(action, Revision: revision) : null;
                 case DaggerfallUiActionKind.TavernBuy:

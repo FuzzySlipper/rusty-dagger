@@ -186,7 +186,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027oneday\u0027 for \u0027Protect an Honored Mage\u0027 is due.",
+      "why": "Timed milestone 'oneday' for 'Protect an Honored Mage' is due.",
       "actions": [
         {
           "kind": "notify-step-came"
@@ -203,7 +203,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027s.09\u0027 for \u0027Protect an Honored Mage\u0027 is due.",
+      "why": "Timed milestone 's.09' for 'Protect an Honored Mage' is due.",
       "actions": [
         {
           "kind": "notify-step-came"
@@ -220,7 +220,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027s.12\u0027 for \u0027Protect an Honored Mage\u0027 is due.",
+      "why": "Timed milestone 's.12' for 'Protect an Honored Mage' is due.",
       "closes": [
         "persist.222"
       ],
@@ -558,24 +558,31 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "injured-foe",
-          "symbol": "f.02",
-          "messageId": 1014
-        },
-        {
-          "kind": "injured-foe",
-          "symbol": "f.03",
-          "messageId": 1014
-        },
-        {
-          "kind": "injured-foe",
-          "symbol": "f.04",
-          "messageId": 1030
-        }
-      ],
-      "needs": "injured-foe(f.02) and injured-foe(f.03) and injured-foe(f.04)"
+      "when": [],
+      "needs": "injured-foe(f.02) or injured-foe(f.03) or injured-foe(f.04)",
+      "anyOf": [
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "f.02",
+            "messageId": 1014
+          }
+        ],
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "f.03",
+            "messageId": 1014
+          }
+        ],
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "f.04",
+            "messageId": 1030
+          }
+        ]
+      ]
     },
     {
       "name": "talisman",
@@ -615,7 +622,7 @@
       "opens": [
         "s.01"
       ],
-      "needs": "Step \u0027persist.222\u0027"
+      "needs": "Step 'persist.222'"
     }
   ],
   "reminders": [],
@@ -624,72 +631,72 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                        I am _qgiver_, servant",
-        "\u003Cce\u003E                     to the mighty _sleepingmage_.",
-        "\u003Cce\u003E                       I have been instructed to",
-        "\u003Cce\u003E                     find guild members to protect",
-        "\u003Cce\u003E                      %g2 while %g lies in a spell",
-        "\u003Cce\u003E                    trance. _sleepingmage_ suspects",
-        "\u003Cce\u003E                        that a rival of %g3 may",
-        "\u003Cce\u003E                       send assassins to slay %g2",
-        "\u003Cce\u003E                         while %g is helpless.",
-        "\u003Cce\u003E                    %G will give you an ensorcelled",
-        "\u003Cce\u003E                              _magicitem_",
-        "\u003Cce\u003E                          if the assassins are",
-        "\u003Cce\u003E                 stopped. Will you take up this quest?",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                     It is a very great honor, my",
-        "\u003Cce\u003E                            dear %pcf, to be",
-        "\u003Cce\u003E                       selected to aid the famous",
-        "\u003Cce\u003E                          _sleepingmage_, whom",
-        "\u003Cce\u003E                   I trust you have heard of before.",
-        "\u003Cce\u003E                     Yes, %g has specifically asked",
-        "\u003Cce\u003E                     for you to guard %g2 while %g",
-        "\u003Cce\u003E                   sleeps. Obviously, a mage of such",
-        "\u003Cce\u003E                    standing has enemies jealous of",
-        "\u003Cce\u003E                    %g3 enormous power. I trust you",
-        "\u003Cce\u003E                        will accept this honor?"
+        "<ce>                        I am _qgiver_, servant",
+        "<ce>                     to the mighty _sleepingmage_.",
+        "<ce>                       I have been instructed to",
+        "<ce>                     find guild members to protect",
+        "<ce>                      %g2 while %g lies in a spell",
+        "<ce>                    trance. _sleepingmage_ suspects",
+        "<ce>                        that a rival of %g3 may",
+        "<ce>                       send assassins to slay %g2",
+        "<ce>                         while %g is helpless.",
+        "<ce>                    %G will give you an ensorcelled",
+        "<ce>                              _magicitem_",
+        "<ce>                          if the assassins are",
+        "<ce>                 stopped. Will you take up this quest?",
+        "                                     <--->",
+        "<ce>                     It is a very great honor, my",
+        "<ce>                            dear %pcf, to be",
+        "<ce>                       selected to aid the famous",
+        "<ce>                          _sleepingmage_, whom",
+        "<ce>                   I trust you have heard of before.",
+        "<ce>                     Yes, %g has specifically asked",
+        "<ce>                     for you to guard %g2 while %g",
+        "<ce>                   sleeps. Obviously, a mage of such",
+        "<ce>                    standing has enemies jealous of",
+        "<ce>                    %g3 enormous power. I trust you",
+        "<ce>                        will accept this honor?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                        Hmmm. Guild members are",
-        "\u003Cce\u003E                      normally more helpful. I am",
-        "\u003Cce\u003E                        sure _sleepingmage_ will",
-        "\u003Cce\u003E                             remember this."
+        "<ce>                        Hmmm. Guild members are",
+        "<ce>                      normally more helpful. I am",
+        "<ce>                        sure _sleepingmage_ will",
+        "<ce>                             remember this."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                    As I expected.  _sleepingmage_",
-        "\u003Cce\u003E                is just beginning his three-hour trance,",
-        "\u003Cce\u003E                 so you must guard _magesguild_ during",
-        "\u003Cce\u003E                 that time and protect him while he is",
-        "\u003Cce\u003E                 vulnerable. At the end of his trance,",
-        "\u003Cce\u003E                he will be transported to the Aetherius.",
-        "\u003Cce\u003E                  Once he is safe, the Guild will send",
-        "\u003Cce\u003E                       someone with your reward."
+        "<ce>                    As I expected.  _sleepingmage_",
+        "<ce>                is just beginning his three-hour trance,",
+        "<ce>                 so you must guard _magesguild_ during",
+        "<ce>                 that time and protect him while he is",
+        "<ce>                 vulnerable. At the end of his trance,",
+        "<ce>                he will be transported to the Aetherius.",
+        "<ce>                  Once he is safe, the Guild will send",
+        "<ce>                       someone with your reward."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                   A young woman in deep blue robes",
-        "\u003Cce\u003E                          bows low before you.",
-        "\u003Cce\u003E                                    ",
-        " \u0022The Guild sends its compliments on a",
+        "<ce>                   A young woman in deep blue robes",
+        "<ce>                          bows low before you.",
+        "<ce>                                    ",
+        " \"The Guild sends its compliments on a",
         " job well done. _sleepingmage_",
         " is most grateful.  Here is the",
-        " _magicitem_ %g promised.\u0022"
+        " _magicitem_ %g promised.\""
       ]
     },
     {
       "id": 1005,
       "lines": [
         "_sleepingmage_ is a legend in ___sleepingmage_.",
-        "\u003C---\u003E",
+        "<--->",
         "_sleepingmage_ has been resting after casting a powerful spell."
       ]
     },
@@ -697,31 +704,31 @@
       "id": 1006,
       "lines": [
         "Something happened to _sleepingmage_ while %g slept. I think %g may be dead.",
-        "\u003C---\u003E",
-        "_sleepingmage_ disappeared. No one knows if %g\u0027s alive or dead."
+        "<--->",
+        "_sleepingmage_ disappeared. No one knows if %g's alive or dead."
       ]
     },
     {
       "id": 1007,
       "lines": [
         "_sleepingmage_ awoke after %g3 long sleep, good as new.",
-        "\u003C---\u003E",
+        "<--->",
         "_sleepingmage_ was attacked while %g slept, but %g was defended by a guard."
       ]
     },
     {
       "id": 1008,
       "lines": [
-        "For what you\u0027ve done for _sleepingmage_, of course, I\u0027m happy to help you."
+        "For what you've done for _sleepingmage_, of course, I'm happy to help you."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "\u003Cce\u003E                    _sleepingmage_ has disappeared,",
-        "\u003Cce\u003E                    and you were to guard %g2, %pcf.",
-        "\u003Cce\u003E                     I have nothing to say to you.",
-        "\u003Cce\u003E                        At least, nothing nice."
+        "<ce>                    _sleepingmage_ has disappeared,",
+        "<ce>                    and you were to guard %g2, %pcf.",
+        "<ce>                     I have nothing to say to you.",
+        "<ce>                        At least, nothing nice."
       ]
     },
     {
@@ -739,46 +746,46 @@
     {
       "id": 1011,
       "lines": [
-        "\u003Cce\u003E                    Stand aside, apprentice whelp!",
-        "\u003Cce\u003E                   We mean to cut down _sleepingmage_",
-        "\u003Cce\u003E                     before he can awaken. Move or",
-        "\u003Cce\u003E                        we\u0027ll cut you down, too."
+        "<ce>                    Stand aside, apprentice whelp!",
+        "<ce>                   We mean to cut down _sleepingmage_",
+        "<ce>                     before he can awaken. Move or",
+        "<ce>                        we'll cut you down, too."
       ]
     },
     {
       "id": 1012,
       "lines": [
-        "\u003Cce\u003E                     Fool! You should know better",
-        "\u003Cce\u003E                      than to disturb a mage in a",
-        "\u003Cce\u003E                      spell trance. You shall pay",
-        "\u003Cce\u003E                       for this! Leave this guild",
-        "\u003Cce\u003E                      hall now. I will bring this",
-        "\u003Cce\u003E                       matter before the Circle."
+        "<ce>                     Fool! You should know better",
+        "<ce>                      than to disturb a mage in a",
+        "<ce>                      spell trance. You shall pay",
+        "<ce>                       for this! Leave this guild",
+        "<ce>                      hall now. I will bring this",
+        "<ce>                       matter before the Circle."
       ]
     },
     {
       "id": 1013,
       "lines": [
-        "\u003Cce\u003E                      If you kill me, you will be",
-        "\u003Cce\u003E                     thrown out of the Mages Guild!",
-        "\u003Cce\u003E                        Leave now or suffer the",
-        "\u003Cce\u003E                             consequences."
+        "<ce>                      If you kill me, you will be",
+        "<ce>                     thrown out of the Mages Guild!",
+        "<ce>                        Leave now or suffer the",
+        "<ce>                             consequences."
       ]
     },
     {
       "id": 1014,
       "lines": [
-        "\u003Cce\u003E                     I claim bounty on this oath-",
-        "\u003Cce\u003E                      breaker to the Mages Guild,",
-        "\u003Cce\u003E                    for the death of _sleepingmage_."
+        "<ce>                     I claim bounty on this oath-",
+        "<ce>                      breaker to the Mages Guild,",
+        "<ce>                    for the death of _sleepingmage_."
       ]
     },
     {
       "id": 1030,
       "lines": [
-        "\u003Cce\u003E                     Alert the Archmagister!  This",
-        "\u003Cce\u003E                %ra assassin has killed _sleepingmage_!",
-        "\u003Cce\u003E                   Bar the doors!  To arms, to arms!"
+        "<ce>                     Alert the Archmagister!  This",
+        "<ce>                %ra assassin has killed _sleepingmage_!",
+        "<ce>                   Bar the doors!  To arms, to arms!"
       ]
     }
   ]

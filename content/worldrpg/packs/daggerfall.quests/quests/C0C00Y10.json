@@ -431,22 +431,7 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:s.10",
-          "factValue": "s.11"
-        },
-        {
-          "kind": "clicked-npc",
-          "symbol": "healer",
-          "targets": [
-            "healer",
-            "s.12"
-          ],
-          "count": 20
-        }
-      ],
+      "when": [],
       "opens": [
         "s.12"
       ],
@@ -463,7 +448,27 @@
           ]
         }
       ],
-      "needs": "fact-equals and clicked-npc(healer)"
+      "needs": "fact-equals or clicked-npc(healer)",
+      "anyOf": [
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:s.10",
+            "factValue": "s.11"
+          }
+        ],
+        [
+          {
+            "kind": "clicked-npc",
+            "symbol": "healer",
+            "targets": [
+              "healer",
+              "s.12"
+            ],
+            "count": 20
+          }
+        ]
+      ]
     },
     {
       "name": "s.12",

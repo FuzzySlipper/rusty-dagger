@@ -238,7 +238,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027s.10\u0027 for \u0027Cure for Vampirism\u0027 is due.",
+      "why": "Timed milestone 's.10' for 'Cure for Vampirism' is due.",
       "actions": [
         {
           "kind": "hide-npc",
@@ -271,7 +271,7 @@
       "maxRange": 0,
       "usesTravelDuration": false,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027Cure for Vampirism\u0027 (s.13) has passed.",
+      "why": "The deadline for 'Cure for Vampirism' (s.13) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -289,7 +289,7 @@
       "maxRange": 5,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "Timed milestone \u0027huntstart\u0027 for \u0027Cure for Vampirism\u0027 is due.",
+      "why": "Timed milestone 'huntstart' for 'Cure for Vampirism' is due.",
       "starts": [
         "s.13"
       ],
@@ -669,19 +669,24 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "injured-foe",
-          "symbol": "bloodfather",
-          "messageId": 1032
-        },
-        {
-          "kind": "injured-foe",
-          "symbol": "elder",
-          "messageId": 1030
-        }
-      ],
-      "needs": "injured-foe(bloodfather) and injured-foe(elder)"
+      "when": [],
+      "needs": "injured-foe(bloodfather) or injured-foe(elder)",
+      "anyOf": [
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "bloodfather",
+            "messageId": 1032
+          }
+        ],
+        [
+          {
+            "kind": "injured-foe",
+            "symbol": "elder",
+            "messageId": 1030
+          }
+        ]
+      ]
     },
     {
       "name": "s.12",
@@ -863,42 +868,42 @@
     {
       "id": 1003,
       "lines": [
-        "\u003Cce\u003E                         Error -- 1003 called"
+        "<ce>                         Error -- 1003 called"
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E               As =bloodfather_ dies, you feel the curse",
-        "\u003Cce\u003E                   of vampirism lift from your soul.",
-        "\u003Cce\u003E                      You are no longer a vampire."
+        "<ce>               As =bloodfather_ dies, you feel the curse",
+        "<ce>                   of vampirism lift from your soul.",
+        "<ce>                      You are no longer a vampire."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "\u003Cce\u003E _hunter_ is leading a new crusade against vampires through %reg soon.",
-        "\u003Cce\u003E Maybe then we\u0027ll be able to walk the streets at night again without fear."
+        "<ce> _hunter_ is leading a new crusade against vampires through %reg soon.",
+        "<ce> Maybe then we'll be able to walk the streets at night again without fear."
       ]
     },
     {
       "id": 1006,
       "lines": [
-        "\u003Cce\u003E_hunter_ and %g3 men killed a lot of vampires in %reg, but I doubt they",
-        "\u003Cce\u003E                             got them all.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E _hunter_ should have left well enough alone.  %G3 crusades just send",
-        "\u003Cce\u003E the vampires into hiding, and when %g leaves, they come back stronger than ever."
+        "<ce>_hunter_ and %g3 men killed a lot of vampires in %reg, but I doubt they",
+        "<ce>                             got them all.",
+        "                                     <--->",
+        "<ce> _hunter_ should have left well enough alone.  %G3 crusades just send",
+        "<ce> the vampires into hiding, and when %g leaves, they come back stronger than ever."
       ]
     },
     {
       "id": 1007,
       "lines": [
-        "\u003Cce\u003E_hunter_ and %g3 men killed a lot of vampires in %reg, but I doubt they",
-        "\u003Cce\u003E                             got them all.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E _hunter_ should have left well enough alone.  %G3 crusades just send",
-        "\u003Cce\u003E the vampires into hiding, and when %g leaves, they come back stronger than ever."
+        "<ce>_hunter_ and %g3 men killed a lot of vampires in %reg, but I doubt they",
+        "<ce>                             got them all.",
+        "                                     <--->",
+        "<ce> _hunter_ should have left well enough alone.  %G3 crusades just send",
+        "<ce> the vampires into hiding, and when %g leaves, they come back stronger than ever."
       ]
     },
     {
@@ -917,18 +922,18 @@
       "id": 1011,
       "lines": [
         "_hunter_ searches out and destroys vampires all across Tamriel.",
-        "\u003C---\u003E",
+        "<--->",
         "_hunter_ has devoted %g3 life to hunting vampires."
       ]
     },
     {
       "id": 1012,
       "lines": [
-        "\u003Cce\u003EThey say that _hunter_\u0027s own father was killed by vampires.  That\u0027s what",
-        "\u003Cce\u003E               drove %g2 to %g3 fanatical hatred of them.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E _hunter_ killed %g3 own father after he became a vampire.  Now that\u0027s",
-        "\u003Cce\u003E                       what I call a true zealot!"
+        "<ce>They say that _hunter_'s own father was killed by vampires.  That's what",
+        "<ce>               drove %g2 to %g3 fanatical hatred of them.",
+        "                                     <--->",
+        "<ce> _hunter_ killed %g3 own father after he became a vampire.  Now that's",
+        "<ce>                       what I call a true zealot!"
       ]
     },
     {
@@ -949,17 +954,17 @@
         " of itself evil, and I always try to offer my quarry",
         " one chance to prove that their bloody work is based",
         " on necessity, not love for killing.",
-        "    I am sure that your \u0022kinfolk\u0022 have not told",
+        "    I am sure that your \"kinfolk\" have not told",
         " you this, but vampirism can be cured.  To do so,",
-        " you must kill your \u0022bloodfather\u0022, the ancient evil",
+        " you must kill your \"bloodfather\", the ancient evil",
         " that created the line of vampires leading to you.",
         " In doing so, you will not only free yourself, but",
         " rid %reg of a cancer at its heart.",
         " ",
-        "\u003Cce\u003E                              (continued)",
+        "<ce>                              (continued)",
         " ",
         "    I myself do not know where to find your",
-        " \u0022bloodfather,\u0022 but my sources have revealed the name",
+        " \"bloodfather,\" but my sources have revealed the name",
         " of one high in %vam who should have this information,",
         " _vamp1_ of ___vamp1_.  I will wait",
         " =huntstart_ days before moving against the vampires of %reg,",
@@ -968,117 +973,117 @@
         " =huntstart_ days, then you and the rest of %vam",
         " will be hunted down like vermin.",
         " ",
-        "\u003Cce\u003E                                _hunter_"
+        "<ce>                                _hunter_"
       ]
     },
     {
       "id": 1021,
       "lines": [
-        "\u003Cce\u003E                      Do you want to show _vamp1_",
-        "\u003Cce\u003E                       the letter from _hunter_?"
+        "<ce>                      Do you want to show _vamp1_",
+        "<ce>                       the letter from _hunter_?"
       ]
     },
     {
       "id": 1022,
       "lines": [
-        "\u003Cce\u003E                You have done well to bring this to me,",
-        "\u003Cce\u003E                   %pcn.  _hunter_ has been the bane",
-        "\u003Cce\u003E             of %vam for years.  With this advance warning,",
-        "\u003Cce\u003E             we can save the lives of many of our kinfolk.",
-        "\u003Cce\u003E              Do not underestimate the danger you are in,",
-        "\u003Cce\u003E               %pcf.  _hunter_ is ruthless and competent,",
-        "\u003Cce\u003E              and %g3 spies are everywhere.  %G would make",
-        "\u003Cce\u003E              an excellent addition to %vam -- perhaps %g",
-        "\u003Cce\u003E              will yet.  Be that as it may, %g knows your",
-        "\u003Cce\u003E              name, and do not doubt that %g will attempt",
-        "\u003Cce\u003E                      to make good on %g3 threat.",
-        "\u003Cce\u003E                      May the night keep you safe."
+        "<ce>                You have done well to bring this to me,",
+        "<ce>                   %pcn.  _hunter_ has been the bane",
+        "<ce>             of %vam for years.  With this advance warning,",
+        "<ce>             we can save the lives of many of our kinfolk.",
+        "<ce>              Do not underestimate the danger you are in,",
+        "<ce>               %pcf.  _hunter_ is ruthless and competent,",
+        "<ce>              and %g3 spies are everywhere.  %G would make",
+        "<ce>              an excellent addition to %vam -- perhaps %g",
+        "<ce>              will yet.  Be that as it may, %g knows your",
+        "<ce>              name, and do not doubt that %g will attempt",
+        "<ce>                      to make good on %g3 threat.",
+        "<ce>                      May the night keep you safe."
       ]
     },
     {
       "id": 1023,
       "lines": [
-        "\u003Cce\u003E                  %pcn, isn\u0027t it?  I have heard good",
-        "\u003Cce\u003E                things about you from the rest of %vam.",
-        "\u003Cce\u003E               So, you want to find your bloodfather.  An",
-        "\u003Cce\u003E           understandable urge, although this is a privilege",
-        "\u003Cce\u003E               not usually granted to one of your youth.",
-        "\u003Cce\u003E              However, you have made such progress in %vam",
-        "\u003Cce\u003E            already, I believe I can make an exception.  Let",
-        "\u003Cce\u003E          me see, he must be either =elder_ or =bloodfather_.",
-        "\u003Cce\u003E                 You can find them at ___wrongdung_ and",
-        "\u003Cce\u003E                 ___fatherdung_, respectively.  I would",
-        "\u003Cce\u003E                 advise against intruding on an elder\u0027s",
-        "\u003Cce\u003E             seclusion lightly, however.  It would be best",
-        "\u003Cce\u003E                 if you looked up _vamp2_ of ___vamp2_.",
-        "\u003Cce\u003E              %G is the Keeper of the Bloodline, and will",
-        "\u003Cce\u003E              be able to tell you with certainty which of",
-        "\u003Cce\u003E              %vam elders is your bloodfather.  Take this",
-        "\u003Cce\u003E              bracelet to %g2 so %g will know I sent you."
+        "<ce>                  %pcn, isn't it?  I have heard good",
+        "<ce>                things about you from the rest of %vam.",
+        "<ce>               So, you want to find your bloodfather.  An",
+        "<ce>           understandable urge, although this is a privilege",
+        "<ce>               not usually granted to one of your youth.",
+        "<ce>              However, you have made such progress in %vam",
+        "<ce>            already, I believe I can make an exception.  Let",
+        "<ce>          me see, he must be either =elder_ or =bloodfather_.",
+        "<ce>                 You can find them at ___wrongdung_ and",
+        "<ce>                 ___fatherdung_, respectively.  I would",
+        "<ce>                 advise against intruding on an elder's",
+        "<ce>             seclusion lightly, however.  It would be best",
+        "<ce>                 if you looked up _vamp2_ of ___vamp2_.",
+        "<ce>              %G is the Keeper of the Bloodline, and will",
+        "<ce>              be able to tell you with certainty which of",
+        "<ce>              %vam elders is your bloodfather.  Take this",
+        "<ce>              bracelet to %g2 so %g will know I sent you."
       ]
     },
     {
       "id": 1024,
       "lines": [
-        "\u003Cce\u003E               Hmph.  You are very young to be entrusted",
-        "\u003Cce\u003E               with such information.  However, since you",
-        "\u003Cce\u003E              carry _vamp1_\u0027s token, I will reveal to you",
-        "\u003Cce\u003E            where your bloodfather, =bloodfather_, resides.",
-        "\u003Cce\u003E            You will find him in his lair in ___fatherdung_.",
-        "\u003Cce\u003E             Be aware that at this time of year, the elders",
-        "\u003Cce\u003E                 do not like to be disturbed by anyone.",
-        "\u003Cce\u003E          Intrude upon =bloodfather_\u0027s solitude at your peril."
+        "<ce>               Hmph.  You are very young to be entrusted",
+        "<ce>               with such information.  However, since you",
+        "<ce>              carry _vamp1_'s token, I will reveal to you",
+        "<ce>            where your bloodfather, =bloodfather_, resides.",
+        "<ce>            You will find him in his lair in ___fatherdung_.",
+        "<ce>             Be aware that at this time of year, the elders",
+        "<ce>                 do not like to be disturbed by anyone.",
+        "<ce>          Intrude upon =bloodfather_'s solitude at your peril."
       ]
     },
     {
       "id": 1025,
       "lines": [
-        "\u003Cce\u003E                Bloodtraitor!  We have learned of your",
-        "\u003Cce\u003E             treachery.  You will never find =bloodfather_,",
-        "\u003Cce\u003E                 although your days as one of %vam are",
-        "\u003Cce\u003E                  about to end, do not worry. _hunter_",
-        "\u003Cce\u003E                    will not need to hunt you down."
+        "<ce>                Bloodtraitor!  We have learned of your",
+        "<ce>             treachery.  You will never find =bloodfather_,",
+        "<ce>                 although your days as one of %vam are",
+        "<ce>                  about to end, do not worry. _hunter_",
+        "<ce>                    will not need to hunt you down."
       ]
     },
     {
       "id": 1030,
       "lines": [
-        "\u003Cce\u003E               Stripling, do not disturb my meditations!",
-        "\u003Cce\u003E                    Begone, or my hunger will force",
-        "\u003Cce\u003E                            me to slay you!"
+        "<ce>               Stripling, do not disturb my meditations!",
+        "<ce>                    Begone, or my hunger will force",
+        "<ce>                            me to slay you!"
       ]
     },
     {
       "id": 1031,
       "lines": [
-        "\u003Cce\u003E                        You have slain =elder_,",
-        "\u003Cce\u003E                             Elder of %vam."
+        "<ce>                        You have slain =elder_,",
+        "<ce>                             Elder of %vam."
       ]
     },
     {
       "id": 1032,
       "lines": [
-        "\u003Cce\u003E                     %pcn, your blood calls to me.",
-        "\u003Cce\u003E                   Why do you strike your own father?",
-        "\u003Cce\u003E                      %vam punishes patricide with",
-        "\u003Cce\u003E                  death.  Do not force me to carry out",
-        "\u003Cce\u003E                 this sentence myself.  Flee, my child!"
+        "<ce>                     %pcn, your blood calls to me.",
+        "<ce>                   Why do you strike your own father?",
+        "<ce>                      %vam punishes patricide with",
+        "<ce>                  death.  Do not force me to carry out",
+        "<ce>                 this sentence myself.  Flee, my child!"
       ]
     },
     {
       "id": 1040,
       "lines": [
-        "\u003Cce\u003E                   _hunter_ said I\u0027d find you here.",
-        "\u003Cce\u003E                           Die, nightstalker!"
+        "<ce>                   _hunter_ said I'd find you here.",
+        "<ce>                           Die, nightstalker!"
       ]
     },
     {
       "id": 1045,
       "lines": [
-        "\u003Cce\u003E                   An unfamiliar object in your pack",
-        "\u003Cce\u003E                   catches your eye.  It is a letter,",
-        "\u003Cce\u003E                 addressed to you in an elegant flowing",
-        "\u003Cce\u003E                    script.  How did that get there?"
+        "<ce>                   An unfamiliar object in your pack",
+        "<ce>                   catches your eye.  It is a letter,",
+        "<ce>                 addressed to you in an elegant flowing",
+        "<ce>                    script.  How did that get there?"
       ]
     },
     {
@@ -1113,7 +1118,7 @@
       "id": 1052,
       "lines": [
         "%qdt:",
-        " _vamp2_ told me that my bloodfather\u0027s",
+        " _vamp2_ told me that my bloodfather's",
         " name is =bloodfather_, and that he",
         " lives in ___fatherdung_."
       ]

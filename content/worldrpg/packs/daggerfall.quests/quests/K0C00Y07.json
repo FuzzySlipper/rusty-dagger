@@ -185,7 +185,7 @@
       "maxRange": 2,
       "usesTravelDuration": true,
       "isDestinationClock": false,
-      "why": "The deadline for \u0027The Ransom\u0027 (queston) has passed.",
+      "why": "The deadline for 'The Ransom' (queston) has passed.",
       "ends": "expired",
       "actions": [
         {
@@ -217,7 +217,7 @@
       "maxRange": 2,
       "usesTravelDuration": true,
       "isDestinationClock": true,
-      "why": "Timed milestone \u00272ransom\u0027 for \u0027The Ransom\u0027 is due.",
+      "why": "Timed milestone '2ransom' for 'The Ransom' is due.",
       "actions": [
         {
           "kind": "notify-step-came"
@@ -330,18 +330,7 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:s.05",
-          "factValue": "s.04"
-        },
-        {
-          "kind": "fact-equals",
-          "factKey": "prompt:s.06",
-          "factValue": "s.04"
-        }
-      ],
+      "when": [],
       "actions": [
         {
           "kind": "create-foe",
@@ -379,7 +368,23 @@
           "messageId": 1013
         }
       ],
-      "needs": "fact-equals and fact-equals"
+      "needs": "fact-equals or fact-equals",
+      "anyOf": [
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:s.05",
+            "factValue": "s.04"
+          }
+        ],
+        [
+          {
+            "kind": "fact-equals",
+            "factKey": "prompt:s.06",
+            "factValue": "s.04"
+          }
+        ]
+      ]
     },
     {
       "name": "s.05",
@@ -779,41 +784,46 @@
       ],
       "repeats": false,
       "retriggers": false,
-      "when": [
-        {
-          "kind": "step-logic",
-          "terms": [
-            {
-              "op": "when",
-              "step": "qgclicked"
-            },
-            {
-              "op": "and",
-              "step": "s.07"
-            }
-          ]
-        },
-        {
-          "kind": "step-logic",
-          "terms": [
-            {
-              "op": "when",
-              "step": "qgclicked"
-            },
-            {
-              "op": "and",
-              "step": "s.03"
-            }
-          ]
-        }
-      ],
+      "when": [],
       "actions": [
         {
           "kind": "say",
           "messageId": 1020
         }
       ],
-      "needs": "step-logic and step-logic"
+      "needs": "step-logic or step-logic",
+      "anyOf": [
+        [
+          {
+            "kind": "step-logic",
+            "terms": [
+              {
+                "op": "when",
+                "step": "qgclicked"
+              },
+              {
+                "op": "and",
+                "step": "s.07"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "step-logic",
+            "terms": [
+              {
+                "op": "when",
+                "step": "qgclicked"
+              },
+              {
+                "op": "and",
+                "step": "s.03"
+              }
+            ]
+          }
+        ]
+      ]
     },
     {
       "name": "s.18",
@@ -1024,94 +1034,94 @@
     {
       "id": 1000,
       "lines": [
-        "\u003Cce\u003E                       My poor darling _victim_",
-        "\u003Cce\u003E                has been kidnapped by the Thieves Guild.",
-        "\u003Cce\u003E                           Could you help me?",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                    The Thieves Guild has taken my",
-        "\u003Cce\u003E                       dearest _victim_ away from",
-        "\u003Cce\u003E             me and now they\u0027re demanding a ransom. I need",
-        "\u003Cce\u003E                 someone to bring my lover back to me,",
-        "\u003Cce\u003E                       any way they can. Please,",
-        "\u003Cce\u003E                           will you help me?"
+        "<ce>                       My poor darling _victim_",
+        "<ce>                has been kidnapped by the Thieves Guild.",
+        "<ce>                           Could you help me?",
+        "                                     <--->",
+        "<ce>                    The Thieves Guild has taken my",
+        "<ce>                       dearest _victim_ away from",
+        "<ce>             me and now they're demanding a ransom. I need",
+        "<ce>                 someone to bring my lover back to me,",
+        "<ce>                       any way they can. Please,",
+        "<ce>                           will you help me?"
       ]
     },
     {
       "id": 1001,
       "lines": [
-        "\u003Cce\u003E                        You have a cold heart,",
-        "\u003Cce\u003E                          %pcf. I guess I will",
-        "\u003Cce\u003E                    have to face these kidnappers on",
-        "\u003Cce\u003E                                my own.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                        Then I\u0027ll find someone",
-        "\u003Cce\u003E                              else, %pcn."
+        "<ce>                        You have a cold heart,",
+        "<ce>                          %pcf. I guess I will",
+        "<ce>                    have to face these kidnappers on",
+        "<ce>                                my own.",
+        "                                     <--->",
+        "<ce>                        Then I'll find someone",
+        "<ce>                              else, %pcn."
       ]
     },
     {
       "id": 1002,
       "lines": [
-        "\u003Cce\u003E                   I can\u0027t pay you very much, %pcf.",
-        "\u003Cce\u003E             I used most of my gold to buy this gem for the",
-        "\u003Cce\u003E              ransom, but you can have the remainder of my",
-        "\u003Cce\u003E              savings, _gold_ gold pieces, when my dearest",
-        "\u003Cce\u003E                       _victim_ is back with me.",
-        "\u003Cce\u003E                  The kidnappers want the _gem_ to be",
-        "\u003Cce\u003E                      delivered to __kidnapper_ in",
-        "\u003Cce\u003E                   ___kidnapper_ and I am to take no",
-        "\u003Cce\u003E              longer than =2ransom_ days. At __kidnapper_,",
-        "\u003Cce\u003E                    I am to look for a =kidnapper_,",
-        "\u003Cce\u003E                       whose name\u0027s _kidnapper_.",
-        "\u003Cce\u003E                     Nothing matters but _victim_\u0027s",
-        "\u003Cce\u003E           safety, but if you ensure that without paying the",
-        "\u003Cce\u003E              ransom, I\u0027ll be very grateful. Like I said,",
-        "\u003Cce\u003E                   it\u0027s all I have. Good luck and may",
-        "\u003Cce\u003E                            %god Bless You.",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                     Thank %god. Here\u0027s the _gem_",
-        "\u003Cce\u003E               the kidnappers want for ransom. If you can",
-        "\u003Cce\u003E                     find a way to rescue _victim_",
-        "\u003Cce\u003E               without paying the ransom, I would be very",
-        "\u003Cce\u003E             grateful. After buying that gem, my savings is",
-        "\u003Cce\u003E             almost entirely gone. You can, of course, have",
-        "\u003Cce\u003E                     _gold_ gold, once _victim_ has",
-        "\u003Cce\u003E            returned -- that will make my life savings gone",
-        "\u003Cce\u003E             entirely, but it\u0027ll be worth it. If the ransom",
-        "\u003Cce\u003E               must be paid, be sure to take no more than",
-        "\u003Cce\u003E              =2ransom_ days to do it. The kidnappers have",
-        "\u003Cce\u003E                     an agent in __kidnapper_ over",
-        "\u003Cce\u003E                    in ___kidnapper_, a =kidnapper_",
-        "\u003Cce\u003E                   named _kidnapper_. Once =2ransom_",
-        "\u003Cce\u003E           days have passed, %g will send word to %g3 friends",
-        "\u003Cce\u003E                   where-ever they\u0027re keeping _victim_",
-        "\u003Cce\u003E              and they\u0027ll kill %g2. Please don\u0027t let that",
-        "\u003Cce\u003E                       happen. Good luck, friend."
+        "<ce>                   I can't pay you very much, %pcf.",
+        "<ce>             I used most of my gold to buy this gem for the",
+        "<ce>              ransom, but you can have the remainder of my",
+        "<ce>              savings, _gold_ gold pieces, when my dearest",
+        "<ce>                       _victim_ is back with me.",
+        "<ce>                  The kidnappers want the _gem_ to be",
+        "<ce>                      delivered to __kidnapper_ in",
+        "<ce>                   ___kidnapper_ and I am to take no",
+        "<ce>              longer than =2ransom_ days. At __kidnapper_,",
+        "<ce>                    I am to look for a =kidnapper_,",
+        "<ce>                       whose name's _kidnapper_.",
+        "<ce>                     Nothing matters but _victim_'s",
+        "<ce>           safety, but if you ensure that without paying the",
+        "<ce>              ransom, I'll be very grateful. Like I said,",
+        "<ce>                   it's all I have. Good luck and may",
+        "<ce>                            %god Bless You.",
+        "                                     <--->",
+        "<ce>                     Thank %god. Here's the _gem_",
+        "<ce>               the kidnappers want for ransom. If you can",
+        "<ce>                     find a way to rescue _victim_",
+        "<ce>               without paying the ransom, I would be very",
+        "<ce>             grateful. After buying that gem, my savings is",
+        "<ce>             almost entirely gone. You can, of course, have",
+        "<ce>                     _gold_ gold, once _victim_ has",
+        "<ce>            returned -- that will make my life savings gone",
+        "<ce>             entirely, but it'll be worth it. If the ransom",
+        "<ce>               must be paid, be sure to take no more than",
+        "<ce>              =2ransom_ days to do it. The kidnappers have",
+        "<ce>                     an agent in __kidnapper_ over",
+        "<ce>                    in ___kidnapper_, a =kidnapper_",
+        "<ce>                   named _kidnapper_. Once =2ransom_",
+        "<ce>           days have passed, %g will send word to %g3 friends",
+        "<ce>                   where-ever they're keeping _victim_",
+        "<ce>              and they'll kill %g2. Please don't let that",
+        "<ce>                       happen. Good luck, friend."
       ]
     },
     {
       "id": 1099,
       "lines": [
-        "\u003Cce\u003E                          _victim_! Oh, thank",
-        "\u003Cce\u003E                   %god you\u0027re alive. And, good %pcf,",
-        "\u003Cce\u003E                 you didn\u0027t even use the ransom _gem_.",
-        "\u003Cce\u003E                 I cannot thank you enough. Here is the",
-        "\u003Cce\u003E                   _gold_ gold I promised, but it is",
-        "\u003Cce\u003E                   hardly enough. You have my deepest",
-        "\u003Cce\u003E                         gratitude, my friend."
+        "<ce>                          _victim_! Oh, thank",
+        "<ce>                   %god you're alive. And, good %pcf,",
+        "<ce>                 you didn't even use the ransom _gem_.",
+        "<ce>                 I cannot thank you enough. Here is the",
+        "<ce>                   _gold_ gold I promised, but it is",
+        "<ce>                   hardly enough. You have my deepest",
+        "<ce>                         gratitude, my friend."
       ]
     },
     {
       "id": 1004,
       "lines": [
-        "\u003Cce\u003E                    Take it. It\u0027s yours my friend."
+        "<ce>                    Take it. It's yours my friend."
       ]
     },
     {
       "id": 1005,
       "lines": [
-        "_qgiver_ can scarcely afford to pay _victim_\u0027s ransom.",
-        "\u003C---\u003E",
-        "_victim_\u0027s kidnapping has scared everyone in ___qgiver_."
+        "_qgiver_ can scarcely afford to pay _victim_'s ransom.",
+        "<--->",
+        "_victim_'s kidnapping has scared everyone in ___qgiver_."
       ]
     },
     {
@@ -1129,15 +1139,15 @@
     {
       "id": 1008,
       "lines": [
-        "You rescued _victim_, %pcf. Of course, I\u0027ll help you any way I can."
+        "You rescued _victim_, %pcf. Of course, I'll help you any way I can."
       ]
     },
     {
       "id": 1009,
       "lines": [
-        "\u003Cce\u003E                    Listen, I don\u0027t want to talk to",
-        "\u003Cce\u003E                   you or anyone else right now. Why",
-        "\u003Cce\u003E                         don\u0027t you get stuffed?"
+        "<ce>                    Listen, I don't want to talk to",
+        "<ce>                   you or anyone else right now. Why",
+        "<ce>                         don't you get stuffed?"
       ]
     },
     {
@@ -1162,40 +1172,40 @@
     {
       "id": 1011,
       "lines": [
-        "\u003Cce\u003E                         Do you give the _gem_",
-        "\u003Cce\u003E                            to _kidnapper_?"
+        "<ce>                         Do you give the _gem_",
+        "<ce>                            to _kidnapper_?"
       ]
     },
     {
       "id": 1012,
       "lines": [
-        "\u003Cce\u003E                   You\u0027re %pcf, aintcha? The Thieves",
-        "\u003Cce\u003E                 Guild\u0027s fond of you, kid. Oh, %oth, I",
-        "\u003Cce\u003E                    see. You\u0027re working for _qgiver_",
-        "\u003Cce\u003E              to make sure %g pays us with no funny stuff,",
-        "\u003Cce\u003E                                 right?"
+        "<ce>                   You're %pcf, aintcha? The Thieves",
+        "<ce>                 Guild's fond of you, kid. Oh, %oth, I",
+        "<ce>                    see. You're working for _qgiver_",
+        "<ce>              to make sure %g pays us with no funny stuff,",
+        "<ce>                                 right?"
       ]
     },
     {
       "id": 1013,
       "lines": [
-        "\u003Cce\u003E                         _victim_ will pay for",
-        "\u003Cce\u003E                      your stupidity! %oth, %g\u0027ll",
-        "\u003Cce\u003E                   be dead before =queston_ days have",
-        "\u003Cce\u003E                            passed! =thug_!",
-        "\u003Cce\u003E                          Rip this %ra apart!",
-        "                                     \u003C---\u003E",
-        "\u003Cce\u003E                           =thug_! Kill this",
-        "\u003Cce\u003E                     very stupid %ra while I do the",
-        "\u003Cce\u003E                           same to _victim_."
+        "<ce>                         _victim_ will pay for",
+        "<ce>                      your stupidity! %oth, %g'll",
+        "<ce>                   be dead before =queston_ days have",
+        "<ce>                            passed! =thug_!",
+        "<ce>                          Rip this %ra apart!",
+        "                                     <--->",
+        "<ce>                           =thug_! Kill this",
+        "<ce>                     very stupid %ra while I do the",
+        "<ce>                           same to _victim_."
       ]
     },
     {
       "id": 1014,
       "lines": [
-        "\u003Cce\u003E                          _qgiver_ sent you?",
-        "\u003Cce\u003E                        %oth, thank %god! Quick,",
-        "\u003Cce\u003E                         let\u0027s get out of here!"
+        "<ce>                          _qgiver_ sent you?",
+        "<ce>                        %oth, thank %god! Quick,",
+        "<ce>                         let's get out of here!"
       ]
     },
     {
@@ -1206,86 +1216,86 @@
         "      The Guild could use your muscle on a",
         " fairly routine kidnapping. The name of the",
         " victim is _victim_",
-        " and after you\u0027ve taken %g2 from %g3 home in",
+        " and after you've taken %g2 from %g3 home in",
         " __qgiver_ in ___qgiver_,",
         " go to ___mondung_.",
         "      Directions to ___mondung_",
-        " follow. I hope this isn\u0027t too difficult a",
+        " follow. I hope this isn't too difficult a",
         " plan for you.",
         " ",
-        "\u003Cce\u003E                              _kidnapper_"
+        "<ce>                              _kidnapper_"
       ]
     },
     {
       "id": 1016,
       "lines": [
-        "\u003Cce\u003E                         %pcf, I sure hope you",
-        "\u003Cce\u003E                  know what you\u0027re doing. I\u0027m glad to",
-        "\u003Cce\u003E                      have my _gem_ back, but not",
-        "\u003Cce\u003E                      at the expense of _victim_.",
-        "\u003Cce\u003E                    If %g gets killed, do not expect",
-        "\u003Cce\u003E                             my gratitude."
+        "<ce>                         %pcf, I sure hope you",
+        "<ce>                  know what you're doing. I'm glad to",
+        "<ce>                      have my _gem_ back, but not",
+        "<ce>                      at the expense of _victim_.",
+        "<ce>                    If %g gets killed, do not expect",
+        "<ce>                             my gratitude."
       ]
     },
     {
       "id": 1017,
       "lines": [
-        "\u003Cce\u003E                         _victim_! Thank %god",
-        "\u003Cce\u003E                    you\u0027re all right! Thank you, my",
-        "\u003Cce\u003E                   friend. I wish you didn\u0027t have to",
-        "\u003Cce\u003E                         pay the ransom, %pcf,",
-        "\u003Cce\u003E                    but it\u0027s most important that my",
-        "\u003Cce\u003E                            dear _victim_ is",
-        "\u003Cce\u003E                        back. Here is the _gold_",
-        "\u003Cce\u003E                        gold pieces I promised."
+        "<ce>                         _victim_! Thank %god",
+        "<ce>                    you're all right! Thank you, my",
+        "<ce>                   friend. I wish you didn't have to",
+        "<ce>                         pay the ransom, %pcf,",
+        "<ce>                    but it's most important that my",
+        "<ce>                            dear _victim_ is",
+        "<ce>                        back. Here is the _gold_",
+        "<ce>                        gold pieces I promised."
       ]
     },
     {
       "id": 1018,
       "lines": [
-        "\u003Cce\u003E                    No wonder the Guild likes you.",
-        "\u003Cce\u003E                  I\u0027ll make sure they hear about this",
-        "\u003Cce\u003E                         too, %pcf. Now, go on",
-        "\u003Cce\u003E                          back to _qgiver_ and",
-        "\u003Cce\u003E                         tell %g2 that _victim_",
-        "\u003Cce\u003E                      will be there shortly. Nice",
-        "\u003Cce\u003E                        doing business with you."
+        "<ce>                    No wonder the Guild likes you.",
+        "<ce>                  I'll make sure they hear about this",
+        "<ce>                         too, %pcf. Now, go on",
+        "<ce>                          back to _qgiver_ and",
+        "<ce>                         tell %g2 that _victim_",
+        "<ce>                      will be there shortly. Nice",
+        "<ce>                        doing business with you."
       ]
     },
     {
       "id": 1019,
       "lines": [
-        "\u003Cce\u003E                        Ah, good. Let _qgiver_",
-        "\u003Cce\u003E                         know that %g3 _victim_",
-        "\u003Cce\u003E                       will be safe in ___qgiver_",
-        "\u003Cce\u003E                        very shortly. Farewell."
+        "<ce>                        Ah, good. Let _qgiver_",
+        "<ce>                         know that %g3 _victim_",
+        "<ce>                       will be safe in ___qgiver_",
+        "<ce>                        very shortly. Farewell."
       ]
     },
     {
       "id": 1020,
       "lines": [
-        "\u003Cce\u003E                           Yes, _victim_ was",
-        "\u003Cce\u003E                   delivered just before you arrived,",
-        "\u003Cce\u003E                       %pcf. Thank you for facing",
-        "\u003Cce\u003E                       that dreadful _kidnapper_",
-        "\u003Cce\u003E                    for me. Here is the _gold_ gold",
-        "\u003Cce\u003E                           pieces I promised."
+        "<ce>                           Yes, _victim_ was",
+        "<ce>                   delivered just before you arrived,",
+        "<ce>                       %pcf. Thank you for facing",
+        "<ce>                       that dreadful _kidnapper_",
+        "<ce>                    for me. Here is the _gold_ gold",
+        "<ce>                           pieces I promised."
       ]
     },
     {
       "id": 1021,
       "lines": [
-        "\u003Cce\u003E                          _victim_ tells you",
-        "\u003Cce\u003E                    %g can find %g3 way to %g3 lover",
-        "\u003Cce\u003E                          _qgiver_ from here,",
-        "\u003Cce\u003E                     thanks you, and sprints away."
+        "<ce>                          _victim_ tells you",
+        "<ce>                    %g can find %g3 way to %g3 lover",
+        "<ce>                          _qgiver_ from here,",
+        "<ce>                     thanks you, and sprints away."
       ]
     },
     {
       "id": 1022,
       "lines": [
-        "\u003Cce\u003E                           By now, _victim_",
-        "\u003Cce\u003E                            is surely dead."
+        "<ce>                           By now, _victim_",
+        "<ce>                            is surely dead."
       ]
     }
   ]
