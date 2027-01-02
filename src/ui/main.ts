@@ -243,8 +243,9 @@ export function mountProductUi(root: HTMLElement, context: RustyApplicationUiCon
     worldsJournal.update(value.worldsJournal ?? null);
     worldsTalk.update(value.worldsTalk ?? null, value.activation?.dialogue ?? null);
     const packItems = [...(value.inventory?.items ?? []), ...(value.loot?.items ?? [])];
-    const embedPackInMenu = menu.isInventoryOpen() && value.worldsPack?.sides?.open == null && value.loot == null;
-    worldsPack.update(value.worldsPack ?? null, packItems, dead || embedPackInMenu);
+    // Embedded Pack (including two-pane Wagon inside Inventory) stays inside the menu unless corpse/ground loot is open.
+    const embedPackInMenu = menu.isInventoryOpen() && value.loot == null;
+    worldsPack.update(value.worldsPack ?? null, packItems, dead || embedPackInMenu, value.worldsPackKeys ?? null);
     // A session declares its options as it is made: they are read with its first snapshot, and again after a load.
     if (!loading.open() && (wasLoading || !optionsRead)) { optionsRead = true; options.refresh(); }
     if (wasLoading && !loading.open()) {

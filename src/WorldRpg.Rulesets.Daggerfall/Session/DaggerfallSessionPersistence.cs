@@ -78,6 +78,13 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
     internal Func<DaggerfallFeudVendettaSave> FeudVendetta { get; set; } = () => DaggerfallFeudVendettaSave.Empty;
     internal Func<DaggerfallCourierDispatchesSave> CourierDispatches { get; set; } = () => DaggerfallCourierDispatchesSave.Empty;
     internal Func<DaggerfallConditionCounterplaySave> ConditionCounterplay { get; set; } = () => DaggerfallConditionCounterplaySave.Empty;
+    internal Action SyncPackLayoutToDurable { get; set; } = () => { };
+    internal Action ReloadPackLayout { get; set; } = () => { };
+    private DaggerfallPackLayoutSave CapturePackLayout()
+    {
+        SyncPackLayoutToDurable();
+        return _pack.CaptureLayout();
+    }
     internal Func<DaggerfallNoticeBountiesSave> NoticeBounties { get; set; } = () => DaggerfallNoticeBountiesSave.Empty;
     internal Func<DaggerfallPoliticalBoardSave?> PoliticalBoard { get; set; } = () => null;
     internal Func<DaggerfallRationConvoySave[]> RationConvoys { get; set; } = () => [];
@@ -183,7 +190,7 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
             NextEffectNumber = State.Effects.NextEffectNumber,
             Infections = Infections(),
             NextCastSequence = _nextCastSequence(),
-            Pack = _pack.CaptureLayout(),
+            Pack = CapturePackLayout(),
             PoisonDraws = PoisonDraws(),
             Guard = Guard(),
             ReadySpell=ReadySpell(),
@@ -1202,6 +1209,7 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
 
         ApplyInventory(saved.Inventory, State.Inventory, State.Equipment, DaggerfallItemOwner.Player);
         _pack.RestoreLayout(saved.Pack);
+        ReloadPackLayout();
         ApplyActorInventories(saved.ActorInventories);
         _groundContainers.Restore(saved.GroundContainers);
         State.QuestItems.Restore(saved.QuestCustody);

@@ -35,7 +35,7 @@ internal enum DaggerfallUiActionKind
     ExpeditionShip, ExpeditionLeave, ExpeditionEnter, ExpeditionSide, ExpeditionLeaveConvoy, ExpeditionView, ExpeditionFollow, ExpeditionLook, ExpeditionGoAt, ExpeditionPinAt,
     WorldMap, WorldMapFind, WorldMapPin, WorldMapTravel, AtlasTiles, MapOpen, MapBuilding,
     Rest, LodgingQuote, LodgingBook,
-    WagonPut, WagonTake,
+    WagonOpen, WagonClose, WagonPut, WagonTake,
     QuestChoice, QuestDismiss, QuestOfferAnswer,
     DungeonTextAnswer, DungeonTextClose,
     NoticeBoardTake, NoticeBoardClose,
@@ -256,6 +256,8 @@ internal static class DaggerfallUiAction
         new(DaggerfallUiActionKind.LodgingQuote, "lodging-quote", DaggerfallUiPhases.Interaction),
         new(DaggerfallUiActionKind.LodgingBook, "lodging-book", DaggerfallUiPhases.Interaction),
         new(DaggerfallUiActionKind.Rest, "rest", DaggerfallUiPhases.Interaction),
+        new(DaggerfallUiActionKind.WagonOpen, "wagon-open", DaggerfallUiPhases.Interaction),
+        new(DaggerfallUiActionKind.WagonClose, "wagon-close", DaggerfallUiPhases.Interaction),
         new(DaggerfallUiActionKind.WagonPut, "wagon-put", DaggerfallUiPhases.Interaction),
         new(DaggerfallUiActionKind.WagonTake, "wagon-take", DaggerfallUiPhases.Interaction),
         new(DaggerfallUiActionKind.QuestChoice, "quest-choice", DaggerfallUiPhases.Interaction,
@@ -601,7 +603,8 @@ internal static class DaggerfallUiAction
                 case DaggerfallUiActionKind.ExpeditionOpen or DaggerfallUiActionKind.ExpeditionPlaces or DaggerfallUiActionKind.ExpeditionStop
                     or DaggerfallUiActionKind.ExpeditionFollow
                     or DaggerfallUiActionKind.ExpeditionShip or DaggerfallUiActionKind.ExpeditionLeave or DaggerfallUiActionKind.ExpeditionEnter
-                    or DaggerfallUiActionKind.ExpeditionLeaveConvoy:
+                    or DaggerfallUiActionKind.ExpeditionLeaveConvoy
+                    or DaggerfallUiActionKind.WagonOpen or DaggerfallUiActionKind.WagonClose:
                     return fields.SetEquals(["action"]) ? new(action) : null;
                 case DaggerfallUiActionKind.ExpeditionSide:
                     return fields.SetEquals(["action", "mode"]) && mode is "defend" or "join-raiders" or "raid" ? new(action, Mode: mode) : null;

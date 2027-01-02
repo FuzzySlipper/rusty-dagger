@@ -168,6 +168,8 @@ export type InventoryAction = {
   readonly action: 'currency-deposit-gold' | 'currency-withdraw-gold' | 'currency-withdraw-letter';
   readonly amount: number;
 } | {
+  readonly action: 'wagon-open' | 'wagon-close';
+} | {
   readonly action: 'currency-deposit-letters';
 } | {
   readonly action: 'bank-transfer';
@@ -197,7 +199,7 @@ export function mountInventory(
   askPack: (request: WorldsPackRequest) => void,
 ): {
   update(value: InventoryProjection): void;
-  updateWorldsPack(value: unknown): void;
+  updateWorldsPack(value: unknown, keyMap?: Readonly<Record<string, string>> | null): void;
   updatePaperDoll(doll: PaperDoll | null | undefined): void;
   updateStorage(value: PropertyStorage | null): void;
   updateWagon(value: WagonProjection | null): void;
@@ -282,10 +284,7 @@ export function mountInventory(
   const storagePane = document.createElement('div');
   storagePane.className = 'dagger-inventory-storage';
   storagePane.hidden = true;
-  const wagonPane = document.createElement('div');
-  wagonPane.className = 'dagger-inventory-wagon';
-  wagonPane.hidden = true;
-  packSection.append(packHeader, packPane, bankControls.element, storagePane, wagonPane);
+  packSection.append(packHeader, packPane, bankControls.element, storagePane);
 
   let storage: PropertyStorage | null = null;
   const storageTransfer = mountTransfer(storagePane, {
@@ -306,31 +305,6 @@ export function mountInventory(
   };
 
   let wagon: WagonProjection | null = null;
-  const wagonTransfer = mountTransfer(wagonPane, {
-    command(side, key, _command, amount) {
-      if (wagon === null || current === null) return;
-      const stack = key.startsWith('stack:');
-      claim(stack ? { action: side === 'source' ? 'wagon-take' : 'wagon-put', revision: current.revision, item: key, amount }
-        : { action: side === 'source' ? 'wagon-take' : 'wagon-put', revision: current.revision, item: key });
-    },
-  });
-  const renderWagon = (): void => {
-    if (wagon === null || !wagon.accessible || current === null) { wagonTransfer.update(null); return; }
-    const refused = new Set(wagon.refusedDefinitions);
-    wagonTransfer.update({
-      source: { title: `Wagon · ${formatNumber(wagon.usedKilograms)} / ${formatNumber(wagon.capacityKilograms)} kg`, empty: 'The wagon is empty.',
-        rows: wagon.items.map(item => {
-          const count = Number(item.quantity);
-          return { key: item.key, label: item.label, icon: null, quantity: count > 1 ? String(item.quantity) : null,
-            maximumQuantity: Number.isSafeInteger(count) && count > 0 ? count : 1, facts: '',
-            commands: [{ id: 'move', label: 'Take', takesAmount: true }] };
-        }) },
-      pack: { title: 'Your pack', empty: 'Your pack is empty.',
-        rows: current.items.filter(item => item.equippedSlots.length === 0)
-          .map(item => inventoryTransferRow(item, 'Store', refused.has(item.definition) ? 'That cannot be stored in the wagon.' : null)) },
-      encumbrance: current.encumbrance ?? null,
-    });
-  };
 
   const tip = document.createElement('div');
   tip.className = 'dagger-inventory-tip';
@@ -397,7 +371,11 @@ export function mountInventory(
       ...(storage !== null ? [{ id: STORAGE_TAB, label: 'Storage' }] : []),
       ...(wagon?.accessible ? [{ id: WAGON_TAB, label: 'Wagon' }] : []),
       ...(value.bank ? [{ id: BANK_TAB, label: 'Bank' }] : [])];
-    if (!entries.some(entry => entry.id === tab)) tab = ALL_TAB;
+    const wasWagon = tab === WAGON_TAB;
+    if (!entries.some(entry => entry.id === tab)) {
+      tab = ALL_TAB;
+      if (wasWagon) claim({ action: 'wagon-close' });
+    }
     redraw(tabs, JSON.stringify([entries, tab]), () => {
       tabs.classList.toggle('is-crowded', entries.length > 5);
       tabs.replaceChildren(...entries.map(entry => {
@@ -415,22 +393,46 @@ export function mountInventory(
 
   const applyTab = (): void => {
     const banking = tab === BANK_TAB;
-    packPane.hidden = banking || tab === STORAGE_TAB || tab === WAGON_TAB;
+    // Wagon uses the two-pane embedded PackPage surface inside `packPane` (`R13454-1`).
+    packPane.hidden = banking || tab === STORAGE_TAB;
     bankControls.element.hidden = !banking;
     storagePane.hidden = tab !== STORAGE_TAB;
-    wagonPane.hidden = tab !== WAGON_TAB;
   };
 
   const selectTab = (id: string): void => {
     if (id === tab) return;
+    const wasWagon = tab === WAGON_TAB;
     tab = id;
     if (current !== null) renderTabs(current);
     applyTab();
+    if (id === WAGON_TAB) {
+      claim({ action: 'wagon-open' });
+      return;
+    }
+    if (wasWagon) claim({ action: 'wagon-close' });
     if (id === ALL_TAB) {
       askPack({ act: 'filter', filter: -1 });
-    } else if (id !== BANK_TAB && id !== STORAGE_TAB && id !== WAGON_TAB) {
+    } else if (id !== BANK_TAB && id !== STORAGE_TAB) {
       const idx = (current?.categories ?? []).findIndex(cat => cat.id === id);
       if (idx >= 0) askPack({ act: 'filter', filter: idx });
+    }
+  };
+
+  const syncEquipmentWorn = (): void => {
+    if (current === null) return;
+    const packFacts = worldsPack.facts();
+    const wornSides = worldsPack.sides()?.worn ?? null;
+    for (const slot of current.slots) {
+      const button = equipmentButtons.get(slot.id);
+      if (!button) continue;
+      const wornIdx = wornSides?.places.findIndex(p => p.id === slot.id) ?? -1;
+      const wornPlace = wornIdx >= 0 ? wornSides!.places[wornIdx] : null;
+      // Publish the exact Worlds Pack `Lot.Key` (`worn.holds.key`) for `worlds.pack` requests (`R13454-4`).
+      if (wornPlace !== null) button.dataset.packKey = wornPlace.holds?.key ?? '';
+      else delete button.dataset.packKey;
+      button.classList.toggle('is-chosen', wornIdx >= 0 && packFacts?.chosenWorn === wornIdx);
+      const whyNot = wornIdx >= 0 ? (wornSides?.whyNot[wornIdx] ?? '') : '';
+      button.classList.toggle('is-drop-invalid', whyNot !== '');
     }
   };
 
@@ -443,24 +445,17 @@ export function mountInventory(
     renderTabs(value);
     bankControls.render(value.bank ?? null);
     renderStorage();
-    renderWagon();
     const byKey = new Map(value.items.map(item => [item.key, item]));
     layoutSlots(value.slots);
-    const packFacts = worldsPack.facts();
-    const wornSides = worldsPack.sides()?.worn ?? null;
     for (const slot of value.slots) {
       const button = equipmentButtons.get(slot.id)!;
       const item = slot.itemKey === null ? undefined : byKey.get(slot.itemKey);
       renderEquipmentSlot(button, item, slot.label);
-      const wornIdx = wornSides?.places.findIndex(p => p.id === slot.id) ?? -1;
-      button.classList.toggle('is-chosen', wornIdx >= 0 && packFacts?.chosenWorn === wornIdx);
-      const whyNot = wornIdx >= 0 ? (wornSides?.whyNot[wornIdx] ?? '') : '';
-      button.classList.toggle('is-drop-invalid', whyNot !== '');
       if (slot.itemKey === null) button.dataset.tooltip = `${slot.label}: empty`;
       else delete button.dataset.tooltip;
     }
+    syncEquipmentWorn();
     applyTab();
-    worldsPack.refresh();
     if (shownTipFor !== null) {
       const under = shownTipFor;
       hideTip();
@@ -468,7 +463,7 @@ export function mountInventory(
     }
   };
 
-  // Equipment slot click / double-click routes straight to Worlds Pack (`worn` places).
+  // Equipment slot click routes straight to Worlds Pack (`worn` places) using exact `worn.holds.key` (`R13454-4`).
   const onClick = (event: MouseEvent): void => {
     const tabBtn = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-inventory-tab]') : null;
     if (tabBtn && !tabBtn.disabled) { selectTab(tabBtn.dataset.inventoryTab!); return; }
@@ -476,14 +471,16 @@ export function mountInventory(
     const slotBtn = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-inventory-equipment]') : null;
     if (!slotBtn) return;
     const slotId = slotBtn.dataset.inventoryEquipment!;
-    const itemKey = slotBtn.dataset.inventoryItem ?? null;
-    // Selecting a worn item while on Bank/Storage/Wagon brings the Pack action bar back into view.
-    if (tab === BANK_TAB || tab === STORAGE_TAB || tab === WAGON_TAB) selectTab(ALL_TAB);
+    const packKey = slotBtn.dataset.packKey !== undefined
+      ? (slotBtn.dataset.packKey || null)
+      : (slotBtn.dataset.inventoryItem ?? null);
+    // Selecting a worn item while on Bank or Storage brings the Pack action bar back into view.
+    if (tab === BANK_TAB || tab === STORAGE_TAB) selectTab(ALL_TAB);
     const facts = worldsPack.facts();
     if (facts?.carried) {
-      askPack({ act: 'put', own: true, place: -1, worn: slotId, key: itemKey, carries: facts.carried.key });
+      askPack({ act: 'put', own: true, place: -1, worn: slotId, key: packKey, carries: facts.carried.key });
     } else {
-      askPack({ act: 'choose', own: true, place: -1, worn: slotId, key: itemKey });
+      askPack({ act: 'choose', own: true, place: -1, worn: slotId, key: packKey });
     }
   };
 
@@ -592,22 +589,10 @@ export function mountInventory(
       }
       render(value);
     },
-    updateWorldsPack(value: unknown): void {
+    updateWorldsPack(value: unknown, keyMap?: Readonly<Record<string, string>> | null): void {
       if (disposed) return;
-      worldsPack.update(value, current?.items);
-      // Sync equipment slot highlight / drop eligibility when Worlds Pack updates.
-      if (current !== null) {
-        const packFacts = worldsPack.facts();
-        const wornSides = worldsPack.sides()?.worn ?? null;
-        for (const slot of current.slots) {
-          const button = equipmentButtons.get(slot.id);
-          if (!button) continue;
-          const wornIdx = wornSides?.places.findIndex(p => p.id === slot.id) ?? -1;
-          button.classList.toggle('is-chosen', wornIdx >= 0 && packFacts?.chosenWorn === wornIdx);
-          const whyNot = wornIdx >= 0 ? (wornSides?.whyNot[wornIdx] ?? '') : '';
-          button.classList.toggle('is-drop-invalid', whyNot !== '');
-        }
-      }
+      worldsPack.update(value, current?.items, keyMap);
+      syncEquipmentWorn();
     },
     updatePaperDoll(value): void {
       if (disposed) return;
@@ -616,8 +601,8 @@ export function mountInventory(
     refresh(): void {
       if (disposed || current === null) return;
       render(current);
+      worldsPack.refresh();
       storageTransfer.refresh();
-      wagonTransfer.refresh();
     },
     updateStorage(value: PropertyStorage | null): void {
       if (disposed) return;
@@ -626,7 +611,6 @@ export function mountInventory(
       renderTabs(current);
       applyTab();
       renderStorage();
-      renderWagon();
     },
     updateWagon(value: WagonProjection | null): void {
       if (disposed) return;
@@ -634,7 +618,6 @@ export function mountInventory(
       if (current === null) return;
       renderTabs(current);
       applyTab();
-      renderWagon();
     },
     release(): boolean {
       return worldsPack.release();
@@ -644,7 +627,6 @@ export function mountInventory(
       disposed = true;
       worldsPack.dispose();
       storageTransfer.dispose();
-      wagonTransfer.dispose();
       shell.removeEventListener('click', onClick);
       shell.removeEventListener('pointerover', onTipOver);
       shell.removeEventListener('pointerout', onTipOut);

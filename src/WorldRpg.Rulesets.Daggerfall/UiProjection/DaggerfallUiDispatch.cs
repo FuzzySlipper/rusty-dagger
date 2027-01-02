@@ -46,7 +46,8 @@ internal sealed class DaggerfallUiDispatch(DaggerfallCharacterState character, b
         Action<string> RequestPanel, Action<SaveSlotRequest> RequestSaveSlot, Action<string> ChooseBundle,
         Func<GameBundleStart, bool> StartUnderChosenBundle, Action<bool> SetMenuOpen, Action RequestQuit,
         Action<DaggerfallUiActionKind> Applied, Func<bool> HoldsWorldOpen,
-        Action? OpenJournal = null, Action? ReturnToTalk = null, Action<string?>? SyncTalk = null);
+        Action? OpenJournal = null, Action? ReturnToTalk = null, Action<string?>? SyncTalk = null,
+        Action? OpenWagon = null, Action? CloseWagon = null);
 
     /// <summary>
     /// The parse the entry-screen check made of this update's input, reused by the update itself so
@@ -283,6 +284,8 @@ internal sealed class DaggerfallUiDispatch(DaggerfallCharacterState character, b
             case DaggerfallUiActionKind.Rest:
                 if (!elapsedSubmitted) { rest.Change(action); elapsedSubmitted = true; }
                 break;
+            case DaggerfallUiActionKind.WagonOpen: session.OpenWagon?.Invoke(); break;
+            case DaggerfallUiActionKind.WagonClose: session.CloseWagon?.Invoke(); break;
             case DaggerfallUiActionKind.WagonPut:
             case DaggerfallUiActionKind.WagonTake: travel.ChangeWagon(action); break;
             case DaggerfallUiActionKind.QuestChoice:

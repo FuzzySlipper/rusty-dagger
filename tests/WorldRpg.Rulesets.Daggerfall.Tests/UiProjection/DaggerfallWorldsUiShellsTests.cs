@@ -3,8 +3,11 @@ using System.Text.Json;
 using Rusty.Engine;
 using RustyWorlds.Presentation;
 using WorldRpg.Kit;
+using WorldRpg.Kit.World;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Modules.Interaction;
+using WorldRpg.Rulesets.Daggerfall.Modules.Transport;
+using WorldRpg.Rulesets.Daggerfall.World;
 using Xunit;
 using static WorldRpg.Rulesets.Daggerfall.Tests.TestSessions;
 
@@ -507,5 +510,137 @@ public sealed class DaggerfallWorldsUiShellsTests
         session.Update(new ProductUpdate(OuterUpdate(4), [WorldsIntent(PackPage.Intent, new { act = "close" })]));
         Assert.False(session.WorldsUi.PackSearch.IsOpen);
         Assert.Null(session.OpenLoot);
+    }
+
+    [Fact]
+    public void Pack_page_persists_manual_cell_moves_and_sorting_across_save_and_restore()
+    {
+        using var fixture = new ConditionSessionFixture(random: RandomMaximum.Create());
+        DaggerfallSession session = fixture.Session;
+        session.ApplyProductMode(ProductMode.Playing);
+
+        // Open pack, pick up the first item, and place it into an empty cell (cell 10).
+        session.Update(new ProductUpdate(OuterUpdate(1), [WorldsIntent(PackPage.Intent, new { act = "open" })]));
+        Assert.True(session.WorldsUi.PackSearch.IsOpen);
+        var source = session.WorldsUi.PackSearch.Mine.Places.Select((line, idx) => (line, idx)).First(pair => pair.line is not null);
+        string movedLotKey = source.line!.Value.Lot.Key;
+        string movedItemId = source.line!.Value.Lot.Item.Value;
+        int targetCell = 10;
+        Assert.Null(session.WorldsUi.PackSearch.Mine.Places[targetCell]);
+
+        // Verify worldsPackKeys explicitly associates real Lot.Key (with '/') to canonical Daggerfall item key.
+        Dictionary<string, object?> openFrame = Assert.IsType<Dictionary<string, object?>>(fixture.Engine.Published());
+        Dictionary<string, object?> packKeys = Assert.IsType<Dictionary<string, object?>>(openFrame["worldsPackKeys"]);
+        Assert.Contains("/", movedLotKey, StringComparison.Ordinal);
+        string mappedKey = Assert.IsType<string>(packKeys[movedLotKey]);
+        Assert.True(mappedKey.StartsWith("unique:", StringComparison.Ordinal) || mappedKey.StartsWith("stack:", StringComparison.Ordinal));
+
+        session.Update(new ProductUpdate(OuterUpdate(2), [WorldsIntent(PackPage.Intent,
+            new { act = "pick", own = true, place = source.idx, key = movedLotKey })]));
+        session.Update(new ProductUpdate(OuterUpdate(3), [WorldsIntent(PackPage.Intent,
+            new { act = "put", own = true, place = targetCell, key = (string?)null, carries = movedLotKey, dragged = true })]));
+        Assert.NotNull(session.WorldsUi.PackSearch.Mine.Places[targetCell]);
+        Assert.Equal(movedItemId, session.WorldsUi.PackSearch.Mine.Places[targetCell]!.Value.Lot.Item.Value);
+
+        // Save and restore into a brand new session; manual cell placement must survive intact.
+        var savedAfterMove = session.CaptureSave();
+        using DaggerfallSession restoredAfterMove = fixture.Restore(savedAfterMove);
+        restoredAfterMove.ApplyProductMode(ProductMode.Playing);
+        restoredAfterMove.Update(new ProductUpdate(OuterUpdate(1), [WorldsIntent(PackPage.Intent, new { act = "open" })]));
+        Assert.NotNull(restoredAfterMove.WorldsUi.PackSearch.Mine.Places[targetCell]);
+        Assert.Equal(movedItemId, restoredAfterMove.WorldsUi.PackSearch.Mine.Places[targetCell]!.Value.Lot.Item.Value);
+
+        // Sort via worlds.pack, save, and restore; sorted order must also survive.
+        restoredAfterMove.Update(new ProductUpdate(OuterUpdate(2), [WorldsIntent(PackPage.Intent, new { act = "sort" })]));
+        string[] sortedItems = restoredAfterMove.WorldsUi.PackSearch.Mine.Places
+            .TakeWhile(line => line is not null)
+            .Select(line => line!.Value.Lot.Item.Value)
+            .ToArray();
+        Assert.NotEmpty(sortedItems);
+        var savedAfterSort = restoredAfterMove.CaptureSave();
+        using DaggerfallSession restoredAfterSort = fixture.Restore(savedAfterSort);
+        restoredAfterSort.ApplyProductMode(ProductMode.Playing);
+        restoredAfterSort.Update(new ProductUpdate(OuterUpdate(1), [WorldsIntent(PackPage.Intent, new { act = "open" })]));
+        string[] reloadedItems = restoredAfterSort.WorldsUi.PackSearch.Mine.Places
+            .TakeWhile(line => line is not null)
+            .Select(line => line!.Value.Lot.Item.Value)
+            .ToArray();
+        Assert.Equal(sortedItems, reloadedItems);
+    }
+
+    [Fact]
+    public void Pack_page_binds_accessible_wagon_for_two_way_transfers_and_enforces_wagon_refusals()
+    {
+        using var fixture = new ConditionSessionFixture(random: RandomMaximum.Create());
+        DaggerfallSession session = fixture.Session;
+        session.ApplyProductMode(ProductMode.Playing);
+
+        // Move the player to the dungeon entrance so the wagon is reachable (Cart + reachable dungeon exit).
+        if (session.Sites.Projection.Inputs.DungeonMap is { } dungeonMap
+            && dungeonMap.Markers.FirstOrDefault(m => m.Kind == DaggerfallSiteMarkerKind.Entrance) is { } entrance)
+        {
+            session.State.PlayerControl.Restore(entrance.Position, session.State.PlayerControl.Motion);
+        }
+
+        // Grant the player a cart (required for wagon access) and a gold stack to transfer both ways.
+        DaggerfallNewItem cart = new(DaggerfallItemInstanceMetadata.Default(
+            TestPayload.Definitions.RequireItem(new(DaggerfallTransportPolicy.CartItemId)), DaggerfallItemOwner.Player),
+            new DurableIdentityReference(DurableIdentityKind.Item, 900_001));
+        session.State.Containers.Add(session.State.Inventory.Component.Owner,
+            [cart, TestContainers.Gold("worlds.wagon.gold", 30)]);
+        ulong goldBefore = session.State.Currency.Read().Gold;
+
+        // Open the wagon tab via canonical wagon-open action and verify Search binds Wagon as its open side.
+        session.Update(new ProductUpdate(OuterUpdate(1), [Ui("""{"action":"wagon-open"}""")]));
+        Assert.True(session.WorldsUi.PackSearch.IsOpen);
+        Assert.NotNull(session.WorldsUi.PackSearch.Showing);
+        Dictionary<string, object?> wagonFrame = Assert.IsType<Dictionary<string, object?>>(fixture.Engine.Published());
+        Dictionary<string, object?> wagonPack = Assert.IsType<Dictionary<string, object?>>(wagonFrame["worldsPack"]);
+        Dictionary<string, object?> wagonSides = Assert.IsType<Dictionary<string, object?>>(wagonPack["sides"]);
+        Dictionary<string, object?> openSide = Assert.IsType<Dictionary<string, object?>>(wagonSides["open"]);
+        Assert.Equal("Wagon", openSide["title"]);
+        Assert.NotNull(openSide["load"]);
+
+        // Cart itself must be refused for wagon storage (`put` disabled with whyNot).
+        var cartPlace = session.WorldsUi.PackSearch.Mine.Places.Select((line, idx) => (line, idx))
+            .First(pair => pair.line is { } l && l.Lot.Item.Value == DaggerfallTransportPolicy.CartItemId);
+        session.Update(new ProductUpdate(OuterUpdate(2), [WorldsIntent(PackPage.Intent,
+            new { act = "choose", own = true, place = cartPlace.idx, key = cartPlace.line!.Value.Lot.Key })]));
+        var cartPut = session.WorldsUi.PackSearch.Offered.First(u => u.Verb.Name == "put");
+        Assert.False(string.IsNullOrWhiteSpace(cartPut.WhyNot));
+
+        // Store gold from player pack into Wagon via worlds.pack `put`.
+        var goldPlace = session.WorldsUi.PackSearch.Mine.Places.Select((line, idx) => (line, idx))
+            .First(pair => pair.line is { } l && l.Lot.Stack?.Value == "worlds.wagon.gold");
+        session.Update(new ProductUpdate(OuterUpdate(3), [WorldsIntent(PackPage.Intent,
+            new { act = "choose", own = true, place = goldPlace.idx, key = goldPlace.line!.Value.Lot.Key })]));
+        int putIdx = -1;
+        for (int i = 0; i < session.WorldsUi.PackSearch.Offered.Count; i++)
+            if (session.WorldsUi.PackSearch.Offered[i].Verb.Name == "put") { putIdx = i; break; }
+        Assert.True(putIdx >= 0, "Expected 'put' verb offered when Wagon is open.");
+        string putWords = session.WorldsUi.PackSearch.Says(putIdx);
+        session.Update(new ProductUpdate(OuterUpdate(4), [WorldsIntent(PackPage.Intent,
+            new { act = "use", own = true, place = goldPlace.idx, key = goldPlace.line!.Value.Lot.Key, verb = "put", words = putWords, held = false, press = 21L })]));
+        Assert.Equal(goldBefore - 30UL, session.State.Currency.Read().Gold);
+        Assert.NotEmpty(session.WorldsUi.PackSearch.Inside);
+
+        // Take the gold back from Wagon via worlds.pack `take`.
+        var wagonGold = session.WorldsUi.PackSearch.Open.Places.Select((line, idx) => (line, idx))
+            .First(pair => pair.line is { } l && l.Lot.Item.Value == "gold-piece");
+        session.Update(new ProductUpdate(OuterUpdate(5), [WorldsIntent(PackPage.Intent,
+            new { act = "choose", own = false, place = wagonGold.idx, key = wagonGold.line!.Value.Lot.Key })]));
+        int takeIdx = -1;
+        for (int i = 0; i < session.WorldsUi.PackSearch.Offered.Count; i++)
+            if (session.WorldsUi.PackSearch.Offered[i].Verb.Name == "take") { takeIdx = i; break; }
+        Assert.True(takeIdx >= 0, "Expected 'take' verb offered on Wagon side.");
+        string takeWords = session.WorldsUi.PackSearch.Says(takeIdx);
+        session.Update(new ProductUpdate(OuterUpdate(6), [WorldsIntent(PackPage.Intent,
+            new { act = "use", own = false, place = wagonGold.idx, key = wagonGold.line!.Value.Lot.Key, verb = "take", words = takeWords, held = false, press = 22L })]));
+        Assert.Equal(goldBefore, session.State.Currency.Read().Gold);
+
+        // Closing wagon returns PackPage cleanly to single-pane player pack.
+        session.Update(new ProductUpdate(OuterUpdate(7), [Ui("""{"action":"wagon-close"}""")]));
+        Assert.True(session.WorldsUi.PackSearch.IsOpen);
+        Assert.Null(session.WorldsUi.PackSearch.Showing);
     }
 }

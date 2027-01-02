@@ -508,40 +508,94 @@ test('rest panel sends semantic durations bounded by the ruleset and shows the e
   } finally { f.dispose(); }
 });
 
-test('the wagon, while the cart is near, is a tab of the inventory that stores and takes against the pack\'s revision', () => {
+test('the wagon, while the cart is near, is a tab of the inventory that opens PackPage two-pane Wagon storage', () => {
   const f = fixture();
   try {
+    const packGold = { key: 'stack:pack.gold', definition: 'gold-piece', label: 'Gold piece', quantity: '4', stackable: true, weight: 0, value: 1, details: 'Coins', icon: null, condition: null, identified: true, gridSlot: 0, equippedSlots: [], compatibleSlots: [] };
+    const wagonTransport = {
+      mode: 'cart', onShip: false, canRun: true, summary: 'Overland journeys take the ordinary time on foot. You can run.', travelModifier: 192, oceanMinutesPerMapPixel: 255,
+      options: [{ id: 'cart', mode: 'cart', available: true, selected: true, label: 'Cart', message: 'Cart.', travelModifier: 192 }],
+      wagon: {
+        exists: true, accessible: true, id: 7, usedKilograms: 0.03, capacityKilograms: 750, storeRevision: '8', message: 'Available.',
+        items: [{ key: 'stack:daggerfall.wagon.7.gold', definition: 'gold-piece', label: 'Gold piece', quantity: '2' }],
+        refusedDefinitions: [],
+      },
+    };
     f.publish({
       inventory: { gridCapacity: 80,
         revision: '21:2:0', message: 'Inventory ready.', equipmentChange: null,
-        items: [{ key: 'stack:pack.gold', definition: 'gold-piece', label: 'Gold piece', quantity: '4', stackable: true, weight: 0, value: 1, details: 'Coins', icon: null, condition: null, identified: true, gridSlot: 0, equippedSlots: [], compatibleSlots: [] }],
+        items: [packGold],
         slots: [],
       },
-      transport: {
-        mode: 'cart', onShip: false, canRun: true, summary: 'Overland journeys take the ordinary time on foot. You can run.', travelModifier: 192, oceanMinutesPerMapPixel: 255,
-        options: [{ id: 'cart', mode: 'cart', available: true, selected: true, label: 'Cart', message: 'Cart.', travelModifier: 192 }],
-        wagon: {
-          exists: true, accessible: true, id: 7, usedKilograms: 0.03, capacityKilograms: 750, storeRevision: '8', message: 'Available.',
-          items: [{ key: 'stack:daggerfall.wagon.7.gold', definition: 'gold-piece', label: 'Gold piece', quantity: '2' }],
-          refusedDefinitions: [],
-        },
-      },
+      transport: wagonTransport,
     });
     f.root.querySelector('[data-action="inventory"]').click();
     f.root.querySelector('[data-inventory-tab="wagon"]').click();
-    const wagon = f.root.querySelector('.dagger-inventory-wagon');
-    assert.equal(wagon.hidden, false);
+    assert.deepEqual(f.actions.at(-1), { action: 'wagon-open' });
     // The wagon's tab keeps no room for an icon it lacks, and a row of more than five tabs drops the icons to fit.
     assert.equal(f.root.querySelector('[data-inventory-tab="wagon"]').dataset.icon, undefined);
     const tabs = f.root.querySelector('.dagger-inventory-tabs');
     assert.equal(tabs.classList.contains('is-crowded'), tabs.querySelectorAll('[role="tab"]').length > 5);
-    // A row that takes an amount sets it beneath the name, so a narrow pane keeps the name readable.
-    assert.ok(wagon.querySelector('[data-transfer-side="pack"] .dagger-transfer-row.has-amount'));
-    assert.match(wagon.querySelector('[data-transfer-side="source"]').textContent, /Wagon · 0\.03 \/ 750 kg/);
-    wagon.querySelector('[data-transfer-side="pack"] [data-transfer-key="stack:pack.gold"]').click();
-    assert.deepEqual(f.actions.at(-1), { action: 'wagon-put', revision: '21:2:0', item: 'stack:pack.gold', amount: 4 });
-    wagon.querySelector('[data-transfer-side="source"] [data-transfer-key="stack:daggerfall.wagon.7.gold"]').click();
-    assert.deepEqual(f.actions.at(-1), { action: 'wagon-take', revision: '21:2:0', item: 'stack:daggerfall.wagon.7.gold', amount: 2 });
+
+    // Publish live two-pane Worlds Pack with Wagon as `open` side and Player Pack as `own` side.
+    f.publish({
+      transport: wagonTransport,
+      worldsPack: {
+        revision: 1,
+        sides: {
+          open: {
+            title: 'Wagon', holds: '0.03 / 750 kg', load: { has: 0.03, most: 750 }, columns: 6, hasPlaces: true, sort: 'Sort wagon',
+            places: [{ key: '7/gold-piece/daggerfall.wagon.7.gold', text: 'Gold piece', picture: '', count: 2, about: '0.03 kg' }],
+            marks: [], whyNot: [''],
+          },
+          own: {
+            title: 'Your pack', holds: '0.05 / 50 kg', load: { has: 0.05, most: 50 }, columns: 6, hasPlaces: true, sort: 'Sort pack',
+            places: [{ key: '1/gold-piece/pack.gold', text: 'Gold piece', picture: '', count: 4, about: '0.05 kg' }],
+            marks: [], whyNot: [''],
+          },
+        },
+        onOwn: true, chosen: 0, many: 4, carried: null,
+        uses: [{ verb: 'put', words: 'Store 4', whyNot: '', minded: false }],
+        doing: 0, said: '', keys: 'Click or drag: store or take · Esc: close',
+      },
+      worldsPackKeys: {
+        '7/gold-piece/daggerfall.wagon.7.gold': 'stack:daggerfall.wagon.7.gold',
+        '1/gold-piece/pack.gold': 'stack:pack.gold',
+      },
+    });
+    // Pack stays embedded inside Inventory (standalone loot dialog stays closed) and renders both Wagon and Pack sides.
+    assert.equal(f.root.querySelector('.dagger-inventory-pack').hidden, false);
+    assert.equal(f.root.querySelector('.dagger-worlds-pack').open, false);
+    const openSide = f.root.querySelector('.dagger-inventory-pack [data-pack-side="open"]');
+    assert.equal(openSide.hidden, false);
+    assert.match(openSide.textContent, /Wagon/);
+    assert.match(openSide.textContent, /0\.03 \/ 750 kg/);
+
+    // Store through worlds.pack (`put`), then choose Wagon slot and take back through worlds.pack (`take`).
+    f.root.querySelector('.dagger-inventory-pack [data-pack-verb="put"]').click();
+    assert.equal(f.actions.at(-1).act, 'use');
+    assert.equal(f.actions.at(-1).verb, 'put');
+    assert.equal(f.actions.at(-1).key, '1/gold-piece/pack.gold');
+
+    openSide.querySelector('[data-pack-place="0"]').click();
+    assert.deepEqual(f.actions.at(-1), { act: 'choose', own: false, place: 0, key: '7/gold-piece/daggerfall.wagon.7.gold' });
+    f.publish({
+      transport: wagonTransport,
+      worldsPack: {
+        revision: 1, sides: null, onOwn: false, chosen: 0, many: 2, carried: null,
+        uses: [{ verb: 'take', words: 'Take 2', whyNot: '', minded: false }],
+        doing: 0, said: '', keys: 'Click or drag: store or take · Esc: close',
+      },
+    });
+    f.root.querySelector('.dagger-inventory-pack [data-pack-verb="take"]').click();
+    assert.equal(f.actions.at(-1).act, 'use');
+    assert.equal(f.actions.at(-1).verb, 'take');
+    assert.equal(f.actions.at(-1).key, '7/gold-piece/daggerfall.wagon.7.gold');
+
+    // Switching back to All closes the wagon open side cleanly.
+    f.root.querySelector('[data-inventory-tab="all"]').click();
+    assert.ok(f.actions.some(a => a.action === 'wagon-close'));
+
     // The travel screen names the wagon's load and sends you to the inventory for its contents.
     f.root.querySelector('[data-action="back"]').click();
     f.root.querySelector('[data-action="transport"]').click();
@@ -3308,7 +3362,7 @@ test('active effects render as a structured list and a playing cinematic offers 
   } finally { f.dispose(); }
 });
 
-test('wagon put is refused for the definitions the ruleset names', () => {
+test('wagon put is refused for the definitions the ruleset names through PackPage uses.whyNot', () => {
   const f = fixture();
   try {
     f.publish({
@@ -3328,7 +3382,23 @@ test('wagon put is refused for the definitions the ruleset names', () => {
     });
     f.root.querySelector('[data-action="inventory"]').click();
     f.root.querySelector('[data-inventory-tab="wagon"]').click();
-    assert.equal(f.root.querySelector('.dagger-inventory-wagon [data-transfer-key="unique:9"]').disabled, true);
+    f.publish({
+      worldsPack: {
+        revision: 1,
+        sides: {
+          open: { title: 'Wagon', holds: '0 / 750 kg', load: { has: 0, most: 750 }, columns: 6, hasPlaces: true, sort: 'Sort wagon', places: [null], marks: [], whyNot: [''] },
+          own: { title: 'Your pack', holds: '0 / 50 kg', load: { has: 0, most: 50 }, columns: 6, hasPlaces: true, sort: 'Sort pack',
+            places: [{ key: '1/cart-deed/#9', text: 'Cart', picture: '', count: 1, about: '0 kg' }], marks: [], whyNot: [''] },
+        },
+        onOwn: true, chosen: 0, many: 1, carried: null,
+        uses: [{ verb: 'put', words: 'Store', whyNot: 'That cannot be stored in the wagon.', minded: false }],
+        doing: 0, said: '', keys: '',
+      },
+      worldsPackKeys: { '1/cart-deed/#9': 'unique:9' },
+    });
+    const storeBtn = f.root.querySelector('.dagger-inventory-pack [data-pack-verb="put"]');
+    assert.equal(storeBtn.disabled, true);
+    assert.match(storeBtn.textContent, /That cannot be stored in the wagon\./);
   } finally { f.dispose(); }
 });
 
@@ -6183,5 +6253,237 @@ test('Worlds Talk exposes tone selector and temple gold donation amount alongsid
 
     talk.querySelector('[data-talk-topic="donate"]').click();
     assert.deepEqual(f.actions.at(-1), { action: 'dialogue-topic', revision: 'temple-1', topic: 'donate', amount: 250 });
+  } finally { f.dispose(); }
+});
+
+test('Worlds Pack resolves distinct Lot.Key formats for art, tooltips, loot, and occupied Paper Doll slots (#13454)', () => {
+  const f = fixture();
+  try {
+    const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==';
+    const sword = {
+      key: 'unique:8', definition: 'iron-longsword', label: 'Iron Longsword', quantity: '1', weight: 3, weightKilograms: 3, value: 45,
+      details: 'A sturdy blade.', icon: 'item:sword', iconTint: { kind: 'metal', material: 'iron' }, enchanted: true,
+      condition: { current: 80, maximum: 100, percentage: 80, broken: false }, identified: true,
+      gridSlot: 0, equippedSlots: [], compatibleSlots: ['right-hand'],
+    };
+    const cuirass = {
+      key: 'unique:9', definition: 'steel-cuirass', label: 'Steel Cuirass', quantity: '1', weight: 10, weightKilograms: 10, value: 120,
+      details: 'Heavy steel.', icon: 'item:cuirass', enchanted: false,
+      condition: { current: 100, maximum: 100, percentage: 100, broken: false }, identified: true,
+      gridSlot: null, equippedSlots: ['chest-armor'], compatibleSlots: ['chest-armor'],
+    };
+    const lootGold = {
+      key: 'stack:corpse.gold', definition: 'gold-piece', label: 'Gold piece', quantity: '25', stackable: true, weight: 0, weightKilograms: 0.01, value: 1,
+      details: 'Coins.', icon: 'item:gold', enchanted: false, condition: null, identified: true,
+      gridSlot: null, equippedSlots: [], compatibleSlots: [],
+    };
+    f.root.querySelector('[data-action="inventory"]').click();
+    f.publish({
+      uiArtRevision: 'pack-art-1',
+      uiArt: { revision: 'pack-art-1', images: [{ id: 'item:sword', image: png }, { id: 'item:cuirass', image: png }, { id: 'item:gold', image: png }] },
+      inventory: {
+        revision: '1', message: '', equipmentChange: null,
+        glints: { magic: png },
+        slots: [{ id: 'chest-armor', label: 'Cuirass', group: 'armour', itemKey: 'unique:9' }],
+        items: [sword, cuirass],
+      },
+      worldsPack: {
+        revision: 1,
+        sides: {
+          open: null,
+          own: {
+            title: 'Your pack', holds: '13 / 50 kg', load: { has: 13, most: 50 }, columns: 6, hasPlaces: true, sort: 'Sort pack',
+            places: [{ key: '1/iron-longsword/#8', text: 'Iron Longsword', picture: 'item:sword', count: 1, about: '3 kg' }],
+            marks: [], whyNot: [''],
+          },
+          worn: {
+            places: [{
+              id: 'chest-armor', name: 'Cuirass', column: 0, row: 3,
+              holds: { key: '1/steel-cuirass/#9', text: 'Steel Cuirass', picture: 'item:cuirass', count: 1, about: '10 kg' },
+            }],
+            lines: ['Load 13 / 50 kg'], whyNot: [''],
+          },
+        },
+        onOwn: true, chosen: 0, chosenWorn: -1, many: 1, carried: null,
+        uses: [{ verb: 'info', words: 'Info', whyNot: '', minded: false }],
+        doing: 0, said: '', keys: '',
+      },
+      worldsPackKeys: {
+        '1/iron-longsword/#8': 'unique:8',
+        '1/steel-cuirass/#9': 'unique:9',
+      },
+    });
+
+    // Pack cell resolves rich item art, magic glint, and tooltip despite distinct Lot.Key format.
+    const packSlot = f.root.querySelector('.dagger-inventory-pack [data-pack-place="0"]');
+    assert.ok(packSlot.querySelector('img'), 'Expected pack slot icon rendered via worldsPackKeys');
+    assert.ok(packSlot.classList.contains('has-glint'));
+    packSlot.dispatchEvent(new window.Event('pointerover', { bubbles: true }));
+    const tip = f.root.querySelector('.dagger-inventory-pack .dagger-inventory-tip');
+    assert.equal(tip.hidden, false);
+    assert.match(tip.textContent, /Iron Longsword/);
+
+    // Occupied Paper Doll slot sends exact `worn.holds.key` (`Lot.Key`), NOT `unique:9`.
+    const dollSlot = f.root.querySelector('[data-inventory-equipment="chest-armor"]');
+    assert.equal(dollSlot.dataset.packKey, '1/steel-cuirass/#9');
+    dollSlot.click();
+    assert.deepEqual(f.actions.at(-1), { act: 'choose', own: true, place: -1, worn: 'chest-armor', key: '1/steel-cuirass/#9' });
+
+    // Standalone Loot modal resolves distinct Lot.Key on open side to loot item art and tooltip.
+    f.root.querySelector('[data-action="back"]').click();
+    f.publish({
+      mode: 'modal',
+      loot: { container: 'corpse:1', revision: '1', title: 'Bandit — loot', empty: false, message: 'Loot.', items: [lootGold] },
+      worldsPack: {
+        revision: 2,
+        sides: {
+          open: {
+            title: 'Bandit — loot', holds: '1 item', load: null, columns: 6, hasPlaces: true, sort: 'Sort',
+            places: [{ key: '42/gold-piece/corpse.gold', text: 'Gold piece', picture: 'item:gold', count: 25, about: '0.25 kg' }],
+            marks: [], whyNot: [''],
+          },
+          own: {
+            title: 'Your pack', holds: '13 / 50 kg', load: { has: 13, most: 50 }, columns: 6, hasPlaces: true, sort: 'Sort pack',
+            places: [{ key: '1/iron-longsword/#8', text: 'Iron Longsword', picture: 'item:sword', count: 1, about: '3 kg' }],
+            marks: [], whyNot: [''],
+          },
+        },
+        onOwn: false, chosen: 0, many: 25, carried: null,
+        uses: [{ verb: 'take', words: 'Take 25', whyNot: '', minded: false }],
+        doing: 0, said: '', keys: '',
+      },
+      worldsPackKeys: {
+        '42/gold-piece/corpse.gold': 'stack:corpse.gold',
+        '1/iron-longsword/#8': 'unique:8',
+      },
+    });
+    const lootSlot = f.root.querySelector('.dagger-worlds-pack [data-pack-side="open"] [data-pack-place="0"]');
+    assert.ok(lootSlot.querySelector('img'), 'Expected loot slot icon rendered via worldsPackKeys');
+  } finally { f.dispose(); }
+});
+
+test('Worlds Pack preserves DOM controls, focus, and root pointer capture across intervening HUD updates (#13454)', () => {
+  const f = fixture();
+  try {
+    const initialPack = {
+      revision: 1,
+      sides: {
+        open: null,
+        own: {
+          title: 'Your pack', holds: '3 / 50 kg', load: { has: 3, most: 50 }, columns: 6, hasPlaces: true, sort: 'Sort pack',
+          places: [
+            { key: '1/iron-longsword/#8', text: 'Iron Longsword', picture: '', count: 1, about: '3 kg' },
+            null,
+          ],
+          marks: [], whyNot: ['', ''],
+        },
+      },
+      onOwn: true, chosen: 0, many: 1, carried: null,
+      uses: [{ verb: 'info', words: 'Info', whyNot: '', minded: false }],
+      doing: 0, said: '', keys: '',
+    };
+    f.root.querySelector('[data-action="inventory"]').click();
+    f.publish({
+      inventory: { revision: '1', message: '', equipmentChange: null, slots: [], items: [] },
+      worldsPack: initialPack,
+    });
+
+    const surface = f.root.querySelector('.dagger-inventory-pack .dagger-worlds-pack-surface');
+    const slot0 = surface.querySelector('[data-pack-place="0"]');
+    const useBtn = surface.querySelector('[data-pack-verb="info"]');
+    slot0.focus();
+    assert.equal(document.activeElement, slot0);
+
+    // Intervening acknowledged HUD snapshot (`sides: null`, same revision) must keep exact DOM nodes and focus.
+    f.publish({
+      worldsPack: { ...initialPack, sides: null },
+    });
+    assert.equal(surface.querySelector('[data-pack-place="0"]'), slot0);
+    assert.equal(surface.querySelector('[data-pack-verb="info"]'), useBtn);
+    assert.equal(document.activeElement, slot0);
+
+    // Pointer drag captures on persistent `surface` root (not transient slot button), survives intervening `carried` snapshot, and releases outside cleanly.
+    const capturedOn = [];
+    const releasedOn = [];
+    surface.setPointerCapture = id => capturedOn.push(id);
+    surface.hasPointerCapture = id => capturedOn.includes(id) && !releasedOn.includes(id);
+    surface.releasePointerCapture = id => releasedOn.push(id);
+
+    const PointerEvt = window.PointerEvent ?? window.MouseEvent;
+    slot0.dispatchEvent(new PointerEvt('pointerdown', { bubbles: true, button: 0, buttons: 1, clientX: 10, clientY: 10, pointerId: 7 }));
+    assert.deepEqual(capturedOn, [7]);
+    surface.dispatchEvent(new PointerEvt('pointermove', { bubbles: true, button: 0, buttons: 1, clientX: 30, clientY: 10, pointerId: 7 }));
+    assert.equal(f.actions.at(-1).act, 'pick');
+
+    // Intervening snapshot publishes `carried` while drag is in flight.
+    f.publish({
+      worldsPack: { ...initialPack, sides: null, carried: { own: true, key: '1/iron-longsword/#8', words: 'Iron Longsword' } },
+    });
+    assert.equal(surface.querySelector('[data-pack-place="0"]'), slot0);
+    assert.equal(surface.hasPointerCapture(7), true);
+
+    // Releasing pointer outside any pack slot still reaches `surface` and emits `let-go`.
+    document.elementFromPoint = () => document.body;
+    surface.dispatchEvent(new PointerEvt('pointerup', { bubbles: true, button: 0, buttons: 0, clientX: 500, clientY: 500, pointerId: 7 }));
+    assert.deepEqual(releasedOn, [7]);
+    assert.deepEqual(f.actions.at(-1), { act: 'let-go' });
+  } finally { f.dispose(); }
+});
+
+test('Worlds Pack allocates strictly increasing press numbers across embedded Inventory and standalone Loot (#13454)', () => {
+  const f = fixture();
+  try {
+    f.root.querySelector('[data-action="inventory"]').click();
+    f.publish({
+      inventory: { revision: '1', message: '', equipmentChange: null, slots: [], items: [] },
+      worldsPack: {
+        revision: 1,
+        sides: {
+          open: null,
+          own: {
+            title: 'Your pack', holds: '1 / 50 kg', load: null, columns: 6, hasPlaces: true, sort: 'Sort pack',
+            places: [{ key: '1/dagger/#2', text: 'Dagger', picture: '', count: 1, about: '1 kg' }],
+            marks: [], whyNot: [''],
+          },
+        },
+        onOwn: true, chosen: 0, many: 1, carried: null,
+        uses: [{ verb: 'info', words: 'Info', whyNot: '', minded: false }],
+        doing: 0, said: '', keys: '',
+      },
+    });
+    f.root.querySelector('.dagger-inventory-pack [data-pack-verb="info"]').click();
+    const firstUse = f.actions.at(-1);
+    assert.equal(firstUse.act, 'use');
+    assert.equal(firstUse.verb, 'info');
+
+    // Close inventory and open standalone loot dialog.
+    f.root.querySelector('[data-action="back"]').click();
+    f.publish({
+      mode: 'modal',
+      loot: { container: 'corpse:1', revision: '1', title: 'Bandit — loot', empty: false, message: '', items: [] },
+      worldsPack: {
+        revision: 2,
+        sides: {
+          open: {
+            title: 'Bandit — loot', holds: '1 item', load: null, columns: 6, hasPlaces: true, sort: 'Sort',
+            places: [{ key: '9/gold-piece/loot', text: 'Gold', picture: '', count: 10, about: '0.1 kg' }],
+            marks: [], whyNot: [''],
+          },
+          own: {
+            title: 'Your pack', holds: '1 / 50 kg', load: null, columns: 6, hasPlaces: true, sort: 'Sort pack',
+            places: [{ key: '1/dagger/#2', text: 'Dagger', picture: '', count: 1, about: '1 kg' }],
+            marks: [], whyNot: [''],
+          },
+        },
+        onOwn: false, chosen: 0, many: 10, carried: null,
+        uses: [{ verb: 'take', words: 'Take 10', whyNot: '', minded: false }],
+        doing: 0, said: '', keys: '',
+      },
+    });
+    f.root.querySelector('.dagger-worlds-pack [data-pack-verb="take"]').click();
+    const secondUse = f.actions.at(-1);
+    assert.equal(secondUse.act, 'use');
+    assert.equal(secondUse.verb, 'take');
+    assert.ok(secondUse.press > firstUse.press, `Expected strictly increasing press (${secondUse.press} > ${firstUse.press})`);
   } finally { f.dispose(); }
 });

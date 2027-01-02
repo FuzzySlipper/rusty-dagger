@@ -136,6 +136,26 @@ internal sealed class DaggerfallEquipmentMoves(
         _layout.Arrange(orderedKeys);
     }
 
+    /// <summary>
+    /// Synchronizes the durable grid layout with live <c>PackLayout</c> cell placements (from <c>worlds.pack</c>
+    /// drag/drop or sort), preserving gaps and manual positions for save/restore.
+    /// </summary>
+    internal void SyncFromPackPlaces(IEnumerable<KeyValuePair<string, int>> places)
+    {
+        ArgumentNullException.ThrowIfNull(places);
+        List<KeyValuePair<string, int>> valid = [];
+        HashSet<string> seenKeys = new(StringComparer.Ordinal);
+        HashSet<int> seenCells = [];
+        foreach ((string key, int cell) in places)
+        {
+            if (cell < 0 || cell >= GridCapacity) continue;
+            if (!seenKeys.Add(key) || !seenCells.Add(cell)) continue;
+            valid.Add(KeyValuePair.Create(key, cell));
+        }
+        _layout.Restore(valid);
+        ReconcileLayout();
+    }
+
     internal EquipmentMoveResult MoveStackToGrid(InventoryStackId stack, int target)
     {
         if (target < 0 || target >= GridCapacity) return new(EquipmentMoveOutcome.InvalidDestination);

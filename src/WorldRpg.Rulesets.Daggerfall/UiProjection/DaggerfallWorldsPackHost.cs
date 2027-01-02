@@ -12,6 +12,7 @@ using RustyWorlds.Presentation;
 using RustyWorlds.Walking;
 using WorldRpg.Kit.Inventory;
 using WorldRpg.Rulesets.Daggerfall.Content;
+using WorldRpg.Rulesets.Daggerfall.Modules.Transport;
 using WorldRpg.Rulesets.Daggerfall.Presentation;
 using EngineEquipmentSlotId = Rusty.Engine.Mechanics.EquipmentSlotId;
 using WorldsActorOrigin = RustyWorlds.Actors.ActorOrigin;
@@ -21,11 +22,13 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <summary>
 /// Owns Daggerfall's live <see cref="Search"/> and <see cref="PackPage"/> backing (Wave 4e, #13454):
 /// binds the player's live carried pack, equipment slots (<see cref="Gear"/>), Daggerfall item verbs
-/// (Equip, Unequip, Use, Info, Drop), and any open corpse/ground container directly over the session's
-/// <see cref="DaggerfallContainers"/> and canonical inventory/loot owners.
+/// (Equip, Unequip, Use, Info, Drop), and any open corpse/ground/wagon container directly over the
+/// session's <see cref="DaggerfallContainers"/> and canonical inventory/loot/wagon owners.
 /// </summary>
 internal sealed class DaggerfallWorldsPackHost
 {
+    private const string WagonToken = "wagon";
+
     private static readonly Verb EquipVerb = new("equip", "Equips an item from your pack.") { Portions = true, OneAtATime = true };
     private static readonly Verb UnequipVerb = new("unequip", "Unequips a worn item into your pack.") { Portions = true, OneAtATime = true };
     private static readonly Verb UseVerb = new("use", "Uses a carried item (potion, book, light, or magic item).") { Portions = true, OneAtATime = true };
@@ -45,6 +48,9 @@ internal sealed class DaggerfallWorldsPackHost
     private readonly DaggerfallLootActions? _lootActions;
     private readonly DaggerfallCurrencyService? _currency;
     private readonly Func<bool>? _suppressInventory;
+    private readonly DaggerfallEquipmentMoves? _equipmentMoves;
+    private readonly DaggerfallWagonStorage? _wagon;
+    private readonly Func<DaggerfallTransportAccessContext>? _transportAccess;
 
     private readonly PackPage _packPage;
 
@@ -57,6 +63,9 @@ internal sealed class DaggerfallWorldsPackHost
     private ActorId? _openActorId;
     private string? _openToken;
     private string? _openTitle;
+    private bool _wagonOpen;
+    private EntityId? _openWagonOwner;
+    private EntityId? _emptyWagonOwner;
     private string _said = "";
     private string? _lastActionSaid;
     private bool _syncingContainer;
@@ -73,7 +82,10 @@ internal sealed class DaggerfallWorldsPackHost
         DaggerfallLootPresentation? lootUi = null,
         DaggerfallLootActions? lootActions = null,
         DaggerfallCurrencyService? currency = null,
-        Func<bool>? suppressInventory = null)
+        Func<bool>? suppressInventory = null,
+        DaggerfallEquipmentMoves? equipmentMoves = null,
+        DaggerfallWagonStorage? wagon = null,
+        Func<DaggerfallTransportAccessContext>? transportAccess = null)
     {
         _containers = containers ?? throw new ArgumentNullException(nameof(containers));
         _inventory = inventory ?? throw new ArgumentNullException(nameof(inventory));
@@ -87,12 +99,16 @@ internal sealed class DaggerfallWorldsPackHost
         _lootActions = lootActions;
         _currency = currency;
         _suppressInventory = suppressInventory;
+        _equipmentMoves = equipmentMoves;
+        _wagon = wagon;
+        _transportAccess = transportAccess;
         _packPage = new PackPage(new DaggerfallPackWords(this));
     }
 
     internal Search Search => EnsureSearch();
     internal bool IsOpen => _search is { IsOpen: true };
-    internal bool HasOpenLoot => _search is { IsOpen: true, Showing: not null };
+    internal bool HasOpenLoot => _search is { IsOpen: true, Showing: not null } && !_wagonOpen;
+    internal bool IsWagonOpen => _wagonOpen && _search is { IsOpen: true, Showing: not null };
 
     internal Refusal? OpenPack()
     {
@@ -102,37 +118,131 @@ internal sealed class DaggerfallWorldsPackHost
         return EnsureSearch().ShowPack();
     }
 
+    internal void OpenWagon()
+    {
+        if (_suppressInventory?.Invoke() == true)
+        {
+            _said = DaggerfallRacialOverrideView.InventoryRefusal;
+            return;
+        }
+        if (!IsWagonAccessible())
+        {
+            _wagonOpen = false;
+            _openWagonOwner = null;
+            _said = "The wagon is unavailable here. A cart and a reachable dungeon exit are required.";
+            EnsureSearch().ShowPack();
+            return;
+        }
+        _lootUi?.CloseCurrent();
+        _wagonOpen = true;
+        AttachWagonContainer(selectOwn: false);
+    }
+
+    internal void CloseWagon()
+    {
+        if (!_wagonOpen) return;
+        _wagonOpen = false;
+        _openWagonOwner = null;
+        DetachOpenActor();
+        if (_search is { IsOpen: true })
+        {
+            _search.Close();
+            _search.ShowPack();
+        }
+    }
+
     internal void Close()
     {
+        SyncLayoutToDurable();
         if (_search is { IsOpen: true }) _search.Close();
+        _wagonOpen = false;
+        _openWagonOwner = null;
         DetachOpenActor();
         _lootUi?.CloseCurrent();
         _said = "";
     }
 
+    /// <summary>Pushes the live <see cref="PackLayout"/> cell positions into durable <see cref="DaggerfallEquipmentMoves"/> for saves.</summary>
+    internal void SyncLayoutToDurable()
+    {
+        if (_equipmentMoves is null || _roster is null || !_roster.TryGet(_playerId, out Actor? playerActor))
+            return;
+        if (!playerActor.TryGet(out HoldsThings? pack))
+            return;
+        IReadOnlyList<Lot?> places = pack.Places;
+        List<KeyValuePair<string, int>> durable = [];
+        for (int i = 0; i < places.Count; i++)
+        {
+            if (places[i] is not Lot lot) continue;
+            if (lot.Unique is EntityId entity && _containers.IsEquipped(_inventory.Component.Owner, entity)) continue;
+            durable.Add(KeyValuePair.Create(LotKey(lot), i));
+        }
+        _equipmentMoves.SyncFromPackPlaces(durable);
+    }
+
+    /// <summary>Reloads <see cref="PackLayout"/> from restored durable <see cref="DaggerfallEquipmentMoves"/> positions.</summary>
+    internal void ReloadPackLayout()
+    {
+        if (_roster is null || !_roster.TryGet(_playerId, out Actor? playerActor))
+            return;
+        if (!playerActor.TryGet(out HoldsThings? pack))
+            return;
+        SyncLayoutFromDurable(pack);
+        if (_search is { IsOpen: true } search)
+            search.Update();
+    }
+
     /// <summary>
-    /// Synchronizes Worlds Pack with live loot openings (corpses, chests, dropped piles, quest rewards)
-    /// and racial-form inventory suppression.
+    /// Synchronizes Worlds Pack with live loot openings (corpses, chests, dropped piles, quest rewards),
+    /// live wagon access, and racial-form inventory suppression.
     /// </summary>
     internal void SyncLifecycle()
     {
         if (_suppressInventory?.Invoke() == true)
         {
             if (_search is { IsOpen: true }) _search.Close();
+            _wagonOpen = false;
+            _openWagonOwner = null;
             DetachOpenActor();
             return;
         }
-        if (_lootUi is null) return;
-        string? liveToken = _lootUi.OpenContainerToken;
-        EntityId? liveOwner = _lootUi.OpenContainerOwner;
+        string? liveToken = _lootUi?.OpenContainerToken;
+        EntityId? liveOwner = _lootUi?.OpenContainerOwner;
         if (liveToken is not null && liveOwner is EntityId owner)
         {
+            _wagonOpen = false;
+            _openWagonOwner = null;
             if (!string.Equals(_openToken, liveToken, StringComparison.Ordinal) || _search is not { IsOpen: true })
-                OpenContainer(liveToken, owner, _lootUi.OpenContainerTitle ?? "Loot", _lootUi.Message);
+                OpenContainer(liveToken, owner, _lootUi!.OpenContainerTitle ?? "Loot", _lootUi.Message);
             else
-                _openTitle = _lootUi.OpenContainerTitle ?? _openTitle;
+                _openTitle = _lootUi!.OpenContainerTitle ?? _openTitle;
+            return;
         }
-        else if (_openToken is not null)
+        if (_wagonOpen)
+        {
+            if (!IsWagonAccessible())
+            {
+                _wagonOpen = false;
+                _openWagonOwner = null;
+                DetachOpenActor();
+                if (_search is { IsOpen: true })
+                {
+                    _search.Close();
+                    _search.ShowPack();
+                }
+                _said = "The wagon is unavailable here. A cart and a reachable dungeon exit are required.";
+                return;
+            }
+            EntityId? currentWagonOwner = _wagon?.Current?.Owner;
+            if (!string.Equals(_openToken, WagonToken, StringComparison.Ordinal)
+                || _openWagonOwner != currentWagonOwner
+                || _search is not { IsOpen: true })
+            {
+                AttachWagonContainer(selectOwn: _search is { IsOpen: true, OnOwn: true });
+            }
+            return;
+        }
+        if (_openToken is not null)
         {
             // Loot closed externally (site change, actor retired, or loot-close action).
             DetachOpenActor();
@@ -149,10 +259,38 @@ internal sealed class DaggerfallWorldsPackHost
             Refusal? changed = search.Update();
             if (changed is not null) _said = changed.Why;
         }
-        string keys = _search is { IsOpen: true, Showing: not null }
-            ? "Click or drag: take · Esc: exit loot"
-            : "Click: select · Drag: arrange or equip · Esc: close";
+        string keys = _wagonOpen
+            ? "Click or drag: store or take · Esc: close"
+            : _search is { IsOpen: true, Showing: not null }
+                ? "Click or drag: take · Esc: exit loot"
+                : "Click: select · Drag: arrange or equip · Esc: close";
         return _packPage.Write(values, _search, _said, keys);
+    }
+
+    /// <summary>
+    /// Writes an explicit map from each live <see cref="Lot.Key"/> on open, own, and worn sides to its
+    /// canonical Daggerfall item key (<c>unique:{id}</c> or <c>stack:{id}</c>) so the DOM matches rich rows
+    /// without guessing <see cref="Lot.Key"/> formatting.
+    /// </summary>
+    internal uint WritePackKeys(UiValueBuilder values)
+    {
+        if (_search is not { IsOpen: true } search)
+            return values.Null();
+        Dictionary<string, string> keys = new(StringComparer.Ordinal);
+        AddSideKeys(search.Mine.Places, keys);
+        foreach (var worn in search.Mine.Worn)
+            if (worn.Line is SearchLine line)
+                keys[line.Lot.Key] = LotKey(line.Lot);
+        if (search.Showing is not null)
+            AddSideKeys(search.Open.Places, keys);
+        return values.Object(keys.Select(pair => (pair.Key, values.String(pair.Value))).ToArray());
+    }
+
+    private static void AddSideKeys(IReadOnlyList<SearchLine?> places, Dictionary<string, string> into)
+    {
+        for (int i = 0; i < places.Count; i++)
+            if (places[i] is SearchLine line)
+                into[line.Lot.Key] = LotKey(line.Lot);
     }
 
     internal bool TryHandle(in ProductInputEvent input)
@@ -163,6 +301,8 @@ internal sealed class DaggerfallWorldsPackHost
         {
             _said = DaggerfallRacialOverrideView.InventoryRefusal;
             if (_search is { IsOpen: true }) _search.Close();
+            _wagonOpen = false;
+            _openWagonOwner = null;
             return true;
         }
         Search search = EnsureSearch();
@@ -170,12 +310,16 @@ internal sealed class DaggerfallWorldsPackHost
         _lastActionSaid = null;
         if (_packPage.Do(search, input, out Refusal? refusal))
         {
+            SyncLayoutToDurable();
             if (!search.IsOpen)
             {
                 if (wasShowing && _openToken is not null)
                 {
+                    bool wasWagon = _wagonOpen;
+                    _wagonOpen = false;
+                    _openWagonOwner = null;
                     DetachOpenActor();
-                    _lootUi?.CloseCurrent();
+                    if (!wasWagon) _lootUi?.CloseCurrent();
                 }
                 _said = "";
             }
@@ -189,6 +333,62 @@ internal sealed class DaggerfallWorldsPackHost
             }
         }
         return true;
+    }
+
+    private bool IsWagonAccessible() =>
+        _wagon is not null && _transportAccess is not null && _wagon.CanAccess(_inventory.Read(), _transportAccess());
+
+    private EntityId EmptyWagonOwner()
+    {
+        if (_emptyWagonOwner is EntityId existing && _containers.Entities.Store.IsAlive(existing))
+            return existing;
+        EntityId created = _containers.Entities.Store.Create();
+        _containers.Register(created);
+        _emptyWagonOwner = created;
+        return created;
+    }
+
+    private void AttachWagonContainer(bool selectOwn)
+    {
+        if (_syncingContainer) return;
+        _syncingContainer = true;
+        try
+        {
+            Search search = EnsureSearch();
+            DetachOpenActor();
+            EntityId? wagonOwner = _wagon?.Current?.Owner;
+            EntityId containerOwner = wagonOwner ?? EmptyWagonOwner();
+            ActorId containerActorId = _roster!.Make(WorldsActorOrigin.Made("wagon:open"), new Spot("daggerfall", Vector3.Zero));
+            _roster.Step(0);
+            if (_roster.TryGet(containerActorId, out Actor? actor))
+            {
+                HoldsThings holds = new(_contents!, new DaggerfallWagonContainer(containerOwner, _wagon!, this), containerActorId)
+                {
+                    TakesIn = true,
+                    Look = SearchContainerUse,
+                    OpenTo = _ => true,
+                    Layout = new PackLayout(columns: 6, least: 12),
+                };
+                actor.Give(holds);
+                _openActorId = containerActorId;
+                _openToken = WagonToken;
+                _openTitle = "Wagon";
+                _openWagonOwner = wagonOwner;
+                string usableId = _people!.IdOf(containerActorId);
+                search.Told(new Used(_playerId, usableId, SearchContainerUse.Verb, UsedHow.Done));
+                if (selectOwn && search.Mine.Places.Count > 0)
+                {
+                    int first = 0;
+                    for (int i = 0; i < search.Mine.Places.Count; i++)
+                        if (search.Mine.Places[i] is not null) { first = i; break; }
+                    search.Choose(ofOwn: true, first);
+                }
+            }
+        }
+        finally
+        {
+            _syncingContainer = false;
+        }
     }
 
     private void OpenContainer(string token, EntityId owner, string title, string initialMessage)
@@ -234,6 +434,33 @@ internal sealed class DaggerfallWorldsPackHost
         _openTitle = null;
     }
 
+    private void SyncLayoutFromDurable(HoldsThings pack)
+    {
+        if (_equipmentMoves is null || pack.Layout is null) return;
+        _equipmentMoves.ReconcileLayout();
+        IReadOnlyList<Lot> lots = pack.Lots;
+        if (lots.Count == 0) return;
+        HashSet<int> used = [];
+        int[] positions = new int[lots.Count];
+        for (int i = 0; i < lots.Count; i++)
+        {
+            string key = LotKey(lots[i]);
+            if (_equipmentMoves.GridPosition(key) is int cell && cell >= 0 && used.Add(cell))
+                positions[i] = cell;
+            else
+                positions[i] = -1;
+        }
+        int nextFree = 0;
+        for (int i = 0; i < positions.Length; i++)
+        {
+            if (positions[i] >= 0) continue;
+            while (used.Contains(nextFree)) nextFree++;
+            positions[i] = nextFree;
+            used.Add(nextFree);
+        }
+        pack.Layout.Restore(pack, positions);
+    }
+
     private Search EnsureSearch()
     {
         SpatialSession current = _spatialSession();
@@ -244,6 +471,7 @@ internal sealed class DaggerfallWorldsPackHost
         _openActorId = null;
         _openToken = null;
         _openTitle = null;
+        _openWagonOwner = null;
 
         EntityStore store = new();
         store.Register(EngineComponentTypes.Transform);
@@ -260,7 +488,7 @@ internal sealed class DaggerfallWorldsPackHost
         _playerId = _roster.Make(WorldsActorOrigin.Made("player"), new Spot("daggerfall", Vector3.Zero));
         _roster.Step(0);
         _people = new People(_roster, new BodySize(0.5f, 0.5f), who => who == _playerId ? "player" : $"container-{who.Value}");
-        Uses uses = new(ledger, _roster, barriers, new PackUseRules(), _people);
+        Uses uses = new(ledger, _roster, barriers, new PackUseRules(this), _people);
 
         Wearing wearing = new(_contents, new DaggerfallWearRules(this));
         Gear gear = new(wearing, new DaggerfallGearRules(this));
@@ -275,6 +503,7 @@ internal sealed class DaggerfallWorldsPackHost
             {
                 Layout = new PackLayout(columns: 6, least: 24),
             };
+            SyncLayoutFromDurable(pack);
             playerActor.Give(pack);
             playerActor.Give(new PackUses(_contents, new DaggerfallPackUseRules(this)));
         }
@@ -297,9 +526,17 @@ internal sealed class DaggerfallWorldsPackHost
     {
         Search search = _search!;
         string verb = asked.Do;
-
-        if (string.Equals(verb, _contents!.Take.Verb.Name, StringComparison.Ordinal))
+        if (_wagonOpen)
+        {
+            if (string.Equals(verb, _contents!.Take.Verb.Name, StringComparison.Ordinal))
+                return HandleWagonTake(asked, search);
+            if (string.Equals(verb, _contents!.Put.Verb.Name, StringComparison.Ordinal))
+                return HandleWagonPut(asked, search);
+        }
+        else if (string.Equals(verb, _contents!.Take.Verb.Name, StringComparison.Ordinal))
+        {
             return HandleLootTake(asked, search);
+        }
 
         Lot? targetLot = search.Carried ?? search.Line?.Lot;
         if (targetLot is not Lot lot)
@@ -372,6 +609,102 @@ internal sealed class DaggerfallWorldsPackHost
         return new Refusal(RefusalKind.NoSuchCommand, $"Unsupported pack action '{verb}'.");
     }
 
+    private Refusal? HandleWagonPut(Asked asked, Search search)
+    {
+        if (_wagon is null || _transportAccess is null)
+            return new Refusal(RefusalKind.AgainstTheRules, "Wagon storage is unavailable.");
+        Lot? targetLot = search.Carried ?? search.Line?.Lot;
+        if (targetLot is not Lot lot)
+            return new Refusal(RefusalKind.Changed, "That item is no longer in your pack.");
+        if (lot.Unique is EntityId entity && _containers.IsEquipped(_inventory.Component.Owner, entity))
+            return new Refusal(RefusalKind.AgainstTheRules, "Unequip an item before storing it in the wagon.");
+        if (IsTransportationItem(lot.Item.Value))
+            return new Refusal(RefusalKind.AgainstTheRules, "That cannot be stored in the wagon.");
+
+        InventoryView source = _inventory.Read();
+        ulong amount = asked.Much is double m && m >= 1 ? (ulong)Math.Min(lot.Count, Math.Round(m)) : Math.Max(1UL, search.Many);
+        if (!DaggerfallContainerSelection.TryParse(source, LotKey(lot), lot.Stack is not null ? amount : null, out DaggerfallContainerSelection? selection))
+            return new Refusal(RefusalKind.Changed, "That item is no longer available for wagon transfer.");
+        try
+        {
+            _wagon.TransferToWagon(selection!, _transportAccess(), source.StoreRevision);
+            _lastActionSaid = "Item stored in wagon.";
+            search.LetGo();
+            if (_wagon.Current?.Owner != _openWagonOwner)
+                AttachWagonContainer(selectOwn: true);
+            else
+                search.Update();
+            return null;
+        }
+        catch (DaggerfallItemExitRefusedException refused)
+        {
+            return new Refusal(RefusalKind.AgainstTheRules, refused.Message);
+        }
+        catch (Exception error) when (error is ArgumentException or InvalidOperationException or OverflowException)
+        {
+            return new Refusal(RefusalKind.AgainstTheRules, error.Message);
+        }
+    }
+
+    private Refusal? HandleWagonTake(Asked asked, Search search)
+    {
+        if (_wagon is null || _transportAccess is null)
+            return new Refusal(RefusalKind.AgainstTheRules, "Wagon storage is unavailable.");
+        InventoryView? wagonView = _wagon.Read();
+        if (wagonView is null)
+            return new Refusal(RefusalKind.Changed, "The wagon is empty.");
+        if (string.Equals(asked.To, "all", StringComparison.OrdinalIgnoreCase))
+        {
+            int taken = 0;
+            string[] keys = wagonView.UniqueItems.Select(u => DaggerfallInventoryPresentation.UniqueKey(u.Entity.Value))
+                .Concat(wagonView.Stacks.Select(s => DaggerfallInventoryPresentation.StackKey(s.Id)))
+                .ToArray();
+            foreach (string key in keys)
+            {
+                InventoryView? currentWagon = _wagon.Read();
+                if (currentWagon is null) break;
+                ulong? qty = currentWagon.Stacks.FirstOrDefault(s => DaggerfallInventoryPresentation.StackKey(s.Id) == key) is { } stack
+                    ? stack.Quantity : null;
+                if (!DaggerfallContainerSelection.TryParse(currentWagon, key, qty, out DaggerfallContainerSelection? sel)) continue;
+                try
+                {
+                    _wagon.TransferFromWagon(sel!, _transportAccess(), _inventory.Read().StoreRevision);
+                    taken++;
+                }
+                catch (Exception error) when (error is ArgumentException or InvalidOperationException or OverflowException)
+                {
+                    _lastActionSaid = taken > 0 ? $"Took {taken} item{(taken == 1 ? "" : "s")}. {error.Message}" : error.Message;
+                    search.LetGo();
+                    search.Update();
+                    return taken > 0 ? null : new Refusal(RefusalKind.AgainstTheRules, error.Message);
+                }
+            }
+            _lastActionSaid = taken == 0 ? "The wagon is empty." : taken == 1 ? "Took the only item." : $"Took all {taken} items.";
+            search.LetGo();
+            search.Update();
+            return null;
+        }
+
+        Lot? targetLot = search.Carried ?? search.Line?.Lot;
+        if (targetLot is not Lot lot)
+            return new Refusal(RefusalKind.Changed, "That item is no longer in the wagon.");
+        ulong amount = asked.Much is double m && m >= 1 ? (ulong)Math.Min(lot.Count, Math.Round(m)) : Math.Max(1UL, search.Many);
+        if (!DaggerfallContainerSelection.TryParse(wagonView, LotKey(lot), lot.Stack is not null ? amount : null, out DaggerfallContainerSelection? selection))
+            return new Refusal(RefusalKind.Changed, "That item is no longer available in the wagon.");
+        try
+        {
+            _wagon.TransferFromWagon(selection!, _transportAccess(), _inventory.Read().StoreRevision);
+            _lastActionSaid = "Item taken from wagon.";
+            search.LetGo();
+            search.Update();
+            return null;
+        }
+        catch (Exception error) when (error is ArgumentException or InvalidOperationException or OverflowException)
+        {
+            return new Refusal(RefusalKind.AgainstTheRules, error.Message);
+        }
+    }
+
     private Refusal? HandleLootTake(Asked asked, Search search)
     {
         if (_lootUi is null || _lootActions is null)
@@ -409,6 +742,28 @@ internal sealed class DaggerfallWorldsPackHost
             ? DaggerfallInventoryPresentation.UniqueKey(entity.Value)
             : DaggerfallInventoryPresentation.StackKey(lot.Stack!);
 
+    private bool IsTransportationItem(string definitionId) =>
+        _definitions.TryResolveItem(new DaggerfallItemId(definitionId), out DaggerfallItemDefinition? def)
+        && def.Template?.Groups.Any(group => string.Equals(group, "Transportation", StringComparison.Ordinal)) == true;
+
+    private string? WagonPutRefusal(in Lot lot, ulong quantity)
+    {
+        if (!_wagonOpen || _wagon is null) return null;
+        if (lot.Unique is EntityId entity && _containers.IsEquipped(_inventory.Component.Owner, entity))
+            return "Unequip an item before storing it in the wagon.";
+        if (IsTransportationItem(lot.Item.Value))
+            return "That cannot be stored in the wagon.";
+        if (_definitions.TryResolveItem(new DaggerfallItemId(lot.Item.Value), out DaggerfallItemDefinition? def))
+        {
+            DaggerfallItemInstanceMetadata? meta = MetadataOf(lot);
+            double unitKg = DaggerfallEncumbrancePolicy.UnitKilograms(def, meta);
+            long addClassic = (long)Math.Round(unitKg * quantity * DaggerfallEncumbrance.ClassicUnitsPerKilogram);
+            if (_wagon.CurrentWeightClassicUnits + addClassic > _wagon.Tuning.WagonCapacityClassicUnits)
+                return "The wagon cannot hold that much weight.";
+        }
+        return null;
+    }
+
     private static string? FirstCompatibleSlot(InventoryPresentation current, InventoryItemPresentation row)
     {
         if (!row.CanEquip || row.CompatibleSlots.Length == 0) return null;
@@ -442,6 +797,13 @@ internal sealed class DaggerfallWorldsPackHost
             string key = LotKey(lot);
             if (loot.Items.FirstOrDefault(item => item.Key == key) is { Icon: { Length: > 0 } lootIcon })
                 return lootIcon;
+        }
+        if (_wagonOpen && _wagon?.Id is long wagonId && _inventoryUi is not null)
+        {
+            InventoryItemPresentation described = _inventoryUi.DescribeItem(LotKey(lot), lot.Item.Value, lot.Count,
+                owner: DaggerfallItemOwner.Wagon(wagonId));
+            if (described.Icon is { Length: > 0 } wagonIcon)
+                return wagonIcon;
         }
         return null;
     }
@@ -489,6 +851,14 @@ internal sealed class DaggerfallWorldsPackHost
         return (load.CurrentKilograms, load.MaximumKilograms);
     }
 
+    private (double Has, double Most) WagonLoadKilograms()
+    {
+        if (_wagon is null) return (0d, 0d);
+        double has = _wagon.CurrentWeightClassicUnits / (double)DaggerfallEncumbrance.ClassicUnitsPerKilogram;
+        double most = _wagon.Tuning.WagonCapacityClassicUnits / (double)DaggerfallEncumbrance.ClassicUnitsPerKilogram;
+        return (has, most);
+    }
+
     private static readonly (string Id, string Label, int Column, int Row)[] GearLayout =
     [
         ("head", "Helm", 0, 0), ("right-arm", "Right pauldron", 0, 1), ("left-arm", "Left pauldron", 0, 2),
@@ -502,6 +872,15 @@ internal sealed class DaggerfallWorldsPackHost
         ("mark0", "Mark", 0, 11), ("mark1", "Second mark", 1, 11),
         ("crystal0", "Crystal", 0, 12), ("crystal1", "Second crystal", 1, 12),
     ];
+
+    private sealed class DaggerfallWagonContainer(EntityId owner, DaggerfallWagonStorage wagon, DaggerfallWorldsPackHost host)
+        : DaggerfallContainer(owner, wagon.Id is long id ? $"daggerfall.wagon.{id}" : "daggerfall.wagon")
+    {
+        public override bool Takes(ItemDefinition item) => !host.IsTransportationItem(item.Id.Value);
+
+        public override ulong? Limit(CapacityMetricId measure) => measure == DaggerfallEncumbrancePolicy.ClassicWeightMetric
+            ? checked((ulong)wagon.Tuning.WagonCapacityClassicUnits) : null;
+    }
 
     private sealed class DaggerfallWearRules(DaggerfallWorldsPackHost owner) : IWearRules
     {
@@ -576,7 +955,7 @@ internal sealed class DaggerfallWorldsPackHost
 
     private sealed class DaggerfallPackWords(DaggerfallWorldsPackHost owner) : IPackWords
     {
-        public string Title(Search search, bool own) => own ? "Your pack" : owner._openTitle ?? "Loot";
+        public string Title(Search search, bool own) => own ? "Your pack" : owner._wagonOpen ? "Wagon" : owner._openTitle ?? "Loot";
 
         public string Call(in SearchLine line) => owner.LabelOf(line.Lot);
 
@@ -598,11 +977,17 @@ internal sealed class DaggerfallWorldsPackHost
                 (double has, double most) = owner.PlayerLoadKilograms();
                 return string.Create(CultureInfo.InvariantCulture, $"{has:0.#} / {most:0.#} kg");
             }
+            if (owner._wagonOpen)
+            {
+                (double has, double most) = owner.WagonLoadKilograms();
+                return string.Create(CultureInfo.InvariantCulture, $"{has:0.##} / {most:0.#} kg");
+            }
             int count = search.Inside.Count;
             return count == 0 ? "Empty" : count == 1 ? "1 item" : $"{count} items";
         }
 
-        public (double Has, double Most)? Load(Search search, bool own) => own ? owner.PlayerLoadKilograms() : null;
+        public (double Has, double Most)? Load(Search search, bool own) =>
+            own ? owner.PlayerLoadKilograms() : owner._wagonOpen ? owner.WagonLoadKilograms() : null;
 
         public IReadOnlyList<string> Wears(Search search)
         {
@@ -614,7 +999,7 @@ internal sealed class DaggerfallWorldsPackHost
             return lines;
         }
 
-        public string Sort(Search search, bool own) => "Sort pack";
+        public string Sort(Search search, bool own) => own ? "Sort pack" : owner._wagonOpen ? "Sort wagon" : "Sort";
     }
 
     private sealed class DaggerfallPackContentRules(DaggerfallWorldsPackHost owner) : IContentRules
@@ -656,8 +1041,23 @@ internal sealed class DaggerfallWorldsPackHost
         public void CatchUp(ActorId who, Actor actor, in Lapse lapse) { }
     }
 
-    private sealed class PackUseRules : IUseRules
+    private sealed class PackUseRules(DaggerfallWorldsPackHost owner) : IUseRules
     {
+        public void Arrange(in Asking asking, List<Use> uses)
+        {
+            if (!owner._wagonOpen || asking.What is not Portion { Of: Lot lot } portion) return;
+            string putVerb = owner._contents!.Put.Verb.Name;
+            for (int i = 0; i < uses.Count; i++)
+            {
+                if (!string.Equals(uses[i].Verb.Name, putVerb, StringComparison.Ordinal)) continue;
+                string? whyNot = owner.WagonPutRefusal(lot, portion.Many);
+                if (whyNot is not null)
+                    uses[i] = uses[i] with { WhyNot = whyNot };
+                else if (uses[i].Words.StartsWith("Put", StringComparison.Ordinal))
+                    uses[i] = uses[i] with { Words = "Store" };
+            }
+        }
+
         public void Told(in Used used) { }
         public void Warn(string what) { }
     }

@@ -8,6 +8,7 @@ using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Inventory;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Modules.Interaction;
+using WorldRpg.Rulesets.Daggerfall.Modules.Transport;
 using WorldRpg.Rulesets.Daggerfall.Presentation;
 
 namespace WorldRpg.Rulesets.Daggerfall;
@@ -63,7 +64,10 @@ internal sealed class DaggerfallWorldsUiShells
         DaggerfallLootPresentation? lootUi = null,
         DaggerfallLootActions? lootActions = null,
         DaggerfallCurrencyService? currency = null,
-        Func<bool>? suppressInventory = null)
+        Func<bool>? suppressInventory = null,
+        DaggerfallEquipmentMoves? equipmentMoves = null,
+        DaggerfallWagonStorage? wagon = null,
+        Func<DaggerfallTransportAccessContext>? transportAccess = null)
     {
         _notebook = notebook ?? throw new ArgumentNullException(nameof(notebook));
         _activation = activation ?? throw new ArgumentNullException(nameof(activation));
@@ -78,7 +82,8 @@ internal sealed class DaggerfallWorldsUiShells
         _talkRules = new DaggerfallTalkRules(this, _activation, _dialogue, _quests, _openBank);
         _talkView = new TalkView(_talkRules);
         _packHost = new DaggerfallWorldsPackHost(containers, inventory, definitions, instances, encumbrance,
-            spatial, spatialSession, inventoryUi, lootUi, lootActions, currency, suppressInventory);
+            spatial, spatialSession, inventoryUi, lootUi, lootActions, currency, suppressInventory,
+            equipmentMoves, wagon, transportAccess);
     }
 
     /// <summary>Rusty Worlds <see cref="JournalView"/> over the player's books, quests, relations, and personal notes.</summary>
@@ -281,6 +286,21 @@ internal sealed class DaggerfallWorldsUiShells
 
     /// <summary>Writes the Worlds pack projection into <paramref name="values"/>, or null while closed.</summary>
     internal uint WritePack(UiValueBuilder values) => _packHost.Write(values);
+
+    /// <summary>Writes the explicit map from live Worlds pack <c>Lot.Key</c> values to canonical Daggerfall item keys.</summary>
+    internal uint WritePackKeys(UiValueBuilder values) => _packHost.WritePackKeys(values);
+
+    /// <summary>Opens the accessible wagon as the open side of Worlds Pack.</summary>
+    internal void OpenWagon() => _packHost.OpenWagon();
+
+    /// <summary>Closes the wagon open side and returns Worlds Pack to the player's own pack.</summary>
+    internal void CloseWagon() => _packHost.CloseWagon();
+
+    /// <summary>Synchronizes the live <c>PackLayout</c> positions into durable <see cref="DaggerfallEquipmentMoves"/> for saves.</summary>
+    internal void SyncPackLayoutToDurable() => _packHost.SyncLayoutToDurable();
+
+    /// <summary>Reloads <c>PackLayout</c> positions from restored durable <see cref="DaggerfallEquipmentMoves"/> state.</summary>
+    internal void ReloadPackLayout() => _packHost.ReloadPackLayout();
 
     /// <summary>Handles <c>worlds.journal</c>, <c>worlds.talk</c>, or <c>worlds.pack</c> input intents.</summary>
     internal bool TryHandle(in ProductInputEvent input)

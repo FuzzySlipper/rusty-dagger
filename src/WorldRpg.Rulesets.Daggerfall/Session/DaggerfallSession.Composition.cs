@@ -1848,7 +1848,9 @@ internal sealed partial class DaggerfallSession
                     request => _saveSlotRequest = request, key => _bundleChoice.Choose(key, _mode, _newGameInitialized), _bundleChoice.StartUnderChoice, open => _interactions.SetMenuOpen(open), _quit.Request, _quit.Applied, () => _interactions.HoldsWorldOpen,
                     OpenJournal: () => WorldsUi?.OpenJournal(),
                     ReturnToTalk: () => _ = WorldsUi?.ReturnToTalk(),
-                    SyncTalk: message => WorldsUi?.SyncDialogueOutcome(message)),
+                    SyncTalk: message => WorldsUi?.SyncDialogueOutcome(message),
+                    OpenWagon: () => WorldsUi?.OpenWagon(),
+                    CloseWagon: () => WorldsUi?.CloseWagon()),
                 Presentation, InputRefusals, NoticeBoardPanel);
             InputReadout = new DaggerfallInputReadout(PlayerAttack, State.Actors, _guard, Casting, definitions, () => _appearance.DrawnHeld,
                 () => State.WeaponDrawn, InputRefusals);                                                  // UiProjection
@@ -1877,7 +1879,12 @@ internal sealed partial class DaggerfallSession
                 lootUi: _lootUi,
                 lootActions: _lootActions,
                 currency: State.Currency,
-                suppressInventory: () => State.RacialOverrides.Current?.SuppressInventory == true);
+                suppressInventory: () => State.RacialOverrides.Current?.SuppressInventory == true,
+                equipmentMoves: _equipmentMoves,
+                wagon: State.Wagon,
+                transportAccess: TransportAccess);
+            _persistence.SyncPackLayoutToDurable = () => WorldsUi.SyncPackLayoutToDurable();
+            _persistence.ReloadPackLayout = () => WorldsUi.ReloadPackLayout();
             HudFrames = new DaggerfallHudFrames(_hud, State.Actors, Presentation, State.PlayerControl, Slots, _inventoryUi, EconomyPanels, _lootUi,
                 _characterUi, definitions, CurrentTextContext, Options, _input.Controls, ActivationPanel, State.Swimming, State.Effects, State.Quests, _questTexts, _time,
                 _notebook, State.Transport, State.Inventory, TransportAccess, State.Property, State.Wagon, DungeonText, _deathScreen, RestPanel,

@@ -132,6 +132,7 @@ internal sealed class DaggerfallHudProjection(IUiService ui, IReadOnlyList<Dagge
             ("worldsJournal", frame.WorldsUi is { } worldsUi ? worldsUi.WriteJournal(builder) : builder.Null()),
             ("worldsTalk", frame.WorldsUi is { } worldsTalkUi ? worldsTalkUi.WriteTalk(builder) : builder.Null()),
             ("worldsPack", frame.WorldsUi is { } worldsPackUi ? worldsPackUi.WritePack(builder) : builder.Null()),
+            ("worldsPackKeys", frame.WorldsUi is { } worldsPackKeyUi ? worldsPackKeyUi.WritePackKeys(builder) : builder.Null()),
             ("timeControl", builder.Object(("enabled", builder.Boolean(frame.ActionDrivenTime)), ("held", builder.Boolean(frame.TimeHeld)))),
             ("legal", frame.Legal is not { } legal ? builder.Null() : builder.Object(
                 ("revision", builder.String(legal.Revision)), ("phase", builder.String(legal.Phase)),

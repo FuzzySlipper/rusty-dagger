@@ -60,6 +60,7 @@
     "keys": "1\u20139 or Enter: ask \u00B7 Esc: leave"
   },
   "worldsPack": null,
+  "worldsPackKeys": null,
   "timeControl": {
     "enabled": false,
     "held": false

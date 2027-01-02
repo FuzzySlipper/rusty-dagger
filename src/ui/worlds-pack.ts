@@ -5,10 +5,12 @@ import { stackCount } from './transfer.js';
 
 /**
  * Daggerfall's stone-framed shell for `RustyWorlds.Presentation.PackPage` (Wave 4e, #13454).
- * State arrives as `hud.worldsPack`; actions claim `worlds.pack` (`worlds.pack.v1`).
+ * State arrives as `hud.worldsPack` (with explicit `Lot.Key -> itemKey` map in `hud.worldsPackKeys`);
+ * actions claim `worlds.pack` (`worlds.pack.v1`).
  *
  * Supports both:
- * - Embedded inside `Inventory & equipment` beside Daggerfall's layered Paper Doll (`embedded: true`), and
+ * - Embedded inside `Inventory & equipment` beside Daggerfall's layered Paper Doll (`embedded: true`),
+ *   including two-pane Pack + Wagon transfers, and
  * - Standalone two-pane container / corpse / pile looting modal (`mountWorldsPack`).
  */
 export interface WorldsPackPlaceFacts {
@@ -93,6 +95,13 @@ const DRAGS_AFTER = 6;
 const HELD_AFTER = 350;
 const SECOND_WITHIN = 400;
 
+/**
+ * Shared monotonic press counter across BOTH embedded (Inventory/Wagon) and standalone (Loot)
+ * Pack surfaces so switching between them never reuses a `press` number rejected by `PackPage`'s
+ * duplicate-press suppression (`R13454-5`).
+ */
+let nextPackPress = 0;
+
 export interface WorldsPackSurfaceOptions {
   readonly embedded?: boolean;
   readonly ask: (request: WorldsPackRequest) => void;
@@ -107,7 +116,7 @@ export interface WorldsPackSurface {
   readonly dragging: () => boolean;
   /** Cancel an active carry/drag, returning true if something was released. */
   release(): boolean;
-  update(value: unknown, items?: readonly InventoryItem[]): void;
+  update(value: unknown, items?: readonly InventoryItem[], keyMap?: Readonly<Record<string, string>> | null): void;
   refresh(): void;
   dispose(): void;
 }
@@ -116,7 +125,7 @@ export interface WorldsPackShell {
   readonly dialog: HTMLDialogElement;
   readonly open: () => boolean;
   readonly back: () => void;
-  update(value: unknown, items?: readonly InventoryItem[], suppressed?: boolean): void;
+  update(value: unknown, items?: readonly InventoryItem[], suppressed?: boolean, keyMap?: Readonly<Record<string, string>> | null): void;
   refresh(): void;
   dispose(): void;
 }
@@ -137,7 +146,6 @@ interface PackSpot {
 
 interface PressedDrag {
   readonly pointer: number;
-  readonly on: HTMLElement;
   readonly at: PackSpot;
   readonly x: number;
   readonly y: number;
@@ -153,61 +161,71 @@ interface SideElements {
   readonly loadFill: HTMLElement;
   readonly sort: HTMLButtonElement;
   readonly grid: HTMLElement;
+  readonly buttons: HTMLButtonElement[];
+  readonly cellSigs: string[];
+}
+
+function createSide(own: boolean, ask: (request: WorldsPackRequest) => void): SideElements {
+  const section = document.createElement('section');
+  section.className = own ? 'dagger-worlds-side is-own' : 'dagger-worlds-side is-open';
+  section.dataset.packSide = own ? 'own' : 'open';
+
+  const header = document.createElement('header');
+  header.className = 'dagger-worlds-side-head';
+  const title = document.createElement('h3');
+  title.className = 'dagger-worlds-side-title';
+  const meta = document.createElement('div');
+  meta.className = 'dagger-worlds-side-meta';
+  const holds = document.createElement('span');
+  holds.className = 'dagger-worlds-holds';
+  const load = document.createElement('span');
+  load.className = 'dagger-worlds-load';
+  load.setAttribute('role', 'progressbar');
+  load.hidden = true;
+  const loadFill = document.createElement('span');
+  loadFill.className = 'dagger-worlds-load-fill';
+  load.append(loadFill);
+  const sort = document.createElement('button');
+  sort.type = 'button';
+  sort.className = 'dagger-worlds-sort';
+  sort.textContent = 'Sort pack';
+  sort.addEventListener('click', () => {
+    ask({ act: 'sort', own });
+  });
+  meta.append(holds, load, sort);
+  header.append(title, meta);
+
+  const grid = document.createElement('div');
+  grid.className = 'dagger-worlds-pack-grid';
+  grid.setAttribute('role', 'grid');
+  section.append(header, grid);
+  return { own, section, title, holds, load, loadFill, sort, grid, buttons: [], cellSigs: [] };
 }
 
 /**
- * Shared Worlds Pack / Loot surface: renders `open` (corpse/chest/pile when present) beside `own`
- * (player pack), with Daggerfall item art, metal/dye tints, magic glints, condition bars, tooltips,
- * pointer drag/drop (`pick`/`put`), quantity stepping (`more`), category filters, and live `uses`.
+ * Creates a live interactive `PackPage` surface. Shared by both the embedded Pack inside
+ * `Inventory & equipment` (single-pane pack or two-pane Wagon) and the standalone Loot modal
+ * (`mountWorldsPack`). Keeps DOM controls stable across unchanged snapshots and captures
+ * pointer drags on the persistent root element (`R13454-2`).
  */
 export function createWorldsPackSurface(options: WorldsPackSurfaceOptions): WorldsPackSurface {
   const { embedded = false, ask } = options;
   const resolveSlotLabel = options.slotLabel ?? ((id: string) => id);
 
   const root = document.createElement('div');
-  root.className = embedded ? 'dagger-worlds-pack-surface is-embedded' : 'dagger-worlds-pack-surface';
+  root.className = embedded ? 'dagger-worlds-pack-surface is-embedded' : 'dagger-worlds-pack-surface is-standalone';
 
   const filters = document.createElement('div');
   filters.className = 'dagger-worlds-filters';
   filters.setAttribute('role', 'tablist');
+  filters.setAttribute('aria-label', 'Pack filters');
   filters.hidden = true;
 
   const sidesRow = document.createElement('div');
   sidesRow.className = 'dagger-worlds-pack-sides';
-
-  const makeSide = (own: boolean): SideElements => {
-    const section = document.createElement('section');
-    section.className = own ? 'dagger-worlds-side is-own' : 'dagger-worlds-side is-open';
-    const header = document.createElement('header');
-    header.className = 'dagger-worlds-side-head';
-    const title = document.createElement('h3');
-    title.className = 'dagger-worlds-side-title';
-    const holds = document.createElement('span');
-    holds.className = 'dagger-worlds-holds';
-    const load = document.createElement('div');
-    load.className = 'dagger-worlds-load';
-    load.setAttribute('role', 'progressbar');
-    load.hidden = true;
-    const loadFill = document.createElement('span');
-    loadFill.className = 'dagger-worlds-load-fill';
-    load.append(loadFill);
-    const sort = document.createElement('button');
-    sort.type = 'button';
-    sort.className = 'dagger-worlds-sort';
-    sort.textContent = 'Sort pack';
-    sort.addEventListener('click', () => { if (currentFacts) ask({ act: 'sort', own }); });
-    header.append(title, holds, load, sort);
-    const grid = document.createElement('div');
-    grid.className = 'dagger-worlds-pack-grid dagger-panel';
-    grid.setAttribute('role', 'listbox');
-    grid.setAttribute('aria-label', own ? 'Pack slots' : 'Container contents');
-    section.append(header, grid);
-    return { own, section, title, holds, load, loadFill, sort, grid };
-  };
-
-  const openSide = makeSide(false);
+  const openSide = createSide(false, ask);
   openSide.section.hidden = true;
-  const ownSide = makeSide(true);
+  const ownSide = createSide(true, ask);
   sidesRow.append(openSide.section, ownSide.section);
 
   const toolbar = document.createElement('div');
@@ -217,27 +235,27 @@ export function createWorldsPackSurface(options: WorldsPackSurfaceOptions): Worl
   amount.hidden = true;
   const fewerBtn = document.createElement('button');
   fewerBtn.type = 'button';
-  fewerBtn.className = 'dagger-stepper-step';
-  fewerBtn.textContent = '−';
+  fewerBtn.className = 'dagger-worlds-pack-step';
   fewerBtn.setAttribute('aria-label', 'Fewer');
+  fewerBtn.textContent = '−';
   const manyLabel = document.createElement('span');
-  manyLabel.className = 'dagger-worlds-many';
+  manyLabel.className = 'dagger-worlds-pack-many';
   const moreBtn = document.createElement('button');
   moreBtn.type = 'button';
-  moreBtn.className = 'dagger-stepper-step';
-  moreBtn.textContent = '+';
+  moreBtn.className = 'dagger-worlds-pack-step';
   moreBtn.setAttribute('aria-label', 'More');
+  moreBtn.textContent = '+';
   amount.append(fewerBtn, manyLabel, moreBtn);
 
   const uses = document.createElement('div');
   uses.className = 'dagger-worlds-acts';
-  uses.setAttribute('role', 'toolbar');
-  uses.setAttribute('aria-label', 'Item actions');
   toolbar.append(amount, uses);
 
   const said = document.createElement('p');
   said.className = 'dagger-worlds-said';
   said.setAttribute('role', 'status');
+  said.setAttribute('aria-live', 'polite');
+
   const keys = document.createElement('p');
   keys.className = 'dagger-worlds-keys';
 
@@ -255,14 +273,29 @@ export function createWorldsPackSurface(options: WorldsPackSurfaceOptions): Worl
   let keptSides: WorldsPackSidesFacts | null = null;
   let keptRevision = -1;
   let itemMap = new Map<string, InventoryItem>();
-  let presses = 1;
+  let lotKeyMap: Readonly<Record<string, string>> = {};
+  let itemsSig = '';
+  let keyMapSig = '';
+  let lastRenderedSig = '';
   let pressed: PressedDrag | null = null;
   let clicked: { readonly at: PackSpot; readonly when: number } | null = null;
-  let heldUse: { readonly button: HTMLButtonElement; readonly since: number } | null = null;
+  let heldUse: { readonly index: number; readonly verb: string; readonly since: number } | null = null;
   let shownTipFor: HTMLElement | null = null;
+  const useButtons: HTMLButtonElement[] = [];
+  const filterButtons: HTMLButtonElement[] = [];
 
   fewerBtn.addEventListener('click', () => { if (currentFacts) ask({ act: 'more', many: -1 }); });
   moreBtn.addEventListener('click', () => { if (currentFacts) ask({ act: 'more', many: 1 }); });
+
+  const resolveRich = (lotKey: string | null | undefined): InventoryItem | undefined => {
+    if (!lotKey) return undefined;
+    const mapped = lotKeyMap[lotKey];
+    if (mapped !== undefined) {
+      const hit = itemMap.get(mapped);
+      if (hit !== undefined) return hit;
+    }
+    return itemMap.get(lotKey);
+  };
 
   const spotFromElement = (target: EventTarget | null): PackSpot | null => {
     const el = target instanceof Element
@@ -270,7 +303,11 @@ export function createWorldsPackSurface(options: WorldsPackSurfaceOptions): Worl
       : null;
     if (!el) return null;
     if (el.dataset.inventoryEquipment !== undefined) {
-      return { own: true, place: -1, worn: el.dataset.inventoryEquipment, key: el.dataset.inventoryItem ?? null };
+      // Occupied Paper Doll slots carry the exact Worlds Pack `worn.holds.key` (`Lot.Key`) in `data-pack-key`.
+      const packKey = el.dataset.packKey !== undefined
+        ? (el.dataset.packKey || null)
+        : (el.dataset.inventoryItem ?? null);
+      return { own: true, place: -1, worn: el.dataset.inventoryEquipment, key: packKey };
     }
     const own = el.dataset.packSide !== 'open';
     const place = Number(el.dataset.packPlace);
@@ -279,8 +316,7 @@ export function createWorldsPackSurface(options: WorldsPackSurfaceOptions): Worl
 
   const hideTip = (): void => { shownTipFor = null; tip.hidden = true; };
   const showTip = (el: HTMLElement): void => {
-    const key = el.dataset.packKey ?? el.dataset.inventoryItem;
-    const item = key ? itemMap.get(key) : undefined;
+    const item = resolveRich(el.dataset.packKey) ?? (el.dataset.inventoryItem ? itemMap.get(el.dataset.inventoryItem) : undefined);
     if (!item || pressed?.drags) return;
     shownTipFor = el;
     tip.replaceChildren(...buildItemTooltip(item, resolveSlotLabel));
@@ -298,7 +334,7 @@ export function createWorldsPackSurface(options: WorldsPackSurfaceOptions): Worl
     const was = pressed;
     pressed = null;
     ghost.hidden = true;
-    if (was?.on.hasPointerCapture?.(was.pointer)) was.on.releasePointerCapture(was.pointer);
+    if (was && root.hasPointerCapture?.(was.pointer)) root.releasePointerCapture(was.pointer);
     return was;
   };
 
@@ -315,7 +351,7 @@ export function createWorldsPackSurface(options: WorldsPackSurfaceOptions): Worl
     if (worn) {
       ask({
         act: 'use', own: true, place: -1, worn: worn.id, key: worn.holds?.key ?? null,
-        verb: use.verb, words: use.words, held, carries: currentFacts.carried?.key ?? null, press: ++presses,
+        verb: use.verb, words: use.words, held, carries: currentFacts.carried?.key ?? null, press: ++nextPackPress,
       });
       return;
     }
@@ -323,7 +359,7 @@ export function createWorldsPackSurface(options: WorldsPackSurfaceOptions): Worl
     const place = side?.places[currentFacts.chosen] ?? null;
     ask({
       act: 'use', own: currentFacts.onOwn, place: currentFacts.chosen, key: place?.key ?? null,
-      verb: use.verb, words: use.words, held, carries: currentFacts.carried?.key ?? null, press: ++presses,
+      verb: use.verb, words: use.words, held, carries: currentFacts.carried?.key ?? null, press: ++nextPackPress,
     });
   };
 
@@ -338,9 +374,10 @@ export function createWorldsPackSurface(options: WorldsPackSurfaceOptions): Worl
       else if (at.key !== null) ask({ act: 'pick', ...at, half: true });
       return;
     }
-    const on = (event.target as Element).closest<HTMLElement>('[data-pack-place], [data-inventory-equipment]') ?? root;
-    pressed = { pointer: event.pointerId, on, at, x: event.clientX, y: event.clientY, drags: false };
-    on.setPointerCapture?.(event.pointerId);
+    pressed = { pointer: event.pointerId, at, x: event.clientX, y: event.clientY, drags: false };
+    // Capture on the persistent `root` container rather than a transient grid button so intervening
+    // HUD updates never detach pointer capture mid-drag (`R13454-2`).
+    root.setPointerCapture?.(event.pointerId);
   };
 
   const onPointerMove = (event: PointerEvent): void => {
@@ -355,7 +392,7 @@ export function createWorldsPackSurface(options: WorldsPackSurfaceOptions): Worl
     ghost.hidden = false;
     ghost.style.left = `${event.clientX + 12}px`;
     ghost.style.top = `${event.clientY + 12}px`;
-    const item = pressed.at.key ? itemMap.get(pressed.at.key) : undefined;
+    const item = resolveRich(pressed.at.key);
     ghost.textContent = item?.label ?? currentFacts?.carried?.words ?? '';
   };
 
@@ -406,9 +443,38 @@ export function createWorldsPackSurface(options: WorldsPackSurfaceOptions): Worl
   root.addEventListener('focusin', onTipOver);
   root.addEventListener('focusout', onTipOut);
 
-  const renderSide = (target: SideElements, side: WorldsPackSideFacts | null, facts: WorldsPackFacts): void => {
+  const ensureSlotButton = (target: SideElements, index: number): HTMLButtonElement => {
+    let slot = target.buttons[index];
+    if (slot) return slot;
+    slot = document.createElement('button');
+    slot.type = 'button';
+    slot.className = 'dagger-slot dagger-worlds-place';
+    slot.draggable = false;
+    slot.dataset.packSide = target.own ? 'own' : 'open';
+    slot.dataset.packPlace = String(index);
+    slot.addEventListener('click', event => {
+      // Keyboard Enter / Space (detail === 0) or synthetic click in tests: route directly through worlds.pack.
+      if (event.detail !== 0 && pressed !== null) return;
+      if (!currentFacts) return;
+      const spot: PackSpot = { own: target.own, place: index, key: slot.dataset.packKey || null };
+      ask(currentFacts.carried
+        ? { act: 'put', ...spot, carries: currentFacts.carried.key }
+        : { act: 'choose', ...spot });
+    });
+    target.buttons[index] = slot;
+    target.cellSigs[index] = '';
+    target.grid.append(slot);
+    return slot;
+  };
+
+  const renderSide = (target: SideElements, side: WorldsPackSideFacts | null, facts: WorldsPackFacts): boolean => {
+    let lostFocus = false;
+    const active = document.activeElement;
     target.section.hidden = side === null;
-    if (!side) return;
+    if (!side) {
+      if (active !== null && target.section.contains(active)) lostFocus = true;
+      return lostFocus;
+    }
     target.title.textContent = side.title;
     target.holds.textContent = side.holds;
     target.load.hidden = !side.load;
@@ -423,102 +489,147 @@ export function createWorldsPackSurface(options: WorldsPackSurfaceOptions): Worl
     target.sort.hidden = !side.hasPlaces;
     target.sort.textContent = side.sort || 'Sort pack';
     target.grid.style.gridTemplateColumns = `repeat(${Math.max(1, side.columns)}, minmax(0, 1fr))`;
-    target.grid.replaceChildren();
-    side.places.forEach((place, index) => {
-      const slot = document.createElement('button');
-      slot.type = 'button';
-      slot.className = 'dagger-slot dagger-worlds-place';
-      slot.draggable = false;
+
+    // Trim extra slot buttons only if the place count shrank; update remaining buttons in place.
+    while (target.buttons.length > side.places.length) {
+      const removed = target.buttons.pop()!;
+      target.cellSigs.pop();
+      if (active === removed) lostFocus = true;
+      removed.remove();
+    }
+    for (let index = 0; index < side.places.length; index++) {
+      const place = side.places[index];
+      const slot = ensureSlotButton(target, index);
       const isChosen = facts.onOwn === target.own && (facts.chosenWorn ?? -1) < 0 && facts.chosen === index;
       const isCarried = facts.carried !== null && facts.carried.own === target.own && facts.carried.key === place?.key;
       const whyNot = side.whyNot[index] ?? '';
-      if (isChosen) slot.classList.add('is-chosen');
-      if (isCarried) slot.classList.add('is-carried');
-      if (place?.faded) slot.classList.add('is-faded');
-      if (place === null) slot.classList.add('is-empty');
-      if (whyNot !== '') slot.classList.add('is-drop-invalid');
-      slot.dataset.packSide = target.own ? 'own' : 'open';
-      slot.dataset.packPlace = String(index);
+      slot.classList.toggle('is-chosen', isChosen);
+      slot.classList.toggle('is-carried', isCarried);
+      slot.classList.toggle('is-faded', place?.faded === true);
+      slot.classList.toggle('is-empty', place === null);
+      slot.classList.toggle('is-drop-invalid', whyNot !== '');
       if (place) slot.dataset.packKey = place.key;
+      else delete slot.dataset.packKey;
       slot.setAttribute('aria-selected', String(isChosen));
 
-      const rich = place ? itemMap.get(place.key) : undefined;
-      renderPackCellContent(slot, place, rich, target.own ? `Pack slot ${index + 1}` : `Loot slot ${index + 1}`);
-      slot.addEventListener('click', event => {
-        // Keyboard Enter / Space (detail === 0) or synthetic click in tests: route directly through worlds.pack.
-        if (event.detail !== 0 && pressed !== null) return;
-        if (!currentFacts) return;
-        const spot: PackSpot = { own: target.own, place: index, key: place?.key ?? null };
-        ask(currentFacts.carried
-          ? { act: 'put', ...spot, carries: currentFacts.carried.key }
-          : { act: 'choose', ...spot });
-      });
-      target.grid.append(slot);
-    });
+      const rich = place ? resolveRich(place.key) : undefined;
+      const cellSig = cellContentSignature(place, rich);
+      if (cellSig !== target.cellSigs[index]) {
+        target.cellSigs[index] = cellSig;
+        renderPackCellContent(slot, place, rich, target.own ? `Pack slot ${index + 1}` : `Container slot ${index + 1}`);
+      }
+    }
+    return lostFocus;
   };
 
-  const renderAll = (): void => {
-    const facts = currentFacts;
-    if (!facts) return;
-    renderSide(openSide, keptSides?.open ?? null, facts);
-    renderSide(ownSide, keptSides?.own ?? null, facts);
-    sidesRow.classList.toggle('has-open', keptSides?.open != null);
-
+  const renderFilters = (facts: WorldsPackFacts): boolean => {
+    let lostFocus = false;
+    const active = document.activeElement;
     const names = facts.filters ?? [];
-    filters.hidden = embedded || names.length === 0;
-    if (!embedded && names.length > 0) {
-      filters.replaceChildren();
-      const activeFilter = facts.filter ?? -1;
-      const allBtn = document.createElement('button');
-      allBtn.type = 'button';
-      allBtn.setAttribute('role', 'tab');
-      allBtn.setAttribute('aria-selected', String(activeFilter === -1));
-      allBtn.textContent = 'All';
-      allBtn.addEventListener('click', () => ask({ act: 'filter', filter: -1 }));
-      filters.append(allBtn);
-      names.forEach((name, idx) => {
-        const btn = document.createElement('button');
+    const show = !embedded && names.length > 0;
+    filters.hidden = !show;
+    if (!show) {
+      if (active !== null && filters.contains(active)) lostFocus = true;
+      return lostFocus;
+    }
+    const labels = ['All', ...names];
+    const activeFilter = facts.filter ?? -1;
+    while (filterButtons.length > labels.length) {
+      const removed = filterButtons.pop()!;
+      if (active === removed) lostFocus = true;
+      removed.remove();
+    }
+    for (let i = 0; i < labels.length; i++) {
+      let btn = filterButtons[i];
+      if (!btn) {
+        btn = document.createElement('button');
         btn.type = 'button';
         btn.setAttribute('role', 'tab');
-        btn.setAttribute('aria-selected', String(activeFilter === idx));
-        btn.textContent = name;
-        btn.addEventListener('click', () => ask({ act: 'filter', filter: idx }));
+        const filterIdx = i - 1;
+        btn.addEventListener('click', () => ask({ act: 'filter', filter: filterIdx }));
+        filterButtons[i] = btn;
         filters.append(btn);
-      });
+      }
+      btn.setAttribute('aria-selected', String(activeFilter === i - 1));
+      if (btn.textContent !== labels[i]) btn.textContent = labels[i];
     }
+    return lostFocus;
+  };
+
+  const renderUses = (facts: WorldsPackFacts): boolean => {
+    let lostFocus = false;
+    const active = document.activeElement;
+    while (useButtons.length > facts.uses.length) {
+      const removed = useButtons.pop()!;
+      if (active === removed) lostFocus = true;
+      removed.remove();
+    }
+    for (let idx = 0; idx < facts.uses.length; idx++) {
+      const use = facts.uses[idx];
+      let btn = useButtons[idx];
+      if (!btn) {
+        btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.packUseIndex = String(idx);
+        btn.addEventListener('pointerdown', () => {
+          const i = Number(btn.dataset.packUseIndex);
+          heldUse = { index: i, verb: btn.dataset.packVerb ?? '', since: performance.now() };
+        });
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.packUseIndex);
+          const was = heldUse?.index === i && heldUse.verb === (btn.dataset.packVerb ?? '') ? heldUse : null;
+          heldUse = null;
+          const held = was !== null && performance.now() - was.since >= HELD_AFTER;
+          runUse(i, held);
+        });
+        useButtons[idx] = btn;
+        uses.append(btn);
+      }
+      btn.classList.add('dagger-worlds-use');
+      btn.classList.toggle('is-doing', idx === facts.doing);
+      btn.classList.toggle('is-minded', use.minded);
+      btn.dataset.packVerb = use.verb;
+      btn.disabled = use.whyNot !== '';
+      const label = use.whyNot ? `${use.words}: ${use.whyNot}` : use.words;
+      if (btn.textContent !== label) btn.textContent = label;
+    }
+    return lostFocus;
+  };
+
+  const renderAll = (force = false): void => {
+    const facts = currentFacts;
+    if (!facts) return;
+    const sig = renderSignature(facts, keptRevision, keptSides, itemsSig, keyMapSig);
+    if (!force && sig === lastRenderedSig) return;
+    lastRenderedSig = sig;
+
+    let lostFocus = false;
+    lostFocus = renderSide(openSide, keptSides?.open ?? null, facts) || lostFocus;
+    lostFocus = renderSide(ownSide, keptSides?.own ?? null, facts) || lostFocus;
+    sidesRow.classList.toggle('has-open', keptSides?.open != null);
+    lostFocus = renderFilters(facts) || lostFocus;
 
     const activeSide = facts.onOwn ? keptSides?.own : keptSides?.open;
     const chosenPlace = activeSide?.places[facts.chosen] ?? null;
     amount.hidden = facts.many < 1 || (facts.carried === null && (chosenPlace?.count ?? 0) <= 1);
-    manyLabel.textContent = facts.carried ? `${facts.many} ${facts.carried.words}` : String(facts.many);
+    const nextMany = facts.carried ? `${facts.many} ${facts.carried.words}` : String(facts.many);
+    if (manyLabel.textContent !== nextMany) manyLabel.textContent = nextMany;
 
-    uses.replaceChildren();
-    facts.uses.forEach((use, idx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = idx === facts.doing ? 'dagger-worlds-use is-doing' : 'dagger-worlds-use';
-      if (use.minded) btn.classList.add('is-minded');
-      btn.dataset.packVerb = use.verb;
-      btn.disabled = use.whyNot !== '';
-      btn.textContent = use.whyNot ? `${use.words}: ${use.whyNot}` : use.words;
-      btn.addEventListener('pointerdown', () => {
-        heldUse = { button: btn, since: performance.now() };
-      });
-      btn.addEventListener('click', () => {
-        const was = heldUse?.button === btn ? heldUse : null;
-        heldUse = null;
-        const held = was !== null && performance.now() - was.since >= HELD_AFTER;
-        runUse(idx, held);
-      });
-      uses.append(btn);
-    });
+    lostFocus = renderUses(facts) || lostFocus;
 
-    said.textContent = facts.said;
-    keys.textContent = facts.keys;
+    if (said.textContent !== facts.said) said.textContent = facts.said;
+    if (keys.textContent !== facts.keys) keys.textContent = facts.keys;
+
+    if (lostFocus) {
+      const targetSide = facts.onOwn ? ownSide : (keptSides?.open ? openSide : ownSide);
+      const focusTarget = targetSide.buttons[facts.chosen] ?? targetSide.buttons[0] ?? useButtons.find(b => !b.disabled);
+      focusTarget?.focus();
+    }
+
     if (shownTipFor !== null) {
       const tipKey = shownTipFor.dataset.packKey;
       hideTip();
-      if (tipKey && itemMap.has(tipKey)) {
+      if (tipKey && resolveRich(tipKey) !== undefined) {
         const nextCell = root.querySelector<HTMLElement>(`[data-pack-key="${tipKey.replace(/"/g, '\\"')}"]`);
         if (nextCell) showTip(nextCell);
       }
@@ -536,12 +647,29 @@ export function createWorldsPackSurface(options: WorldsPackSurfaceOptions): Worl
       if (currentFacts?.carried) { ask({ act: 'let-go' }); return true; }
       return false;
     },
-    update(value, items) {
-      if (items !== undefined) itemMap = new Map(items.map(item => [item.key, item]));
+    update(value, items, keyMap) {
+      if (items !== undefined) {
+        const nextItemsSig = items.map(item =>
+          `${item.key}|${item.label}|${item.quantity}|${item.icon ?? ''}|${item.iconTint ? JSON.stringify(item.iconTint) : ''}|${item.enchanted ? 1 : 0}|${item.identified ? 1 : 0}|${item.lit ?? ''}|${item.condition?.current ?? ''}/${item.condition?.maximum ?? ''}:${item.condition?.broken ? 1 : 0}`,
+        ).join(';');
+        if (nextItemsSig !== itemsSig) {
+          itemsSig = nextItemsSig;
+          itemMap = new Map(items.map(item => [item.key, item]));
+        }
+      }
+      if (keyMap !== undefined) {
+        const nextKeyMap = keyMap ?? {};
+        const nextKeyMapSig = JSON.stringify(nextKeyMap);
+        if (nextKeyMapSig !== keyMapSig) {
+          keyMapSig = nextKeyMapSig;
+          lotKeyMap = nextKeyMap;
+        }
+      }
       if (!isWorldsPackFacts(value)) {
         currentFacts = null;
         keptSides = null;
         keptRevision = -1;
+        lastRenderedSig = '';
         releaseDrag();
         hideTip();
         return;
@@ -554,10 +682,13 @@ export function createWorldsPackSurface(options: WorldsPackSurfaceOptions): Worl
       } else if (keptRevision !== value.revision) {
         ask({ act: 'want' });
       }
-      renderAll();
+      renderAll(false);
     },
     refresh() {
-      if (currentFacts) renderAll();
+      // Art revision changed: invalidate cell signatures so images redraw without detaching buttons.
+      openSide.cellSigs.fill('');
+      ownSide.cellSigs.fill('');
+      if (currentFacts) renderAll(true);
     },
     dispose() {
       releaseDrag();
@@ -574,6 +705,65 @@ export function createWorldsPackSurface(options: WorldsPackSurfaceOptions): Worl
       root.remove();
     },
   };
+}
+
+function renderSignature(
+  facts: WorldsPackFacts,
+  keptRevision: number,
+  keptSides: WorldsPackSidesFacts | null,
+  itemsSig: string,
+  keyMapSig: string,
+): string {
+  return JSON.stringify([
+    keptRevision,
+    keptSides !== null ? {
+      open: keptSides.open?.title ?? null,
+      openHolds: keptSides.open?.holds ?? null,
+      openLoad: keptSides.open?.load ?? null,
+      openPlaces: keptSides.open?.places.length ?? 0,
+      openWhyNot: keptSides.open?.whyNot ?? null,
+      ownHolds: keptSides.own.holds,
+      ownLoad: keptSides.own.load ?? null,
+      ownPlaces: keptSides.own.places.length,
+      ownWhyNot: keptSides.own.whyNot,
+    } : null,
+    facts.onOwn,
+    facts.chosen,
+    facts.chosenWorn ?? -1,
+    facts.many,
+    facts.carried,
+    facts.uses,
+    facts.doing,
+    facts.filters ?? null,
+    facts.filter ?? -1,
+    facts.said,
+    facts.keys,
+    itemsSig,
+    keyMapSig,
+  ]);
+}
+
+function cellContentSignature(place: WorldsPackPlaceFacts | null, rich: InventoryItem | undefined): string {
+  if (place === null) return 'empty';
+  const picture = rich?.icon ?? (place.picture || null);
+  const hasImg = picture !== null && image(picture) !== null;
+  return JSON.stringify([
+    place.key,
+    place.text,
+    place.picture,
+    place.count,
+    place.about,
+    rich?.label ?? null,
+    rich?.quantity ?? null,
+    rich?.stackable ?? null,
+    rich?.icon ?? null,
+    rich?.iconTint ?? null,
+    rich?.enchanted ?? null,
+    rich?.identified ?? null,
+    rich?.lit ?? null,
+    rich?.condition ?? null,
+    hasImg,
+  ]);
 }
 
 /**
@@ -609,13 +799,13 @@ export function mountWorldsPack(host: HTMLElement, ask: (request: WorldsPackRequ
     dialog,
     open: () => dialog.open,
     back: () => { if (surface.facts()) ask({ act: 'back' }); },
-    update(value, items, suppressed = false) {
+    update(value, items, suppressed = false, keyMap = null) {
       if (suppressed || !isWorldsPackFacts(value)) {
-        surface.update(null, items);
+        surface.update(null, items, keyMap);
         if (dialog.open) dialog.close();
         return;
       }
-      surface.update(value, items);
+      surface.update(value, items, keyMap);
       const sides = surface.sides();
       title.textContent = sides?.open ? sides.open.title : (sides?.own.title ?? 'Pack');
       closeButton.textContent = sides?.open ? 'Exit loot' : 'Close';
@@ -652,13 +842,14 @@ function renderPackCellContent(
   const label = rich?.label ?? place.text;
   const qty = place.count > 1 ? String(place.count) : rich && (rich.stackable || rich.quantity !== '1') ? rich.quantity : '';
   slot.setAttribute('aria-label', `${placeLabel}, ${label}${qty ? `, ${qty}` : ''}${rich?.lit === true ? ', lit' : ''}`);
-  if (rich && image(rich.icon) !== null) {
+  const media = rich?.icon ?? (place.picture || null);
+  if (media !== null && image(media) !== null) {
     const icon = document.createElement('img');
     icon.alt = '';
     icon.draggable = false;
-    drawArt(icon, rich.icon, rich.iconTint ?? null);
+    drawArt(icon, media, rich?.iconTint ?? null);
     slot.append(icon);
-    if (rich.enchanted) slot.append(glint('magic'));
+    if (rich?.enchanted) slot.append(glint('magic'));
   } else {
     const fallback = document.createElement('span');
     fallback.className = 'dagger-inventory-fallback-label';

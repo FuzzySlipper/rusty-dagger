@@ -152,7 +152,7 @@ const UNREAD_WORDED_TIME = 'The ruleset words this time for the player in a fiel
 const UNREAD_CREATION = 'Character-creation draft internals: the draft shows final values and grant labels, while rolls, bonuses and grant identities stay the ruleset\'s draft state.';
 const UNREAD_WORLDS_TALK = 'Conversational talk fields are now rendered through hud.worldsTalk (RustyWorlds.Presentation.TalkPage); non-talk services remain on hud.activation.dialogue.';
 const UNREAD_WORLDS_JOURNAL = 'Journal, notebook, and social relations are now rendered through hud.worldsJournal (RustyWorlds.Presentation.JournalPage).';
-const UNREAD_WORLDS_PACK = 'Pack slots, item verbs, and container/corpse looting are now rendered through hud.worldsPack (RustyWorlds.Presentation.PackPage); Paper Doll, Bank, Storage, and Wagon remain on hud.inventory.';
+const UNREAD_WORLDS_PACK = 'Pack slots, item verbs, container/corpse looting, and Wagon transfers are now rendered through hud.worldsPack (RustyWorlds.Presentation.PackPage); Paper Doll, Bank, and Storage remain on hud.inventory.';
 
 /**
  * HUD fields the DOM does not read, each with the reason that is deliberate. A field the DOM starts
@@ -175,6 +175,7 @@ const UNREAD_HUD_FIELDS = new Map([
   ['hud.inventory.equipmentChange.leftHandDelayMilliseconds', 'Hand timing belongs to the Engine-rendered viewmodel; the DOM shows only the completed equip cue.'],
   ['hud.inventory.gridCapacity', UNREAD_WORLDS_PACK],
   ['hud.inventory.items[].canUse', UNREAD_WORLDS_PACK],
+  ['hud.inventory.items[].definition', UNREAD_INTERNAL],
   ['hud.inventory.items[].dropRefusal', UNREAD_WORLDS_PACK],
   ['hud.inventory.items[].gridSlot', UNREAD_WORLDS_PACK],
   ['hud.loot.container', UNREAD_WORLDS_PACK],
@@ -241,7 +242,6 @@ const UNREAD_HUD_FIELDS = new Map([
   ['hud.slots[].owner', 'Rows arrive in the owner-published order and are keyed by id; owner names the publisher.'],
   ['hud.slots[].order', 'Rows arrive in the owner-published order and are keyed by id; owner names the publisher.'],
   ['hud.worldsPack.sides.open.marks', 'Daggerfall containers have no hotbar slot marks.'],
-  ['hud.worldsPack.sides.open.places[].picture', 'Daggerfall draws item pictures with metal/dye tints and magic glints from uiArt via drawArt rather than static picture URLs.'],
   ['hud.worldsPack.sides.worn.lines', 'Gold and encumbrance summary lines are drawn in the Daggerfall Inventory purse header beside the Paper Doll.'],
   ['hud.worldsPack.sides.worn.places[].column', 'Daggerfall lays worn slots out around the layered Paper Doll by published equipment group.'],
   ['hud.worldsPack.sides.worn.places[].row', 'Daggerfall lays worn slots out around the layered Paper Doll by published equipment group.'],

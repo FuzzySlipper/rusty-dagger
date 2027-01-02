@@ -203,6 +203,7 @@ export interface DaggerHud {
   readonly worldsTalk?: WorldsTalkFacts | null;
   /** Rusty Worlds shared pack/loot shell (`worlds-pack.ts`), or null while closed. */
   readonly worldsPack?: WorldsPackFacts | null;
+  readonly worldsPackKeys?: Readonly<Record<string, string>> | null;
   readonly activation?: {
     readonly message: string; readonly applied: boolean; readonly dialogue?: DialogueProjection | null };
   /** The weapon the player holds, drawn or sheathed. */

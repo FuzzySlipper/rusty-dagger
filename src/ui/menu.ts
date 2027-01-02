@@ -489,7 +489,7 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
       for (const control of shell.querySelectorAll<HTMLButtonElement>('[data-action="inventory"]')) control.disabled = inventorySuppressed;
       if (inventorySuppressed && activePanel === 'inventory') showHome();
       if (value.inventory) inventoryView.update(value.inventory);
-      inventoryView.updateWorldsPack(activePanel === 'inventory' ? (value.worldsPack ?? null) : null);
+      inventoryView.updateWorldsPack(activePanel === 'inventory' ? (value.worldsPack ?? null) : null, value.worldsPackKeys ?? null);
       inventoryView.updatePaperDoll(value.character && isCharacterProjection(value.character) ? value.character.paperDoll ?? null : null);
       propertyView.update(value.property ?? null);
       inventoryView.updateStorage(value.property?.storage ?? null);
