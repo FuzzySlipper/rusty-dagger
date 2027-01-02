@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using Rusty.Engine;
 
 namespace WorldRpg.Rulesets.Daggerfall.Content;
@@ -13,8 +12,15 @@ internal sealed class DaggerfallGameRandom(IRandomService engine, ulong seed) : 
     /// <summary>The seed this game's keyed draws take, made once as a new character is committed and kept in its saves.</summary>
     internal ulong Seed { get; } = seed;
 
-    /// <summary>A seed for a new game, from no input any other game shares.</summary>
-    internal static ulong NewSeed() => BitConverter.ToUInt64(RandomNumberGenerator.GetBytes(sizeof(ulong)));
+    /// <summary>
+    /// A seed for a new game, drawn from the Engine's taped <see cref="IRandomService.NewSeed"/> so fresh games differ
+    /// while a recorded session replays with the same seed.
+    /// </summary>
+    internal static ulong NewSeed(IRandomService engine)
+    {
+        ArgumentNullException.ThrowIfNull(engine);
+        return engine.NewSeed().Value;
+    }
 
     /// <summary>
     /// The draw's own seed with the game's mixed in (a SplitMix64 finalizer over the game's seed); a zero game seed leaves it

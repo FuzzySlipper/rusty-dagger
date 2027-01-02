@@ -37,7 +37,7 @@ internal sealed class DaggerfallEncounterRuntime(DaggerfallDefinitions definitio
         ulong sequence = checked(_nextSequence++);
 
         DaggerfallEncounterChoice choice = DaggerfallEncounterPolicy.Choose(_definitions.Encounters, request, (roll, minimum, maximum) =>
-            checked((int)_random.DrawKeyed(new KeyedRngRequest(Seed, Scope, $"generation:{generation}:sequence:{sequence}:{roll}", minimum, maximum)).Value));
+            checked((int)_random.DrawKeyed(new KeyedRngRequest(Seed, Scope, $"sequence:{sequence}:{roll}", minimum, maximum)).Value));
         DaggerfallActorId? actor = null;
         if (choice.MobileId is int mobileId)
         {

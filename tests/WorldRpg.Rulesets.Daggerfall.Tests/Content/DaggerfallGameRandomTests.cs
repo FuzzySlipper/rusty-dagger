@@ -1,5 +1,12 @@
 using Rusty.Engine;
+using Rusty.Engine.Testing;
+using WorldRpg.Kit;
+using WorldRpg.Kit.Actors;
+using WorldRpg.Kit.Controls;
 using WorldRpg.Rulesets.Daggerfall.Content;
+using WorldRpg.Rulesets.Daggerfall.Modules.Encounters;
+using WorldRpg.Rulesets.Daggerfall.Policies;
+using WorldRpg.Rulesets.Daggerfall.Travel;
 using Xunit;
 
 namespace WorldRpg.Rulesets.Daggerfall.Tests;
@@ -10,7 +17,7 @@ public sealed class DaggerfallGameRandomTests
     public void A_keyed_draw_takes_the_games_seed_with_its_own_and_the_worlds_streams_pass_through_unmixed()
     {
         KeyedRandomFake engine = KeyedRandomFake.Create(0);
-        KeyedRngRequest draw = new(7, "daggerfall.encounter.v1", "generation:1:sequence:1:roll", 0, 99);
+        KeyedRngRequest draw = new(7, "daggerfall.encounter.v1", "sequence:1:roll", 0, 99);
         ulong Drawn(ulong game)
         {
             new DaggerfallGameRandom(engine.Service, game).DrawKeyed(draw);
@@ -25,13 +32,71 @@ public sealed class DaggerfallGameRandomTests
         // A zero game seed leaves the draw's own seed as it was.
         Assert.Equal(7UL, Drawn(0));
 
-        // Fresh games get seeds no other shares.
-        Assert.Equal(64, Enumerable.Range(0, 64).Select(_ => DaggerfallGameRandom.NewSeed()).Distinct().Count());
+        // Fresh games draw their seeds from the Engine's taped NewSeed(), producing distinct values on the real Engine.
+        using EngineTestHost host = EngineTestHost.Create(new EngineTestHostOptions());
+        host.Call(real =>
+        {
+            Assert.Equal(64, Enumerable.Range(0, 64).Select(_ => DaggerfallGameRandom.NewSeed(real.Random)).Distinct().Count());
+            string revA = DaggerfallUiArt.Empty(real.Random).Revision;
+            string revB = DaggerfallUiArt.Empty(real.Random).Revision;
+            Assert.Equal(16, revA.Length);
+            Assert.NotEqual(revA, revB);
+        });
+
+        // Given identical Engine NewSeed() values (as during replay), both game seed and UI art revision match exactly.
+        IRandomService tapedA = new FixedSeedRandom(0x1234_5678_9ABC_DEF0UL);
+        IRandomService tapedB = new FixedSeedRandom(0x1234_5678_9ABC_DEF0UL);
+        Assert.Equal(0x1234_5678_9ABC_DEF0UL, DaggerfallGameRandom.NewSeed(tapedA));
+        Assert.Equal(DaggerfallUiArt.Empty(tapedA).Revision, DaggerfallUiArt.Empty(tapedB).Revision);
+        Assert.Equal("123456789abcdef0", DaggerfallUiArt.Empty(tapedA).Revision);
 
         // The world's streams (terrain by cell) and the classic LCG (building names) are the same in every game.
         IRandomService minimum = RandomMinimum.Create();
         Lcg15Request lcg = new(12345, 100);
         Assert.Equal(minimum.DrawLcg15(lcg), new DaggerfallGameRandom(minimum, 1).DrawLcg15(lcg));
         Assert.Equal(minimum.DrawLcg15(lcg), new DaggerfallGameRandom(minimum, 2).DrawLcg15(lcg));
+    }
+
+    [Fact]
+    public void Overland_map_place_turn_seed_is_stable_across_runs_and_distinct_per_place()
+    {
+        uint charing = DaggerfallOverlandMap.PlaceTurnSeed(17, 4);
+        uint hold = DaggerfallOverlandMap.PlaceTurnSeed(17, 179);
+        Assert.Equal(charing, DaggerfallOverlandMap.PlaceTurnSeed(17, 4));
+        Assert.NotEqual(charing, hold);
+        Assert.NotEqual(DaggerfallOverlandMap.PlaceTurnSeed(17, 4), DaggerfallOverlandMap.PlaceTurnSeed(4, 17));
+    }
+
+    [Fact]
+    public void Encounter_selection_depends_on_saved_sequence_not_unsaved_engine_generation()
+    {
+        KeyedRandomFake firstRandom = KeyedRandomFake.Create(0);
+        KeyedRandomFake secondRandom = KeyedRandomFake.Create(0);
+        DaggerfallEncounterRequest request = new(DaggerfallEncounterContext.Dungeon, PlayerLevel: 5, DungeonType: 2, EnemyAlert: true);
+        ActorPose pose = new(new WorldPoint(0, 0, 0), 0);
+
+        DaggerfallEncounterRuntime first = new(TestPayload.Definitions, new DaggerfallGameRandom(firstRandom.Service, 42));
+        DaggerfallEncounterRuntime second = new(TestPayload.Definitions, new DaggerfallGameRandom(secondRandom.Service, 42));
+
+        // Simulate post-reload generation reset (generation 99 vs generation 1) at the same saved sequence.
+        _ = first.Select(request, generation: 99, "17/179/dungeon", pose);
+        _ = second.Select(request, generation: 1, "17/179/dungeon", pose);
+
+        Assert.NotEmpty(firstRandom.Requests);
+        Assert.Equal(firstRandom.Requests, secondRandom.Requests);
+        Assert.DoesNotContain(firstRandom.Requests, r => r.Key.Contains("generation:", StringComparison.Ordinal));
+    }
+
+    private sealed class FixedSeedRandom(ulong seed) : IRandomService
+    {
+        private readonly IRandomService _inner = RandomMinimum.Create();
+        public KeyedRngReceipt DrawKeyed(KeyedRngRequest request) => _inner.DrawKeyed(request);
+        public Rng CreateScoped(ScopedRngCreateRequest request) => _inner.CreateScoped(request);
+        public Rng ForkScoped(ScopedRngForkRequest request) => _inner.ForkScoped(request);
+        public RngValue NextU64(Rng stream) => _inner.NextU64(stream);
+        public RngValue NextBoundedU32(ScopedRngBoundedRequest request) => _inner.NextBoundedU32(request);
+        public RngValue NextBool(Rng stream) => _inner.NextBool(stream);
+        public RngValue NewSeed() => new(seed);
+        public Lcg15Receipt DrawLcg15(Lcg15Request request) => _inner.DrawLcg15(request);
     }
 }

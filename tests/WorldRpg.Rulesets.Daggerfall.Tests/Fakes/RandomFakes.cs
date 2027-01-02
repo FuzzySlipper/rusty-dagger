@@ -6,14 +6,19 @@ namespace WorldRpg.Rulesets.Daggerfall.Tests;
 
 internal class RandomMaximum : DispatchProxy
 {
+    private ulong _nextSeed;
     internal static IRandomService Create() => DispatchProxy.Create<IRandomService, RandomMaximum>();
-    protected override object? Invoke(MethodInfo? method, object?[]? arguments) => method?.Name == nameof(IRandomService.DrawKeyed)
-        ? new KeyedRngReceipt(((KeyedRngRequest)arguments![0]!).Maximum)
-        : throw new NotSupportedException(method?.Name);
+    protected override object? Invoke(MethodInfo? method, object?[]? arguments) => method?.Name switch
+    {
+        nameof(IRandomService.DrawKeyed) => new KeyedRngReceipt(((KeyedRngRequest)arguments![0]!).Maximum),
+        nameof(IRandomService.NewSeed) => new RngValue(System.Threading.Interlocked.Increment(ref _nextSeed)),
+        _ => throw new NotSupportedException(method?.Name),
+    };
 }
 
 internal class RandomMinimum : DispatchProxy
 {
+    private ulong _nextSeed;
     internal IRandomService Service { get; private set; } = null!;
 
     internal static IRandomService Create()
@@ -27,6 +32,8 @@ internal class RandomMinimum : DispatchProxy
     {
         if (method?.Name == nameof(IRandomService.DrawKeyed))
             return new KeyedRngReceipt(((KeyedRngRequest)arguments![0]!).Minimum);
+        if (method?.Name == nameof(IRandomService.NewSeed))
+            return new RngValue(System.Threading.Interlocked.Increment(ref _nextSeed));
         if (method?.Name == nameof(IRandomService.DrawLcg15))
         {
             Lcg15Request request = (Lcg15Request)arguments![0]!;
@@ -115,6 +122,7 @@ internal class ScopedStreamRandom : DispatchProxy
     private IRandomService _inner = null!;
     private readonly Dictionary<ulong, ulong> _states = [];
     private ulong _nextHandle;
+    private ulong _nextSeed;
 
     internal static IRandomService Wrap(IRandomService inner)
     {
@@ -146,6 +154,9 @@ internal class ScopedStreamRandom : DispatchProxy
             }
             case nameof(IRandomService.NextBool):
                 return new RngValue(Next(((Rng)arguments![0]!).Handle.Value) & 1UL);
+            case nameof(IRandomService.NewSeed):
+                try { return _inner.NewSeed(); }
+                catch (NotSupportedException) { return new RngValue(System.Threading.Interlocked.Increment(ref _nextSeed)); }
             default:
                 try { return method!.Invoke(_inner, arguments); }
                 catch (TargetInvocationException failure) when (failure.InnerException is not null)

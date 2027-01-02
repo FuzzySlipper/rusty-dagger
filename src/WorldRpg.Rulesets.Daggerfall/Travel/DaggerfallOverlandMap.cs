@@ -484,7 +484,7 @@ internal sealed class DaggerfallOverlandMap : IDisposable
                 if (Place(place.Kind, climate) is { } model)
                 {
                     // Each turned its own way, sunk a little so it sits into a slope.
-                    uint seed = (uint)HashCode.Combine(place.Id.Region, place.Id.Index);
+                    uint seed = PlaceTurnSeed(place.Id.Region, place.Id.Index);
                     Stand(model, x, z, house, (float)(seed % 360 * Math.PI / 180), house * .03f);
                 }
             }
@@ -902,6 +902,15 @@ internal sealed class DaggerfallOverlandMap : IDisposable
         _shadowTexture = _engine.Graphics.OpenTexture(_engine.Content, file.Path, file.Sha256, TextureFilter.Linear).Handle;
         _owned.Add(_shadowTexture);
         return new(_shadowTexture);
+    }
+
+    /// <summary>Stable, process-independent orientation seed for a map place's miniature model.</summary>
+    internal static uint PlaceTurnSeed(int region, int index)
+    {
+        ulong z = unchecked((((ulong)(uint)region << 32) | (uint)index) + 0x9E3779B97F4A7C15UL);
+        z = unchecked((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9UL);
+        z = unchecked((z ^ (z >> 27)) * 0x94D049BB133111EBUL);
+        return unchecked((uint)(z ^ (z >> 31)));
     }
 
     private static DaggerfallOverlandBanner Banner(DaggerfallBandKind kind) => kind switch

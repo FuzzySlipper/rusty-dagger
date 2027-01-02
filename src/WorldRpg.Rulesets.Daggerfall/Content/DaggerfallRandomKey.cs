@@ -7,9 +7,14 @@ namespace WorldRpg.Rulesets.Daggerfall.Content;
 /// </summary>
 /// <remarks>
 /// Which draws differ between games: every keyed draw a session makes goes through its <see cref="DaggerfallGameRandom"/>,
-/// which mixes the game's seed into the draw's own, so encounters, bands, foes, blows, loot, locks, afflictions, greetings,
-/// weather, quests, prices and creation rolls each differ from one game to the next and replay alike within a game. The
-/// world itself is the same in every game: the terrain's scoped streams (keyed by cell) and the classic LCG behind building
+/// which mixes the game's seed (drawn from the Engine's taped <see cref="Rusty.Engine.IRandomService.NewSeed"/> and kept
+/// in saves) into the draw's own, so encounters, bands, foes, blows, loot, locks, afflictions, greetings, weather, quests,
+/// prices and creation rolls each differ from one game to the next and replay identically within a recorded session.
+/// Draws keyed by saved game-owned state (creation, level-up HP, encounters, dungeon population, quest macros, loot, locks,
+/// soul trap attempts, afflictions, weather, prices, greetings) also reproduce identically across save/reload; per-step
+/// action and audio draws (<see cref="For"/> — blows, Wabbajack, sound cues, placement retries) incorporate the Engine's
+/// update generation and simulation step, so they replay identically on a tape and roll fresh after a reload. The world
+/// itself is the same in every game: the terrain's scoped streams (keyed by cell) and the classic LCG behind building
 /// names pass through unmixed. A new keyed draw needs nothing more; a draw that must stay alike in every game is a scoped
 /// stream or the LCG, never a keyed draw.
 /// </remarks>

@@ -141,7 +141,7 @@ public sealed class DaggerfallRuleset : ISaveableGameRuleset, IInstalledContentR
             ArtReplacements = admitted.ArtReplacements,
             Blocks = admitted.Blocks,
             Loading = context.Loading,
-            GameSeed = _gameSeed ?? DaggerfallGameRandom.NewSeed(),
+            GameSeed = _gameSeed ?? DaggerfallGameRandom.NewSeed(context.Engine.Random),
         };
 
     private DaggerfallAdmittedContent Admit(ResolvedGameComposition composition) =>

@@ -1792,7 +1792,7 @@ internal sealed partial class DaggerfallSession
             // published group once and publishes it to the UI that draws it.
             // The refreshed icons go up front; the classic images the art set draws anew are read when a developer switches to
             // classic art.
-            _uiArt = composition.Data is not { } data ? DaggerfallUiArt.None : DaggerfallUiArt.Read(data, composition.StartSite.ClassicPresentation.InventoryIcons.Values
+            _uiArt = composition.Data is not { } data ? DaggerfallUiArt.Empty(engine.Random) : DaggerfallUiArt.Read(data, composition.StartSite.ClassicPresentation.InventoryIcons.Values
                     .Concat(composition.ArtReplacements is { } refreshed ? composition.StartSite.ClassicPresentation.InventoryIcons.Values
                         .Concat(DaggerfallSpellConstruction.RefreshableMedia())
                         .Select(refreshed.For).OfType<DaggerfallArtReplacement>().Select(replacement => replacement.MediaId) : []),
@@ -1804,7 +1804,7 @@ internal sealed partial class DaggerfallSession
                     .Concat(_definitions.CharacterPresentation.RacialForms.Values.SelectMany(form => new[] { form.HeadMediaId, form.BodyMediaId })),
                     DaggerfallTravelMap.MediaIds.Concat(glintMedia).Concat(composition.ArtReplacements is { } art
                         ? glintMedia.Where(art.Effects.ContainsKey).Select(DaggerfallArtReplacements.EffectMediaId) : []),
-                    composition.ArtReplacements, composition.ArtReplacements is { } drawn ? DaggerfallUiArtChoice.DrawnAnew(drawn) : null);
+                    composition.ArtReplacements, composition.ArtReplacements is { } drawn ? DaggerfallUiArtChoice.DrawnAnew(drawn) : null, engine.Random);
             _hud = new DaggerfallHudProjection(engine.Ui, definitions.HudResources, composition.Identity, _uiArt)
             {
                 Help = definitions.Help,

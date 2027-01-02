@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Text.Json;
+using System.Threading;
 using Rusty.Engine;
 
 namespace WorldRpg.Rulesets.Daggerfall.Content;
@@ -63,9 +65,11 @@ internal sealed class DaggerfallUiArt
     private readonly HashSet<string> _refreshed = new(StringComparer.Ordinal);
     private readonly IReadOnlyList<string> _classic = [];
 
-    private DaggerfallUiArt(IReadOnlyList<DaggerfallUiArtImage> images, IReadOnlyList<string> pickScreens, DaggerfallData content, Dictionary<string, InventoryEntry> inventory,
+    private static ulong _unseededRevision;
+
+    private DaggerfallUiArt(IReadOnlyList<DaggerfallUiArtImage> images, IReadOnlyList<string> pickScreens, string revision, DaggerfallData content, Dictionary<string, InventoryEntry> inventory,
         HashSet<string> refreshed, IReadOnlyList<string> classic)
-        : this(images, pickScreens)
+        : this(images, pickScreens, revision)
     {
         _content = content;
         _inventory = inventory;
@@ -73,14 +77,18 @@ internal sealed class DaggerfallUiArt
         _classic = classic;
     }
 
-    private DaggerfallUiArt(IReadOnlyList<DaggerfallUiArtImage> images, IReadOnlyList<string> pickScreens)
+    private DaggerfallUiArt(IReadOnlyList<DaggerfallUiArtImage> images, IReadOnlyList<string> pickScreens, string revision)
     {
         // A new admitted image block invalidates retained DOM art, including across runtime restarts.
-        // This token identifies the publication; it does not hash or verify the image bytes.
-        Revision = Guid.NewGuid().ToString("N");
+        // Drawn from the Engine's taped NewSeed() so recorded sessions replay with identical revisions.
+        Revision = revision;
         Images = images;
         PickScreens = pickScreens;
     }
+
+    private static string NextRevision(IRandomService? random) =>
+        (random is null ? Interlocked.Increment(ref _unseededRevision) : DaggerfallGameRandom.NewSeed(random))
+            .ToString("x16", CultureInfo.InvariantCulture);
 
     /// <summary>
     /// The images read on demand since the session began, in the order first drawn. The block grows and is
@@ -125,7 +133,10 @@ internal sealed class DaggerfallUiArt
     /// The art of a session composed without derived content, which draws no image; a product composition
     /// always carries its derived content.
     /// </summary>
-    internal static DaggerfallUiArt None => new([], []);
+    internal static DaggerfallUiArt None => new([], [], "0000000000000000");
+
+    /// <summary>An empty art publication whose revision is drawn from the Engine's taped seed.</summary>
+    internal static DaggerfallUiArt Empty(IRandomService? random = null) => new([], [], NextRevision(random));
 
     /// <summary>Publication-stable UI-art identity used by a reconnecting DOM to request the current image block.</summary>
     internal string Revision { get; }
@@ -161,7 +172,7 @@ internal sealed class DaggerfallUiArt
     /// visible rather than a blank image at runtime.
     /// </exception>
     internal static DaggerfallUiArt Read(DaggerfallData content, IEnumerable<string> itemIcons, IEnumerable<string>? characterIcons = null, IEnumerable<string>? panelArt = null,
-        DaggerfallArtReplacements? replacements = null, Func<string, bool>? drawnAnew = null)
+        DaggerfallArtReplacements? replacements = null, Func<string, bool>? drawnAnew = null, IRandomService? random = null)
     {
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(itemIcons);
@@ -205,7 +216,7 @@ internal sealed class DaggerfallUiArt
             images.Add(new(id, DataUrl(entry, ReadArtifact(content, id, entry)), entry.Display) { Smooth = refreshed.Contains(id) });
         }
 
-        DaggerfallUiArt art = new(images, pickScreens, content, inventory, refreshed, classic)
+        DaggerfallUiArt art = new(images, pickScreens, NextRevision(random), content, inventory, refreshed, classic)
         {
             TitleScene = replacements?.TitleScene, TitleTown = replacements?.TitleScene is null ? null : replacements.For("screen.title")?.MediaId,
         };
