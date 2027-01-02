@@ -218,14 +218,15 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
     remembered.focus();
     return document.activeElement === remembered;
   };
+  const closeInventoryPack = (): void => {
+    inventoryView.resetTab();
+    host.askPack({ act: 'close' });
+  };
   const showHome = (): void => {
     reportMap(false);
     closeOptions();
     const previous = activePanel;
-    if (previous === 'inventory') {
-      inventoryView.resetTab();
-      host.askPack({ act: 'close' });
-    }
+    if (previous === 'inventory') closeInventoryPack();
     activePanel = null;
     menu.classList.remove('has-inventory', 'has-character', 'has-spells', 'has-map', 'has-transport', 'has-rest', 'has-settings', 'has-debug');
     menu.dataset.size = 'narrow';
@@ -246,10 +247,7 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
   const closeMenu = (): void => {
     reportMap(false);
     closeOptions();
-    if (activePanel === 'inventory') {
-      inventoryView.resetTab();
-      host.askPack({ act: 'close' });
-    }
+    if (activePanel === 'inventory') closeInventoryPack();
     activePanel = null;
     loadRequested = false;
     menu.close();
@@ -295,8 +293,11 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
   const showPanel = (action: Panel): void => {
     if (action === 'inventory' && inventorySuppressed) return;
     if (!menu.open) openMenu();
-    if (activePanel === 'inventory' && action !== 'inventory') host.askPack({ act: 'close' });
-    if (action === 'inventory' && activePanel !== 'inventory') host.askPack({ act: 'open' });
+    if (activePanel === 'inventory' && action !== 'inventory') closeInventoryPack();
+    if (action === 'inventory' && activePanel !== 'inventory') {
+      inventoryView.resetTab();
+      host.askPack({ act: 'open' });
+    }
     reportMap(action === 'map');
     activePanel = action;
     home.hidden = true;

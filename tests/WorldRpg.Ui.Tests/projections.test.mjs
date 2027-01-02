@@ -6595,5 +6595,26 @@ test('Reopening Inventory resets Wagon and category tab selection so tabs match 
     const beforeCat = f.actions.length;
     f.root.querySelector('[data-inventory-tab="weapons-armor"]').click();
     assert.deepEqual(f.actions.slice(beforeCat).at(-1), { act: 'filter', filter: 0 });
+
+    // Controller shoulder-button round trip (Inventory -> Character -> Inventory) must also reset Wagon and category tabs.
+    f.root.querySelector('[data-inventory-tab="wagon"]').click();
+    assert.equal(f.root.querySelector('[data-inventory-tab="wagon"]').getAttribute('aria-selected'), 'true');
+    f.pad('button-5'); // next panel -> Character
+    assert.equal(f.root.querySelector('.dagger-character-root').hidden, false);
+    f.pad('button-4'); // previous panel -> Inventory
+    assert.equal(f.root.querySelector('.dagger-inventory-root').hidden, false);
+    assert.equal(f.root.querySelector('[data-inventory-tab="all"]').getAttribute('aria-selected'), 'true');
+    assert.equal(f.root.querySelector('[data-inventory-tab="wagon"]').getAttribute('aria-selected'), 'false');
+    const beforeShoulderWagon = f.actions.length;
+    f.root.querySelector('[data-inventory-tab="wagon"]').click();
+    assert.deepEqual(f.actions.slice(beforeShoulderWagon).at(-1), { action: 'wagon-open' });
+
+    f.root.querySelector('[data-inventory-tab="weapons-armor"]').click();
+    f.pad('button-5');
+    f.pad('button-4');
+    assert.equal(f.root.querySelector('[data-inventory-tab="all"]').getAttribute('aria-selected'), 'true');
+    const beforeShoulderCat = f.actions.length;
+    f.root.querySelector('[data-inventory-tab="weapons-armor"]').click();
+    assert.deepEqual(f.actions.slice(beforeShoulderCat).at(-1), { act: 'filter', filter: 0 });
   } finally { f.dispose(); }
 });
