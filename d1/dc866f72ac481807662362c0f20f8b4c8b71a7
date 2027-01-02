@@ -1,0 +1,16 @@
+scripts/route.py main: FAILED (product): scripts/verify.sh failed
+rusty-dagger verify at d1dc866f72ac481807662362c0f20f8b4c8b71a7 FAILED in 44.9 min
+verify on den-k8, 44.9 min, FAIL: /home/agent/dev/rusty-dagger/local/build/route/main-d1dc866f72ac-20270102T013803/verify.log
+    lane: run b67baac754eda47ecfd645aba0b0ef2e of verify on den-k8 at d1dc866f72ac481807662362c0f20f8b4c8b71a7 (0 s)
+    lane: tooling took 14 s, peak memory 44 MiB
+    skipped authoring/tools/paper-doll tests: local/art/reference/items is absent; run `dotnet run --project src/Daggerfall.Source.Tool -- export-items`
+    Passed!  - Failed:     0, Passed:    13, Skipped:     0, Total:    13, Duration: 414 ms - WorldRpg.Architecture.Tests.dll (net10.0)
+    Passed!  - Failed:     0, Passed:   550, Skipped:     0, Total:   550, Duration: 16 m 46 s - Daggerfall.Import.Tests.dll (net10.0)
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallHeldArtTests.Arms_open_the_set_worn_and_a_change_waits_for_rest_and_holds_the_pose [22 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.OfficeDepositionExileAndRestorationTests.Shipped_nobility_quests_depose_restore_and_declare_regency_through_normal_quest_progression_and_save_load [7 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.AdditionalControlSessionTests.Mapped_shortcuts_request_the_existing_panels(intent: "logbook", panel: "journal") [2 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.AdditionalControlSessionTests.Mapped_shortcuts_request_the_existing_panels(intent: "notebook", panel: "notebook") [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DungeonInteractionSessionTests.Session_book_use_opens_a_retained_reader_and_persists_its_notes_through_restore [678 ms]
+    Failed!  - Failed:     5, Passed:  5098, Skipped:     6, Total:  5109, Duration: 24 m 58 s - WorldRpg.Rulesets.Daggerfall.Tests.dll (net10.0)
+    lane: verify took 2622 s, peak memory 11833 MiB
+    lane: verify failed (exit 1)
