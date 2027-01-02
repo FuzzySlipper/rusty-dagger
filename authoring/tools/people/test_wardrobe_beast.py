@@ -1,7 +1,9 @@
 """What no human body has still moves with the figure it is put on."""
 
+import json
 import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -69,6 +71,18 @@ class BeastTests(unittest.TestCase):
         self.assertLess(np.median(lines[:, -1, 1]), np.median(lines[:, 0, 1]) - 0.1)
         face = (np.abs(lines[..., 0]) < 0.03) & (lines[..., 2] > 0.06) & (lines[..., 1] < 1.68)
         self.assertLess(face.mean(), 0.02)
+
+    def test_a_weapon_is_grown_once_on_whoever_has_one_dressed_or_bare(self):
+        arm = dict(kind="brand", long=0.8, wide=0.1, color="#303030", burns="#c05020")
+        for own in ({}, {"bare": "#803020"}):
+            with tempfile.TemporaryDirectory() as folder:
+                book = Path(folder) / "book.json"
+                book.write_text(json.dumps({"people": {"1": {"seed": 1, "beast": own | {"arm": arm}}}}))
+                with mock.patch.multiple(beast, Figure=mock.DEFAULT, armed=mock.DEFAULT, sheet=mock.DEFAULT, whole=mock.DEFAULT, prune=mock.DEFAULT, write=mock.DEFAULT) as on, mock.patch.object(beast.living, "bared", return_value=[]):
+                    on["Figure"].return_value.b = bytearray()
+                    on["armed"].return_value = []
+                    beast.main("1", book, folder)
+                on["armed"].assert_called_once_with(mock.ANY, arm, 1)
 
     def test_a_curve_goes_through_its_points(self):
         points = np.array([[0, 0, 0], [1, 2, 0], [2, 1, 1]], float)

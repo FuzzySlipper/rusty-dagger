@@ -1149,6 +1149,8 @@ def main(who, book, folder):
         skin, paint = fig.part("Character"), living.plain(o["mask"]["color"], seed)
         fig.picture("Character", living.coloured(skin, paint, 2048))
         masked(fig, man, skin, paint)
+    if "arm" in o and "bare" not in o:
+        armed(fig, o["arm"], seed)
     if "horns" in o:
         horns(fig, o["horns"], *seat(fig, o.get("mask", o.get("head", {}))))
     if "coat" in o:
