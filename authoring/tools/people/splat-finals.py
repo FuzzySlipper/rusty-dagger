@@ -73,6 +73,9 @@ FIGHTER = ('idle', 'combat-idle', 'mage-idle', 'walk', 'run', 'look', 'hurt', 'd
 TRAVELS = ('walk', 'run')
 # The joints that touch the ground, which a stride is measured by (stride.py), and the one that carries the body.
 FEET = ('ball_l', 'ball_r')
+HOOVES = ('steed_lf_4', 'steed_rf_4', 'steed_lh_4', 'steed_rh_4')
+# what carries one on a horse's legs, whose own pelvis rides on it
+HAUNCHES = 'steed_hips'
 HIPS = 'pelvis'
 # How far from where it began a strike may end, in metres.
 HOME = 0.25
@@ -220,12 +223,13 @@ def held_in_place(pack):
     gltf, binary = people.read_glb(pack)
     nodes, animation = gltf['nodes'], gltf['animations'][0]
     parent = {child: index for index, node in enumerate(nodes) for child in node.get('children', [])}
-    hips = next(index for index, node in enumerate(nodes) if node.get('name') == HIPS)
+    named = {node.get('name'): index for index, node in enumerate(nodes)}
+    hips = named.get(HAUNCHES, named[HIPS])
     moves = {(channel['target'].get('node'), channel['target']['path']): channel['sampler'] for channel in animation['channels']}
     turn, above = np.eye(3), parent.get(hips)
     while above is not None:
         if any((above, path) in moves for path in ('translation', 'rotation', 'scale')) or 'scale' in nodes[above]:
-            raise LeftOut(f'its {animation["name"]} moves {nodes[above].get("name")}, above its {HIPS}')
+            raise LeftOut(f'its {animation["name"]} moves {nodes[above].get("name")}, above its {nodes[hips]["name"]}')
         turn = strikes.quat_matrix(np.array(nodes[above].get('rotation', [0, 0, 0, 1]), float)) @ turn
         above = parent.get(above)
     if (hips, 'translation') not in moves:
@@ -240,7 +244,7 @@ def held_in_place(pack):
     if np.linalg.norm(way[-1]) <= HOME:
         return False
     if sum(sampler['output'] == index for sampler in animation['samplers']) != 1:
-        raise LeftOut(f'its {animation["name"]} shares its {HIPS}\'s way with another joint')
+        raise LeftOut(f'its {animation["name"]} shares its {nodes[hips]["name"]}\'s way with another joint')
     held = (values - way @ turn).astype('<f4')
     for key, pick in (('min', held.min(0)), ('max', held.max(0))):
         if key in accessor:
@@ -296,8 +300,9 @@ def publish(folder, art, references_, rusty, scratch):
     speeds = {}
     # a flyer's feet hang, so its clips say nothing of its speed
     for name in set(plays) & set(TRAVELS) if 'take-off' not in plays else ():
+        feet = HOOVES if {node.get('name') for node in made['nodes']} >= set(HOOVES) else FEET
         try:
-            speeds[name] = round(stride.travel(made, made_accessor, clips[plays[name]], FEET, HIPS), 4)
+            speeds[name] = round(stride.travel(made, made_accessor, clips[plays[name]], feet, HIPS), 4)
         except stride.Backwards as reason:
             raise LeftOut(f'its {name} ({plays[name]}) runs the wrong way: {reason}') from reason
 

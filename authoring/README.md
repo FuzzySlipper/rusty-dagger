@@ -263,8 +263,14 @@ writes its own comparison in `local/art/review/flora/trials/506-11/`.
   `blade`). That skin may be a `patchwork` of several sewn together, in `scales`, or cut into flat `facets`, and the plates, straps,
   belt and `tails` of the recipe's `pieces` are worn over it. A `mask` (`skull` or `beak`, `finish/mask.py`, or `demon`, `tyrant` (a demon with its
   mouth shut) or `croc`, which have teeth and eyes, `finish/fiend.py`) takes the place of anyone's head. `horns` go on any head, one that keeps its own too, and
-  `locks` hang from a shaved one over whatever is worn. An `arm` is a weapon that no clip's body has (`brand` or `star`,
-  `finish/arms.py`): leave `weapon` out of the `fight`, whose clips still close the hand on it. A skin that moves is the recipe's `living` (`finish/living.py`): its
+  `locks` hang from a shaved one over whatever is worn. Old carved `stone` is another such skin, cracked and with `lichen` in it. An `arm` is a weapon that no clip's body has (`brand`, `star`, `club`, `spear` or `flail`,
+  whose chain is swung by every clip as it is made; `finish/arms.py`): leave `weapon` out of the `fight`, whose clips still close the hand on it.
+  `strikes` in the `fight` names another file and clip for one of its own, as the spear's thrust is. `pelts` grow fur on clothes, by
+  the patches of a `coat` for each garment named.
+  A `steed` is a horse from the waist down (`finish/steed.py`), made from the Studio's own riding horse with its gaits: `high`,
+  `ahead` and `back` place the two, `coat` is its fur, its joints being `steed_` and the horse's name for each. Give who has one a `belt`, which covers
+  where their skin ends, and only the `head` and `hands` of a `build`. Their own clips play on its back. `light.as` lights a part as another stuff:
+  a stone `Character` as `cloth`, `garment.bone.horse` as `skin`. A skin that moves is the recipe's `living` (`finish/living.py`): its
   `kind`, the eight `values` the shader reads (`media/splat-enemies/living.wgsl` in the art pack, whose comments say what each is),
   the `pace` it flares, settles and goes out at, in seconds, and `heat`, patches that say how much of it shows where.
   `parts` sets it for whole parts by name instead, and one at 0 is worn over the skin: armour and cloth are then drawn as on anyone. Such a body's

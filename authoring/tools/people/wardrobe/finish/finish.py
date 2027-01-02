@@ -13,8 +13,10 @@ from PIL import Image
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation as Ro
 
+import arms
 import living
 import retarget
+import steed
 from glb import append, bare, built, grown, open_glb, prune, read, write
 from pack import MOST, TORN, lean, pack
 
@@ -269,10 +271,11 @@ def fight(src, b, j, buf, L, man):
     j["animations"] = []
     f = man["fight"]
     for name, made in (STAFF if "hold" in f else FLYER if f.get("fly") else PROWLER if f.get("prowl") else FIGHT).items():
+        file, made = f.get("strikes", {}).get(name, (APART.get(name, "fight-" + f["clips"]), made))
         T, out = retarget.carry(
             src,
             b,
-            CLIPS / f"{APART.get(name, 'fight-' + f['clips'])}.glb",
+            CLIPS / f"{file}.glb",
             f.get("open", 0),
             name=made,
             hold=f.get("hold") if name in CARRIED else None,
@@ -280,6 +283,8 @@ def fight(src, b, j, buf, L, man):
             hunched=f.get("fly", False) or f.get("prowl", False),
             stoop=f.get("stoop", 0),
         )
+        if "steed" in man.get("beast", {}):
+            steed.ridden(src, b, name, T, out)
         A = {"name": name, "channels": [], "samplers": []}
 
         def add(node, path, t, v):
@@ -296,6 +301,8 @@ def fight(src, b, j, buf, L, man):
         keys += [(end * 0.5, 0), (end * 0.8, 1), (end, 1)] if name == "death" else [(end, 0)]
         for node, turn, q0 in L.values():
             add(node, "rotation", [t for t, _ in keys], (q0 * Ro.from_rotvec(np.array([[float(x)] for _, x in keys]) * turn)).as_quat())
+        if man.get("beast", {}).get("arm", {}).get("kind") == "flail":
+            arms.swung(j, buf, A, name in CARRIED)
         j["animations"].append(A)
 
 

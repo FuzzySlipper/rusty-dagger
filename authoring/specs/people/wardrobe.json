@@ -11040,6 +11040,796 @@
         "mid_skin": 0.2,
         "lift_skin": 0.3
       }
+    },
+    "creature-016": {
+      "body": "giant",
+      "concept": "creature-016",
+      "face": "Bruce",
+      "seed": 16,
+      "name": "Giant: bald and grey-bearded, in a tunic of shaggy pelt, teal wrappings, tree-trunk club",
+      "skin": "#c08a58",
+      "iris": "#6a4a24",
+      "race": {
+        "bite": 3,
+        "jaw": 0.07,
+        "brow": 4.5,
+        "ears": 34
+      },
+      "features": {
+        "browHeight": -2,
+        "browDepth": 3,
+        "noseWidth": 3,
+        "noseLength": 1,
+        "mouthWidth": 2,
+        "jawWidth": 3,
+        "socketDepth": 2,
+        "eyeSize": -4,
+        "earFlare": 6,
+        "earSize": 6
+      },
+      "look": {
+        "scowl": 1
+      },
+      "dials": {
+        "age": 1,
+        "stubble": 0.5,
+        "flush": 0.3,
+        "lips": 0.3,
+        "sallow": 0.2,
+        "brows": 1,
+        "wear": 0.8,
+        "dirt": 0.5
+      },
+      "hair": {
+        "style.hairStyle": "bald",
+        "style.hairColor": "#77706a"
+      },
+      "wear": [
+        "tunic"
+      ],
+      "set": {
+        "outfit.fullness": 0.35,
+        "outfit.hemLength": 0.06,
+        "outfit.neckline": "crew",
+        "outfit.sleeveLength": 0.45,
+        "outfit.shoes": "barefoot"
+      },
+      "dye": {
+        "accent": "brown",
+        "bottom": "#2e1c11",
+        "shoe": "bark",
+        "top": "#2e1c11"
+      },
+      "cut": {
+        "blouse": 0,
+        "chest": 0.1,
+        "deep": 0.008,
+        "folds": 12,
+        "sleeveless": 0.01,
+        "waist": 0.02
+      },
+      "pieces": {
+        "beard": {
+          "grey": 0.6,
+          "long": 0.055
+        },
+        "belt": {
+          "color": "#3a2416",
+          "half": 0.02
+        },
+        "straps": {
+          "color": "#2c5a52",
+          "metal": "#8a8f96",
+          "wide": 0.05,
+          "only": "left"
+        },
+        "bracers": {
+          "color": "#2c5a50",
+          "from": 0.2,
+          "to": 0.95,
+          "wound": true
+        },
+        "cuffs": {
+          "at": 0.34,
+          "color": "#3a2416",
+          "deep": 0.1,
+          "ragged": 0.05,
+          "fur": {
+            "color": "#7a5230",
+            "dark": "#2e1c11",
+            "long": 0.07
+          }
+        },
+        "ankles": {
+          "color": "#3a2416"
+        },
+        "tails": {
+          "stiff": 0.5,
+          "color": "#2e1c11",
+          "back": {
+            "drop": 0.42,
+            "wide": 1.0
+          },
+          "front": {
+            "drop": 0.52,
+            "wide": 0.5
+          }
+        }
+      },
+      "beast": {
+        "pelts": {
+          "garment.tunic": [
+            {
+              "long": 0.085,
+              "wide": 0.017,
+              "lift": 0.26,
+              "dense": 1.5,
+              "loose": 0.3,
+              "color": "#22140c",
+              "tip": "#7a4c28"
+            },
+            {
+              "near": [
+                "spine_04",
+                [
+                  0.1,
+                  0.05,
+                  0.12
+                ],
+                0.08,
+                0.22
+              ],
+              "color": "#3a2416",
+              "tip": "#a0703e",
+              "long": 0.07
+            }
+          ],
+          "garment.collar.tails": [
+            {
+              "long": 0.08,
+              "wide": 0.017,
+              "lift": 0.22,
+              "dense": 1.3,
+              "loose": 0.3,
+              "color": "#22140c",
+              "tip": "#6a4022"
+            }
+          ]
+        },
+        "coat": [
+          {
+            "long": 0,
+            "bare": 1,
+            "color": "#c08a58",
+            "tip": "#c08a58"
+          },
+          {
+            "near": [
+              "head",
+              [
+                0,
+                0.055,
+                -0.095
+              ],
+              0.075,
+              0.125
+            ],
+            "bare": 0,
+            "long": 0.13,
+            "wide": 0.016,
+            "lift": 0.16,
+            "dense": 1.4,
+            "loose": 0.12,
+            "color": "#1c1512",
+            "tip": "#5a4a3c",
+            "way": [
+              0.1,
+              -1,
+              -0.25
+            ]
+          }
+        ],
+        "arm": {
+          "kind": "club",
+          "long": 0.5,
+          "big": 0.088,
+          "color": "#4a2e1a"
+        }
+      },
+      "build": {
+        "broad": 1.26,
+        "head": 1.3,
+        "hands": 1.35,
+        "feet": 1.35
+      },
+      "light": {
+        "floor": 0.04,
+        "gloss_cloth": 0.5,
+        "lift": 0.6,
+        "lift_skin": 0.8,
+        "torso": 1.2
+      },
+      "fight": {
+        "clips": "warhammer",
+        "open": 14
+      },
+      "stand": {
+        "clip": "idle",
+        "open": 14
+      },
+      "tall": 1.0
+    },
+    "creature-022": {
+      "body": "gargoyle",
+      "concept": "creature-022",
+      "face": "Lorenzo",
+      "seed": 22,
+      "name": "Gargoyle: weathered stone, cream horns, ember-orange wings, ragged pelt, spiked ball on a chain",
+      "bare": true,
+      "skin": "#4a5058",
+      "iris": "#ff6a18",
+      "dials": {
+        "age": 0.5,
+        "stubble": 0,
+        "flush": 0,
+        "lips": 0,
+        "sallow": 0,
+        "brows": 0,
+        "wear": 0,
+        "dirt": 0
+      },
+      "look": {
+        "scowl": 1
+      },
+      "hair": {
+        "style.hairStyle": "bald",
+        "style.hairColor": "#17141a"
+      },
+      "wear": [
+        "tunic"
+      ],
+      "set": {
+        "outfit.fullness": 0.2,
+        "outfit.hemLength": -0.2,
+        "outfit.neckline": "crew",
+        "outfit.sleeveLength": 0.45,
+        "outfit.shoes": "barefoot"
+      },
+      "dye": {
+        "accent": "brown",
+        "bottom": "#3a120c",
+        "shoe": "bark",
+        "top": "#3a120c"
+      },
+      "cut": {
+        "blouse": 0,
+        "chest": 0.1,
+        "deep": 0.004,
+        "folds": 12,
+        "sleeveless": -0.02,
+        "waist": 0.05
+      },
+      "hang": [
+        0.1,
+        0.95
+      ],
+      "pieces": {
+        "pelt": {
+          "color": "#a0562c",
+          "dark": "#3a1a0e",
+          "end": "#c8702c",
+          "deep": [
+            [
+              0,
+              0.07
+            ],
+            [
+              45,
+              0.1
+            ],
+            [
+              90,
+              0.14
+            ],
+            [
+              135,
+              0.15
+            ],
+            [
+              180,
+              0.16
+            ],
+            [
+              225,
+              0.15
+            ],
+            [
+              270,
+              0.14
+            ],
+            [
+              315,
+              0.1
+            ]
+          ]
+        },
+        "belt": {
+          "color": "#3a2014",
+          "half": 0.022,
+          "plain": true
+        },
+        "tails": {
+          "stiff": 0.5,
+          "color": "#3a1c10",
+          "back": {
+            "drop": 0.26,
+            "wide": 2.5
+          },
+          "front": {
+            "drop": 0.36,
+            "wide": 0.5
+          }
+        }
+      },
+      "beast": {
+        "pelts": {
+          "garment.collar.tails": [
+            {
+              "long": 0.085,
+              "wide": 0.018,
+              "lift": 0.3,
+              "dense": 1.6,
+              "loose": 0.3,
+              "color": "#4a1f0e",
+              "tip": "#c0682c"
+            }
+          ]
+        },
+        "bare": "#4a5058",
+        "stone": {
+          "size": 0.15,
+          "lichen": "#5c6e52",
+          "pale": "#8a929c"
+        },
+        "mask": {
+          "kind": "demon",
+          "size": 1.26,
+          "at": [
+            0,
+            0.082,
+            0.028
+          ]
+        },
+        "claws": {
+          "long": 0.045,
+          "thick": 0.0095,
+          "toes": 0.045,
+          "root": "#3a3026",
+          "color": "#e6d3a0"
+        },
+        "wings": {
+          "size": 1.0,
+          "shape": {
+            "elbow": [
+              0.27,
+              0.2,
+              -0.14
+            ],
+            "wrist": [
+              0.56,
+              0.36,
+              -0.12
+            ],
+            "tip": [
+              1.02,
+              -0.66,
+              -0.04
+            ],
+            "inner": [
+              0.4,
+              -0.42,
+              -0.26
+            ],
+            "outer": [
+              0.74,
+              -0.52,
+              -0.16
+            ],
+            "fore": [
+              0.34,
+              0.1,
+              0.05
+            ]
+          },
+          "arm": "#3c424a",
+          "shade": "#15171b",
+          "under": "#d8501a",
+          "over": "#a83410"
+        },
+        "horns": [
+          {
+            "way": [
+              [
+                0.05,
+                0.07,
+                0.0
+              ],
+              [
+                0.1,
+                0.085,
+                -0.005
+              ],
+              [
+                0.145,
+                0.125,
+                0.0
+              ],
+              [
+                0.155,
+                0.185,
+                0.008
+              ],
+              [
+                0.125,
+                0.245,
+                0.004
+              ]
+            ],
+            "thick": 0.03,
+            "rings": 17,
+            "root": "#6a5436",
+            "color": "#ecdcae"
+          },
+          {
+            "way": [
+              [
+                0.04,
+                0.095,
+                -0.01
+              ],
+              [
+                0.075,
+                0.14,
+                -0.03
+              ],
+              [
+                0.1,
+                0.16,
+                -0.06
+              ]
+            ],
+            "thick": 0.015,
+            "rings": 6,
+            "root": "#6a5436",
+            "color": "#dcc896"
+          },
+          {
+            "way": [
+              [
+                0.018,
+                0.108,
+                -0.0
+              ],
+              [
+                0.035,
+                0.16,
+                -0.03
+              ],
+              [
+                0.048,
+                0.185,
+                -0.065
+              ]
+            ],
+            "thick": 0.014,
+            "rings": 6,
+            "root": "#6a5436",
+            "color": "#dcc896"
+          }
+        ],
+        "arm": {
+          "kind": "flail",
+          "long": 0.2,
+          "chain": 0.21,
+          "big": 0.082,
+          "color": "#4a4d54"
+        }
+      },
+      "build": {
+        "broad": 1.2,
+        "head": 1.0,
+        "hands": 1.35,
+        "feet": 1.35
+      },
+      "light": {
+        "gloss_cloth": 0.5,
+        "lift": 0.5,
+        "floor": 0.04,
+        "shade": 0,
+        "as": {
+          "Character": "cloth"
+        }
+      },
+      "fight": {
+        "clips": "broadsword",
+        "open": 16
+      },
+      "stand": {
+        "clip": "idle",
+        "open": 16
+      },
+      "tall": 1.0
+    },
+    "creature-008": {
+      "body": "centaur",
+      "concept": "creature-008",
+      "face": "Lorenzo",
+      "seed": 8,
+      "name": "Centaur: bare-chested and black-maned on a chestnut horse, long barbed spear",
+      "bare": true,
+      "skin": "#b9794a",
+      "iris": "#4a3018",
+      "features": {
+        "browHeight": -1,
+        "browDepth": 2,
+        "noseWidth": 1,
+        "jawWidth": 2,
+        "cheekHeight": 2
+      },
+      "look": {
+        "scowl": 0.8
+      },
+      "dials": {
+        "age": 0.4,
+        "stubble": 0.15,
+        "flush": 0.2,
+        "lips": 0.4,
+        "sallow": 0.1,
+        "brows": 0.8,
+        "wear": 0.4,
+        "dirt": 0.3
+      },
+      "hair": {
+        "style.hairColor": "#0e0c10",
+        "style.hairStyle": "loose",
+        "style.hairLength": 0.85,
+        "style.hairVolume": 1.5,
+        "style.hairWave": 0.8
+      },
+      "wear": [
+        "tunic"
+      ],
+      "set": {
+        "outfit.fullness": 0.2,
+        "outfit.hemLength": -0.2,
+        "outfit.neckline": "crew",
+        "outfit.sleeveLength": 0.45,
+        "outfit.shoes": "barefoot"
+      },
+      "dye": {
+        "accent": "brown",
+        "bottom": "#3a120c",
+        "shoe": "bark",
+        "top": "#3a120c"
+      },
+      "cut": {
+        "blouse": 0,
+        "chest": 0.1,
+        "deep": 0.004,
+        "folds": 12,
+        "sleeveless": -0.02,
+        "waist": 0.05
+      },
+      "hang": [
+        0.1,
+        0.95
+      ],
+      "pieces": {
+        "belt": {
+          "color": "#3a2014",
+          "half": 0.032
+        }
+      },
+      "beast": {
+        "steed": {
+          "high": 0.38,
+          "ahead": 0.08,
+          "back": 0.24,
+          "hoof": "#2e2822",
+          "coat": [
+            {
+              "long": 0.008,
+              "wide": 0.01,
+              "lift": 0.1,
+              "color": "#4a1f0c",
+              "tip": "#a8571f",
+              "loose": 0.1
+            },
+            {
+              "facing": [
+                [
+                  0,
+                  1,
+                  0
+                ],
+                0.3,
+                0.9
+              ],
+              "color": "#6a2f12",
+              "tip": "#c8783a"
+            },
+            {
+              "facing": [
+                [
+                  0,
+                  -1,
+                  0
+                ],
+                0.2,
+                0.9
+              ],
+              "color": "#6a3416",
+              "tip": "#a8622c"
+            },
+            {
+              "on": "steed_.[fh]_[34]",
+              "color": "#1e0f09",
+              "tip": "#5a2c16"
+            },
+            {
+              "near": [
+                "steed_lf_4",
+                [
+                  0,
+                  -0.02,
+                  -0.02
+                ],
+                0.05,
+                0.11
+              ],
+              "long": 0.055,
+              "wide": 0.015,
+              "lift": 0.3,
+              "color": "#3a1c0e",
+              "tip": "#a8642e",
+              "way": [
+                0,
+                -1,
+                -0.3
+              ]
+            },
+            {
+              "near": [
+                "steed_rf_4",
+                [
+                  0,
+                  -0.02,
+                  -0.02
+                ],
+                0.05,
+                0.11
+              ],
+              "long": 0.055,
+              "wide": 0.015,
+              "lift": 0.3,
+              "color": "#3a1c0e",
+              "tip": "#a8642e",
+              "way": [
+                0,
+                -1,
+                -0.3
+              ]
+            },
+            {
+              "near": [
+                "steed_lh_4",
+                [
+                  0,
+                  -0.02,
+                  -0.02
+                ],
+                0.05,
+                0.11
+              ],
+              "long": 0.055,
+              "wide": 0.015,
+              "lift": 0.3,
+              "color": "#3a1c0e",
+              "tip": "#a8642e",
+              "way": [
+                0,
+                -1,
+                -0.3
+              ]
+            },
+            {
+              "near": [
+                "steed_rh_4",
+                [
+                  0,
+                  -0.02,
+                  -0.02
+                ],
+                0.05,
+                0.11
+              ],
+              "long": 0.055,
+              "wide": 0.015,
+              "lift": 0.3,
+              "color": "#3a1c0e",
+              "tip": "#a8642e",
+              "way": [
+                0,
+                -1,
+                -0.3
+              ]
+            },
+            {
+              "on": "tail",
+              "color": "#0c0a0c",
+              "tip": "#3a3038",
+              "long": 0.16,
+              "wide": 0.018,
+              "lift": 0.12,
+              "dense": 1.2,
+              "loose": 0.12,
+              "way": [
+                0,
+                -1,
+                -0.15
+              ]
+            }
+          ]
+        },
+        "arm": {
+          "kind": "spear",
+          "long": 1.05,
+          "behind": 0.75,
+          "wide": 0.055,
+          "head": 0.32,
+          "color": "#6a4024"
+        }
+      },
+      "build": {
+        "head": 1.04,
+        "hands": 1.08
+      },
+      "light": {
+        "floor": 0.1,
+        "floor_cloth": 0.34,
+        "lift_skin": 0.9,
+        "torso": 1.0,
+        "as": {
+          "garment.bone.horse": "skin"
+        }
+      },
+      "fight": {
+        "clips": "broadsword",
+        "open": 8,
+        "hold": {
+          "fore": [
+            -0.42,
+            0.1,
+            0.85
+          ],
+          "upper": [
+            -0.62,
+            -0.76,
+            0.18
+          ]
+        },
+        "strikes": {
+          "attack-sword": [
+            "spear-thrust",
+            "Spear_Thrust"
+          ]
+        }
+      },
+      "stand": {
+        "clip": "idle",
+        "open": 8
+      },
+      "tall": 1.27
     }
   },
   "pieces": {

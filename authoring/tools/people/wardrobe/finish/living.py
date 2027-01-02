@@ -172,6 +172,31 @@ def scaled(surfaces, o, paint, share, at, seed):
     return hide
 
 
+def weathered(surfaces, o, paint, seed):
+    """old carved stone: cracked through about every `size` metres, its tops washed `pale` and its damp places grown with `lichen`"""
+    cells = Cells(surfaces, lambda q: np.full(len(q["P"]), o["size"]), seed)
+    pale, lichen = (srgb(linear(o[c])) for c in ("pale", "lichen"))
+
+    def old(p, n):
+        # a crack wanders, and is not open all along
+        q = p + 0.022 * np.stack([noise(p * 13, seed + k) for k in (1, 2, 3)], 1) + 0.006 * np.stack([noise(p * 60, seed + k) for k in (4, 5, 6)], 1)
+        _, _, far = cells.near(q, n)
+        open_ = ease(-0.35, 0.05, noise(p * 9, seed + 7))
+        crack = ease(0.0070, 0.0020, far) * open_
+        lip = ease(0.016, 0.008, far) * open_ * (1 - crack)
+        c = paint(p, n)
+        grain = 0.16 * noise(p * 130, seed + 8) + 0.14 * noise(p * 38, seed + 9)
+        pit = ease(0.42, 0.62, noise(p * 75, seed + 10))
+        c = c * (1 + grain - 0.45 * pit)[:, None]
+        top = ease(0.1, 0.9, n[:, 1] + 0.5 * noise(p * 20, seed + 11))[:, None] * 0.35
+        c = c * (1 - top) + pale * top
+        moss = (ease(0.18, 0.55, noise(p * 6.5, seed + 12) + 0.35 * noise(p * 50, seed + 13)) * 0.6)[:, None]
+        c = c * (1 - moss) + lichen * (1 + 0.5 * grain[:, None]) * moss
+        return c * (1 + 0.35 * lip - 0.85 * crack)[:, None]
+
+    return old
+
+
 class Cut:
     """a figure cut into flat faces, as crystal is"""
 

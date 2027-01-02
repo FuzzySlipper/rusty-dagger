@@ -138,10 +138,11 @@ class MeshFinals(unittest.TestCase):
         self.assertEqual(1, finals.paint_slot({'meshes': [{'primitives': [{'material': 3}, {'material': 1}, {}]}]}))
 
 
-class Flyers(unittest.TestCase):
-    def test_a_flyer_keeps_its_perch_and_has_no_speed_read_off_its_hanging_feet(self):
-        clips = ('idle', 'walk', 'attack-melee', 'perch', 'take-off', 'land')
-        made = {'asset': {}, 'skins': [{}], 'meshes': [{'primitives': [{'attributes': {'POSITION': 0}}]}], 'animations': [{'name': name} for name in clips]}
+class Gaits(unittest.TestCase):
+    def published(self, clips, joints, travel):
+        """the character made of a body with these clips and joints, each clip's speed being what `travel` says"""
+        made = {'asset': {}, 'skins': [{}], 'nodes': [{'name': name} for name in joints], 'animations': [{'name': name} for name in clips],
+                'meshes': [{'primitives': [{'attributes': {'POSITION': 0}}]}]}
         before = {'name': 'Imp', 'role': 'melee', 'bindings': [{'mobile': 1}], 'scale': 2.0}
         art = {'splatPeople': {'characters': {}}, 'splatEnemies': {'characters': {'creature-001': before}}}
         with tempfile.TemporaryDirectory() as scratch:
@@ -152,14 +153,26 @@ class Flyers(unittest.TestCase):
                                      clip_entry=lambda name, pack: name, without_clips=lambda core, _: core), \
                     mock.patch.multiple(finals.people, ANIMATIONS=Path(scratch), clip_pack=mock.DEFAULT, entry=mock.DEFAULT, read_glb=lambda _: ({'asset': {}}, b'')), \
                     mock.patch.multiple(finals.hit_body, read_glb=lambda _: (made, lambda _: np.zeros((1, 3))), fit=mock.DEFAULT), \
-                    mock.patch.object(finals.stride, 'travel', side_effect=AssertionError('measured a flyer')), \
+                    mock.patch.object(finals.stride, 'travel', side_effect=travel), \
                     mock.patch.object(finals.subprocess, 'run', return_value=mock.Mock(returncode=0)):
                 finals.rig.return_value = {'pelvis': np.zeros(3)}
                 finals.publish(folder, art, ({}, {}), 'rusty', Path(scratch))
-        character = art['splatEnemies']['characters']['creature-001']
+        return art['splatEnemies']['characters']['creature-001']
+
+    def test_a_flyer_keeps_its_perch_and_has_no_speed_read_off_its_hanging_feet(self):
+        clips = ('idle', 'walk', 'attack-melee', 'perch', 'take-off', 'land')
+        character = self.published(clips, finals.FEET, AssertionError('measured a flyer'))
         self.assertEqual(set(clips), set(character['clips']))
         self.assertEqual({}, character['fits'])
         self.assertEqual(2.0, character['scale'])
+
+    def test_a_steeds_speed_is_read_off_its_hooves(self):
+        read = []
+        travel = lambda gltf, accessor, clip, feet, hips: read.append(feet) or 1.5
+        for joints, feet in ((finals.FEET, finals.FEET), (finals.FEET + finals.HOOVES, finals.HOOVES)):
+            character = self.published(('idle', 'walk', 'attack-melee'), joints, travel)
+            self.assertEqual(feet, read.pop())
+            self.assertEqual(1.5, character['fits']['walk']['speed'])
 
 
 class Strikes(unittest.TestCase):
@@ -188,6 +201,16 @@ class Strikes(unittest.TestCase):
             _, held = finals.strikes.joint_positions(*finals.strikes.read_glb(pack.read_bytes()))
         np.testing.assert_allclose(held[:, 1, [0, 2]], np.broadcast_to([0, -.1], (len(held), 2)), atol=1e-6)
         np.testing.assert_allclose([held[0, 1, 1], held[:, 1, 1].min(), held[-1, 1, 1]], [.9, .8, .95], atol=1e-6)
+
+    def test_one_on_a_horses_legs_is_held_by_the_horse_and_not_by_the_rider(self):
+        with tempfile.TemporaryDirectory() as folder:
+            pack = self.clip(folder, [(0, .1, .9), (.9, -2.4, .95)])
+            gltf, data = finals.people.read_glb(pack)
+            gltf['nodes'][1]['name'] = finals.HAUNCHES
+            gltf['nodes'][1]['children'] = [2]
+            gltf['nodes'].append({'name': finals.HIPS})
+            finals.people.write_glb(pack, gltf, data)
+            self.assertTrue(finals.held_in_place(pack))
 
     def test_a_strike_that_lunges_and_comes_back_is_left_as_made(self):
         with tempfile.TemporaryDirectory() as folder:

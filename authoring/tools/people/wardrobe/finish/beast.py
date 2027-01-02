@@ -18,6 +18,7 @@ import living
 import mask
 import muzzle
 import retarget
+import steed
 from glb import append, prune, read, write
 from scipy.ndimage import gaussian_filter, maximum_filter, zoom
 from scipy.spatial import cKDTree
@@ -829,6 +830,19 @@ def coated(fig, man, seed):
     haired(fig, grown, seed)
 
 
+def furred(fig, o, seed):
+    """clothes that are pelts: each that `o` names, or whose name begins so, in the coat given with it"""
+    grown = []
+    for name in [n["name"] for n in fig.j["nodes"] if "mesh" in n]:
+        for k in (k for k in o if name.startswith(k)):
+            coat = living.patches(fig.j, fig.names, fig.at.at, o[k], seed)
+            q = fig.part(name)
+            way = coat.flow(q)
+            fig.picture(name, painted(q, way, coat, seed, 2048))
+            grown.append((q, way, coat.look(q["P"], q["N"], coat.share(q))))
+    haired(fig, grown, seed + 60)
+
+
 def haired(fig, grown, seed, dye=None):
     """tufts on surfaces, each given with the way its hair lies and what that is like; on a skin that lives a point's colour is its
     place, so there the picture has the hair's own, from root to tip"""
@@ -958,7 +972,7 @@ def smooth(P, I, where):
 
 
 def bare(fig, man, seed):
-    """a figure with only its gear on, of one stuff, `patchwork` or `scales`, whole or cut into `facets`, and what grows from it"""
+    """a figure with only its gear on, of one stuff, `patchwork`, `scales` or old `stone`, whole or cut into `facets`, and what grows from it"""
     o = man["beast"]
     closed = sheet(whole(fig, fig.part("Character")), 1024)
     paint = living.plain(o["bare"], seed)
@@ -968,6 +982,8 @@ def bare(fig, man, seed):
     if "scales" in o:
         scales = lambda q, size: living.scaled(q, o["scales"] | {"size": size}, living.plain(o["bare"], seed), fig.share, fig.at, seed)
         paint = scales(surfaces, o["scales"]["size"])
+    if "stone" in o:
+        paint = living.weathered(surfaces, o["stone"], paint, seed)
     if "facets" in o:
         cut = living.Cut(surfaces, o["facets"]["size"], fig.share, seed)
         paint = cut.paint(paint)
@@ -1000,9 +1016,17 @@ def armed(fig, o, seed):
     """a weapon grown in the right fist; gives what of it burns"""
     at, hand = retarget.fist([fig.at[n][None] for n in fig.names], {n: i for i, n in enumerate(fig.names)})
     JW = np.array([[fig.names.index("hand_r"), 0, 0, 0]]), np.array([[1.0, 0, 0, 0]])
+    if o["kind"] == "flail":
+        above = "hand_r"
+        for name, place in arms.chain(at, hand, o).items():
+            joint(fig, name, above, place)
+            above = name
     part = Part(fig)
     blade = arms.KINDS[o["kind"]](part, at, hand, o, JW, seed)
-    part.finish("garment.plate.arm", arms.iron(o["color"], seed), 1024, 0.5)
+    if o["kind"] in arms.WOODEN:
+        part.finish("garment.bone.arm", arms.wood(o["color"], seed), 1024, 0.8)
+    else:
+        part.finish("garment.plate.arm", arms.iron(o["color"], seed), 1024, 0.5)
     if not blade:
         return []
     q = sheet(blade | {"N": normals(blade["P"], blade["I"])}, 512)
@@ -1151,6 +1175,10 @@ def main(who, book, folder):
         masked(fig, man, skin, paint)
     if "coat" in o:
         coated(fig, man, seed)
+    if "steed" in o:
+        steed.mounted(fig, o["steed"], seed)
+    if "pelts" in o:
+        furred(fig, o["pelts"], seed)
     if "wings" in o:
         wings(fig, o["wings"], seed)
     if "goblin" in o:

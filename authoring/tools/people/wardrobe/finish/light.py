@@ -1688,7 +1688,7 @@ def run(v, book, folder):
             tone = tone - (0.30 if skin else 0.26) * sl * (1 - head if skin else 1)
         # broad shadow keeps its colour; only the creases go deep
         px = float(np.median(np.linalg.norm(np.diff(p0[:4000], axis=0), axis=1)))
-        if skin or cloth:
+        if skin or cloth or nm in o.get("as", {}):
             on_ = np.zeros(s0 * s0, "f4")
             on_[k] = 1
             on_ = on_.reshape(s0, s0)
@@ -1785,7 +1785,8 @@ def run(v, book, folder):
             col = paint(
                 a,
                 r * (1 - 0.10 * head) if skin else r,
-                kind,
+                # no blood shows through a skin of stone, and it does through a horse's coat
+                o.get("as", {}).get(nm, kind),
                 o,
                 s * o.get("gloss_" + kind, 1.0) * ((1 - 0.55 * head) if skin else 1),
                 bounce * (1 if skin else 0.45),
