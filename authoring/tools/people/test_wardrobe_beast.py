@@ -48,6 +48,28 @@ class BeastTests(unittest.TestCase):
             np.testing.assert_allclose(world @ inverse, np.eye(4), atol=1e-6)
         np.testing.assert_allclose(world[:3, 3], [0.9, 2.2, -0.3], atol=1e-6)
 
+    def test_locks_hang_from_the_scalp_outside_the_head_and_not_over_the_face(self):
+        u, v = np.meshgrid(np.linspace(0, 2 * np.pi, 81)[:-1], np.linspace(0.05, np.pi - 0.05, 40))
+        N = np.stack([np.sin(v) * np.cos(u), np.cos(v), np.sin(v) * np.sin(u)], -1).reshape(-1, 3)
+        a = (np.arange(39)[:, None] * 80 + np.arange(80)).ravel()
+        b = (np.arange(39)[:, None] * 80 + (np.arange(80) + 1) % 80).ravel()
+        mid = np.array([0, 1.675, 0.01])
+        head = dict(P=mid + N * [0.08, 0.11, 0.09], N=N, I=np.concatenate([np.stack([a, b, a + 80], 1), np.stack([b, b + 80, a + 80], 1)]))
+        # two ears, each of one point
+        ears = [[0.09, 1.675, 0], [-0.09, 1.675, 0]]
+        head["P"], head["N"] = np.concatenate([head["P"], ears]), np.concatenate([N, [[1, 0, 0], [-1, 0, 0]]])
+        fig = mock.Mock(j={"nodes": [{"name": "Character", "mesh": 0}]}, at={"head": np.array([0, 1.6, 0]), "neck_01": np.array([0, 1.5, 0]), "spine_04": np.array([0, 1.3, 0])})
+        fig.part.return_value = head
+        with mock.patch.object(beast, "Part") as part:
+            beast.locks(fig, dict(long=0.3, thick=0.01, apart=0.03, root="#201008", color="#604020"), 3)
+        lines = np.array([c[0][1] for c in part.return_value.tube.call_args_list])
+        self.assertGreater(len(lines), 20)
+        inside = np.linalg.norm((lines - mid) / [0.08, 0.11, 0.09], axis=-1)
+        self.assertGreater(inside[:, 3:].min(), 1)
+        self.assertLess(np.median(lines[:, -1, 1]), np.median(lines[:, 0, 1]) - 0.1)
+        face = (np.abs(lines[..., 0]) < 0.03) & (lines[..., 2] > 0.06) & (lines[..., 1] < 1.68)
+        self.assertLess(face.mean(), 0.02)
+
     def test_a_curve_goes_through_its_points(self):
         points = np.array([[0, 0, 0], [1, 2, 0], [2, 1, 1]], float)
         np.testing.assert_allclose(beast.curve(points, 9)[[0, 4, 8]], points, atol=1e-9)

@@ -18,7 +18,7 @@ export function bared(ctx: any) {
     m.geometry.computeVertexNormals();
   }
 }
-/** Two straps crossed from each shoulder to the other hip, with an iron boss where they meet in front. */
+/** Two straps crossed from each shoulder to the other hip, with an iron boss where they meet in front, or the `only` one. */
 export function straps(ctx: any, o: any) {
   const s = new Sheet(),
     iron = new Sheet(),
@@ -29,7 +29,7 @@ export function straps(ctx: any, o: any) {
     wide = (o.wide ?? 0.036) / 2,
     thick = 0.0045;
   let meet: V = [0, 0, -9];
-  for (const e of [-1, 1]) {
+  for (const e of o.only ? [o.only === "left" ? 1 : -1] : [-1, 1]) {
     const top: V = [e * 0.62 * arm[0], arm[1] + 0.03, axis[2]],
       low: V = [-e * 0.15, y0 + half, axis[2]],
       c = add(low, sub(top, low), 0.5),
@@ -51,9 +51,10 @@ export function straps(ctx: any, o: any) {
       if (Math.abs(p[0]) < 0.004 && p[2] > meet[2]) meet = p;
     }
   }
+  wear(ctx, "garment.strap.harness", s, on, o.color);
+  if (o.only) return;
   const size = o.boss ?? 0.03;
   iron.lathe(frame(meet, [0, 0.12, 1], [0, 1, 0]), 22, [[-0.006, size, size], [0.002, size, size], [0.005, size * 0.94, size * 0.94], [0.005, size * 0.72, size * 0.72], [0.013, size * 0.5, size * 0.5], [0.017, size * 0.2, size * 0.2], [0.0175, 0.0004, 0.0004]], [0.01, 0.01, 0.98, 0.98]);
-  wear(ctx, "garment.strap.harness", s, on, o.color);
   wear(ctx, "garment.plate.boss", iron, on, o.metal ?? "#484a51");
 }
 /** A beast's skull, `size` metres high, hung by its crown at `p` and facing `out`. Its eyes are holes of the dark sheet. */

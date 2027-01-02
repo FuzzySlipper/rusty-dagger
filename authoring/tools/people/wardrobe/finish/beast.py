@@ -1,7 +1,8 @@
 """beast.py ID BOOK DIR: what no human body has, as the recipe's `beast` says. DIR/laid.glb (or pigment.glb, if there are no `remains`)
 -> DIR/beast.glb: bat wings on joints of their own, claws on fingers and toes, a tree's bark, thorns, twigs and leaves, limbs of
-other lengths (`limbs`), or an animal's head, tail and coat (`head`, `tail`, `coat`; muzzle.py, fur.py). Its light is painted on
-afterwards (light.py). Places are in the rest pose, in metres, before the recipe's `build`."""
+other lengths (`limbs`), horns, matted `locks`, a weapon grown in the fist (`arm`), or an animal's head, tail and coat (`head`,
+`tail`, `coat`; muzzle.py, fur.py). Its light is painted on afterwards (light.py). Places are in the rest pose, in metres, before
+the recipe's `build`."""
 
 import json
 import re
@@ -10,6 +11,8 @@ from pathlib import Path
 
 import numpy as np
 
+import arms
+import fiend
 import fur
 import living
 import mask
@@ -880,12 +883,8 @@ def animal(fig, man, coat, seed):
     way = coat.flow(q, nose)
     fig.add("garment.bone.head", q, painted(q, way, coat, seed + 1, 2048, lambda p, n, c: beast.paint(own(p), n, c, seed)), 0.7)
 
-    part = Part(fig)
-    only = part.weights({"head": 1}, 1)
-    for root, to, bend, long, thick, made in beast.teeth():
-        part.claw(1 if made == "tusk" else 0, mid + k * root, to, bend, k * long, k * thick, only, 9 if made == "tusk" else 6)
-    bone = lambda p, kind, t, n: horned(t, {"color": "#efe3c2", "root": "#a8854e"}, p)
-    part.finish("garment.bone.fangs", bone, 512, 0.4)
+    toothed(fig, beast, mid, k)
+    eyed(fig, beast, mid, k, man)
 
     part = Part(fig)
     for e in (1, -1):
@@ -905,15 +904,31 @@ def animal(fig, man, coat, seed):
         return np.where((kind == 0)[:, None], mix(inner, skin["tip"] * (1 + 0.3 * hair[:, None]), edge), back)
 
     part.finish("garment.bone.ears", leafy, 512, 0.8)
+    return grown
 
+
+def toothed(fig, beast, mid, k):
+    """a beast's teeth and tusks"""
+    part = Part(fig)
+    only = part.weights({"head": 1}, 1)
+    for root, to, bend, long, thick, made in beast.teeth():
+        part.claw(1 if made == "tusk" else 0, mid + k * root, to, bend, k * long, k * thick, only, 9 if made == "tusk" else 6)
+    bone = lambda p, kind, t, n: horned(t, {"color": "#efe3c2", "root": "#a8854e"}, p)
+    part.finish("garment.bone.fangs", bone, 512, 0.4)
+
+
+def eyed(fig, beast, mid, k, man):
+    """a beast's eyes; on a skin that lives the whole of each shines"""
+    head = fig.names.index("head")
     for e, side in ((1, "L"), (-1, "R")):
         ball, white, iris = muzzle.eyeball(beast, e, man.get("iris", "#d8641a"))
-        ball = ball | dict(P=mid + k * ball["P"], uv=np.zeros((len(ball["P"]), 2)))
-        ball["J"], ball["W"] = part.weights({"head": 1}, len(ball["P"]))
-        fig.add("garment.bone.eye", ball | {"I": white}, None, 0.3)
+        n = len(ball["P"])
+        ball = ball | dict(P=mid + k * ball["P"], uv=np.zeros((n, 2)), J=np.tile([head, 0, 0, 0], (n, 1)), W=np.tile([1.0, 0, 0, 0], (n, 1)))
+        if "living" in man:
+            ball["C"] = np.ones((n, 3))
+        fig.add("iris.white" if "living" in man else "garment.bone.eye", ball | {"I": white}, None, 0.3)
         # a roughness no other part has gives it a place of its own on the sheet
         fig.add(f"iris.{side}", ball | {"I": iris}, None, 0.31)
-    return grown
 
 
 def tail(fig, o, seed):
@@ -942,13 +957,17 @@ def smooth(P, I, where):
     return np.where(np.linalg.norm(N, axis=1, keepdims=True) > 0.5, N, UP)
 
 
-def bare(fig, o, seed):
-    """a figure with nothing on, of one stuff or `patchwork`, whole or cut into `facets`, and what grows from it"""
+def bare(fig, man, seed):
+    """a figure with only its gear on, of one stuff, `patchwork` or `scales`, whole or cut into `facets`, and what grows from it"""
+    o = man["beast"]
     closed = sheet(whole(fig, fig.part("Character")), 1024)
     paint = living.plain(o["bare"], seed)
     surfaces = [fig.part("Character"), closed]
     if "patchwork" in o:
         paint = living.patchwork(surfaces, o["patchwork"], paint, seed)
+    if "scales" in o:
+        scales = lambda q, size: living.scaled(q, o["scales"] | {"size": size}, living.plain(o["bare"], seed), fig.share, fig.at, seed)
+        paint = scales(surfaces, o["scales"]["size"])
     if "facets" in o:
         cut = living.Cut(surfaces, o["facets"]["size"], fig.share, seed)
         paint = cut.paint(paint)
@@ -956,7 +975,10 @@ def bare(fig, o, seed):
         fig.move("Character", body["P"], body["N"])
     grown = living.bared(fig, closed, paint)
     if "mask" in o:
-        grown.append(masked(fig, o["mask"], grown[0], living.plain(o["mask"]["color"], seed) if "color" in o["mask"] else paint, o.get("facets")))
+        own = living.plain(o["mask"]["color"], seed) if "color" in o["mask"] else (lambda q: scales([q], 0.6 * o["scales"]["size"])) if "scales" in o else paint
+        grown.append(masked(fig, man, grown[0], own, o.get("facets")))
+    if "arm" in o:
+        grown += armed(fig, o["arm"], seed)
     if "flames" in o:
         living.tongues(fig, grown, living.patches(fig.j, fig.names, fig.at.at, o["flames"], seed), seed + 40)
     if "fur" in o:
@@ -974,27 +996,136 @@ def bare(fig, o, seed):
         part.finish("garment.bone.shards", ice, 1024, 0.25)
 
 
-def masked(fig, o, body, paint, facets=None):
-    """a head of some other stuff for the person's, which comes off at the neck; what shines in its eyes is a part of its own"""
-    B = fig.at
+def armed(fig, o, seed):
+    """a weapon grown in the right fist; gives what of it burns"""
+    at, hand = retarget.fist([fig.at[n][None] for n in fig.names], {n: i for i, n in enumerate(fig.names)})
+    JW = np.array([[fig.names.index("hand_r"), 0, 0, 0]]), np.array([[1.0, 0, 0, 0]])
+    part = Part(fig)
+    blade = arms.KINDS[o["kind"]](part, at, hand, o, JW, seed)
+    part.finish("garment.plate.arm", arms.iron(o["color"], seed), 1024, 0.5)
+    if not blade:
+        return []
+    q = sheet(blade | {"N": normals(blade["P"], blade["I"])}, 512)
+    fig.add("garment.bone.blade", q, living.coloured(q, living.plain(o["burns"], seed), 512), 0.6)
+    return [q]
+
+
+def seat(fig, o):
+    """the middle of a head put in place of the person's, and its size"""
+    return fig.at["head"] + np.array(o.get("at", [0, 0.065, 0.015])), o.get("size", 1)
+
+
+def horns(fig, o, mid, k):
+    """horns with rings round them, each along its `way` from the middle of the head; those off the middle come in pairs"""
+    part = Part(fig)
+    only = part.weights({"head": 1}, 1)
+    dyes = []
+    for h in o:
+        way = curve(h["way"], 44)
+        t = np.linspace(0, 1, 44)
+        r = h["thick"] * np.clip(1 - t ** h.get("blunt", 1.7), 0.03, 1)
+        ring = h.get("rings", 0)
+        r = r * (1 + (0.10 * (1 - np.abs(2 * (t * ring % 1) - 1)) * (1 - t) if ring else 0))
+        for e in (1, -1) if h["way"][-1][0] else (1,):
+            part.tube(len(dyes), mid + k * way * [e, 1, 1], k * r, only, 12)
+        dyes.append(h)
+
+    def paint(p, kind, t, n):
+        c = np.zeros((len(p), 3))
+        for i, h in enumerate(dyes):
+            on = kind == i
+            groove = ease(0.45, 0.1, np.abs(t[on, 0] * h.get("rings", 0) % 1 - 0.5) * 2 if h.get("rings") else np.ones(on.sum()))
+            c[on] = horned(t[on], h, p[on]) * (1 - 0.35 * (1 - groove) * bool(h.get("rings")))[:, None]
+        return c
+
+    part.finish("garment.bone.horns", paint, 1024, 0.5)
+
+
+def locks(fig, o, seed):
+    """matted locks that stand out of the scalp, bend over and hang over whatever is worn, as `long` as that behind and shorter in front"""
+    B, r = fig.at, np.random.default_rng(seed)
+    q = fig.part("Character")
+    mid = B["head"] + [0, 0.075, 0.01]
+    way = unit(q["P"] - mid)
+    # the hairline runs from the brow behind the ears to the nape
+    crown = way @ unit(np.array([0, 0.86, -0.51])) > o.get("line", 0.22)
+    far = np.linalg.norm(q["P"] - mid, axis=1)
+    t, w = fur.planted(q["P"], q["N"], q["I"], np.where(crown & (far < 0.16), o["apart"], np.inf), seed)
+    roots, out = (np.einsum("tk,tkc->tc", w, q[k][q["I"][t]]) for k in ("P", "N"))
+    under = [fig.part(n["name"]) for n in fig.j["nodes"] if "mesh" in n and re.match("Character|garment", n["name"])]
+    skin, lie = np.concatenate([u["P"] for u in under]), np.concatenate([u["N"] for u in under])
+    tree = cKDTree(skin)
+    # an ear sticks out between them: one lock falls before it, the next behind
+    ear = (np.abs(skin[:, 0]) > 0.082) & (np.abs(skin[:, 1] - mid[1]) < 0.13)
+    part = Part(fig)
+    rows = 15
+    for k, (p, n) in enumerate(zip(roots, unit(out))):
+        front = ease(0.0, 0.75, n[2])
+        long = o["long"] * (1 - 0.35 * front) * r.uniform(0.72, 1.08)
+        thick = o["thick"] * r.uniform(0.8, 1.2)
+        # one on the crown leans out at once, and one at the brow goes back off the face
+        side = unit(n * [1, 0, 1] + [0.6 * np.sign(n[0]) * front, 0, -0.9 * front])
+        d = unit(0.55 * n + side + [0, 0.25, 0] + r.normal(0, 0.14, 3))
+        line = [p - 0.006 * n]
+        lie[ear] = [0, 0, 1 if p[2] > skin[ear, 2].mean() else -1]
+        for i in range(rows - 1):
+            d = unit(d + ease(-1, 5, i) * np.array([0, -0.75, 0]) + r.normal(0, 0.05, 3))
+            x = line[-1] + d * long / (rows - 1)
+            j = tree.query(x)[1]
+            off = (x - skin[j]) @ lie[j]
+            if i > 1 and off < thick + 0.003 and np.linalg.norm(x - skin[j]) < 0.07:
+                x = x + lie[j] * (thick + 0.004 - off)
+                d = unit(x - line[-1])
+            line.append(x)
+        line = np.array(line)
+        line[1:-1] = (line[:-2] + 2 * line[1:-1] + line[2:]) / 4
+        low = 0.6 * ease(B["neck_01"][1] + 0.05, B["spine_04"][1] - 0.05, line[:, 1])
+        s = np.linspace(0, 1, rows)
+        size = thick * (1 - 0.62 * s**2) * (1 + 0.13 * np.sin(s * 40 + k))
+        size[-1] = 0.0006
+        part.tube(0, line, size, part.each([{"head": 1 - v, "spine_04": v} for v in low]), 6)
+    root, tip = (srgb(linear(o[c])) for c in ("root", "color"))
+
+    def matted(p, kind, t, n):
+        c = mix(root, tip, ease(0.0, 0.45, t[:, 0] + 0.2 * noise(p * 70, seed))[:, None])
+        return c * (1 + 0.20 * np.sin(t[:, 0] * 75 + t[:, 1] * 6) + 0.22 * noise(p * [500, 120, 500], seed + 1))[:, None]
+
+    part.finish("garment.bone.locks", matted, 1024, 0.9)
+
+
+def masked(fig, man, body, paint, facets=None):
+    """a head of some other stuff for the person's, which comes off at the neck: one with hollow eyes, that something shines in, or a
+    beast's, which has eyes and teeth; `paint` tells its colours by place, or gives what does so for its surface"""
+    B, o = fig.at, man["beast"]["mask"]
     fig.drop(["teeth", "eye", "hair.main", "hair.scalp", "hair.beard"])
-    mid = B["head"] + np.array(o.get("at", [0, 0.065, 0.015]))
-    k = o.get("size", 1)
+    mid, k = seat(fig, o)
     # its neck is as thick as the one it goes on
     top = B["neck_01"][1] + 0.04
     ring = body["P"][np.abs(body["P"][:, 1] - top) < 0.006]
     axis = (ring.min(0) + ring.max(0)) / 2
-    head = mask.KINDS[o["kind"]]((axis - mid) / k, np.hypot(*(ring - axis)[:, [0, 2]].T).mean() / k)
+    beast = o["kind"] in fiend.KINDS
+    head = (fiend if beast else mask).KINDS[o["kind"]]((axis - mid) / k, np.hypot(*(ring - axis)[:, [0, 2]].T).mean() / k)
     fig.put("Character", cut_along(body | {"P0": body["P"]}, top - body["P"][:, 1]))
 
-    P, I = muzzle.skinned(head.form, np.array([-0.13, head.neck[1] - 0.02, -0.15]), np.array([0.13, 0.15, 0.17]), head.step)
+    low, high = (head.low, head.high) if beast else (np.array([-0.13, 0, -0.15]), np.array([0.13, 0.15, 0.17]))
+    P, I = muzzle.skinned(head.form, np.minimum(low, [0, head.neck[1] - 0.02, 0]), high, head.step)
     q = dict(P=mid + k * P, N=normals(P, I), I=I)
     down = ease(B["head"][1] + 0.02, B["neck_01"][1], q["P"][:, 1]) * ease(0.03, -0.02, P[:, 2])
     q["J"] = np.tile([fig.names.index("head"), fig.names.index("neck_01"), 0, 0], (len(P), 1))
     q["W"] = np.stack([1 - down, down, 0 * down, 0 * down], 1)
+    if "scales" in man["beast"]:
+        paint = paint(q)
     if facets:
         cut = living.Cut([q], 0.5 * facets["size"], lambda q, part: ease(0.01, 0.05, q["P"][:, 2] - mid[2]) * ease(0.06, 0.03, q["P"][:, 1] - mid[1]), 7)
         q, paint = cut.flat(q), cut.paint(paint)
+    if beast:
+        q["N"] = np.where(np.isfinite(q["N"]), q["N"], UP)
+        q = sheet(q, 2048)
+        own = lambda p, n: head.paint((p - mid) / k, n, paint(p, n), man["seed"])
+        fig.add("garment.bone.head", q, living.coloured(q, own, 2048), 0.6)
+        toothed(fig, head, mid, k)
+        eyed(fig, head, mid, k, man)
+        return q
     deep = ((head.whole(muzzle.both(P)) < -0.006) & (P[:, 1] > -0.024))[I].all(1)
     q["N"] = np.where(np.isfinite(q["N"]), q["N"], UP)
     lit, q = sheet(q | {"I": I[deep]}, 512), sheet(q | {"I": I[~deep]}, 2048)
@@ -1013,11 +1144,13 @@ def main(who, book, folder):
     if "limbs" in o:
         stretched(fig, o["limbs"])
     if "bare" in o:
-        bare(fig, o, seed)
+        bare(fig, man, seed)
     elif "mask" in o:
         skin, paint = fig.part("Character"), living.plain(o["mask"]["color"], seed)
         fig.picture("Character", living.coloured(skin, paint, 2048))
-        masked(fig, o["mask"], skin, paint)
+        masked(fig, man, skin, paint)
+    if "horns" in o:
+        horns(fig, o["horns"], *seat(fig, o.get("mask", o.get("head", {}))))
     if "coat" in o:
         coated(fig, man, seed)
     if "wings" in o:
@@ -1028,6 +1161,8 @@ def main(who, book, folder):
         bark(fig, o["bark"], seed)
     if "fangs" in o:
         fangs(fig, o["fangs"])
+    if "locks" in o:
+        locks(fig, o["locks"], seed)
     if "claws" in o:
         claws(fig, o["claws"])
     prune(fig.j)

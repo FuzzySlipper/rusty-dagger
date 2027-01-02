@@ -573,7 +573,8 @@ function rolls(
   return band;
 }
 
-/** A cape with its hood thrown back: a wide loose band round the neck that has sunk into folds one behind the other. */
+/** A cape with its hood thrown back: a wide loose band round the neck that has sunk into folds one behind the other. With
+ * `scarf` the band is all there is. */
 export async function mantle(ctx: any, o: any) {
   const { panel, on, high } = cape(ctx, o),
     floor = new Ground(),
@@ -588,7 +589,7 @@ export async function mantle(ctx: any, o: any) {
   });
   await drape(ctx, band, floor, 1.5e-3);
   const s = new Sheet();
-  faces(s, panel, [0.01, 0.01, 0.98, 0.52]);
+  if (!o.scarf) faces(s, panel, [0.01, 0.01, 0.98, 0.52]);
   faces(s, band, [0.01, 0.54, 0.98, 0.45]);
   wear(ctx, "garment.collar.mantle", s, [ctx.meshes["body.skin"], ...tops(ctx)], o.color);
 }
