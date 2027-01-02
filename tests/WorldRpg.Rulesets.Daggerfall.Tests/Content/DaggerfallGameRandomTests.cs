@@ -87,6 +87,25 @@ public sealed class DaggerfallGameRandomTests
         Assert.DoesNotContain(firstRandom.Requests, r => r.Key.Contains("generation:", StringComparison.Ordinal));
     }
 
+    [Fact]
+    public void Fresh_corpse_loot_keys_depend_on_death_generation_and_step()
+    {
+        string replayA = LootRandomKey.For(generation: 12, update: 340, actor: 9001, roll: "gold");
+        string replayB = LootRandomKey.For(generation: 12, update: 340, actor: 9001, roll: "gold");
+        string afterReloadGeneration = LootRandomKey.For(generation: 1, update: 340, actor: 9001, roll: "gold");
+        string afterReloadStep = LootRandomKey.For(generation: 12, update: 341, actor: 9001, roll: "gold");
+
+        Assert.Equal(replayA, replayB);
+        Assert.NotEqual(replayA, afterReloadGeneration);
+        Assert.NotEqual(replayA, afterReloadStep);
+
+        KeyedRandomFake engine = KeyedRandomFake.Create(0);
+        DaggerfallGameRandom gameRandom = new(engine.Service, 77);
+        gameRandom.DrawKeyed(new KeyedRngRequest(LootRandomKey.Seed, LootRandomKey.Scope, replayA, 1, 100));
+        gameRandom.DrawKeyed(new KeyedRngRequest(LootRandomKey.Seed, LootRandomKey.Scope, afterReloadGeneration, 1, 100));
+        Assert.NotEqual(engine.Requests[0].Key, engine.Requests[1].Key);
+    }
+
     private sealed class FixedSeedRandom(ulong seed) : IRandomService
     {
         private readonly IRandomService _inner = RandomMinimum.Create();
