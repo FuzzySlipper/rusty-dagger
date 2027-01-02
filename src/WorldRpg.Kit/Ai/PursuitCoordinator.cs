@@ -382,7 +382,12 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
         bool aimed = off <= tuning.StrikeTurning.MostOffRadians && !turns;
 
         PursuitState previous = memory.TransitionTo(desired);
-        if (!came.StrikeDue && !blow)
+        // Spending the last arrow switches the next decision to melee chase while the already-accepted
+        // bow draw is still releasing; do not interrupt that pending shot mid-release.
+        bool finishingShot = actor.Attack.Pending is { } pendingShot
+            && pendingShot.Request.Generation == generation
+            && actor.Activity.At(generation, simulationStep).Kind == ActorActivityKind.Shoot;
+        if (!came.StrikeDue && !blow && !finishingShot)
             _attacks.InterruptPendingAttack(actor.DurableId, generation);
         else if (admitAttack && aimed)
             _attacks.TryBeginEnemyAttack(actor.DurableId, target.DurableId, generation, simulationStep, deltaSeconds, facts);

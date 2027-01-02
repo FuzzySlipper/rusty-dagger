@@ -42,14 +42,7 @@ internal sealed partial class DaggerfallCombatRules
             List<DaggerfallEnemyAttackOption> options = [];
             var ranged = _actions[EnemyBowAction];
             if (UsableBow(actor) is not null && ranged.Reach is double bowReach)
-            {
-                // Spending the last arrow does not cancel the already accepted draw/release.
-                var pending = _actors.Get(actorId).Actor.Get<WorldRpg.Kit.Combat.AttackState>().Pending;
-                bool pendingBowRelease = pending is { Attack: DaggerfallPreparedAttack { IsRanged: true, Action: EnemyBowAction } };
-                int arrows = ArrowsCarried(actor);
-                options.Add(new(ranged.Id, bowReach, _catalog.EnemyRanged.MinimumDistance, true,
-                    pendingBowRelease ? Math.Max(1, arrows) : arrows));
-            }
+                options.Add(new(ranged.Id, bowReach, _catalog.EnemyRanged.MinimumDistance, true, ArrowsCarried(actor)));
             if (_actions[DaggerfallEncounterActors.ClassEquippedMeleeAction] is { Reach: double meleeReach } melee)
                 options.Add(new(melee.Id, meleeReach, 0d, false, null));
             return options;
