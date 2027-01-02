@@ -233,7 +233,7 @@
       "name": "persist.165",
       "atFirst": false,
       "on": [],
-      "repeats": true,
+      "repeats": false,
       "retriggers": false,
       "when": [],
       "opens": [

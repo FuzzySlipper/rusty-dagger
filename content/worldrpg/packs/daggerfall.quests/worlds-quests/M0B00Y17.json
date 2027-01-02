@@ -418,7 +418,7 @@
       "name": "persist.246",
       "atFirst": false,
       "on": [],
-      "repeats": true,
+      "repeats": false,
       "retriggers": false,
       "when": [],
       "opens": [
@@ -521,7 +521,7 @@
         "clicked-npc"
       ],
       "repeats": true,
-      "retriggers": false,
+      "retriggers": true,
       "when": [
         {
           "kind": "clicked-npc",

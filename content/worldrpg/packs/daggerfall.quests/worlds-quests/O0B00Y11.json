@@ -301,7 +301,7 @@
       "name": "persist.189",
       "atFirst": false,
       "on": [],
-      "repeats": true,
+      "repeats": false,
       "retriggers": false,
       "when": [],
       "closes": [
@@ -358,7 +358,7 @@
         "step-came"
       ],
       "repeats": true,
-      "retriggers": false,
+      "retriggers": true,
       "when": [
         {
           "kind": "step-logic",
@@ -399,7 +399,7 @@
         "step-came"
       ],
       "repeats": true,
-      "retriggers": false,
+      "retriggers": true,
       "when": [
         {
           "kind": "step-logic",
@@ -438,7 +438,7 @@
         "clicked-npc"
       ],
       "repeats": true,
-      "retriggers": false,
+      "retriggers": true,
       "when": [
         {
           "kind": "toting-item-clicked-npc",
@@ -528,7 +528,7 @@
         "step-came"
       ],
       "repeats": true,
-      "retriggers": false,
+      "retriggers": true,
       "when": [
         {
           "kind": "step-logic",

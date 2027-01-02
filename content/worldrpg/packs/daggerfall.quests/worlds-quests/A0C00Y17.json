@@ -520,7 +520,7 @@
       "name": "persist.215",
       "atFirst": false,
       "on": [],
-      "repeats": true,
+      "repeats": false,
       "retriggers": false,
       "when": [],
       "opens": [

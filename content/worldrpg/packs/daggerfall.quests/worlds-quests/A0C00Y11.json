@@ -398,7 +398,7 @@
         "clicked-npc"
       ],
       "repeats": true,
-      "retriggers": false,
+      "retriggers": true,
       "when": [
         {
           "kind": "clicked-npc",
@@ -414,7 +414,7 @@
         "clicked-npc"
       ],
       "repeats": true,
-      "retriggers": false,
+      "retriggers": true,
       "when": [
         {
           "kind": "clicked-npc",
@@ -454,7 +454,7 @@
         "fact-changed"
       ],
       "repeats": true,
-      "retriggers": false,
+      "retriggers": true,
       "when": [
         {
           "kind": "fact-equals",

@@ -253,7 +253,7 @@
         "clicked-npc"
       ],
       "repeats": true,
-      "retriggers": false,
+      "retriggers": true,
       "when": [
         {
           "kind": "clicked-npc",
@@ -296,7 +296,7 @@
       "name": "persist.186",
       "atFirst": false,
       "on": [],
-      "repeats": true,
+      "repeats": false,
       "retriggers": false,
       "when": [],
       "closes": [

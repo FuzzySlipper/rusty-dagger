@@ -350,7 +350,7 @@
       "name": "persist.309",
       "atFirst": false,
       "on": [],
-      "repeats": true,
+      "repeats": false,
       "retriggers": false,
       "when": [],
       "actions": [
@@ -371,7 +371,7 @@
         "fact-changed"
       ],
       "repeats": true,
-      "retriggers": false,
+      "retriggers": true,
       "when": [
         {
           "kind": "fact-equals",

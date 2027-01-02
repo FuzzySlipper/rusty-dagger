@@ -131,7 +131,7 @@
         "world-state-changed"
       ],
       "repeats": true,
-      "retriggers": false,
+      "retriggers": true,
       "when": [
         {
           "kind": "npc-available",
@@ -147,7 +147,7 @@
         "world-state-changed"
       ],
       "repeats": true,
-      "retriggers": false,
+      "retriggers": true,
       "when": [
         {
           "kind": "npc-available",
@@ -163,7 +163,7 @@
         "world-state-changed"
       ],
       "repeats": true,
-      "retriggers": false,
+      "retriggers": true,
       "when": [
         {
           "kind": "npc-available",
@@ -179,7 +179,7 @@
         "world-state-changed"
       ],
       "repeats": true,
-      "retriggers": false,
+      "retriggers": true,
       "when": [
         {
           "kind": "npc-available",
@@ -195,7 +195,7 @@
         "world-state-changed"
       ],
       "repeats": true,
-      "retriggers": false,
+      "retriggers": true,
       "when": [
         {
           "kind": "npc-available",
@@ -211,7 +211,7 @@
         "world-state-changed"
       ],
       "repeats": true,
-      "retriggers": false,
+      "retriggers": true,
       "when": [
         {
           "kind": "npc-available",
@@ -227,7 +227,7 @@
         "world-state-changed"
       ],
       "repeats": true,
-      "retriggers": false,
+      "retriggers": true,
       "when": [
         {
           "kind": "npc-available",
@@ -555,7 +555,7 @@
         "step-came"
       ],
       "repeats": true,
-      "retriggers": false,
+      "retriggers": true,
       "when": [
         {
           "kind": "step-logic",
@@ -703,7 +703,7 @@
         "step-came"
       ],
       "repeats": true,
-      "retriggers": false,
+      "retriggers": true,
       "when": [
         {
           "kind": "step-logic",
@@ -810,7 +810,7 @@
         "step-came"
       ],
       "repeats": true,
-      "retriggers": false,
+      "retriggers": true,
       "when": [
         {
           "kind": "step-logic",
@@ -942,7 +942,7 @@
         "step-came"
       ],
       "repeats": true,
-      "retriggers": false,
+      "retriggers": true,
       "when": [
         {
           "kind": "step-logic",
@@ -1436,7 +1436,7 @@
       "on": [
         "global-changed"
       ],
-      "repeats": true,
+      "repeats": false,
       "retriggers": false,
       "when": [],
       "needs": "Global link \u0027s.50\u0027"
@@ -1450,7 +1450,7 @@
         "step-came"
       ],
       "repeats": true,
-      "retriggers": false,
+      "retriggers": true,
       "when": [
         {
           "kind": "step-logic",

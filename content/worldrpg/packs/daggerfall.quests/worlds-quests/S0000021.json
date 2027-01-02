@@ -250,7 +250,7 @@
         "clicked-npc"
       ],
       "repeats": true,
-      "retriggers": false,
+      "retriggers": true,
       "when": [
         {
           "kind": "clicked-npc",
@@ -304,7 +304,7 @@
       "name": "persist.134",
       "atFirst": false,
       "on": [],
-      "repeats": true,
+      "repeats": false,
       "retriggers": false,
       "when": [],
       "closes": [
@@ -387,7 +387,7 @@
         "step-came"
       ],
       "repeats": true,
-      "retriggers": false,
+      "retriggers": true,
       "when": [
         {
           "kind": "step-logic",
@@ -425,7 +425,7 @@
       "name": "persist.151",
       "atFirst": false,
       "on": [],
-      "repeats": true,
+      "repeats": false,
       "retriggers": false,
       "when": [],
       "actions": [

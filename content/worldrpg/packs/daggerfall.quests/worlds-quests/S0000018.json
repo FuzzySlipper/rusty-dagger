@@ -442,7 +442,7 @@
       "name": "persist.162",
       "atFirst": false,
       "on": [],
-      "repeats": true,
+      "repeats": false,
       "retriggers": false,
       "when": [],
       "actions": [

@@ -269,7 +269,6 @@ internal static class DaggerfallWorldsQuestConverter
             {
                 draft.IsPersistUntil = true;
                 draft.PersistUntilTarget = task.PersistUntilTarget;
-                draft.Repeats = true;
             }
         }
 
@@ -409,12 +408,16 @@ internal static class DaggerfallWorldsQuestConverter
                 AddUnique(begin.Opens, draft.Name);
         }
 
-        // Any non-branch wait that was cleared/reopened by another wait gets Repeats = true.
+        // Any non-branch wait that was cleared/reopened by another wait gets Repeats = true only if it has a condition
+        // (an always-true wait with Repeats=true and no Retriggers would spin on a single timestamp).
         HashSet<string> closedTargets = new(waits.Values.SelectMany(w => w.Closes).Concat(limits.Values.SelectMany(l => l.Closes)), StringComparer.Ordinal);
         foreach (string closed in closedTargets)
         {
-            if (waits.TryGetValue(closed, out WaitDraft? w))
+            if (waits.TryGetValue(closed, out WaitDraft? w) && w.Conditions.Count > 0)
+            {
                 w.Repeats = true;
+                w.Retriggers = true;
+            }
         }
 
         // Iterative reachability + partial evaluation of step-logic against dead/unsettable classic variables.
@@ -658,6 +661,8 @@ internal static class DaggerfallWorldsQuestConverter
             foreach (string s in w.Stops ?? [])
                 if (!limitNames.Contains(s))
                     faults.Add($"'{doc.Name}' wait '{w.Name}' stops unknown limit '{s}'.");
+            if (w.Repeats && w.When.Count == 0)
+                faults.Add($"'{doc.Name}' wait '{w.Name}' has Repeats=true with empty When (would loop infinitely at one timestamp).");
             if (w.Ends is not null && ((w.Closes?.Count ?? 0) + (w.Stops?.Count ?? 0) > 0))
                 faults.Add($"'{doc.Name}' terminal wait '{w.Name}' redundantly sets closes/stops.");
             foreach (WorldsQuestConditionSpec cond in w.When)
@@ -705,8 +710,12 @@ internal static class DaggerfallWorldsQuestConverter
         {
             AtFirst = w.AtFirst,
             On = w.On,
+            Repeats = w.Repeats,
+            Retriggers = w.Retriggers,
             Opens = w.Opens ?? [],
+            Closes = w.Closes ?? [],
             Starts = w.Starts ?? [],
+            Stops = w.Stops ?? [],
             Holds = w.Holds ?? [],
             Lets = w.Lets ?? [],
             Ends = w.Ends,
@@ -715,9 +724,12 @@ internal static class DaggerfallWorldsQuestConverter
 
         Limit[] limits = [.. doc.Limits.Select(l => new Limit(l.Name, q => q.Began + Math.Max(1, l.MaximumSeconds / 60d), l.Why)
         {
+            Counts = l.Counts == "play-seconds" ? LimitCounts.PlaySeconds : LimitCounts.Hours,
             Ends = l.Ends,
             Opens = l.Opens ?? [],
+            Closes = l.Closes ?? [],
             Starts = l.Starts ?? [],
+            Stops = l.Stops ?? [],
             Then = l.Actions is { Count: > 0 } ? _ => { } : null,
         })];
 

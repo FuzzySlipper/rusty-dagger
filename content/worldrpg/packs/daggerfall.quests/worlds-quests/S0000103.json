@@ -123,7 +123,7 @@
         "injured-foe"
       ],
       "repeats": true,
-      "retriggers": false,
+      "retriggers": true,
       "when": [
         {
           "kind": "injured-foe",
@@ -169,7 +169,7 @@
       "name": "persist.57",
       "atFirst": false,
       "on": [],
-      "repeats": true,
+      "repeats": false,
       "retriggers": false,
       "when": [],
       "opens": [

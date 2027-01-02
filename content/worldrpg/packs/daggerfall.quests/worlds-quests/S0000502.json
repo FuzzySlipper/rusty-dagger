@@ -736,7 +736,7 @@
         "injured-foe"
       ],
       "repeats": true,
-      "retriggers": false,
+      "retriggers": true,
       "when": [
         {
           "kind": "injured-foe",
@@ -769,7 +769,7 @@
         "injured-foe"
       ],
       "repeats": true,
-      "retriggers": false,
+      "retriggers": true,
       "when": [
         {
           "kind": "injured-foe",

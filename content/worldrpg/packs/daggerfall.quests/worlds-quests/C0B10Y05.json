@@ -273,7 +273,7 @@
       "name": "persist.134",
       "atFirst": false,
       "on": [],
-      "repeats": true,
+      "repeats": false,
       "retriggers": false,
       "when": [],
       "actions": [

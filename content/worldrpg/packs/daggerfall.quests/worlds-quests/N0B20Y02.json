@@ -609,7 +609,7 @@
       "name": "persist.222",
       "atFirst": false,
       "on": [],
-      "repeats": true,
+      "repeats": false,
       "retriggers": false,
       "when": [],
       "opens": [

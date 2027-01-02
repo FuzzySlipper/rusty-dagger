@@ -476,7 +476,7 @@
         "clicked-item"
       ],
       "repeats": true,
-      "retriggers": false,
+      "retriggers": true,
       "when": [
         {
           "kind": "clicked-item",
@@ -695,7 +695,7 @@
         "dropped-item"
       ],
       "repeats": true,
-      "retriggers": false,
+      "retriggers": true,
       "when": [
         {
           "kind": "dropped-at",

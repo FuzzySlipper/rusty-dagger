@@ -1474,7 +1474,7 @@
         "inventory-changed"
       ],
       "repeats": true,
-      "retriggers": false,
+      "retriggers": true,
       "when": [
         {
           "kind": "have-item",

@@ -142,7 +142,7 @@
       "on": [
         "global-changed"
       ],
-      "repeats": true,
+      "repeats": false,
       "retriggers": false,
       "when": [],
       "opens": [
@@ -196,7 +196,7 @@
         "step-came"
       ],
       "repeats": true,
-      "retriggers": false,
+      "retriggers": true,
       "when": [
         {
           "kind": "step-logic",
