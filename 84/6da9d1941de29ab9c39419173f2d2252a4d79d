@@ -1,0 +1,12 @@
+scripts/route.py main: FAILED (product): scripts/verify.sh failed
+rusty-dagger verify at 846da9d1941de29ab9c39419173f2d2252a4d79d FAILED in 44.5 min
+verify on den-k8, 44.5 min, FAIL: /home/agent/dev/rusty-dagger/local/build/route/main-846da9d1941d-20270101T193001/verify.log
+    lane: run 957b7a4c00daa5099f1b0b03977c1de2 of verify on den-k8 at 846da9d1941de29ab9c39419173f2d2252a4d79d (0 s)
+    lane: tooling took 13 s, peak memory 44 MiB
+    skipped authoring/tools/paper-doll tests: local/art/reference/items is absent; run `dotnet run --project src/Daggerfall.Source.Tool -- export-items`
+    Passed!  - Failed:     0, Passed:    13, Skipped:     0, Total:    13, Duration: 458 ms - WorldRpg.Architecture.Tests.dll (net10.0)
+    Passed!  - Failed:     0, Passed:   549, Skipped:     0, Total:   549, Duration: 14 m 13 s - Daggerfall.Import.Tests.dll (net10.0)
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.ScoredEnemySessionTests.The_ranger_shoots_while_it_has_arrows_and_closes_with_its_blade_once_they_are_gone [1 s]
+    Failed!  - Failed:     1, Passed:  5439, Skipped:     8, Total:  5448, Duration: 27 m 19 s - WorldRpg.Rulesets.Daggerfall.Tests.dll (net10.0)
+    lane: verify took 2587 s, peak memory 11695 MiB
+    lane: verify failed (exit 1)
